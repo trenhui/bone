@@ -3,7 +3,7 @@
   "frozenAt": "2026-10-30",
   "baseline": "bone-init.sql",
   "journalTable": "schema_migration_journal",
-  "executableCount": 93,
+  "executableCount": 94,
   "retired": [],
   "entries": [
     {
@@ -609,6 +609,12 @@
       "file": "0087_seed_claim_config_menus.sql",
       "kind": "mixed",
       "summary": "给「智能理赔」目录补 3 条运营配置面的叶子菜单（保单管理 / 计划配置 / 额度管理，order_no 11..13）并注册 4 个权限码（claim:policy:read/write、claim:quota:read/write）。菜单与前端 bone-claim-app/src/routes.tsx 必须同提交改：scripts/e2e/ui/claim-single-nav-probe.mjs 对「IAM 菜单 ↔ routes.tsx」做双向全等断言（页面有路由而菜单无入口 ⇒ 功能不可达；菜单有而路由无 ⇒ 幽灵菜单），且逐条比对菜单名与页面名逐字一致、菜单顺序与声明顺序一致。三条菜单的 permission 用读码而非写码（0078 已记此口径：菜单用写权限码会让只持读权限的角色看不见入口），写动作由端点 @PreAuthorize 把关。图标须在 bone-shell 的 MENU_ICON_MAP 白名单内（未登记会被静默降级成默认图标且不报错）。"
+    },
+    {
+      "order": 94,
+      "file": "0088_synap_claim_reconciliation_action.sql",
+      "kind": "ddl",
+      "summary": "给资金对账补一张处置流水 t_reconciliation_action，让「差异处置」与「额度投影重建」从只打日志变成库内可查。此前 §11.7 的六类差异只能看不能处置（t_reconciliation_diff.resolution 恒为 PENDING、实体 append-only、零写路径），待处置清单只增不减；投影重建入口虽已建，但只写应用日志（[额度投影重建]），谁在何时重算了哪个账户、改了哪几列只能翻轮转过的日志文件。取舍：处置不回写 diff 行（那是证据，允许更新等于允许改写证据），动作一律追加；同一差异的并发处置因此不会互相覆盖。建表带 updated_at/updated_by/deleted 是因为 SDK 的 INSERT 列清单由实体元数据生成（UpsertBuilder → ctx.getTable().getColumns()），审计列被映射，缺列即 ERROR 1054；append-only 由代码不写 update 保证，不由缺列保证。配套断言：表存在 / 14 列齐全 / 两个索引存在 / operator_id 非空——无操作人的处置流水等于没有留痕。"
     }
   ],
   "ordinalConflicts": [
