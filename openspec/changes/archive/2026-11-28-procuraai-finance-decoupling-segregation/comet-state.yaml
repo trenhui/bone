@@ -1,0 +1,2609 @@
+# comet-execution: managed-run
+change_id: 2f53d6f7-7951-447e-8bd9-6deb5470283c
+workflow: full
+language: zh-CN
+phase: archive
+context_compression: off
+build_mode: direct
+build_pause: null
+subagent_dispatch: null
+tdd_mode: direct
+review_mode: off
+isolation: worktree
+verify_mode: null
+auto_transition: true
+base_ref: a2c0cc59672c158b151a75a8daf1df50e696bdaf
+design_doc: openspec/changes/archive/2026-11-28-procuraai-finance-decoupling-segregation/design.md
+plan: docs/superpowers/plans/2026-11-28-procuraai-finance-decoupling-segregation.md
+verify_result: pass
+verify_failures: 0
+verification_report: docs/superpowers/reports/2026-11-28-procuraai-finance-decoupling-segregation.md
+branch_status: pending
+created_at: 2026-11-28
+verified_at: 2026-11-28
+archive_confirmation: confirmed
+archived: true
+bound_branch: comet/procuraai-finance-decoupling-segregation
+direct_override: true
+handoff_context: openspec/changes/archive/2026-11-28-procuraai-finance-decoupling-segregation/.comet/handoff/design-context.json
+handoff_hash: 79d878c7776fc1826fbe3d47c875fc7c910e9533c135dd2a85952a44456e30bb
+classic_profile: null
+classic_migration: null
+run_checkpoint:
+  schema: comet.workflow-run-checkpoint.v2
+  hash: 6112e2f55ede8ad5d927809db4e268de3fecbabe3fffa80f3342fe3236eae962
+  run:
+    protocolVersion: 1
+    schemaVersion: 1
+    runId: procuraai-finance-decoupling-segregation
+    revision: 1
+    workflow:
+      id: comet-classic-full
+      version: "1"
+      hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    definitionHashes:
+      '["comet-classic-full","1"]': ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    initialStateHash: 3697b8c480ae7dfbda6d3780f2072fb2af1a514bb3c40dd08356b4e5271a0853
+    input:
+      change: procuraai-finance-decoupling-segregation
+      changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+      workspaceBaseline:
+        ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+    state:
+      archiveConfirmation: confirmed
+      archived: true
+      autoTransition: true
+      baseRef: a2c0cc59672c158b151a75a8daf1df50e696bdaf
+      boundBranch: comet/procuraai-finance-decoupling-segregation
+      branchStatus: pending
+      buildMode: direct
+      buildPause: null
+      checkEpoch: 6
+      classicMigration: null
+      classicProfile: null
+      contextCompression: off
+      createdAt: 2026-11-28
+      designDoc: openspec/changes/archive/2026-11-28-procuraai-finance-decoupling-segregation/design.md
+      directOverride: true
+      handoffContext: openspec/changes/archive/2026-11-28-procuraai-finance-decoupling-segregation/.comet/handoff/design-context.json
+      handoffHash: 79d878c7776fc1826fbe3d47c875fc7c910e9533c135dd2a85952a44456e30bb
+      isolation: worktree
+      language: zh-CN
+      phase: archive
+      plan: docs/superpowers/plans/2026-11-28-procuraai-finance-decoupling-segregation.md
+      reviewMode: off
+      subagentDispatch: null
+      tddMode: direct
+      verificationReport: docs/superpowers/reports/2026-11-28-procuraai-finance-decoupling-segregation.md
+      verifiedAt: 2026-11-28
+      verifyFailures: 0
+      verifyMode: null
+      verifyResult: pass
+      workflow: full
+    status: running
+    sequence: 24
+    actions:
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-76f50db14ea6fb276ac61057ad5cf9f67e560987abbc4e005a0938a4b06a0620
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-decoupling-segregation:1
+        input:
+          input:
+            change: procuraai-finance-decoupling-segregation
+            changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+            workspaceBaseline:
+              ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+          outputs: {}
+        inputHash: bb03c59889976f3e5ce0f2171b2f9cdef46df4cc8be67deba26544e635c83cac
+        outcome:
+          actionId: procuraai-finance-decoupling-segregation:1
+          attempt: 1
+          claimToken: portable-76f50db14ea6fb276ac61057ad5cf9f67e560987abbc4e005a0938a4b06a0620
+          inputHash: bb03c59889976f3e5ce0f2171b2f9cdef46df4cc8be67deba26544e635c83cac
+          outcomeId: 7cb1dd1c-f41c-47b6-8314-a2bef0f658f1
+          output:
+            event: open-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 730d6fae06f15fa0e9a8d1e671bc6958dfbd4313470fe4a558e82cbb269fd75e
+            outcomeId: 7cb1dd1c-f41c-47b6-8314-a2bef0f658f1
+        reconciliations: []
+        ref: comet-open
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-decoupling-segregation
+        status: succeeded
+        stepId: full.open
+        type: invoke_skill
+      - attempt: 2
+        claim:
+          executorId: comet-classic-open-revalidate
+          token: portable-09876995aa8e6187be679e3832b7f99350be0b1b39680b69b88c4433112f8784
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-decoupling-segregation:4
+        input:
+          input:
+            change: procuraai-finance-decoupling-segregation
+            changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+            workspaceBaseline:
+              ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+          outputs: {}
+        inputHash: 3aa787850b056540b76e507ad1d7ab314a34ac7abc664195d54a940b4628e5fc
+        outcome:
+          actionId: procuraai-finance-decoupling-segregation:4
+          attempt: 2
+          claimToken: portable-09876995aa8e6187be679e3832b7f99350be0b1b39680b69b88c4433112f8784
+          inputHash: 3aa787850b056540b76e507ad1d7ab314a34ac7abc664195d54a940b4628e5fc
+          outcomeId: procuraai-finance-decoupling-segregation:4:2:executor-result
+          output:
+            contentHash: 90aa9a496207caf0a1e7502f53b33c959c6ee2b15465bdd9320b2eac5bd0c7dc
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: fb65ce9047a7210fb068860e186ce54257d4ab00ee62f3a17eeab7e98b3c0c4a
+            outcomeId: procuraai-finance-decoupling-segregation:4:2:executor-result
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: 核对来源：comet state check procuraai-finance-decoupling-segregation open
+                --recover --json （/tmp/c1-recover-open.log 与
+                /tmp/c1-recover-open2.log）。action :4 attempt 1 的
+                record.status=missing、receiptRef=null、command=null，evidence
+                目录无任何 manifest/收据；原执行器未产出完整结果。已先 dispatch mark-unknown 释放
+                claim（revision 7），据实按 not-executed 重试。
+            resolution: not-executed
+        ref: classic-open-revalidate
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-decoupling-segregation
+        status: succeeded
+        stepId: full.open.revalidate
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-c9fe2085d6e9625fd9ce2fba457a30f5a3cfb0c9178aa3451d8e9d5b96f6dc5a
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-decoupling-segregation:5
+        input:
+          input:
+            change: procuraai-finance-decoupling-segregation
+            changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+            workspaceBaseline:
+              ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+          outputs: {}
+        inputHash: 9329119076874153ce773924127a9fd2d22cc0bfdbd1ce16bdc99326798d89be
+        outcome:
+          actionId: procuraai-finance-decoupling-segregation:5
+          attempt: 1
+          claimToken: portable-c9fe2085d6e9625fd9ce2fba457a30f5a3cfb0c9178aa3451d8e9d5b96f6dc5a
+          inputHash: 9329119076874153ce773924127a9fd2d22cc0bfdbd1ce16bdc99326798d89be
+          outcomeId: cf8f79de-4870-496b-9bc5-d543603427cc
+          output:
+            handoffContext: openspec/changes/procuraai-finance-decoupling-segregation/.comet/handoff/design-context.json
+            handoffHash: 79d878c7776fc1826fbe3d47c875fc7c910e9533c135dd2a85952a44456e30bb
+            proposal: D-24 候选扩展附件提案：①新增独立提案态附件（业财解耦3条+职责分离2条，QH-FD-n 锚点仅本卷有效、不占
+              R01–R25、金额阈值为 owner 示例值）；②放弃扩写 03 卷 §13.1（不新增子节）；③放弃只写 PA-04
+              论证不列候选。PA-04 反面实证独立成段不改真源；负向探针 QH-FD-N1~N3 验证命中不置终态。用户已授权
+              direct+全论证+不越红线，建议 approved。
+            requirementsEvidence:
+              contentHash: 82aa7e3bb8e8f2de87c176834de2d0a73bf53e4138759bb8b176d2fbe69baf29
+              ref: openspec/changes/procuraai-finance-decoupling-segregation
+            sourceEvidence:
+              contentHash: 90aa9a496207caf0a1e7502f53b33c959c6ee2b15465bdd9320b2eac5bd0c7dc
+              ref: openspec/changes/procuraai-finance-decoupling-segregation
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 490e504edbdaf87295950e82f71e13780f4ca4c83fdb972b10fbedc62c3d4e2b
+            outcomeId: cf8f79de-4870-496b-9bc5-d543603427cc
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-decoupling-segregation
+        status: succeeded
+        stepId: full.design.handoff
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-d38c68dfe9b40e9b6e0c4e1c5c0a5a5b6517d9e920e1096484d9ed56ffe60317
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-decoupling-segregation:7
+        input:
+          input:
+            change: procuraai-finance-decoupling-segregation
+            changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+            workspaceBaseline:
+              ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+          outputs: {}
+        inputHash: 18ff2398fc1c3e685a769a69ee221680816bb47205b3a8ff6c4f1f87bff20a9e
+        outcome:
+          actionId: procuraai-finance-decoupling-segregation:7
+          attempt: 1
+          claimToken: portable-d38c68dfe9b40e9b6e0c4e1c5c0a5a5b6517d9e920e1096484d9ed56ffe60317
+          inputHash: 18ff2398fc1c3e685a769a69ee221680816bb47205b3a8ff6c4f1f87bff20a9e
+          outcomeId: 95ec497b-dcc2-4262-ab29-818114478abf
+          output:
+            designDoc: openspec/changes/procuraai-finance-decoupling-segregation/design.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: fdd5a072ab6bce4a5b51171fd21ca9bd25a48c00e261f6af182269efa5f73657
+            outcomeId: 95ec497b-dcc2-4262-ab29-818114478abf
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-decoupling-segregation
+        status: succeeded
+        stepId: full.design.document
+        type: invoke_skill
+      - attempt: 2
+        claim:
+          executorId: comet-classic-state
+          token: portable-61e7a9475d2dd16c4d28d61727e6c2b4270fba1cb76fb2cae6e581bd344901b9
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-decoupling-segregation:9
+        input:
+          input:
+            change: procuraai-finance-decoupling-segregation
+            changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+            workspaceBaseline:
+              ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+          outputs: {}
+        inputHash: 964a375cab8540a4e66420da8be6303f7c15759f8f75bde3a0237d72c7072446
+        outcome:
+          actionId: procuraai-finance-decoupling-segregation:9
+          attempt: 2
+          claimToken: portable-61e7a9475d2dd16c4d28d61727e6c2b4270fba1cb76fb2cae6e581bd344901b9
+          inputHash: 964a375cab8540a4e66420da8be6303f7c15759f8f75bde3a0237d72c7072446
+          outcomeId: 795b8444-5ae6-471d-8681-599f1931dbed
+          output:
+            boundBranch: comet/procuraai-finance-decoupling-segregation
+            buildMode: direct
+            directOverride: true
+            isolation: worktree
+            reviewMode: off
+            subagentDispatch: null
+            tddMode: direct
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 688b68c439208c5163897b4ef70aab072d8fa487aa3a2c9597331b7bba18b156
+            outcomeId: 795b8444-5ae6-471d-8681-599f1931dbed
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: 核对来源：comet state check build --recover（/tmp/c1-recover-build.log 与
+                -2.log）。action :9 attempt 1 claim 仍为 running，但
+                record.status=missing、receiptRef=null、command=null，evidence 目录无
+                manifest/收据；原执行器未产出完整结果。已 dispatch mark-unknown 释放 claim，据实按
+                not-executed 重试。
+            resolution: not-executed
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-decoupling-segregation
+        status: succeeded
+        stepId: full.build.configure
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-1b90aeb7ee980e087e2b701218e0fd207d0a42450dde0139186a8000aec34843
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-decoupling-segregation:11
+        input:
+          input:
+            change: procuraai-finance-decoupling-segregation
+            changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+            workspaceBaseline:
+              ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+          outputs: {}
+        inputHash: e954f237324ecb34bf5048775ecec5f9dbd36431ccf246d2cfa83cee51619a23
+        outcome:
+          actionId: procuraai-finance-decoupling-segregation:11
+          attempt: 1
+          claimToken: portable-1b90aeb7ee980e087e2b701218e0fd207d0a42450dde0139186a8000aec34843
+          inputHash: e954f237324ecb34bf5048775ecec5f9dbd36431ccf246d2cfa83cee51619a23
+          outcomeId: c5bbbe20-9fb2-4a7f-a8fb-57daef825842
+          output:
+            designEvidence:
+              contentHash: 13f99125a22551c81eab447b927830f86fb7dd9748d95089c9a23f1a52927284
+              ref: openspec/changes/procuraai-finance-decoupling-segregation/design.md
+            plan: docs/superpowers/plans/2026-11-28-procuraai-finance-decoupling-segregation.md
+            planEvidence:
+              contentHash: 0b00cc04d6a6bd59f4532d21479e6fdb9b9ad9cff55c5ca713a75a4f61bc20f8
+              ref: docs/superpowers/plans/2026-11-28-procuraai-finance-decoupling-segregation.md
+            taskRevision: 499d26d20a6c2b8381758f64db4b617c1d55c3727e669e09fc16d4ef9778083c
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: cc968d13f5997c685dc427760866e7c164a75a7369b5cdf7ce5cd0485f294878
+            outcomeId: c5bbbe20-9fb2-4a7f-a8fb-57daef825842
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-decoupling-segregation
+        status: succeeded
+        stepId: full.build.plan
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          sessionId: classic-builder/procuraai-finance-decoupling-segregation:13/1
+          token: portable-4c201f160701d6b3aa51ad5a807f7c60e93fb7be39b4f74710b3fc2af9611e20
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-decoupling-segregation:13
+        input:
+          input:
+            change: procuraai-finance-decoupling-segregation
+            changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+            workspaceBaseline:
+              ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+          outputs: {}
+        inputHash: d5da4b70cf13948afff8038902dcb12bdf807293ecce13da31b6ecd12bacfcac
+        outcome:
+          actionId: procuraai-finance-decoupling-segregation:13
+          attempt: 1
+          claimToken: portable-4c201f160701d6b3aa51ad5a807f7c60e93fb7be39b4f74710b3fc2af9611e20
+          inputHash: d5da4b70cf13948afff8038902dcb12bdf807293ecce13da31b6ecd12bacfcac
+          outcomeId: 2c7440c2-02ae-46dc-b56f-fd6e332c2db2
+          output:
+            event: build-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: c0dec2726bd1df4957fb00e9e4a22448537a1067ebb37265f678a8d99db01115
+            outcomeId: 2c7440c2-02ae-46dc-b56f-fd6e332c2db2
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-decoupling-segregation
+        status: succeeded
+        stepId: full.build.execute
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-check
+          token: portable-4cdd25b45d3c7c939c3a38d1edcd4b5a2b479573623721ab6192f61679be8766
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-decoupling-segregation:14
+        input:
+          input:
+            change: procuraai-finance-decoupling-segregation
+            changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+            workspaceBaseline:
+              ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+          outputs: {}
+        inputHash: 5060c5c8fdada585e079854c6e22207a5991af6c04464beba129bbbb1499c7bb
+        outcome:
+          actionId: procuraai-finance-decoupling-segregation:14
+          attempt: 1
+          claimToken: portable-4cdd25b45d3c7c939c3a38d1edcd4b5a2b479573623721ab6192f61679be8766
+          inputHash: 5060c5c8fdada585e079854c6e22207a5991af6c04464beba129bbbb1499c7bb
+          outcomeId: 48995405-e2c1-4abc-a9ad-7708a5038702
+          output:
+            argv:
+              - python3
+              - tools/check_procura_alignment.py
+            changedDuringExecution: []
+            checkEpoch: 2
+            contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+            cwd: .
+            environment: cc364a566ddf4b2735f4bdb35894040b9695c8c3695a62651666d181ce5d3155
+            exitCode: 0
+            inputAfter: bc12db46dc067fd7e41a16f6667996d91266a617f3a236eacc4c7bce657ce46b
+            inputBefore: bc12db46dc067fd7e41a16f6667996d91266a617f3a236eacc4c7bce657ce46b
+            manifestHash: bfb6e94ffb481959659f2df3a52e4884800d7b40a93017aa6dffec8594717db8
+            manifestRef: .comet/runtime/classic-sdk-checks/2d3f54510e384ff780594e9b838e81c47e22f38ca3a4fa0c17bffe87194e4a12/3fc153b7-7bf2-4cb8-a90d-466a29fc7073.manifest
+            receiptRef: .comet/runtime/classic-sdk-checks/2d3f54510e384ff780594e9b838e81c47e22f38ca3a4fa0c17bffe87194e4a12/81767000-b448-47a4-97b2-60c0532d62ce.log
+            reusable: true
+            reused: false
+            scope: build
+            tier: full
+            timeoutMs: 900000
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: bf374eb4d40bc81e42931a73d888f8f4381517344fa96d3a4e8b6f9732a96c53
+            outcomeId: 48995405-e2c1-4abc-a9ad-7708a5038702
+        reconciliations: []
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-decoupling-segregation
+        status: succeeded
+        stepId: full.build.check
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-8f8b98582646cc609fcde22649dd956e5d1ee5253edbd85694101d25e820586e
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-decoupling-segregation:16
+        input:
+          input:
+            change: procuraai-finance-decoupling-segregation
+            changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+            workspaceBaseline:
+              ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+          outputs: {}
+        inputHash: aa6e2d091719cbc09bfaf350cb4779735b1ad197b62992a928142b006dddcb98
+        outcome:
+          actionId: procuraai-finance-decoupling-segregation:16
+          attempt: 1
+          claimToken: portable-8f8b98582646cc609fcde22649dd956e5d1ee5253edbd85694101d25e820586e
+          inputHash: aa6e2d091719cbc09bfaf350cb4779735b1ad197b62992a928142b006dddcb98
+          outcomeId: 843aa57d-26ca-49ae-8cb6-ce8f7b8c34b4
+          output:
+            event: verification-ready
+            verificationReport: docs/superpowers/reports/2026-11-28-procuraai-finance-decoupling-segregation.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 406709dac2167e3f73147a4c6c965d4520c63639f701c18d872e6f49d8a2a4a5
+            outcomeId: 843aa57d-26ca-49ae-8cb6-ce8f7b8c34b4
+        reconciliations: []
+        ref: comet-verify
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-decoupling-segregation
+        status: succeeded
+        stepId: full.verify.run
+        type: invoke_skill
+      - attempt: 2
+        claim:
+          executorId: comet-classic-check
+          token: portable-8c5e05780f8157c0be530d843094c6262eef876c53bbf7204c1281513f3993df
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-decoupling-segregation:18
+        input:
+          input:
+            change: procuraai-finance-decoupling-segregation
+            changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+            workspaceBaseline:
+              ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+          outputs: {}
+        inputHash: c7825423b117b8888ddd6d4ac994371147fc7bcbff0689546e221eda0b112369
+        outcome:
+          actionId: procuraai-finance-decoupling-segregation:18
+          attempt: 2
+          claimToken: portable-8c5e05780f8157c0be530d843094c6262eef876c53bbf7204c1281513f3993df
+          inputHash: c7825423b117b8888ddd6d4ac994371147fc7bcbff0689546e221eda0b112369
+          outcomeId: c46921182dcd06636f9dbb9fd2024256c5ac7edc8c08e7af0d76c4005b4b8bd5
+          output:
+            argv:
+              - python3
+              - tools/check_procura_alignment.py
+            changedDuringExecution: []
+            checkEpoch: 3
+            contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+            cwd: .
+            deliveryInputs:
+              doc/ai-product/procuraAI/D24内控体检候选规则扩展附件-业财解耦与职责分离.md: git:dbacfe4dee4f62bf3fe89bcd3ae0ae9a490e5d35
+            environment: cc364a566ddf4b2735f4bdb35894040b9695c8c3695a62651666d181ce5d3155
+            exitCode: 0
+            inputAfter: bc12db46dc067fd7e41a16f6667996d91266a617f3a236eacc4c7bce657ce46b
+            inputBefore: bc12db46dc067fd7e41a16f6667996d91266a617f3a236eacc4c7bce657ce46b
+            manifestHash: bfb6e94ffb481959659f2df3a52e4884800d7b40a93017aa6dffec8594717db8
+            manifestRef: .comet/runtime/classic-sdk-checks/2d3f54510e384ff780594e9b838e81c47e22f38ca3a4fa0c17bffe87194e4a12/3fc153b7-7bf2-4cb8-a90d-466a29fc7073.manifest
+            receiptRef: .comet/runtime/classic-sdk-checks/2d3f54510e384ff780594e9b838e81c47e22f38ca3a4fa0c17bffe87194e4a12/81767000-b448-47a4-97b2-60c0532d62ce.log
+            reusable: true
+            reused: true
+            reusedFrom: procuraai-finance-decoupling-segregation:14
+            scope: verify
+            tier: full
+            timeoutMs: 900000
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: c84c146dd5b4c651749c79d30b65b4528f3f15957ca013dcf25b2ee50411a313
+            outcomeId: c46921182dcd06636f9dbb9fd2024256c5ac7edc8c08e7af0d76c4005b4b8bd5
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: 核对来源：comet state check verify
+                --recover（/tmp/c1-recover-verify2.log、-3.log、-4.log）。action :18
+                attempt 1
+                record.status=missing、receiptRef=null、manifestRef=null，command=null，evidence
+                目录无任何完成记录；guard verify --apply 因竞态被 BLOCKED，未执行检查。已
+                mark-unknown（action status=unknown）据实按 not-executed 重试。
+            resolution: not-executed
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-decoupling-segregation
+        status: succeeded
+        stepId: full.verify.check
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-5b640f3782a4f5b2646ec14bca1906f6fa71cd51a2de3cc0e9ae18aa0a9cbf1c
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-decoupling-segregation:20
+        input:
+          input:
+            change: procuraai-finance-decoupling-segregation
+            changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+            workspaceBaseline:
+              ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+          outputs: {}
+        inputHash: 905eac47093591325edc91e91f65f87d7edfb1a5e3021f0376e9627d19f47aa1
+        outcome:
+          actionId: procuraai-finance-decoupling-segregation:20
+          attempt: 1
+          claimToken: portable-5b640f3782a4f5b2646ec14bca1906f6fa71cd51a2de3cc0e9ae18aa0a9cbf1c
+          inputHash: 905eac47093591325edc91e91f65f87d7edfb1a5e3021f0376e9627d19f47aa1
+          outcomeId: 7ea5a2d7-7ba7-4de5-b99e-5619148c9817
+          output:
+            summary: 落地 D-24 候选扩展附件（业财解耦 3 条 + 职责分离 2 条，提案态）与 PA-04 反面实证；QH-FD 锚点仅本附件有效、不占
+              R01–R25；金额阈值为 owner 示例值；负向探针 QH-FD-N1~N3 验证命中不置终态；fresh 门禁 10/10
+              PASS exit=0。
+            targetBranch: comet/procuraai-finance-decoupling-segregation
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 7eea0fc583574f741a554088bb55cc59e2729a8ab49a406bbfc89ee4d21de248
+            outcomeId: 7ea5a2d7-7ba7-4de5-b99e-5619148c9817
+        reconciliations: []
+        ref: comet-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-decoupling-segregation
+        status: succeeded
+        stepId: full.archive.prepare
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-archive-preflight
+          token: portable-5e6b82f6346b0728b88e09bda7683a84e2ab4c709276148bcf557cbe741aeafd
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-decoupling-segregation:22
+        input:
+          input:
+            change: procuraai-finance-decoupling-segregation
+            changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+            workspaceBaseline:
+              ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+          outputs: {}
+        inputHash: 9c794385ee23dc72c48af8763cb0dbf2941be1301e87ccbfd3a75a2936575a27
+        outcome:
+          actionId: procuraai-finance-decoupling-segregation:22
+          attempt: 1
+          claimToken: portable-5e6b82f6346b0728b88e09bda7683a84e2ab4c709276148bcf557cbe741aeafd
+          inputHash: 9c794385ee23dc72c48af8763cb0dbf2941be1301e87ccbfd3a75a2936575a27
+          outcomeId: 4814e546-fee8-4814-8902-d1ee8f94cd86
+          output:
+            baseCommit: a2c0cc59672c158b151a75a8daf1df50e696bdaf
+            deliveryAction: local
+            targetBranch: comet/procuraai-finance-decoupling-segregation
+            verifiedBranch: comet/procuraai-finance-decoupling-segregation
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 32b0dede8c6bc5452f9139315dc10df009510060fdcd273f5c8d4071153de481
+            outcomeId: 4814e546-fee8-4814-8902-d1ee8f94cd86
+        reconciliations: []
+        ref: classic-archive-preflight
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-decoupling-segregation
+        status: succeeded
+        stepId: full.archive.preflight
+        type: call_tool
+      - attempt: 2
+        claim:
+          executorId: comet-classic-archive
+          token: portable-7e71e50e88980797f93d17558ec54db97575cfe8e35965dabbc5edc174dd6c4f
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-decoupling-segregation:23
+        input:
+          input:
+            change: procuraai-finance-decoupling-segregation
+            changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+            workspaceBaseline:
+              ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+          outputs: {}
+        inputHash: f4c91a153c5b2004b6293039f0a0aa1ef55cc4de31823227599f87ce39e14dd5
+        outcome:
+          actionId: procuraai-finance-decoupling-segregation:23
+          artifacts:
+            - sha256: d371f330fa659881c21032a2c24df1298b5e4287b0cf14b720bb4a7a03a7e3b3
+              uri: openspec/changes/archive/2026-11-28-procuraai-finance-decoupling-segregation/.comet/archive-manifest.json
+          attempt: 2
+          claimToken: portable-7e71e50e88980797f93d17558ec54db97575cfe8e35965dabbc5edc174dd6c4f
+          inputHash: f4c91a153c5b2004b6293039f0a0aa1ef55cc4de31823227599f87ce39e14dd5
+          outcomeId: ca42a3a4-d5e2-4ff9-baae-725f2c8194df
+          output:
+            archiveDirectory: openspec/changes/archive/2026-11-28-procuraai-finance-decoupling-segregation
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 604846aab5631f3336d8e53e655074a9814a7b4aceecbcac28a5cc3b43ffe3e9
+            outcomeId: ca42a3a4-d5e2-4ff9-baae-725f2c8194df
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: 核对来源：comet state check archive
+                --recover（/tmp/c1-recover-archive.log、-2.log）。action :23 attempt
+                1 record.status=missing、receiptRef=null、command=null，evidence
+                目录无任何归档产物；decide-archive 因竞态被拒、guard archive --apply
+                BLOCKED，归档实际未执行。已 dispatch mark-unknown 释放 claim，据实按
+                not-executed 重试。
+            resolution: not-executed
+        ref: classic-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-decoupling-segregation
+        status: succeeded
+        stepId: full.archive.execute
+        type: call_tool
+      - attempt: 1
+        id: procuraai-finance-decoupling-segregation:24
+        input:
+          input:
+            change: procuraai-finance-decoupling-segregation
+            changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+            workspaceBaseline:
+              ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+          outputs: {}
+        inputHash: 99d3f99118cd8d92074bd3da49b5c56254908f510612a56b487f8d47efb52c76
+        protocolVersion: 1
+        receipts: []
+        reconciliations: []
+        ref: comet-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-decoupling-segregation
+        status: pending
+        stepId: full.archive.deliver
+        type: invoke_skill
+    actionContexts:
+      procuraai-finance-decoupling-segregation:1:
+        results: {}
+        sequence: 1
+      procuraai-finance-decoupling-segregation:11:
+        results: {}
+        sequence: 11
+      procuraai-finance-decoupling-segregation:13:
+        results: {}
+        sequence: 13
+      procuraai-finance-decoupling-segregation:14:
+        results: {}
+        sequence: 14
+      procuraai-finance-decoupling-segregation:16:
+        results: {}
+        sequence: 16
+      procuraai-finance-decoupling-segregation:18:
+        results: {}
+        sequence: 18
+      procuraai-finance-decoupling-segregation:20:
+        results: {}
+        sequence: 20
+      procuraai-finance-decoupling-segregation:22:
+        results: {}
+        sequence: 22
+      procuraai-finance-decoupling-segregation:23:
+        results: {}
+        sequence: 23
+      procuraai-finance-decoupling-segregation:24:
+        results: {}
+        sequence: 24
+      procuraai-finance-decoupling-segregation:4:
+        results: {}
+        sequence: 4
+      procuraai-finance-decoupling-segregation:5:
+        results: {}
+        sequence: 5
+      procuraai-finance-decoupling-segregation:7:
+        results: {}
+        sequence: 7
+      procuraai-finance-decoupling-segregation:9:
+        results: {}
+        sequence: 9
+    waits:
+      - id: procuraai-finance-decoupling-segregation:3
+        stepId: full.open.confirm
+        sequence: 3
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-finance-decoupling-segregation
+            changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+            workspaceBaseline:
+              ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: 90aa9a496207caf0a1e7502f53b33c959c6ee2b15465bdd9320b2eac5bd0c7dc
+              ref: openspec/changes/procuraai-finance-decoupling-segregation
+        proposalHash: 9dbaebb933f460b5cdfb0edaa72fb9bd5a4f2957516b289df30512f14d62b4cc
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-open-90aa9a496207caf0a1e7502f53b33c959c6ee2b15465bdd9320b2eac5bd0c7dc
+          choice: approved
+          proposalHash: 9dbaebb933f460b5cdfb0edaa72fb9bd5a4f2957516b289df30512f14d62b4cc
+      - id: procuraai-finance-decoupling-segregation:6
+        stepId: full.design.confirm
+        sequence: 6
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-finance-decoupling-segregation
+            changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+            workspaceBaseline:
+              ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-finance-decoupling-segregation/.comet/handoff/design-context.json
+              handoffHash: 79d878c7776fc1826fbe3d47c875fc7c910e9533c135dd2a85952a44456e30bb
+              proposal: D-24 候选扩展附件提案：①新增独立提案态附件（业财解耦3条+职责分离2条，QH-FD-n 锚点仅本卷有效、不占
+                R01–R25、金额阈值为 owner 示例值）；②放弃扩写 03 卷 §13.1（不新增子节）；③放弃只写 PA-04
+                论证不列候选。PA-04 反面实证独立成段不改真源；负向探针 QH-FD-N1~N3 验证命中不置终态。用户已授权
+                direct+全论证+不越红线，建议 approved。
+              requirementsEvidence:
+                contentHash: 82aa7e3bb8e8f2de87c176834de2d0a73bf53e4138759bb8b176d2fbe69baf29
+                ref: openspec/changes/procuraai-finance-decoupling-segregation
+              sourceEvidence:
+                contentHash: 90aa9a496207caf0a1e7502f53b33c959c6ee2b15465bdd9320b2eac5bd0c7dc
+                ref: openspec/changes/procuraai-finance-decoupling-segregation
+        proposalHash: 854dd1ab58430a7ddbb86a6b83252bf1678d1d2c6151b0ea00cf6d285d786cca
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-design-854dd1ab58430a7ddbb86a6b83252bf1678d1d2c6151b0ea00cf6d285d786cca-approved
+          choice: approved
+          proposalHash: 854dd1ab58430a7ddbb86a6b83252bf1678d1d2c6151b0ea00cf6d285d786cca
+      - id: procuraai-finance-decoupling-segregation:10
+        stepId: full.build.confirm
+        sequence: 10
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-finance-decoupling-segregation
+            changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+            workspaceBaseline:
+              ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+          outputs:
+            full.build.configure:
+              boundBranch: comet/procuraai-finance-decoupling-segregation
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+        proposalHash: de615059829771a6fd9dbd6c3a9b02e574db889e1295c1b5b5f039ddfbd24974
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: fb0e0d30-25a6-454a-9b8c-c76e281a2156
+          choice: approved
+          proposalHash: de615059829771a6fd9dbd6c3a9b02e574db889e1295c1b5b5f039ddfbd24974
+      - id: procuraai-finance-decoupling-segregation:21
+        stepId: full.archive.confirm
+        sequence: 21
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-finance-decoupling-segregation
+            changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+            workspaceBaseline:
+              ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+          outputs:
+            full.archive.prepare:
+              summary: 落地 D-24 候选扩展附件（业财解耦 3 条 + 职责分离 2 条，提案态）与 PA-04 反面实证；QH-FD 锚点仅本附件有效、不占
+                R01–R25；金额阈值为 owner 示例值；负向探针 QH-FD-N1~N3 验证命中不置终态；fresh 门禁 10/10
+                PASS exit=0。
+              targetBranch: comet/procuraai-finance-decoupling-segregation
+        proposalHash: 1d7fbfe4e37e7ac7b2fa594498dedf3cc1a8680c442763b976243e9c55733cb1
+        choices:
+          - local
+          - push
+          - pr
+          - reverify
+          - later
+        results: {}
+        decision:
+          id: classic-archive-1d7fbfe4e37e7ac7b2fa594498dedf3cc1a8680c442763b976243e9c55733cb1-local
+          choice: local
+          proposalHash: 1d7fbfe4e37e7ac7b2fa594498dedf3cc1a8680c442763b976243e9c55733cb1
+    evidenceWaits:
+      - id: procuraai-finance-decoupling-segregation:2
+        stepId: full.open.evidence
+        sequence: 2
+        kind: classic-open-artifacts
+        status: resolved
+        results: {}
+        receipt:
+          ref: openspec/changes/procuraai-finance-decoupling-segregation
+          contentHash: 90aa9a496207caf0a1e7502f53b33c959c6ee2b15465bdd9320b2eac5bd0c7dc
+          submissionId: 8028b641-3569-413b-90eb-077c1dfba1cc
+      - id: procuraai-finance-decoupling-segregation:8
+        stepId: full.design.evidence
+        sequence: 8
+        kind: classic-design-document
+        status: resolved
+        results: {}
+        receipt:
+          ref: openspec/changes/procuraai-finance-decoupling-segregation/design.md
+          contentHash: 13f99125a22551c81eab447b927830f86fb7dd9748d95089c9a23f1a52927284
+          submissionId: 6ed867b8-f336-4f10-88dd-6e9154c11d50
+      - id: procuraai-finance-decoupling-segregation:12
+        stepId: full.build.plan.evidence
+        sequence: 12
+        kind: classic-build-plan
+        status: resolved
+        results: {}
+        receipt:
+          ref: docs/superpowers/plans/2026-11-28-procuraai-finance-decoupling-segregation.md
+          contentHash: 0b00cc04d6a6bd59f4532d21479e6fdb9b9ad9cff55c5ca713a75a4f61bc20f8
+          submissionId: a07285ee-4462-486b-bbeb-4d941d83330c
+      - id: procuraai-finance-decoupling-segregation:15
+        stepId: full.build.check.evidence
+        sequence: 15
+        kind: classic-build-check
+        status: resolved
+        results: {}
+        receipt:
+          ref: .comet/runtime/classic-sdk-checks/2d3f54510e384ff780594e9b838e81c47e22f38ca3a4fa0c17bffe87194e4a12/81767000-b448-47a4-97b2-60c0532d62ce.log
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          submissionId: f1cfedb3-a7c6-4a6d-bd06-583121a530c1
+      - id: procuraai-finance-decoupling-segregation:17
+        stepId: full.verify.report.evidence
+        sequence: 17
+        kind: classic-verification-report
+        status: resolved
+        results: {}
+        receipt:
+          ref: docs/superpowers/reports/2026-11-28-procuraai-finance-decoupling-segregation.md
+          contentHash: f6628d60187e2da391fdcca649ebc57740e93c64fec16cce7b241c7c9be2a10c
+          submissionId: 4267bc85-cb28-471f-b069-a57d0ad224b2
+      - id: procuraai-finance-decoupling-segregation:19
+        stepId: full.verify.check.evidence
+        sequence: 19
+        kind: classic-verify-check
+        status: resolved
+        results: {}
+        receipt:
+          ref: .comet/runtime/classic-sdk-checks/2d3f54510e384ff780594e9b838e81c47e22f38ca3a4fa0c17bffe87194e4a12/81767000-b448-47a4-97b2-60c0532d62ce.log
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          submissionId: a9331c1e-ebdd-4ee0-89b6-b8ab6310e808
+    ready: []
+    joins: {}
+    outputs: {}
+    children: []
+    lineage: []
+  sourceRevision: 49
+  sourceHash: 25214b4c10db72332d34496203d8397cad5d04417e139701a82697c39f18d70a
+  pool:
+    version: 3
+    values:
+      - event: open-complete
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-finance-decoupling-segregation
+            changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+            workspaceBaseline:
+              ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: 90aa9a496207caf0a1e7502f53b33c959c6ee2b15465bdd9320b2eac5bd0c7dc
+              ref: openspec/changes/procuraai-finance-decoupling-segregation
+      - contentHash: 90aa9a496207caf0a1e7502f53b33c959c6ee2b15465bdd9320b2eac5bd0c7dc
+        ref: openspec/changes/procuraai-finance-decoupling-segregation
+      - contentHash: 90aa9a496207caf0a1e7502f53b33c959c6ee2b15465bdd9320b2eac5bd0c7dc
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-finance-decoupling-segregation
+            changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+            workspaceBaseline:
+              ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-finance-decoupling-segregation/.comet/handoff/design-context.json
+              handoffHash: 79d878c7776fc1826fbe3d47c875fc7c910e9533c135dd2a85952a44456e30bb
+              proposal: D-24 候选扩展附件提案：①新增独立提案态附件（业财解耦3条+职责分离2条，QH-FD-n 锚点仅本卷有效、不占
+                R01–R25、金额阈值为 owner 示例值）；②放弃扩写 03 卷 §13.1（不新增子节）；③放弃只写 PA-04
+                论证不列候选。PA-04 反面实证独立成段不改真源；负向探针 QH-FD-N1~N3 验证命中不置终态。用户已授权
+                direct+全论证+不越红线，建议 approved。
+              requirementsEvidence:
+                contentHash: 82aa7e3bb8e8f2de87c176834de2d0a73bf53e4138759bb8b176d2fbe69baf29
+                ref: openspec/changes/procuraai-finance-decoupling-segregation
+              sourceEvidence:
+                contentHash: 90aa9a496207caf0a1e7502f53b33c959c6ee2b15465bdd9320b2eac5bd0c7dc
+                ref: openspec/changes/procuraai-finance-decoupling-segregation
+      - handoffContext: openspec/changes/procuraai-finance-decoupling-segregation/.comet/handoff/design-context.json
+        handoffHash: 79d878c7776fc1826fbe3d47c875fc7c910e9533c135dd2a85952a44456e30bb
+        proposal: D-24 候选扩展附件提案：①新增独立提案态附件（业财解耦3条+职责分离2条，QH-FD-n 锚点仅本卷有效、不占
+          R01–R25、金额阈值为 owner 示例值）；②放弃扩写 03 卷 §13.1（不新增子节）；③放弃只写 PA-04
+          论证不列候选。PA-04 反面实证独立成段不改真源；负向探针 QH-FD-N1~N3 验证命中不置终态。用户已授权
+          direct+全论证+不越红线，建议 approved。
+        requirementsEvidence:
+          contentHash: 82aa7e3bb8e8f2de87c176834de2d0a73bf53e4138759bb8b176d2fbe69baf29
+          ref: openspec/changes/procuraai-finance-decoupling-segregation
+        sourceEvidence:
+          contentHash: 90aa9a496207caf0a1e7502f53b33c959c6ee2b15465bdd9320b2eac5bd0c7dc
+          ref: openspec/changes/procuraai-finance-decoupling-segregation
+      - designDoc: openspec/changes/procuraai-finance-decoupling-segregation/design.md
+      - contentHash: 13f99125a22551c81eab447b927830f86fb7dd9748d95089c9a23f1a52927284
+        ref: openspec/changes/procuraai-finance-decoupling-segregation/design.md
+      - boundBranch: comet/procuraai-finance-decoupling-segregation
+        buildMode: direct
+        directOverride: true
+        isolation: worktree
+        reviewMode: off
+        subagentDispatch: null
+        tddMode: direct
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-finance-decoupling-segregation
+            changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+            workspaceBaseline:
+              ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+          outputs:
+            full.build.configure:
+              boundBranch: comet/procuraai-finance-decoupling-segregation
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+      - designEvidence:
+          contentHash: 13f99125a22551c81eab447b927830f86fb7dd9748d95089c9a23f1a52927284
+          ref: openspec/changes/procuraai-finance-decoupling-segregation/design.md
+        plan: docs/superpowers/plans/2026-11-28-procuraai-finance-decoupling-segregation.md
+        planEvidence:
+          contentHash: 0b00cc04d6a6bd59f4532d21479e6fdb9b9ad9cff55c5ca713a75a4f61bc20f8
+          ref: docs/superpowers/plans/2026-11-28-procuraai-finance-decoupling-segregation.md
+        taskRevision: 499d26d20a6c2b8381758f64db4b617c1d55c3727e669e09fc16d4ef9778083c
+      - contentHash: 0b00cc04d6a6bd59f4532d21479e6fdb9b9ad9cff55c5ca713a75a4f61bc20f8
+        ref: docs/superpowers/plans/2026-11-28-procuraai-finance-decoupling-segregation.md
+      - event: build-complete
+      - argv:
+          - python3
+          - tools/check_procura_alignment.py
+        changedDuringExecution: []
+        checkEpoch: 2
+        contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        cwd: .
+        environment: cc364a566ddf4b2735f4bdb35894040b9695c8c3695a62651666d181ce5d3155
+        exitCode: 0
+        inputAfter: bc12db46dc067fd7e41a16f6667996d91266a617f3a236eacc4c7bce657ce46b
+        inputBefore: bc12db46dc067fd7e41a16f6667996d91266a617f3a236eacc4c7bce657ce46b
+        manifestHash: bfb6e94ffb481959659f2df3a52e4884800d7b40a93017aa6dffec8594717db8
+        manifestRef: .comet/runtime/classic-sdk-checks/2d3f54510e384ff780594e9b838e81c47e22f38ca3a4fa0c17bffe87194e4a12/3fc153b7-7bf2-4cb8-a90d-466a29fc7073.manifest
+        receiptRef: .comet/runtime/classic-sdk-checks/2d3f54510e384ff780594e9b838e81c47e22f38ca3a4fa0c17bffe87194e4a12/81767000-b448-47a4-97b2-60c0532d62ce.log
+        reusable: true
+        reused: false
+        scope: build
+        tier: full
+        timeoutMs: 900000
+      - contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        ref: .comet/runtime/classic-sdk-checks/2d3f54510e384ff780594e9b838e81c47e22f38ca3a4fa0c17bffe87194e4a12/81767000-b448-47a4-97b2-60c0532d62ce.log
+      - contentHash: f6628d60187e2da391fdcca649ebc57740e93c64fec16cce7b241c7c9be2a10c
+        ref: docs/superpowers/reports/2026-11-28-procuraai-finance-decoupling-segregation.md
+      - event: verification-ready
+        verificationReport: docs/superpowers/reports/2026-11-28-procuraai-finance-decoupling-segregation.md
+      - argv:
+          - python3
+          - tools/check_procura_alignment.py
+        changedDuringExecution: []
+        checkEpoch: 3
+        contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        cwd: .
+        deliveryInputs:
+          doc/ai-product/procuraAI/D24内控体检候选规则扩展附件-业财解耦与职责分离.md: git:dbacfe4dee4f62bf3fe89bcd3ae0ae9a490e5d35
+        environment: cc364a566ddf4b2735f4bdb35894040b9695c8c3695a62651666d181ce5d3155
+        exitCode: 0
+        inputAfter: bc12db46dc067fd7e41a16f6667996d91266a617f3a236eacc4c7bce657ce46b
+        inputBefore: bc12db46dc067fd7e41a16f6667996d91266a617f3a236eacc4c7bce657ce46b
+        manifestHash: bfb6e94ffb481959659f2df3a52e4884800d7b40a93017aa6dffec8594717db8
+        manifestRef: .comet/runtime/classic-sdk-checks/2d3f54510e384ff780594e9b838e81c47e22f38ca3a4fa0c17bffe87194e4a12/3fc153b7-7bf2-4cb8-a90d-466a29fc7073.manifest
+        receiptRef: .comet/runtime/classic-sdk-checks/2d3f54510e384ff780594e9b838e81c47e22f38ca3a4fa0c17bffe87194e4a12/81767000-b448-47a4-97b2-60c0532d62ce.log
+        reusable: true
+        reused: true
+        reusedFrom: procuraai-finance-decoupling-segregation:14
+        scope: verify
+        tier: full
+        timeoutMs: 900000
+      - choice: local
+        proposal:
+          input:
+            change: procuraai-finance-decoupling-segregation
+            changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+            workspaceBaseline:
+              ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+          outputs:
+            full.archive.prepare:
+              summary: 落地 D-24 候选扩展附件（业财解耦 3 条 + 职责分离 2 条，提案态）与 PA-04 反面实证；QH-FD 锚点仅本附件有效、不占
+                R01–R25；金额阈值为 owner 示例值；负向探针 QH-FD-N1~N3 验证命中不置终态；fresh 门禁 10/10
+                PASS exit=0。
+              targetBranch: comet/procuraai-finance-decoupling-segregation
+      - summary: 落地 D-24 候选扩展附件（业财解耦 3 条 + 职责分离 2 条，提案态）与 PA-04 反面实证；QH-FD 锚点仅本附件有效、不占
+          R01–R25；金额阈值为 owner 示例值；负向探针 QH-FD-N1~N3 验证命中不置终态；fresh 门禁 10/10 PASS
+          exit=0。
+        targetBranch: comet/procuraai-finance-decoupling-segregation
+      - baseCommit: a2c0cc59672c158b151a75a8daf1df50e696bdaf
+        deliveryAction: local
+        targetBranch: comet/procuraai-finance-decoupling-segregation
+        verifiedBranch: comet/procuraai-finance-decoupling-segregation
+      - archiveDirectory: openspec/changes/archive/2026-11-28-procuraai-finance-decoupling-segregation
+      - sequence: 9
+        value:
+          boundBranch: comet/procuraai-finance-decoupling-segregation
+          buildMode: direct
+          directOverride: true
+          isolation: worktree
+          reviewMode: off
+          subagentDispatch: null
+          tddMode: direct
+      - sequence: 10
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-finance-decoupling-segregation
+              changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+              workspaceBaseline:
+                ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+            outputs:
+              full.build.configure:
+                boundBranch: comet/procuraai-finance-decoupling-segregation
+                buildMode: direct
+                directOverride: true
+                isolation: worktree
+                reviewMode: off
+                subagentDispatch: null
+                tddMode: direct
+      - sequence: 6
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-finance-decoupling-segregation
+              changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+              workspaceBaseline:
+                ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+            outputs:
+              full.design.handoff:
+                handoffContext: openspec/changes/procuraai-finance-decoupling-segregation/.comet/handoff/design-context.json
+                handoffHash: 79d878c7776fc1826fbe3d47c875fc7c910e9533c135dd2a85952a44456e30bb
+                proposal: D-24 候选扩展附件提案：①新增独立提案态附件（业财解耦3条+职责分离2条，QH-FD-n 锚点仅本卷有效、不占
+                  R01–R25、金额阈值为 owner 示例值）；②放弃扩写 03 卷 §13.1（不新增子节）；③放弃只写 PA-04
+                  论证不列候选。PA-04 反面实证独立成段不改真源；负向探针 QH-FD-N1~N3 验证命中不置终态。用户已授权
+                  direct+全论证+不越红线，建议 approved。
+                requirementsEvidence:
+                  contentHash: 82aa7e3bb8e8f2de87c176834de2d0a73bf53e4138759bb8b176d2fbe69baf29
+                  ref: openspec/changes/procuraai-finance-decoupling-segregation
+                sourceEvidence:
+                  contentHash: 90aa9a496207caf0a1e7502f53b33c959c6ee2b15465bdd9320b2eac5bd0c7dc
+                  ref: openspec/changes/procuraai-finance-decoupling-segregation
+      - sequence: 7
+        value:
+          designDoc: openspec/changes/procuraai-finance-decoupling-segregation/design.md
+      - sequence: 8
+        value:
+          contentHash: 13f99125a22551c81eab447b927830f86fb7dd9748d95089c9a23f1a52927284
+          ref: openspec/changes/procuraai-finance-decoupling-segregation/design.md
+      - sequence: 5
+        value:
+          handoffContext: openspec/changes/procuraai-finance-decoupling-segregation/.comet/handoff/design-context.json
+          handoffHash: 79d878c7776fc1826fbe3d47c875fc7c910e9533c135dd2a85952a44456e30bb
+          proposal: D-24 候选扩展附件提案：①新增独立提案态附件（业财解耦3条+职责分离2条，QH-FD-n 锚点仅本卷有效、不占
+            R01–R25、金额阈值为 owner 示例值）；②放弃扩写 03 卷 §13.1（不新增子节）；③放弃只写 PA-04
+            论证不列候选。PA-04 反面实证独立成段不改真源；负向探针 QH-FD-N1~N3 验证命中不置终态。用户已授权
+            direct+全论证+不越红线，建议 approved。
+          requirementsEvidence:
+            contentHash: 82aa7e3bb8e8f2de87c176834de2d0a73bf53e4138759bb8b176d2fbe69baf29
+            ref: openspec/changes/procuraai-finance-decoupling-segregation
+          sourceEvidence:
+            contentHash: 90aa9a496207caf0a1e7502f53b33c959c6ee2b15465bdd9320b2eac5bd0c7dc
+            ref: openspec/changes/procuraai-finance-decoupling-segregation
+      - sequence: 1
+        value:
+          event: open-complete
+      - sequence: 3
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-finance-decoupling-segregation
+              changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+              workspaceBaseline:
+                ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+            outputs:
+              full.open:
+                event: open-complete
+              full.open.evidence:
+                contentHash: 90aa9a496207caf0a1e7502f53b33c959c6ee2b15465bdd9320b2eac5bd0c7dc
+                ref: openspec/changes/procuraai-finance-decoupling-segregation
+      - sequence: 2
+        value:
+          contentHash: 90aa9a496207caf0a1e7502f53b33c959c6ee2b15465bdd9320b2eac5bd0c7dc
+          ref: openspec/changes/procuraai-finance-decoupling-segregation
+      - sequence: 4
+        value:
+          contentHash: 90aa9a496207caf0a1e7502f53b33c959c6ee2b15465bdd9320b2eac5bd0c7dc
+      - sequence: 11
+        value:
+          designEvidence:
+            contentHash: 13f99125a22551c81eab447b927830f86fb7dd9748d95089c9a23f1a52927284
+            ref: openspec/changes/procuraai-finance-decoupling-segregation/design.md
+          plan: docs/superpowers/plans/2026-11-28-procuraai-finance-decoupling-segregation.md
+          planEvidence:
+            contentHash: 0b00cc04d6a6bd59f4532d21479e6fdb9b9ad9cff55c5ca713a75a4f61bc20f8
+            ref: docs/superpowers/plans/2026-11-28-procuraai-finance-decoupling-segregation.md
+          taskRevision: 499d26d20a6c2b8381758f64db4b617c1d55c3727e669e09fc16d4ef9778083c
+      - sequence: 12
+        value:
+          contentHash: 0b00cc04d6a6bd59f4532d21479e6fdb9b9ad9cff55c5ca713a75a4f61bc20f8
+          ref: docs/superpowers/plans/2026-11-28-procuraai-finance-decoupling-segregation.md
+      - sequence: 13
+        value:
+          event: build-complete
+      - sequence: 14
+        value:
+          argv:
+            - python3
+            - tools/check_procura_alignment.py
+          changedDuringExecution: []
+          checkEpoch: 2
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          cwd: .
+          environment: cc364a566ddf4b2735f4bdb35894040b9695c8c3695a62651666d181ce5d3155
+          exitCode: 0
+          inputAfter: bc12db46dc067fd7e41a16f6667996d91266a617f3a236eacc4c7bce657ce46b
+          inputBefore: bc12db46dc067fd7e41a16f6667996d91266a617f3a236eacc4c7bce657ce46b
+          manifestHash: bfb6e94ffb481959659f2df3a52e4884800d7b40a93017aa6dffec8594717db8
+          manifestRef: .comet/runtime/classic-sdk-checks/2d3f54510e384ff780594e9b838e81c47e22f38ca3a4fa0c17bffe87194e4a12/3fc153b7-7bf2-4cb8-a90d-466a29fc7073.manifest
+          receiptRef: .comet/runtime/classic-sdk-checks/2d3f54510e384ff780594e9b838e81c47e22f38ca3a4fa0c17bffe87194e4a12/81767000-b448-47a4-97b2-60c0532d62ce.log
+          reusable: true
+          reused: false
+          scope: build
+          tier: full
+          timeoutMs: 900000
+      - sequence: 15
+        value:
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          ref: .comet/runtime/classic-sdk-checks/2d3f54510e384ff780594e9b838e81c47e22f38ca3a4fa0c17bffe87194e4a12/81767000-b448-47a4-97b2-60c0532d62ce.log
+      - sequence: 17
+        value:
+          contentHash: f6628d60187e2da391fdcca649ebc57740e93c64fec16cce7b241c7c9be2a10c
+          ref: docs/superpowers/reports/2026-11-28-procuraai-finance-decoupling-segregation.md
+      - sequence: 16
+        value:
+          event: verification-ready
+          verificationReport: docs/superpowers/reports/2026-11-28-procuraai-finance-decoupling-segregation.md
+      - sequence: 18
+        value:
+          argv:
+            - python3
+            - tools/check_procura_alignment.py
+          changedDuringExecution: []
+          checkEpoch: 3
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          cwd: .
+          deliveryInputs:
+            doc/ai-product/procuraAI/D24内控体检候选规则扩展附件-业财解耦与职责分离.md: git:dbacfe4dee4f62bf3fe89bcd3ae0ae9a490e5d35
+          environment: cc364a566ddf4b2735f4bdb35894040b9695c8c3695a62651666d181ce5d3155
+          exitCode: 0
+          inputAfter: bc12db46dc067fd7e41a16f6667996d91266a617f3a236eacc4c7bce657ce46b
+          inputBefore: bc12db46dc067fd7e41a16f6667996d91266a617f3a236eacc4c7bce657ce46b
+          manifestHash: bfb6e94ffb481959659f2df3a52e4884800d7b40a93017aa6dffec8594717db8
+          manifestRef: .comet/runtime/classic-sdk-checks/2d3f54510e384ff780594e9b838e81c47e22f38ca3a4fa0c17bffe87194e4a12/3fc153b7-7bf2-4cb8-a90d-466a29fc7073.manifest
+          receiptRef: .comet/runtime/classic-sdk-checks/2d3f54510e384ff780594e9b838e81c47e22f38ca3a4fa0c17bffe87194e4a12/81767000-b448-47a4-97b2-60c0532d62ce.log
+          reusable: true
+          reused: true
+          reusedFrom: procuraai-finance-decoupling-segregation:14
+          scope: verify
+          tier: full
+          timeoutMs: 900000
+      - sequence: 19
+        value:
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          ref: .comet/runtime/classic-sdk-checks/2d3f54510e384ff780594e9b838e81c47e22f38ca3a4fa0c17bffe87194e4a12/81767000-b448-47a4-97b2-60c0532d62ce.log
+      - sequence: 21
+        value:
+          choice: local
+          proposal:
+            input:
+              change: procuraai-finance-decoupling-segregation
+              changeDir: openspec/changes/procuraai-finance-decoupling-segregation
+              workspaceBaseline:
+                ref: c2736fde-dbe0-4710-b3fd-e52d179f8b18
+            outputs:
+              full.archive.prepare:
+                summary: 落地 D-24 候选扩展附件（业财解耦 3 条 + 职责分离 2 条，提案态）与 PA-04 反面实证；QH-FD 锚点仅本附件有效、不占
+                  R01–R25；金额阈值为 owner 示例值；负向探针 QH-FD-N1~N3 验证命中不置终态；fresh 门禁
+                  10/10 PASS exit=0。
+                targetBranch: comet/procuraai-finance-decoupling-segregation
+      - sequence: 20
+        value:
+          summary: 落地 D-24 候选扩展附件（业财解耦 3 条 + 职责分离 2 条，提案态）与 PA-04 反面实证；QH-FD 锚点仅本附件有效、不占
+            R01–R25；金额阈值为 owner 示例值；负向探针 QH-FD-N1~N3 验证命中不置终态；fresh 门禁 10/10
+            PASS exit=0。
+          targetBranch: comet/procuraai-finance-decoupling-segregation
+      - sequence: 22
+        value:
+          baseCommit: a2c0cc59672c158b151a75a8daf1df50e696bdaf
+          deliveryAction: local
+          targetBranch: comet/procuraai-finance-decoupling-segregation
+          verifiedBranch: comet/procuraai-finance-decoupling-segregation
+      - sequence: 23
+        value:
+          archiveDirectory: openspec/changes/archive/2026-11-28-procuraai-finance-decoupling-segregation
+    nodes:
+      - key: full.open
+        value: 0
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 1
+        left: 0
+        right: 1
+        height: 2
+      - key: full.open.revalidate
+        value: 3
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: 3
+        height: 2
+      - key: full.open.confirm
+        value: 1
+        left: 0
+        right: 4
+        height: 3
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 0
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 5
+        left: 6
+        right: 7
+        height: 2
+      - key: full.open.confirm
+        value: 1
+        left: 8
+        right: 4
+        height: 3
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 7
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 6
+        left: 10
+        right: 11
+        height: 2
+      - key: full.design.handoff
+        value: 5
+        left: 12
+        right: 7
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 13
+        right: 4
+        height: 4
+      - key: full.build.configure
+        value: 8
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 16
+        height: 2
+      - key: full.design.handoff
+        value: 5
+        left: 11
+        right: 7
+        height: 2
+      - key: full.design.document
+        value: 6
+        left: 17
+        right: 18
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 19
+        right: 4
+        height: 4
+      - key: full.build.plan
+        value: 10
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 11
+        left: 21
+        right: 22
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 23
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 4
+        height: 3
+      - key: full.design.document
+        value: 6
+        left: 24
+        right: 25
+        height: 4
+      - key: full.build.execute
+        value: 12
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 27
+        height: 2
+      - key: full.build.plan.evidence
+        value: 11
+        left: null
+        right: 22
+        height: 2
+      - key: full.build.plan
+        value: 10
+        left: 28
+        right: 29
+        height: 3
+      - key: full.design.document
+        value: 6
+        left: 30
+        right: 25
+        height: 4
+      - key: full.build.check
+        value: 13
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 8
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 14
+        left: 32
+        right: 33
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 34
+        right: 27
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 35
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 25
+        height: 5
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 16
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 15
+        left: null
+        right: 39
+        height: 2
+      - key: full.open.revalidate
+        value: 3
+        left: 38
+        right: 40
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 41
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 42
+        height: 5
+      - key: full.open.revalidate
+        value: 3
+        left: 38
+        right: null
+        height: 2
+      - key: full.verify.check.evidence
+        value: 14
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 15
+        left: 45
+        right: 39
+        height: 2
+      - key: full.verify.check
+        value: 17
+        left: 44
+        right: 46
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 47
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 48
+        height: 5
+      - key: full.archive.confirm
+        value: 18
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 13
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.prepare
+        value: 19
+        left: 50
+        right: 51
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 33
+        right: 27
+        height: 2
+      - key: full.build.check.evidence
+        value: 14
+        left: 52
+        right: 53
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 54
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 55
+        right: 48
+        height: 5
+      - key: full.archive.preflight
+        value: 20
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.confirm
+        value: 18
+        left: null
+        right: 57
+        height: 2
+      - key: full.archive.prepare
+        value: 19
+        left: 58
+        right: 51
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 53
+        right: 29
+        height: 3
+      - key: full.build.check.evidence
+        value: 14
+        left: 59
+        right: 60
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 61
+        right: 48
+        height: 5
+      - key: full.archive.confirm
+        value: 18
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.preflight
+        value: 20
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.execute
+        value: 21
+        left: 63
+        right: 64
+        height: 2
+      - key: full.archive.prepare
+        value: 19
+        left: 65
+        right: 51
+        height: 3
+      - key: full.build.check.evidence
+        value: 14
+        left: 66
+        right: 60
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 67
+        right: 48
+        height: 5
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 23
+        left: 69
+        right: 70
+        height: 2
+      - key: full.design.evidence
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: 72
+        right: 73
+        height: 2
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: 75
+        height: 2
+      - key: full.open.confirm
+        value: 29
+        left: 74
+        right: 76
+        height: 3
+      - key: full.design.document
+        value: 25
+        left: 71
+        right: 77
+        height: 4
+      - key: full.build.plan
+        value: 32
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 33
+        left: 79
+        right: 80
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 69
+        right: 81
+        height: 3
+      - key: full.design.document
+        value: 25
+        left: 82
+        right: 77
+        height: 4
+      - key: full.build.execute
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 23
+        left: 69
+        right: 84
+        height: 2
+      - key: full.build.plan.evidence
+        value: 33
+        left: null
+        right: 80
+        height: 2
+      - key: full.build.plan
+        value: 32
+        left: 85
+        right: 86
+        height: 3
+      - key: full.design.document
+        value: 25
+        left: 87
+        right: 77
+        height: 4
+      - key: full.build.check
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 36
+        left: 89
+        right: 90
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 91
+        right: 84
+        height: 3
+      - key: full.build.plan
+        value: 32
+        left: 92
+        right: 86
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 93
+        right: 77
+        height: 5
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 38
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 37
+        left: null
+        right: 96
+        height: 2
+      - key: full.open.revalidate
+        value: 31
+        left: 95
+        right: 97
+        height: 3
+      - key: full.open.confirm
+        value: 29
+        left: 74
+        right: 98
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 93
+        right: 99
+        height: 5
+      - key: full.open.revalidate
+        value: 31
+        left: 95
+        right: null
+        height: 2
+      - key: full.verify.check.evidence
+        value: 40
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 37
+        left: 102
+        right: 96
+        height: 2
+      - key: full.verify.check
+        value: 39
+        left: 101
+        right: 103
+        height: 3
+      - key: full.open.confirm
+        value: 29
+        left: 74
+        right: 104
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 93
+        right: 105
+        height: 5
+      - key: full.archive.confirm
+        value: 41
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.prepare
+        value: 42
+        left: 107
+        right: 108
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 90
+        right: 84
+        height: 2
+      - key: full.build.check.evidence
+        value: 36
+        left: 109
+        right: 110
+        height: 3
+      - key: full.build.plan
+        value: 32
+        left: 111
+        right: 86
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 112
+        right: 105
+        height: 5
+      - key: full.archive.preflight
+        value: 43
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.confirm
+        value: 41
+        left: null
+        right: 114
+        height: 2
+      - key: full.archive.prepare
+        value: 42
+        left: 115
+        right: 108
+        height: 3
+      - key: full.build.plan
+        value: 32
+        left: 110
+        right: 86
+        height: 3
+      - key: full.build.check.evidence
+        value: 36
+        left: 116
+        right: 117
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 118
+        right: 105
+        height: 5
+      - key: full.archive.confirm
+        value: 41
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.preflight
+        value: 43
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.execute
+        value: 44
+        left: 120
+        right: 121
+        height: 2
+      - key: full.archive.prepare
+        value: 42
+        left: 122
+        right: 108
+        height: 3
+      - key: full.build.check.evidence
+        value: 36
+        left: 123
+        right: 117
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 124
+        right: 105
+        height: 5
+      - key: full.open
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 29
+        left: 126
+        right: 127
+        height: 2
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: 129
+        height: 2
+      - key: full.open.confirm
+        value: 29
+        left: 126
+        right: 130
+        height: 3
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: 132
+        right: 133
+        height: 2
+      - key: full.open.confirm
+        value: 29
+        left: 134
+        right: 130
+        height: 3
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 25
+        left: 136
+        right: 137
+        height: 2
+      - key: full.design.handoff
+        value: 27
+        left: 138
+        right: 133
+        height: 3
+      - key: full.open.confirm
+        value: 29
+        left: 139
+        right: 130
+        height: 4
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 28
+        left: null
+        right: 141
+        height: 2
+      - key: full.design.handoff
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: 144
+        right: 145
+        height: 2
+      - key: full.open
+        value: 28
+        left: 143
+        right: 146
+        height: 3
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 26
+        left: 149
+        right: 150
+        height: 2
+      - key: full.design.confirm
+        value: 24
+        left: 148
+        right: 151
+        height: 3
+      - key: full.open
+        value: 28
+        left: 152
+        right: 146
+        height: 4
+      - key: full.archive.prepare
+        value: 42
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 36
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 35
+        left: 154
+        right: 155
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 32
+        left: null
+        right: 158
+        height: 2
+      - key: full.build.execute
+        value: 34
+        left: 157
+        right: 159
+        height: 3
+      - key: full.build.configure
+        value: 22
+        left: 156
+        right: 160
+        height: 4
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: 144
+        right: 162
+        height: 2
+      - key: full.verify.check.evidence
+        value: 40
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 38
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 37
+        left: 164
+        right: 165
+        height: 2
+      - key: full.verify.check
+        value: 39
+        left: 163
+        right: 166
+        height: 3
+      - key: full.open
+        value: 28
+        left: 151
+        right: 167
+        height: 4
+      - key: full.design.confirm
+        value: 24
+        left: 161
+        right: 168
+        height: 5
+      - key: full.open
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 25
+        left: 171
+        right: 172
+        height: 2
+      - key: full.open.confirm
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: 174
+        right: 175
+        height: 2
+      - key: full.open
+        value: 28
+        left: 173
+        right: 176
+        height: 3
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 32
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 23
+        left: 178
+        right: 179
+        height: 2
+      - key: full.design.document
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 26
+        left: 181
+        right: 182
+        height: 2
+      - key: full.design.confirm
+        value: 24
+        left: 180
+        right: 183
+        height: 3
+      - key: full.open
+        value: 28
+        left: 184
+        right: 176
+        height: 4
+      - key: full.build.check
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 22
+        left: 186
+        right: null
+        height: 2
+      - key: full.build.execute
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 32
+        left: 188
+        right: 189
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 187
+        right: 190
+        height: 3
+      - key: full.open
+        value: 28
+        left: 183
+        right: 176
+        height: 3
+      - key: full.design.confirm
+        value: 24
+        left: 191
+        right: 192
+        height: 4
+      - key: full.build.check
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 36
+        left: 194
+        right: 195
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 196
+        right: 190
+        height: 3
+      - key: full.verify.run
+        value: 38
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: 198
+        height: 2
+      - key: full.open.evidence
+        value: 30
+        left: 174
+        right: 199
+        height: 3
+      - key: full.open
+        value: 28
+        left: 183
+        right: 200
+        height: 4
+      - key: full.design.confirm
+        value: 24
+        left: 197
+        right: 201
+        height: 5
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: 174
+        right: 203
+        height: 2
+      - key: full.verify.report.evidence
+        value: 37
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 38
+        left: 205
+        right: null
+        height: 2
+      - key: full.verify.check
+        value: 39
+        left: 204
+        right: 206
+        height: 3
+      - key: full.open
+        value: 28
+        left: 183
+        right: 207
+        height: 4
+      - key: full.design.confirm
+        value: 24
+        left: 197
+        right: 208
+        height: 5
+    maps:
+      - null
+      - 2
+      - 5
+      - 9
+      - 14
+      - 20
+      - 26
+      - 31
+      - 37
+      - 43
+      - 49
+      - 56
+      - 62
+      - 68
+      - 78
+      - 83
+      - 88
+      - 94
+      - 100
+      - 106
+      - 113
+      - 119
+      - 125
+      - 128
+      - 131
+      - 135
+      - 140
+      - 142
+      - 147
+      - 153
+      - 169
+      - 170
+      - 177
+      - 185
+      - 193
+      - 202
+      - 209
+    bindings:
+      - path:
+          - actions
+          - "0"
+          - input
+          - outputs
+        map: 0
+      - path:
+          - actions
+          - "1"
+          - input
+          - outputs
+        map: 1
+      - path:
+          - actions
+          - "2"
+          - input
+          - outputs
+        map: 2
+      - path:
+          - actions
+          - "3"
+          - input
+          - outputs
+        map: 3
+      - path:
+          - actions
+          - "4"
+          - input
+          - outputs
+        map: 4
+      - path:
+          - actions
+          - "5"
+          - input
+          - outputs
+        map: 5
+      - path:
+          - actions
+          - "6"
+          - input
+          - outputs
+        map: 6
+      - path:
+          - actions
+          - "7"
+          - input
+          - outputs
+        map: 7
+      - path:
+          - actions
+          - "8"
+          - input
+          - outputs
+        map: 8
+      - path:
+          - actions
+          - "9"
+          - input
+          - outputs
+        map: 9
+      - path:
+          - actions
+          - "10"
+          - input
+          - outputs
+        map: 10
+      - path:
+          - actions
+          - "11"
+          - input
+          - outputs
+        map: 11
+      - path:
+          - actions
+          - "12"
+          - input
+          - outputs
+        map: 12
+      - path:
+          - actions
+          - "13"
+          - input
+          - outputs
+        map: 13
+      - path:
+          - actionContexts
+          - procuraai-finance-decoupling-segregation:1
+          - results
+        map: 0
+      - path:
+          - actionContexts
+          - procuraai-finance-decoupling-segregation:11
+          - results
+        map: 14
+      - path:
+          - actionContexts
+          - procuraai-finance-decoupling-segregation:13
+          - results
+        map: 15
+      - path:
+          - actionContexts
+          - procuraai-finance-decoupling-segregation:14
+          - results
+        map: 16
+      - path:
+          - actionContexts
+          - procuraai-finance-decoupling-segregation:16
+          - results
+        map: 17
+      - path:
+          - actionContexts
+          - procuraai-finance-decoupling-segregation:18
+          - results
+        map: 18
+      - path:
+          - actionContexts
+          - procuraai-finance-decoupling-segregation:20
+          - results
+        map: 19
+      - path:
+          - actionContexts
+          - procuraai-finance-decoupling-segregation:22
+          - results
+        map: 20
+      - path:
+          - actionContexts
+          - procuraai-finance-decoupling-segregation:23
+          - results
+        map: 21
+      - path:
+          - actionContexts
+          - procuraai-finance-decoupling-segregation:24
+          - results
+        map: 22
+      - path:
+          - actionContexts
+          - procuraai-finance-decoupling-segregation:4
+          - results
+        map: 23
+      - path:
+          - actionContexts
+          - procuraai-finance-decoupling-segregation:5
+          - results
+        map: 24
+      - path:
+          - actionContexts
+          - procuraai-finance-decoupling-segregation:7
+          - results
+        map: 25
+      - path:
+          - actionContexts
+          - procuraai-finance-decoupling-segregation:9
+          - results
+        map: 26
+      - path:
+          - outputs
+        map: 22
+      - path:
+          - waits
+          - "0"
+          - results
+        map: 27
+      - path:
+          - waits
+          - "1"
+          - results
+        map: 28
+      - path:
+          - waits
+          - "2"
+          - results
+        map: 29
+      - path:
+          - waits
+          - "3"
+          - results
+        map: 30
+      - path:
+          - evidenceWaits
+          - "0"
+          - results
+        map: 31
+      - path:
+          - evidenceWaits
+          - "1"
+          - results
+        map: 32
+      - path:
+          - evidenceWaits
+          - "2"
+          - results
+        map: 33
+      - path:
+          - evidenceWaits
+          - "3"
+          - results
+        map: 34
+      - path:
+          - evidenceWaits
+          - "4"
+          - results
+        map: 35
+      - path:
+          - evidenceWaits
+          - "5"
+          - results
+        map: 36
+  storageHash: 7071a03a3e5d0cfa804a824a7317e9600a5f9666196547a3984661a367db9157
+check_epoch: 6
