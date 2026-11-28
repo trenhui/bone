@@ -1,0 +1,2510 @@
+# comet-execution: managed-run
+change_id: 7d2b50b8-e427-4647-afaf-c3a039779fdc
+workflow: full
+language: zh-CN
+phase: archive
+context_compression: off
+build_mode: direct
+build_pause: null
+subagent_dispatch: null
+tdd_mode: direct
+review_mode: off
+isolation: worktree
+verify_mode: null
+auto_transition: true
+base_ref: 6fc0ab30501a83033713b0ab48cbba136f664113
+design_doc: openspec/changes/procuraai-business-identity-adr/design.md
+plan: docs/superpowers/plans/2026-11-28-procuraai-business-identity-adr.md
+verify_result: pass
+verify_failures: 0
+verification_report: docs/superpowers/reports/2026-11-28-procuraai-business-identity-adr.md
+branch_status: pending
+created_at: 2026-11-28
+verified_at: 2026-11-28
+archive_confirmation: confirmed
+archived: false
+bound_branch: comet/procuraai-business-identity-adr
+direct_override: true
+handoff_context: openspec/changes/procuraai-business-identity-adr/.comet/handoff/design-context.json
+handoff_hash: ba11effa849f832c9ba79e31971d7406020f528f7266d3d46352997940ad82c3
+classic_profile: null
+classic_migration: null
+run_checkpoint:
+  schema: comet.workflow-run-checkpoint.v2
+  hash: 366b7f6dbd04a5226c28d2ddc91e1051bd5143d67608cbe3fad7048ac6dfb702
+  run:
+    protocolVersion: 1
+    schemaVersion: 1
+    runId: procuraai-business-identity-adr
+    revision: 1
+    workflow:
+      id: comet-classic-full
+      version: "1"
+      hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    definitionHashes:
+      '["comet-classic-full","1"]': ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    initialStateHash: f9943500308479252576ead63093dfb5d1e2c552caa690f3dad6edc2d6bfe94f
+    input:
+      change: procuraai-business-identity-adr
+      changeDir: openspec/changes/procuraai-business-identity-adr
+      workspaceBaseline:
+        ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+    state:
+      archiveConfirmation: confirmed
+      archived: false
+      autoTransition: true
+      baseRef: 6fc0ab30501a83033713b0ab48cbba136f664113
+      boundBranch: comet/procuraai-business-identity-adr
+      branchStatus: pending
+      buildMode: direct
+      buildPause: null
+      checkEpoch: 5
+      classicMigration: null
+      classicProfile: null
+      contextCompression: off
+      createdAt: 2026-11-28
+      designDoc: openspec/changes/procuraai-business-identity-adr/design.md
+      directOverride: true
+      handoffContext: openspec/changes/procuraai-business-identity-adr/.comet/handoff/design-context.json
+      handoffHash: ba11effa849f832c9ba79e31971d7406020f528f7266d3d46352997940ad82c3
+      isolation: worktree
+      language: zh-CN
+      phase: archive
+      plan: docs/superpowers/plans/2026-11-28-procuraai-business-identity-adr.md
+      reviewMode: off
+      subagentDispatch: null
+      tddMode: direct
+      verificationReport: docs/superpowers/reports/2026-11-28-procuraai-business-identity-adr.md
+      verifiedAt: 2026-11-28
+      verifyFailures: 0
+      verifyMode: null
+      verifyResult: pass
+      workflow: full
+    status: running
+    sequence: 23
+    actions:
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-7657bebe235ca6e735a07ba8978ef0ca049b94f014553fe30e676f21fff91770
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-adr:1
+        input:
+          input:
+            change: procuraai-business-identity-adr
+            changeDir: openspec/changes/procuraai-business-identity-adr
+            workspaceBaseline:
+              ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+          outputs: {}
+        inputHash: 36073dc32889773660d0d60e7f80f4e0cc75415ada55975d0690c8c943600f14
+        outcome:
+          actionId: procuraai-business-identity-adr:1
+          attempt: 1
+          claimToken: portable-7657bebe235ca6e735a07ba8978ef0ca049b94f014553fe30e676f21fff91770
+          inputHash: 36073dc32889773660d0d60e7f80f4e0cc75415ada55975d0690c8c943600f14
+          outcomeId: 71c7ea77-9337-4b24-a6e3-41b171f21510
+          output:
+            event: open-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 40e4738d73c2d9b36f21d3fb98a39eb92a1613c37bd331f65b4f717f55212a99
+            outcomeId: 71c7ea77-9337-4b24-a6e3-41b171f21510
+        reconciliations: []
+        ref: comet-open
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-adr
+        status: succeeded
+        stepId: full.open
+        type: invoke_skill
+      - attempt: 2
+        claim:
+          executorId: comet-classic-open-revalidate
+          token: portable-18282d5b8765f85ad4921ec27cec10a77c20a169075edba51f39c3176d105c6b
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-adr:4
+        input:
+          input:
+            change: procuraai-business-identity-adr
+            changeDir: openspec/changes/procuraai-business-identity-adr
+            workspaceBaseline:
+              ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+          outputs: {}
+        inputHash: f394c301a60ac6d4838f371ed363365f527321fd4a53cf4c8114fa31c7d17cea
+        outcome:
+          actionId: procuraai-business-identity-adr:4
+          attempt: 2
+          claimToken: portable-18282d5b8765f85ad4921ec27cec10a77c20a169075edba51f39c3176d105c6b
+          inputHash: f394c301a60ac6d4838f371ed363365f527321fd4a53cf4c8114fa31c7d17cea
+          outcomeId: procuraai-business-identity-adr:4:2:executor-result
+          output:
+            contentHash: 087e822620a86dd3779e8948805d7daf03d929932f8e1ac23aa2bbb76cfa6b6e
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 0ab90c0615e259571d8ceed533d9ef274cee969c00013c8804326d7ad8cdf35d
+            outcomeId: procuraai-business-identity-adr:4:2:executor-result
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: guard apply 命令（comet guard procuraai-business-identity-adr open --apply
+                --approval-hash 087e822...）返回 stdout
+                phase=open、nextAction=reconcile，stderr='BLOCKED — Classic SDK
+                has a running Action; wait for its original executor'，即 apply 被
+                running Action 竞态拦截；只读恢复检查显示 :4 的
+                record.status=missing、receiptRef=null、manifestRef=null、evidence
+                目录无检查收据。据此核实 revalidate 执行器未产出任何执行结果，原尝试完全未执行，原执行器进程已随命令返回而停止。
+            resolution: not-executed
+        ref: classic-open-revalidate
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-adr
+        status: succeeded
+        stepId: full.open.revalidate
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-70a39a2a0620eb27adadc5b9c8aa581771bd6fac63301550c55c889bcb00e30c
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-adr:5
+        input:
+          input:
+            change: procuraai-business-identity-adr
+            changeDir: openspec/changes/procuraai-business-identity-adr
+            workspaceBaseline:
+              ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+          outputs: {}
+        inputHash: 9ea087ef3a341610865eda99688517b3726a5b908e91e13c8be1b8912ea363b9
+        outcome:
+          actionId: procuraai-business-identity-adr:5
+          attempt: 1
+          claimToken: portable-70a39a2a0620eb27adadc5b9c8aa581771bd6fac63301550c55c889bcb00e30c
+          inputHash: 9ea087ef3a341610865eda99688517b3726a5b908e91e13c8be1b8912ea363b9
+          outcomeId: f18f4267-0104-4724-b7ef-0eaf02e49703
+          output:
+            handoffContext: openspec/changes/procuraai-business-identity-adr/.comet/handoff/design-context.json
+            handoffHash: ba11effa849f832c9ba79e31971d7406020f528f7266d3d46352997940ad82c3
+            proposal: 方案：在 decisions/ 新增 D-21 业务身份挂载 ADR 草案，三选一语义并列论证（①外键引用 HR 组织节点
+              ID【推荐】/②独立实体【历史已否决】/③标签字段【不满足两态语义】），逐条引用 UC_007 证据；写入只承配置不授权边界（不改
+              §9.1 冻结矩阵、fail-closed），给按工号/角色解析 API 草图（仅签名），留 owner 裁决栏。取舍：草案独立于
+              DECISION-REGISTER 以保持
+              D-21=Proposed；不预填裁决以守住未裁决前不得实现；门禁走新增文档+A1登记不碰
+              FULL_GATE_KEYS/A10.16。风险：措辞误读为已裁决→每处加草案标注；owner
+              提第四方案→裁决栏留其他选项；README 登记破坏锚点→只追加索引行。Spec
+              Patch：无（纯文档，skip_specs=true）。
+            requirementsEvidence:
+              contentHash: 5023327e6809b5573435732ba29865d435a7b605f69a902a2f0f4a95648101df
+              ref: openspec/changes/procuraai-business-identity-adr
+            sourceEvidence:
+              contentHash: d829edcca94f2799b82891abeecbf5a83024bf9863848733736295a1ccd7acfd
+              ref: openspec/changes/procuraai-business-identity-adr
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: a47517359274de0f012eabc573e2819c553138a626c6f65416cd3a022e0070e8
+            outcomeId: f18f4267-0104-4724-b7ef-0eaf02e49703
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-adr
+        status: succeeded
+        stepId: full.design.handoff
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-7978826959f24989a1040f40378645998c7d6a21efd6b7e7229ac92cb4030ebd
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-adr:7
+        input:
+          input:
+            change: procuraai-business-identity-adr
+            changeDir: openspec/changes/procuraai-business-identity-adr
+            workspaceBaseline:
+              ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+          outputs: {}
+        inputHash: 0d59411c818966aed7b418edd00dea5708ea8cb9a7843120d7961f11d0a6b860
+        outcome:
+          actionId: procuraai-business-identity-adr:7
+          attempt: 1
+          claimToken: portable-7978826959f24989a1040f40378645998c7d6a21efd6b7e7229ac92cb4030ebd
+          inputHash: 0d59411c818966aed7b418edd00dea5708ea8cb9a7843120d7961f11d0a6b860
+          outcomeId: ccf61673-99c8-4eaf-b476-12f02cbb2972
+          output:
+            designDoc: openspec/changes/procuraai-business-identity-adr/design.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: bd065afcc44ac0c8920d969e8813cae18521c664d149dace566eef8645302aa4
+            outcomeId: ccf61673-99c8-4eaf-b476-12f02cbb2972
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-adr
+        status: succeeded
+        stepId: full.design.document
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-e4077d0e230c68a983bc9b44d643110d7a7170d8f967086eef96f3cef6d60f9d
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-adr:9
+        input:
+          input:
+            change: procuraai-business-identity-adr
+            changeDir: openspec/changes/procuraai-business-identity-adr
+            workspaceBaseline:
+              ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+          outputs: {}
+        inputHash: 7d2bac6c4ed65cb8c6d01a6205ab57df54fcc67aadb7e2affbf28258cb90daed
+        outcome:
+          actionId: procuraai-business-identity-adr:9
+          attempt: 1
+          claimToken: portable-e4077d0e230c68a983bc9b44d643110d7a7170d8f967086eef96f3cef6d60f9d
+          inputHash: 7d2bac6c4ed65cb8c6d01a6205ab57df54fcc67aadb7e2affbf28258cb90daed
+          outcomeId: 85d51470-6d27-47f3-ac78-a69b9c668222
+          output:
+            boundBranch: comet/procuraai-business-identity-adr
+            buildMode: direct
+            directOverride: true
+            isolation: worktree
+            reviewMode: off
+            subagentDispatch: null
+            tddMode: direct
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 4d17e943939309fe2889d21a3ce8c6dd35d1353eca873f2f458d6aa273fbc37a
+            outcomeId: 85d51470-6d27-47f3-ac78-a69b9c668222
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-adr
+        status: succeeded
+        stepId: full.build.configure
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-1bf532fae5a8dedba0bd833805c6611793a89ba492ae0f177f18f016ce70a751
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-adr:11
+        input:
+          input:
+            change: procuraai-business-identity-adr
+            changeDir: openspec/changes/procuraai-business-identity-adr
+            workspaceBaseline:
+              ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+          outputs: {}
+        inputHash: 76007ab683abbd6cfd99a5b3c68b5ae3acd0caa86dd08af7404a7e802c8a30f9
+        outcome:
+          actionId: procuraai-business-identity-adr:11
+          attempt: 1
+          claimToken: portable-1bf532fae5a8dedba0bd833805c6611793a89ba492ae0f177f18f016ce70a751
+          inputHash: 76007ab683abbd6cfd99a5b3c68b5ae3acd0caa86dd08af7404a7e802c8a30f9
+          outcomeId: c064a33f-956a-44b6-ae41-372a065ce605
+          output:
+            designEvidence:
+              contentHash: 57cbfffb623f72d0dde2bb8d3316dad8207bc2cc245aa8b5398091426a33e82d
+              ref: openspec/changes/procuraai-business-identity-adr/design.md
+            plan: docs/superpowers/plans/2026-11-28-procuraai-business-identity-adr.md
+            planEvidence:
+              contentHash: 0aacf1bfcb8779b25e288193f1fc87c1cff3bc48cd4db10d9dd2d3740fa2e2c2
+              ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-adr.md
+            taskRevision: ab8555f89f901de34fe7d47c078b9389e630d706e090be3e943d4ae7b2696003
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 573db77e878ac5e9950cbfa281aa2f3f8e3a32ef10b752da3328ad1e28f710a0
+            outcomeId: c064a33f-956a-44b6-ae41-372a065ce605
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-adr
+        status: succeeded
+        stepId: full.build.plan
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          sessionId: classic-builder/procuraai-business-identity-adr:13/1
+          token: portable-bdfeb3ef1f9e0384cf2f8f876dea01bedfbd22daf14a2572c23d125af2e7bb5c
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-adr:13
+        input:
+          input:
+            change: procuraai-business-identity-adr
+            changeDir: openspec/changes/procuraai-business-identity-adr
+            workspaceBaseline:
+              ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+          outputs: {}
+        inputHash: 7e1546e4fee701b98239ee254ae4487f5cb82ff2a2fee145cfed19f0d1ae4862
+        outcome:
+          actionId: procuraai-business-identity-adr:13
+          attempt: 1
+          claimToken: portable-bdfeb3ef1f9e0384cf2f8f876dea01bedfbd22daf14a2572c23d125af2e7bb5c
+          inputHash: 7e1546e4fee701b98239ee254ae4487f5cb82ff2a2fee145cfed19f0d1ae4862
+          outcomeId: 36b0cd31-859b-4ee1-b1df-7a1502349db5
+          output:
+            event: build-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 1ecfa851aed31f34fad0ab35d2bee58c8ef964d2a1e53546b8fe9a5f0c2cd48e
+            outcomeId: 36b0cd31-859b-4ee1-b1df-7a1502349db5
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-adr
+        status: succeeded
+        stepId: full.build.execute
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-check
+          token: portable-71ac98b43c9c34ebbd2b7cc88d0d03226b1eec0e127bbf4add5613571190a912
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-adr:14
+        input:
+          input:
+            change: procuraai-business-identity-adr
+            changeDir: openspec/changes/procuraai-business-identity-adr
+            workspaceBaseline:
+              ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+          outputs: {}
+        inputHash: 61b24cd69b66f7f55693998f566149e26deb51d6b8a69ae4bca1e2f9f1b1ad73
+        outcome:
+          actionId: procuraai-business-identity-adr:14
+          attempt: 1
+          claimToken: portable-71ac98b43c9c34ebbd2b7cc88d0d03226b1eec0e127bbf4add5613571190a912
+          inputHash: 61b24cd69b66f7f55693998f566149e26deb51d6b8a69ae4bca1e2f9f1b1ad73
+          outcomeId: 89503b2c-b5a0-4066-b3a5-0e9aae0a69c6
+          output:
+            argv:
+              - python3
+              - tools/check_procura_alignment.py
+            changedDuringExecution: []
+            checkEpoch: 2
+            contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+            cwd: .
+            environment: b22f25d47d33e61b1cc624e08e6860e1d53043ff84581f49666bc51d9203a0d8
+            exitCode: 0
+            inputAfter: 37459fa9b100900799397cc47d6b975ccacf70c1198dd0006ea21a17fd249028
+            inputBefore: 37459fa9b100900799397cc47d6b975ccacf70c1198dd0006ea21a17fd249028
+            manifestHash: dca73a76c19e5aab57ee2ff9025d8edc9c4640b9c06beca5abb24bd7378b36cd
+            manifestRef: .comet/runtime/classic-sdk-checks/3cce4b95618327b4a6b05540242514016a020a6c4e77049ef1e79b5fbb86a0f8/b27e83d7-1f78-4112-a0e6-f91d612718e8.manifest
+            receiptRef: .comet/runtime/classic-sdk-checks/3cce4b95618327b4a6b05540242514016a020a6c4e77049ef1e79b5fbb86a0f8/fbaa1852-ef84-4e72-a2b4-a51350a0819e.log
+            reusable: false
+            reused: false
+            scope: build
+            tier: full
+            timeoutMs: 900000
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 0f8f726405e16d4ebc432c8ee3986adf91298c4483df0e7690e91ef479f39042
+            outcomeId: 89503b2c-b5a0-4066-b3a5-0e9aae0a69c6
+        reconciliations: []
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-adr
+        status: succeeded
+        stepId: full.build.check
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-9ceb311b20f23503c8ffa594780c75d5b73a67ff062ae2f964930a6db3da9d07
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-adr:16
+        input:
+          input:
+            change: procuraai-business-identity-adr
+            changeDir: openspec/changes/procuraai-business-identity-adr
+            workspaceBaseline:
+              ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+          outputs: {}
+        inputHash: 9239e95e0d31dbc5ac895d5eee2bcf82777b7b4bfb6b36f5b0303407dee105d5
+        outcome:
+          actionId: procuraai-business-identity-adr:16
+          attempt: 1
+          claimToken: portable-9ceb311b20f23503c8ffa594780c75d5b73a67ff062ae2f964930a6db3da9d07
+          inputHash: 9239e95e0d31dbc5ac895d5eee2bcf82777b7b4bfb6b36f5b0303407dee105d5
+          outcomeId: 1515504e-4e8a-42bf-b34c-d05b6d82abc9
+          output:
+            event: verification-ready
+            verificationReport: docs/superpowers/reports/2026-11-28-procuraai-business-identity-adr.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 776dd789b270d53fceb8fce77e7bacbc44dcd69eac204c9427d7f27f247d7ae3
+            outcomeId: 1515504e-4e8a-42bf-b34c-d05b6d82abc9
+        reconciliations: []
+        ref: comet-verify
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-adr
+        status: succeeded
+        stepId: full.verify.run
+        type: invoke_skill
+      - attempt: 3
+        claim:
+          executorId: comet-classic-check
+          token: portable-40afb5fbef0ec28ff7c87a84336606a6755d9c169156b2696f17639c4cc522f6
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-adr:18
+        input:
+          input:
+            change: procuraai-business-identity-adr
+            changeDir: openspec/changes/procuraai-business-identity-adr
+            workspaceBaseline:
+              ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+          outputs: {}
+        inputHash: 78db7f7e5d7d8a9ef30e6893ee76db0bdd53a4fbcd9618681b89479d9d874eef
+        outcome:
+          actionId: procuraai-business-identity-adr:18
+          attempt: 3
+          claimToken: portable-40afb5fbef0ec28ff7c87a84336606a6755d9c169156b2696f17639c4cc522f6
+          inputHash: 78db7f7e5d7d8a9ef30e6893ee76db0bdd53a4fbcd9618681b89479d9d874eef
+          outcomeId: a499359b-cdc1-4ee0-979e-fe3d91814fcd
+          output:
+            argv:
+              - python3
+              - tools/check_procura_alignment.py
+            changedDuringExecution: []
+            checkEpoch: 3
+            contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+            cwd: .
+            deliveryInputs:
+              doc/ai-product/procuraAI/decisions/business-identity-mounting-adr-draft.md: git:9c425652622cacaa9ab79ea04b83f0c5e025fad8
+            environment: b22f25d47d33e61b1cc624e08e6860e1d53043ff84581f49666bc51d9203a0d8
+            exitCode: 0
+            inputAfter: 74f0d3c16af562101202aa17b75a293d76dcce6299655fddea2cad17fa3a60d7
+            inputBefore: 74f0d3c16af562101202aa17b75a293d76dcce6299655fddea2cad17fa3a60d7
+            manifestHash: 81b2d6151a193581ff3cc422c92d4442d5d4a2c975073c169a401dd34d4a5e35
+            manifestRef: .comet/runtime/classic-sdk-checks/3cce4b95618327b4a6b05540242514016a020a6c4e77049ef1e79b5fbb86a0f8/29acd331-8ebe-405a-8446-4779fbef0827.manifest
+            receiptRef: .comet/runtime/classic-sdk-checks/3cce4b95618327b4a6b05540242514016a020a6c4e77049ef1e79b5fbb86a0f8/6ff54373-2892-496b-9ffa-16373e8db365.log
+            reusable: true
+            reused: false
+            scope: verify
+            tier: full
+            timeoutMs: 900000
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 59c10c057da91066a3ff95a2c3085baf8c65cd6b660852b87ca5a4b124a8e72c
+            outcomeId: a499359b-cdc1-4ee0-979e-fe3d91814fcd
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: guard verify --apply 命令领取 :18 后返回 BLOCKED（Classic SDK has a running
+                Action），中断在 action outcome 写回前。恢复检查确认本次 Action
+                无完整结果：record.status=started、Action 仍 running、无
+                outcome/receiptRef 绑定；虽存在一份检查 log（10/10 PASS），但 Runtime
+                未收到完整执行结果，判定为未完成的尝试。原执行器已随命令返回停止，现重新完整执行以生成可记账收据。
+            resolution: not-executed
+          - attempt: 2
+            evidence:
+              summary: guard verify --apply 领取 classic-check Action 后因 running Action 竞态返回
+                BLOCKED，action outcome 未提交；恢复判定完整结果缺失，原执行器已停止。现改由 comet check
+                run 重新完整执行生成可记账收据。
+            resolution: not-executed
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-adr
+        status: succeeded
+        stepId: full.verify.check
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-a11d3db77b387868ad6af69165e35136bd7df014acf6904f1b62d0ec8e308cf9
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-adr:20
+        input:
+          input:
+            change: procuraai-business-identity-adr
+            changeDir: openspec/changes/procuraai-business-identity-adr
+            workspaceBaseline:
+              ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+          outputs: {}
+        inputHash: 72ce3913a8734bfd27854a0d238b533d0b67e5aca2b72ec94c4ae0e47a9a2993
+        outcome:
+          actionId: procuraai-business-identity-adr:20
+          attempt: 1
+          claimToken: portable-a11d3db77b387868ad6af69165e35136bd7df014acf6904f1b62d0ec8e308cf9
+          inputHash: 72ce3913a8734bfd27854a0d238b533d0b67e5aca2b72ec94c4ae0e47a9a2993
+          outcomeId: b060d838-f412-434d-9a71-7c34b03a1bbf
+          output:
+            summary: D-21 业务身份配置挂载方案选型 ADR 草案：三选一论证+推荐①(引用HR组织节点ID)+owner裁决栏；新增
+              decisions/business-identity-mounting-adr-draft.md 与
+              plan/verification 产物；门禁10/10 PASS；不改真源/门禁/可见性矩阵。交付方式 local（归档+提交，不
+              push）。
+            targetBranch: comet/procuraai-business-identity-adr
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 4ab0b216684f0d32fb8e293e71b236c32846a68a89caa21cff4c38adb5573442
+            outcomeId: b060d838-f412-434d-9a71-7c34b03a1bbf
+        reconciliations: []
+        ref: comet-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-adr
+        status: succeeded
+        stepId: full.archive.prepare
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-archive-preflight
+          token: portable-915b5834b651f53efab866d499caf17a5fce893f6cd7511bf9c20356bcf3d0c0
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-adr:22
+        input:
+          input:
+            change: procuraai-business-identity-adr
+            changeDir: openspec/changes/procuraai-business-identity-adr
+            workspaceBaseline:
+              ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+          outputs: {}
+        inputHash: 000eafff68103a1451ea64d19d26fc7602a16d5619ebdb605e6d1069cc710311
+        outcome:
+          actionId: procuraai-business-identity-adr:22
+          attempt: 1
+          claimToken: portable-915b5834b651f53efab866d499caf17a5fce893f6cd7511bf9c20356bcf3d0c0
+          inputHash: 000eafff68103a1451ea64d19d26fc7602a16d5619ebdb605e6d1069cc710311
+          outcomeId: f7b627a9-79af-4b73-b27f-8a794538bfc3
+          output:
+            baseCommit: 6fc0ab30501a83033713b0ab48cbba136f664113
+            deliveryAction: local
+            targetBranch: comet/procuraai-business-identity-adr
+            verifiedBranch: comet/procuraai-business-identity-adr
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 89a75a0cfc39d291c9eb643eabf754a904c2cf757d4002905b79400d2eaa2779
+            outcomeId: f7b627a9-79af-4b73-b27f-8a794538bfc3
+        reconciliations: []
+        ref: classic-archive-preflight
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-adr
+        status: succeeded
+        stepId: full.archive.preflight
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-archive
+          token: portable-e7ebd9c23b3dd700f18a62f3daf96a89605d90269d2c3fa77a725ef9f5d51577
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-adr:23
+        input:
+          input:
+            change: procuraai-business-identity-adr
+            changeDir: openspec/changes/procuraai-business-identity-adr
+            workspaceBaseline:
+              ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+          outputs: {}
+        inputHash: aab6f03de5163f5b5a35c4c4e30fbc68aed37ba2c58d52d2f8ad17e012206627
+        protocolVersion: 1
+        reason: 原执行器中断，正在核对本次执行结果
+        receipts: []
+        reconciliations: []
+        ref: classic-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-adr
+        status: unknown
+        stepId: full.archive.execute
+        type: call_tool
+    actionContexts:
+      procuraai-business-identity-adr:1:
+        results: {}
+        sequence: 1
+      procuraai-business-identity-adr:11:
+        results: {}
+        sequence: 11
+      procuraai-business-identity-adr:13:
+        results: {}
+        sequence: 13
+      procuraai-business-identity-adr:14:
+        results: {}
+        sequence: 14
+      procuraai-business-identity-adr:16:
+        results: {}
+        sequence: 16
+      procuraai-business-identity-adr:18:
+        results: {}
+        sequence: 18
+      procuraai-business-identity-adr:20:
+        results: {}
+        sequence: 20
+      procuraai-business-identity-adr:22:
+        results: {}
+        sequence: 22
+      procuraai-business-identity-adr:23:
+        results: {}
+        sequence: 23
+      procuraai-business-identity-adr:4:
+        results: {}
+        sequence: 4
+      procuraai-business-identity-adr:5:
+        results: {}
+        sequence: 5
+      procuraai-business-identity-adr:7:
+        results: {}
+        sequence: 7
+      procuraai-business-identity-adr:9:
+        results: {}
+        sequence: 9
+    waits:
+      - id: procuraai-business-identity-adr:3
+        stepId: full.open.confirm
+        sequence: 3
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-business-identity-adr
+            changeDir: openspec/changes/procuraai-business-identity-adr
+            workspaceBaseline:
+              ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: 087e822620a86dd3779e8948805d7daf03d929932f8e1ac23aa2bbb76cfa6b6e
+              ref: openspec/changes/procuraai-business-identity-adr
+        proposalHash: 7bd9b44ced141e47259905bbe483a8ebfb54a242214f125e9bca63f777fc2d94
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-open-087e822620a86dd3779e8948805d7daf03d929932f8e1ac23aa2bbb76cfa6b6e
+          choice: approved
+          proposalHash: 7bd9b44ced141e47259905bbe483a8ebfb54a242214f125e9bca63f777fc2d94
+      - id: procuraai-business-identity-adr:6
+        stepId: full.design.confirm
+        sequence: 6
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-business-identity-adr
+            changeDir: openspec/changes/procuraai-business-identity-adr
+            workspaceBaseline:
+              ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-business-identity-adr/.comet/handoff/design-context.json
+              handoffHash: ba11effa849f832c9ba79e31971d7406020f528f7266d3d46352997940ad82c3
+              proposal: 方案：在 decisions/ 新增 D-21 业务身份挂载 ADR 草案，三选一语义并列论证（①外键引用 HR 组织节点
+                ID【推荐】/②独立实体【历史已否决】/③标签字段【不满足两态语义】），逐条引用 UC_007
+                证据；写入只承配置不授权边界（不改 §9.1 冻结矩阵、fail-closed），给按工号/角色解析 API 草图（仅签名），留
+                owner 裁决栏。取舍：草案独立于 DECISION-REGISTER 以保持
+                D-21=Proposed；不预填裁决以守住未裁决前不得实现；门禁走新增文档+A1登记不碰
+                FULL_GATE_KEYS/A10.16。风险：措辞误读为已裁决→每处加草案标注；owner
+                提第四方案→裁决栏留其他选项；README 登记破坏锚点→只追加索引行。Spec
+                Patch：无（纯文档，skip_specs=true）。
+              requirementsEvidence:
+                contentHash: 5023327e6809b5573435732ba29865d435a7b605f69a902a2f0f4a95648101df
+                ref: openspec/changes/procuraai-business-identity-adr
+              sourceEvidence:
+                contentHash: d829edcca94f2799b82891abeecbf5a83024bf9863848733736295a1ccd7acfd
+                ref: openspec/changes/procuraai-business-identity-adr
+        proposalHash: fec4fe6a268cf7e5805270c8cbbeaa4570884f67275ccc3e4e9921bf4afe3339
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-design-fec4fe6a268cf7e5805270c8cbbeaa4570884f67275ccc3e4e9921bf4afe3339-approved
+          choice: approved
+          proposalHash: fec4fe6a268cf7e5805270c8cbbeaa4570884f67275ccc3e4e9921bf4afe3339
+      - id: procuraai-business-identity-adr:10
+        stepId: full.build.confirm
+        sequence: 10
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-business-identity-adr
+            changeDir: openspec/changes/procuraai-business-identity-adr
+            workspaceBaseline:
+              ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+          outputs:
+            full.build.configure:
+              boundBranch: comet/procuraai-business-identity-adr
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+        proposalHash: 6c10bd329b9978fd94b2384fef6d77ab49a8994ba0e9493a9b6725221bb3a899
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: 7d7d83b7-4788-469e-9673-4f9947061b42
+          choice: approved
+          proposalHash: 6c10bd329b9978fd94b2384fef6d77ab49a8994ba0e9493a9b6725221bb3a899
+      - id: procuraai-business-identity-adr:21
+        stepId: full.archive.confirm
+        sequence: 21
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-business-identity-adr
+            changeDir: openspec/changes/procuraai-business-identity-adr
+            workspaceBaseline:
+              ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+          outputs:
+            full.archive.prepare:
+              summary: D-21 业务身份配置挂载方案选型 ADR 草案：三选一论证+推荐①(引用HR组织节点ID)+owner裁决栏；新增
+                decisions/business-identity-mounting-adr-draft.md 与
+                plan/verification 产物；门禁10/10 PASS；不改真源/门禁/可见性矩阵。交付方式
+                local（归档+提交，不 push）。
+              targetBranch: comet/procuraai-business-identity-adr
+        proposalHash: d363d01412d71cb9b95c54ec6247f12fcdd28c9d5ca3a39c57daae57f92d4c57
+        choices:
+          - local
+          - push
+          - pr
+          - reverify
+          - later
+        results: {}
+        decision:
+          id: classic-archive-d363d01412d71cb9b95c54ec6247f12fcdd28c9d5ca3a39c57daae57f92d4c57-local
+          choice: local
+          proposalHash: d363d01412d71cb9b95c54ec6247f12fcdd28c9d5ca3a39c57daae57f92d4c57
+    evidenceWaits:
+      - id: procuraai-business-identity-adr:2
+        stepId: full.open.evidence
+        sequence: 2
+        kind: classic-open-artifacts
+        status: resolved
+        results: {}
+        receipt:
+          ref: openspec/changes/procuraai-business-identity-adr
+          contentHash: 087e822620a86dd3779e8948805d7daf03d929932f8e1ac23aa2bbb76cfa6b6e
+          submissionId: 91565bea-c2a5-4067-8170-03155ac4c534
+      - id: procuraai-business-identity-adr:8
+        stepId: full.design.evidence
+        sequence: 8
+        kind: classic-design-document
+        status: resolved
+        results: {}
+        receipt:
+          ref: openspec/changes/procuraai-business-identity-adr/design.md
+          contentHash: 57cbfffb623f72d0dde2bb8d3316dad8207bc2cc245aa8b5398091426a33e82d
+          submissionId: 3cafa8e7-1ad1-45cd-8c00-174989231210
+      - id: procuraai-business-identity-adr:12
+        stepId: full.build.plan.evidence
+        sequence: 12
+        kind: classic-build-plan
+        status: resolved
+        results: {}
+        receipt:
+          ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-adr.md
+          contentHash: 0aacf1bfcb8779b25e288193f1fc87c1cff3bc48cd4db10d9dd2d3740fa2e2c2
+          submissionId: fae14194-c431-4243-9caf-9b83b69ff458
+      - id: procuraai-business-identity-adr:15
+        stepId: full.build.check.evidence
+        sequence: 15
+        kind: classic-build-check
+        status: resolved
+        results: {}
+        receipt:
+          ref: .comet/runtime/classic-sdk-checks/3cce4b95618327b4a6b05540242514016a020a6c4e77049ef1e79b5fbb86a0f8/fbaa1852-ef84-4e72-a2b4-a51350a0819e.log
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          submissionId: 9e4b82fe-05a0-47a0-b87a-7cb3796155f5
+      - id: procuraai-business-identity-adr:17
+        stepId: full.verify.report.evidence
+        sequence: 17
+        kind: classic-verification-report
+        status: resolved
+        results: {}
+        receipt:
+          ref: docs/superpowers/reports/2026-11-28-procuraai-business-identity-adr.md
+          contentHash: 9894e7ba8006346806881107d3c2da8fdb2890c6c0c9c6859fed620f88ae71dd
+          submissionId: 4449ee5c-de47-4d07-a8c2-1e18c5deb39d
+      - id: procuraai-business-identity-adr:19
+        stepId: full.verify.check.evidence
+        sequence: 19
+        kind: classic-verify-check
+        status: resolved
+        results: {}
+        receipt:
+          ref: .comet/runtime/classic-sdk-checks/3cce4b95618327b4a6b05540242514016a020a6c4e77049ef1e79b5fbb86a0f8/6ff54373-2892-496b-9ffa-16373e8db365.log
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          submissionId: 3dc04305-6932-4615-8c62-1b8980a246eb
+    ready: []
+    joins: {}
+    outputs: {}
+    children: []
+    lineage: []
+  sourceRevision: 46
+  sourceHash: 278795d3e92e60bed43ea9315d8e328f203bbebc6a74172d2621e955f8065735
+  pool:
+    version: 3
+    values:
+      - event: open-complete
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-business-identity-adr
+            changeDir: openspec/changes/procuraai-business-identity-adr
+            workspaceBaseline:
+              ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: 087e822620a86dd3779e8948805d7daf03d929932f8e1ac23aa2bbb76cfa6b6e
+              ref: openspec/changes/procuraai-business-identity-adr
+      - contentHash: 087e822620a86dd3779e8948805d7daf03d929932f8e1ac23aa2bbb76cfa6b6e
+        ref: openspec/changes/procuraai-business-identity-adr
+      - contentHash: 087e822620a86dd3779e8948805d7daf03d929932f8e1ac23aa2bbb76cfa6b6e
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-business-identity-adr
+            changeDir: openspec/changes/procuraai-business-identity-adr
+            workspaceBaseline:
+              ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-business-identity-adr/.comet/handoff/design-context.json
+              handoffHash: ba11effa849f832c9ba79e31971d7406020f528f7266d3d46352997940ad82c3
+              proposal: 方案：在 decisions/ 新增 D-21 业务身份挂载 ADR 草案，三选一语义并列论证（①外键引用 HR 组织节点
+                ID【推荐】/②独立实体【历史已否决】/③标签字段【不满足两态语义】），逐条引用 UC_007
+                证据；写入只承配置不授权边界（不改 §9.1 冻结矩阵、fail-closed），给按工号/角色解析 API 草图（仅签名），留
+                owner 裁决栏。取舍：草案独立于 DECISION-REGISTER 以保持
+                D-21=Proposed；不预填裁决以守住未裁决前不得实现；门禁走新增文档+A1登记不碰
+                FULL_GATE_KEYS/A10.16。风险：措辞误读为已裁决→每处加草案标注；owner
+                提第四方案→裁决栏留其他选项；README 登记破坏锚点→只追加索引行。Spec
+                Patch：无（纯文档，skip_specs=true）。
+              requirementsEvidence:
+                contentHash: 5023327e6809b5573435732ba29865d435a7b605f69a902a2f0f4a95648101df
+                ref: openspec/changes/procuraai-business-identity-adr
+              sourceEvidence:
+                contentHash: d829edcca94f2799b82891abeecbf5a83024bf9863848733736295a1ccd7acfd
+                ref: openspec/changes/procuraai-business-identity-adr
+      - handoffContext: openspec/changes/procuraai-business-identity-adr/.comet/handoff/design-context.json
+        handoffHash: ba11effa849f832c9ba79e31971d7406020f528f7266d3d46352997940ad82c3
+        proposal: 方案：在 decisions/ 新增 D-21 业务身份挂载 ADR 草案，三选一语义并列论证（①外键引用 HR 组织节点
+          ID【推荐】/②独立实体【历史已否决】/③标签字段【不满足两态语义】），逐条引用 UC_007 证据；写入只承配置不授权边界（不改 §9.1
+          冻结矩阵、fail-closed），给按工号/角色解析 API 草图（仅签名），留 owner 裁决栏。取舍：草案独立于
+          DECISION-REGISTER 以保持 D-21=Proposed；不预填裁决以守住未裁决前不得实现；门禁走新增文档+A1登记不碰
+          FULL_GATE_KEYS/A10.16。风险：措辞误读为已裁决→每处加草案标注；owner 提第四方案→裁决栏留其他选项；README
+          登记破坏锚点→只追加索引行。Spec Patch：无（纯文档，skip_specs=true）。
+        requirementsEvidence:
+          contentHash: 5023327e6809b5573435732ba29865d435a7b605f69a902a2f0f4a95648101df
+          ref: openspec/changes/procuraai-business-identity-adr
+        sourceEvidence:
+          contentHash: d829edcca94f2799b82891abeecbf5a83024bf9863848733736295a1ccd7acfd
+          ref: openspec/changes/procuraai-business-identity-adr
+      - designDoc: openspec/changes/procuraai-business-identity-adr/design.md
+      - contentHash: 57cbfffb623f72d0dde2bb8d3316dad8207bc2cc245aa8b5398091426a33e82d
+        ref: openspec/changes/procuraai-business-identity-adr/design.md
+      - boundBranch: comet/procuraai-business-identity-adr
+        buildMode: direct
+        directOverride: true
+        isolation: worktree
+        reviewMode: off
+        subagentDispatch: null
+        tddMode: direct
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-business-identity-adr
+            changeDir: openspec/changes/procuraai-business-identity-adr
+            workspaceBaseline:
+              ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+          outputs:
+            full.build.configure:
+              boundBranch: comet/procuraai-business-identity-adr
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+      - designEvidence:
+          contentHash: 57cbfffb623f72d0dde2bb8d3316dad8207bc2cc245aa8b5398091426a33e82d
+          ref: openspec/changes/procuraai-business-identity-adr/design.md
+        plan: docs/superpowers/plans/2026-11-28-procuraai-business-identity-adr.md
+        planEvidence:
+          contentHash: 0aacf1bfcb8779b25e288193f1fc87c1cff3bc48cd4db10d9dd2d3740fa2e2c2
+          ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-adr.md
+        taskRevision: ab8555f89f901de34fe7d47c078b9389e630d706e090be3e943d4ae7b2696003
+      - contentHash: 0aacf1bfcb8779b25e288193f1fc87c1cff3bc48cd4db10d9dd2d3740fa2e2c2
+        ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-adr.md
+      - event: build-complete
+      - argv:
+          - python3
+          - tools/check_procura_alignment.py
+        changedDuringExecution: []
+        checkEpoch: 2
+        contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        cwd: .
+        environment: b22f25d47d33e61b1cc624e08e6860e1d53043ff84581f49666bc51d9203a0d8
+        exitCode: 0
+        inputAfter: 37459fa9b100900799397cc47d6b975ccacf70c1198dd0006ea21a17fd249028
+        inputBefore: 37459fa9b100900799397cc47d6b975ccacf70c1198dd0006ea21a17fd249028
+        manifestHash: dca73a76c19e5aab57ee2ff9025d8edc9c4640b9c06beca5abb24bd7378b36cd
+        manifestRef: .comet/runtime/classic-sdk-checks/3cce4b95618327b4a6b05540242514016a020a6c4e77049ef1e79b5fbb86a0f8/b27e83d7-1f78-4112-a0e6-f91d612718e8.manifest
+        receiptRef: .comet/runtime/classic-sdk-checks/3cce4b95618327b4a6b05540242514016a020a6c4e77049ef1e79b5fbb86a0f8/fbaa1852-ef84-4e72-a2b4-a51350a0819e.log
+        reusable: false
+        reused: false
+        scope: build
+        tier: full
+        timeoutMs: 900000
+      - contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        ref: .comet/runtime/classic-sdk-checks/3cce4b95618327b4a6b05540242514016a020a6c4e77049ef1e79b5fbb86a0f8/fbaa1852-ef84-4e72-a2b4-a51350a0819e.log
+      - contentHash: 9894e7ba8006346806881107d3c2da8fdb2890c6c0c9c6859fed620f88ae71dd
+        ref: docs/superpowers/reports/2026-11-28-procuraai-business-identity-adr.md
+      - event: verification-ready
+        verificationReport: docs/superpowers/reports/2026-11-28-procuraai-business-identity-adr.md
+      - argv:
+          - python3
+          - tools/check_procura_alignment.py
+        changedDuringExecution: []
+        checkEpoch: 3
+        contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        cwd: .
+        deliveryInputs:
+          doc/ai-product/procuraAI/decisions/business-identity-mounting-adr-draft.md: git:9c425652622cacaa9ab79ea04b83f0c5e025fad8
+        environment: b22f25d47d33e61b1cc624e08e6860e1d53043ff84581f49666bc51d9203a0d8
+        exitCode: 0
+        inputAfter: 74f0d3c16af562101202aa17b75a293d76dcce6299655fddea2cad17fa3a60d7
+        inputBefore: 74f0d3c16af562101202aa17b75a293d76dcce6299655fddea2cad17fa3a60d7
+        manifestHash: 81b2d6151a193581ff3cc422c92d4442d5d4a2c975073c169a401dd34d4a5e35
+        manifestRef: .comet/runtime/classic-sdk-checks/3cce4b95618327b4a6b05540242514016a020a6c4e77049ef1e79b5fbb86a0f8/29acd331-8ebe-405a-8446-4779fbef0827.manifest
+        receiptRef: .comet/runtime/classic-sdk-checks/3cce4b95618327b4a6b05540242514016a020a6c4e77049ef1e79b5fbb86a0f8/6ff54373-2892-496b-9ffa-16373e8db365.log
+        reusable: true
+        reused: false
+        scope: verify
+        tier: full
+        timeoutMs: 900000
+      - contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        ref: .comet/runtime/classic-sdk-checks/3cce4b95618327b4a6b05540242514016a020a6c4e77049ef1e79b5fbb86a0f8/6ff54373-2892-496b-9ffa-16373e8db365.log
+      - choice: local
+        proposal:
+          input:
+            change: procuraai-business-identity-adr
+            changeDir: openspec/changes/procuraai-business-identity-adr
+            workspaceBaseline:
+              ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+          outputs:
+            full.archive.prepare:
+              summary: D-21 业务身份配置挂载方案选型 ADR 草案：三选一论证+推荐①(引用HR组织节点ID)+owner裁决栏；新增
+                decisions/business-identity-mounting-adr-draft.md 与
+                plan/verification 产物；门禁10/10 PASS；不改真源/门禁/可见性矩阵。交付方式
+                local（归档+提交，不 push）。
+              targetBranch: comet/procuraai-business-identity-adr
+      - summary: D-21 业务身份配置挂载方案选型 ADR 草案：三选一论证+推荐①(引用HR组织节点ID)+owner裁决栏；新增
+          decisions/business-identity-mounting-adr-draft.md 与 plan/verification
+          产物；门禁10/10 PASS；不改真源/门禁/可见性矩阵。交付方式 local（归档+提交，不 push）。
+        targetBranch: comet/procuraai-business-identity-adr
+      - baseCommit: 6fc0ab30501a83033713b0ab48cbba136f664113
+        deliveryAction: local
+        targetBranch: comet/procuraai-business-identity-adr
+        verifiedBranch: comet/procuraai-business-identity-adr
+      - sequence: 9
+        value:
+          boundBranch: comet/procuraai-business-identity-adr
+          buildMode: direct
+          directOverride: true
+          isolation: worktree
+          reviewMode: off
+          subagentDispatch: null
+          tddMode: direct
+      - sequence: 10
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-business-identity-adr
+              changeDir: openspec/changes/procuraai-business-identity-adr
+              workspaceBaseline:
+                ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+            outputs:
+              full.build.configure:
+                boundBranch: comet/procuraai-business-identity-adr
+                buildMode: direct
+                directOverride: true
+                isolation: worktree
+                reviewMode: off
+                subagentDispatch: null
+                tddMode: direct
+      - sequence: 6
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-business-identity-adr
+              changeDir: openspec/changes/procuraai-business-identity-adr
+              workspaceBaseline:
+                ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+            outputs:
+              full.design.handoff:
+                handoffContext: openspec/changes/procuraai-business-identity-adr/.comet/handoff/design-context.json
+                handoffHash: ba11effa849f832c9ba79e31971d7406020f528f7266d3d46352997940ad82c3
+                proposal: 方案：在 decisions/ 新增 D-21 业务身份挂载 ADR 草案，三选一语义并列论证（①外键引用 HR 组织节点
+                  ID【推荐】/②独立实体【历史已否决】/③标签字段【不满足两态语义】），逐条引用 UC_007
+                  证据；写入只承配置不授权边界（不改 §9.1 冻结矩阵、fail-closed），给按工号/角色解析 API
+                  草图（仅签名），留 owner 裁决栏。取舍：草案独立于 DECISION-REGISTER 以保持
+                  D-21=Proposed；不预填裁决以守住未裁决前不得实现；门禁走新增文档+A1登记不碰
+                  FULL_GATE_KEYS/A10.16。风险：措辞误读为已裁决→每处加草案标注；owner
+                  提第四方案→裁决栏留其他选项；README 登记破坏锚点→只追加索引行。Spec
+                  Patch：无（纯文档，skip_specs=true）。
+                requirementsEvidence:
+                  contentHash: 5023327e6809b5573435732ba29865d435a7b605f69a902a2f0f4a95648101df
+                  ref: openspec/changes/procuraai-business-identity-adr
+                sourceEvidence:
+                  contentHash: d829edcca94f2799b82891abeecbf5a83024bf9863848733736295a1ccd7acfd
+                  ref: openspec/changes/procuraai-business-identity-adr
+      - sequence: 7
+        value:
+          designDoc: openspec/changes/procuraai-business-identity-adr/design.md
+      - sequence: 8
+        value:
+          contentHash: 57cbfffb623f72d0dde2bb8d3316dad8207bc2cc245aa8b5398091426a33e82d
+          ref: openspec/changes/procuraai-business-identity-adr/design.md
+      - sequence: 5
+        value:
+          handoffContext: openspec/changes/procuraai-business-identity-adr/.comet/handoff/design-context.json
+          handoffHash: ba11effa849f832c9ba79e31971d7406020f528f7266d3d46352997940ad82c3
+          proposal: 方案：在 decisions/ 新增 D-21 业务身份挂载 ADR 草案，三选一语义并列论证（①外键引用 HR 组织节点
+            ID【推荐】/②独立实体【历史已否决】/③标签字段【不满足两态语义】），逐条引用 UC_007 证据；写入只承配置不授权边界（不改
+            §9.1 冻结矩阵、fail-closed），给按工号/角色解析 API 草图（仅签名），留 owner 裁决栏。取舍：草案独立于
+            DECISION-REGISTER 以保持 D-21=Proposed；不预填裁决以守住未裁决前不得实现；门禁走新增文档+A1登记不碰
+            FULL_GATE_KEYS/A10.16。风险：措辞误读为已裁决→每处加草案标注；owner
+            提第四方案→裁决栏留其他选项；README 登记破坏锚点→只追加索引行。Spec
+            Patch：无（纯文档，skip_specs=true）。
+          requirementsEvidence:
+            contentHash: 5023327e6809b5573435732ba29865d435a7b605f69a902a2f0f4a95648101df
+            ref: openspec/changes/procuraai-business-identity-adr
+          sourceEvidence:
+            contentHash: d829edcca94f2799b82891abeecbf5a83024bf9863848733736295a1ccd7acfd
+            ref: openspec/changes/procuraai-business-identity-adr
+      - sequence: 1
+        value:
+          event: open-complete
+      - sequence: 3
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-business-identity-adr
+              changeDir: openspec/changes/procuraai-business-identity-adr
+              workspaceBaseline:
+                ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+            outputs:
+              full.open:
+                event: open-complete
+              full.open.evidence:
+                contentHash: 087e822620a86dd3779e8948805d7daf03d929932f8e1ac23aa2bbb76cfa6b6e
+                ref: openspec/changes/procuraai-business-identity-adr
+      - sequence: 2
+        value:
+          contentHash: 087e822620a86dd3779e8948805d7daf03d929932f8e1ac23aa2bbb76cfa6b6e
+          ref: openspec/changes/procuraai-business-identity-adr
+      - sequence: 4
+        value:
+          contentHash: 087e822620a86dd3779e8948805d7daf03d929932f8e1ac23aa2bbb76cfa6b6e
+      - sequence: 11
+        value:
+          designEvidence:
+            contentHash: 57cbfffb623f72d0dde2bb8d3316dad8207bc2cc245aa8b5398091426a33e82d
+            ref: openspec/changes/procuraai-business-identity-adr/design.md
+          plan: docs/superpowers/plans/2026-11-28-procuraai-business-identity-adr.md
+          planEvidence:
+            contentHash: 0aacf1bfcb8779b25e288193f1fc87c1cff3bc48cd4db10d9dd2d3740fa2e2c2
+            ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-adr.md
+          taskRevision: ab8555f89f901de34fe7d47c078b9389e630d706e090be3e943d4ae7b2696003
+      - sequence: 12
+        value:
+          contentHash: 0aacf1bfcb8779b25e288193f1fc87c1cff3bc48cd4db10d9dd2d3740fa2e2c2
+          ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-adr.md
+      - sequence: 13
+        value:
+          event: build-complete
+      - sequence: 14
+        value:
+          argv:
+            - python3
+            - tools/check_procura_alignment.py
+          changedDuringExecution: []
+          checkEpoch: 2
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          cwd: .
+          environment: b22f25d47d33e61b1cc624e08e6860e1d53043ff84581f49666bc51d9203a0d8
+          exitCode: 0
+          inputAfter: 37459fa9b100900799397cc47d6b975ccacf70c1198dd0006ea21a17fd249028
+          inputBefore: 37459fa9b100900799397cc47d6b975ccacf70c1198dd0006ea21a17fd249028
+          manifestHash: dca73a76c19e5aab57ee2ff9025d8edc9c4640b9c06beca5abb24bd7378b36cd
+          manifestRef: .comet/runtime/classic-sdk-checks/3cce4b95618327b4a6b05540242514016a020a6c4e77049ef1e79b5fbb86a0f8/b27e83d7-1f78-4112-a0e6-f91d612718e8.manifest
+          receiptRef: .comet/runtime/classic-sdk-checks/3cce4b95618327b4a6b05540242514016a020a6c4e77049ef1e79b5fbb86a0f8/fbaa1852-ef84-4e72-a2b4-a51350a0819e.log
+          reusable: false
+          reused: false
+          scope: build
+          tier: full
+          timeoutMs: 900000
+      - sequence: 15
+        value:
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          ref: .comet/runtime/classic-sdk-checks/3cce4b95618327b4a6b05540242514016a020a6c4e77049ef1e79b5fbb86a0f8/fbaa1852-ef84-4e72-a2b4-a51350a0819e.log
+      - sequence: 17
+        value:
+          contentHash: 9894e7ba8006346806881107d3c2da8fdb2890c6c0c9c6859fed620f88ae71dd
+          ref: docs/superpowers/reports/2026-11-28-procuraai-business-identity-adr.md
+      - sequence: 16
+        value:
+          event: verification-ready
+          verificationReport: docs/superpowers/reports/2026-11-28-procuraai-business-identity-adr.md
+      - sequence: 18
+        value:
+          argv:
+            - python3
+            - tools/check_procura_alignment.py
+          changedDuringExecution: []
+          checkEpoch: 3
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          cwd: .
+          deliveryInputs:
+            doc/ai-product/procuraAI/decisions/business-identity-mounting-adr-draft.md: git:9c425652622cacaa9ab79ea04b83f0c5e025fad8
+          environment: b22f25d47d33e61b1cc624e08e6860e1d53043ff84581f49666bc51d9203a0d8
+          exitCode: 0
+          inputAfter: 74f0d3c16af562101202aa17b75a293d76dcce6299655fddea2cad17fa3a60d7
+          inputBefore: 74f0d3c16af562101202aa17b75a293d76dcce6299655fddea2cad17fa3a60d7
+          manifestHash: 81b2d6151a193581ff3cc422c92d4442d5d4a2c975073c169a401dd34d4a5e35
+          manifestRef: .comet/runtime/classic-sdk-checks/3cce4b95618327b4a6b05540242514016a020a6c4e77049ef1e79b5fbb86a0f8/29acd331-8ebe-405a-8446-4779fbef0827.manifest
+          receiptRef: .comet/runtime/classic-sdk-checks/3cce4b95618327b4a6b05540242514016a020a6c4e77049ef1e79b5fbb86a0f8/6ff54373-2892-496b-9ffa-16373e8db365.log
+          reusable: true
+          reused: false
+          scope: verify
+          tier: full
+          timeoutMs: 900000
+      - sequence: 19
+        value:
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          ref: .comet/runtime/classic-sdk-checks/3cce4b95618327b4a6b05540242514016a020a6c4e77049ef1e79b5fbb86a0f8/6ff54373-2892-496b-9ffa-16373e8db365.log
+      - sequence: 21
+        value:
+          choice: local
+          proposal:
+            input:
+              change: procuraai-business-identity-adr
+              changeDir: openspec/changes/procuraai-business-identity-adr
+              workspaceBaseline:
+                ref: b97d2fdb-e3d1-4b1a-9df5-b9e5487eac4b
+            outputs:
+              full.archive.prepare:
+                summary: D-21 业务身份配置挂载方案选型 ADR 草案：三选一论证+推荐①(引用HR组织节点ID)+owner裁决栏；新增
+                  decisions/business-identity-mounting-adr-draft.md 与
+                  plan/verification 产物；门禁10/10 PASS；不改真源/门禁/可见性矩阵。交付方式
+                  local（归档+提交，不 push）。
+                targetBranch: comet/procuraai-business-identity-adr
+      - sequence: 20
+        value:
+          summary: D-21 业务身份配置挂载方案选型 ADR 草案：三选一论证+推荐①(引用HR组织节点ID)+owner裁决栏；新增
+            decisions/business-identity-mounting-adr-draft.md 与
+            plan/verification 产物；门禁10/10 PASS；不改真源/门禁/可见性矩阵。交付方式 local（归档+提交，不
+            push）。
+          targetBranch: comet/procuraai-business-identity-adr
+      - sequence: 22
+        value:
+          baseCommit: 6fc0ab30501a83033713b0ab48cbba136f664113
+          deliveryAction: local
+          targetBranch: comet/procuraai-business-identity-adr
+          verifiedBranch: comet/procuraai-business-identity-adr
+    nodes:
+      - key: full.open
+        value: 0
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 1
+        left: 0
+        right: 1
+        height: 2
+      - key: full.open.revalidate
+        value: 3
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: 3
+        height: 2
+      - key: full.open.confirm
+        value: 1
+        left: 0
+        right: 4
+        height: 3
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 0
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 5
+        left: 6
+        right: 7
+        height: 2
+      - key: full.open.confirm
+        value: 1
+        left: 8
+        right: 4
+        height: 3
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 7
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 6
+        left: 10
+        right: 11
+        height: 2
+      - key: full.design.handoff
+        value: 5
+        left: 12
+        right: 7
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 13
+        right: 4
+        height: 4
+      - key: full.build.configure
+        value: 8
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 16
+        height: 2
+      - key: full.design.handoff
+        value: 5
+        left: 11
+        right: 7
+        height: 2
+      - key: full.design.document
+        value: 6
+        left: 17
+        right: 18
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 19
+        right: 4
+        height: 4
+      - key: full.build.plan
+        value: 10
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 11
+        left: 21
+        right: 22
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 23
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 4
+        height: 3
+      - key: full.design.document
+        value: 6
+        left: 24
+        right: 25
+        height: 4
+      - key: full.build.execute
+        value: 12
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 27
+        height: 2
+      - key: full.build.plan.evidence
+        value: 11
+        left: null
+        right: 22
+        height: 2
+      - key: full.build.plan
+        value: 10
+        left: 28
+        right: 29
+        height: 3
+      - key: full.design.document
+        value: 6
+        left: 30
+        right: 25
+        height: 4
+      - key: full.build.check
+        value: 13
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 8
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 14
+        left: 32
+        right: 33
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 34
+        right: 27
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 35
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 25
+        height: 5
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 16
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 15
+        left: null
+        right: 39
+        height: 2
+      - key: full.open.revalidate
+        value: 3
+        left: 38
+        right: 40
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 41
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 42
+        height: 5
+      - key: full.open.revalidate
+        value: 3
+        left: 38
+        right: null
+        height: 2
+      - key: full.verify.check.evidence
+        value: 18
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 15
+        left: 45
+        right: 39
+        height: 2
+      - key: full.verify.check
+        value: 17
+        left: 44
+        right: 46
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 47
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 48
+        height: 5
+      - key: full.archive.confirm
+        value: 19
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 13
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.prepare
+        value: 20
+        left: 50
+        right: 51
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 33
+        right: 27
+        height: 2
+      - key: full.build.check.evidence
+        value: 14
+        left: 52
+        right: 53
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 54
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 55
+        right: 48
+        height: 5
+      - key: full.archive.preflight
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.confirm
+        value: 19
+        left: null
+        right: 57
+        height: 2
+      - key: full.archive.prepare
+        value: 20
+        left: 58
+        right: 51
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 53
+        right: 29
+        height: 3
+      - key: full.build.check.evidence
+        value: 14
+        left: 59
+        right: 60
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 61
+        right: 48
+        height: 5
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 23
+        left: 63
+        right: 64
+        height: 2
+      - key: full.design.evidence
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: 66
+        right: 67
+        height: 2
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: 69
+        height: 2
+      - key: full.open.confirm
+        value: 29
+        left: 68
+        right: 70
+        height: 3
+      - key: full.design.document
+        value: 25
+        left: 65
+        right: 71
+        height: 4
+      - key: full.build.plan
+        value: 32
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 33
+        left: 73
+        right: 74
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 63
+        right: 75
+        height: 3
+      - key: full.design.document
+        value: 25
+        left: 76
+        right: 71
+        height: 4
+      - key: full.build.execute
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 23
+        left: 63
+        right: 78
+        height: 2
+      - key: full.build.plan.evidence
+        value: 33
+        left: null
+        right: 74
+        height: 2
+      - key: full.build.plan
+        value: 32
+        left: 79
+        right: 80
+        height: 3
+      - key: full.design.document
+        value: 25
+        left: 81
+        right: 71
+        height: 4
+      - key: full.build.check
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 36
+        left: 83
+        right: 84
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 85
+        right: 78
+        height: 3
+      - key: full.build.plan
+        value: 32
+        left: 86
+        right: 80
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 87
+        right: 71
+        height: 5
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 38
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 37
+        left: null
+        right: 90
+        height: 2
+      - key: full.open.revalidate
+        value: 31
+        left: 89
+        right: 91
+        height: 3
+      - key: full.open.confirm
+        value: 29
+        left: 68
+        right: 92
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 87
+        right: 93
+        height: 5
+      - key: full.open.revalidate
+        value: 31
+        left: 89
+        right: null
+        height: 2
+      - key: full.verify.check.evidence
+        value: 40
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 37
+        left: 96
+        right: 90
+        height: 2
+      - key: full.verify.check
+        value: 39
+        left: 95
+        right: 97
+        height: 3
+      - key: full.open.confirm
+        value: 29
+        left: 68
+        right: 98
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 87
+        right: 99
+        height: 5
+      - key: full.archive.confirm
+        value: 41
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.prepare
+        value: 42
+        left: 101
+        right: 102
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 84
+        right: 78
+        height: 2
+      - key: full.build.check.evidence
+        value: 36
+        left: 103
+        right: 104
+        height: 3
+      - key: full.build.plan
+        value: 32
+        left: 105
+        right: 80
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 106
+        right: 99
+        height: 5
+      - key: full.archive.preflight
+        value: 43
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.confirm
+        value: 41
+        left: null
+        right: 108
+        height: 2
+      - key: full.archive.prepare
+        value: 42
+        left: 109
+        right: 102
+        height: 3
+      - key: full.build.plan
+        value: 32
+        left: 104
+        right: 80
+        height: 3
+      - key: full.build.check.evidence
+        value: 36
+        left: 110
+        right: 111
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 112
+        right: 99
+        height: 5
+      - key: full.open
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 29
+        left: 114
+        right: 115
+        height: 2
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: 117
+        height: 2
+      - key: full.open.confirm
+        value: 29
+        left: 114
+        right: 118
+        height: 3
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: 120
+        right: 121
+        height: 2
+      - key: full.open.confirm
+        value: 29
+        left: 122
+        right: 118
+        height: 3
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 25
+        left: 124
+        right: 125
+        height: 2
+      - key: full.design.handoff
+        value: 27
+        left: 126
+        right: 121
+        height: 3
+      - key: full.open.confirm
+        value: 29
+        left: 127
+        right: 118
+        height: 4
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 28
+        left: null
+        right: 129
+        height: 2
+      - key: full.design.handoff
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: 132
+        right: 133
+        height: 2
+      - key: full.open
+        value: 28
+        left: 131
+        right: 134
+        height: 3
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 26
+        left: 137
+        right: 138
+        height: 2
+      - key: full.design.confirm
+        value: 24
+        left: 136
+        right: 139
+        height: 3
+      - key: full.open
+        value: 28
+        left: 140
+        right: 134
+        height: 4
+      - key: full.archive.prepare
+        value: 42
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 36
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 35
+        left: 142
+        right: 143
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 32
+        left: null
+        right: 146
+        height: 2
+      - key: full.build.execute
+        value: 34
+        left: 145
+        right: 147
+        height: 3
+      - key: full.build.configure
+        value: 22
+        left: 144
+        right: 148
+        height: 4
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: 132
+        right: 150
+        height: 2
+      - key: full.verify.check.evidence
+        value: 40
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 38
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 37
+        left: 152
+        right: 153
+        height: 2
+      - key: full.verify.check
+        value: 39
+        left: 151
+        right: 154
+        height: 3
+      - key: full.open
+        value: 28
+        left: 139
+        right: 155
+        height: 4
+      - key: full.design.confirm
+        value: 24
+        left: 149
+        right: 156
+        height: 5
+      - key: full.open
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 25
+        left: 159
+        right: 160
+        height: 2
+      - key: full.open.confirm
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: 162
+        right: 163
+        height: 2
+      - key: full.open
+        value: 28
+        left: 161
+        right: 164
+        height: 3
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 32
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 23
+        left: 166
+        right: 167
+        height: 2
+      - key: full.design.document
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 26
+        left: 169
+        right: 170
+        height: 2
+      - key: full.design.confirm
+        value: 24
+        left: 168
+        right: 171
+        height: 3
+      - key: full.open
+        value: 28
+        left: 172
+        right: 164
+        height: 4
+      - key: full.build.check
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 22
+        left: 174
+        right: null
+        height: 2
+      - key: full.build.execute
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 32
+        left: 176
+        right: 177
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 175
+        right: 178
+        height: 3
+      - key: full.open
+        value: 28
+        left: 171
+        right: 164
+        height: 3
+      - key: full.design.confirm
+        value: 24
+        left: 179
+        right: 180
+        height: 4
+      - key: full.build.check
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 36
+        left: 182
+        right: 183
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 184
+        right: 178
+        height: 3
+      - key: full.verify.run
+        value: 38
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: 186
+        height: 2
+      - key: full.open.evidence
+        value: 30
+        left: 162
+        right: 187
+        height: 3
+      - key: full.open
+        value: 28
+        left: 171
+        right: 188
+        height: 4
+      - key: full.design.confirm
+        value: 24
+        left: 185
+        right: 189
+        height: 5
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: 162
+        right: 191
+        height: 2
+      - key: full.verify.report.evidence
+        value: 37
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 38
+        left: 193
+        right: null
+        height: 2
+      - key: full.verify.check
+        value: 39
+        left: 192
+        right: 194
+        height: 3
+      - key: full.open
+        value: 28
+        left: 171
+        right: 195
+        height: 4
+      - key: full.design.confirm
+        value: 24
+        left: 185
+        right: 196
+        height: 5
+    maps:
+      - null
+      - 2
+      - 5
+      - 9
+      - 14
+      - 20
+      - 26
+      - 31
+      - 37
+      - 43
+      - 49
+      - 56
+      - 62
+      - 72
+      - 77
+      - 82
+      - 88
+      - 94
+      - 100
+      - 107
+      - 113
+      - 116
+      - 119
+      - 123
+      - 128
+      - 130
+      - 135
+      - 141
+      - 157
+      - 158
+      - 165
+      - 173
+      - 181
+      - 190
+      - 197
+    bindings:
+      - path:
+          - actions
+          - "0"
+          - input
+          - outputs
+        map: 0
+      - path:
+          - actions
+          - "1"
+          - input
+          - outputs
+        map: 1
+      - path:
+          - actions
+          - "2"
+          - input
+          - outputs
+        map: 2
+      - path:
+          - actions
+          - "3"
+          - input
+          - outputs
+        map: 3
+      - path:
+          - actions
+          - "4"
+          - input
+          - outputs
+        map: 4
+      - path:
+          - actions
+          - "5"
+          - input
+          - outputs
+        map: 5
+      - path:
+          - actions
+          - "6"
+          - input
+          - outputs
+        map: 6
+      - path:
+          - actions
+          - "7"
+          - input
+          - outputs
+        map: 7
+      - path:
+          - actions
+          - "8"
+          - input
+          - outputs
+        map: 8
+      - path:
+          - actions
+          - "9"
+          - input
+          - outputs
+        map: 9
+      - path:
+          - actions
+          - "10"
+          - input
+          - outputs
+        map: 10
+      - path:
+          - actions
+          - "11"
+          - input
+          - outputs
+        map: 11
+      - path:
+          - actions
+          - "12"
+          - input
+          - outputs
+        map: 12
+      - path:
+          - actionContexts
+          - procuraai-business-identity-adr:1
+          - results
+        map: 0
+      - path:
+          - actionContexts
+          - procuraai-business-identity-adr:11
+          - results
+        map: 13
+      - path:
+          - actionContexts
+          - procuraai-business-identity-adr:13
+          - results
+        map: 14
+      - path:
+          - actionContexts
+          - procuraai-business-identity-adr:14
+          - results
+        map: 15
+      - path:
+          - actionContexts
+          - procuraai-business-identity-adr:16
+          - results
+        map: 16
+      - path:
+          - actionContexts
+          - procuraai-business-identity-adr:18
+          - results
+        map: 17
+      - path:
+          - actionContexts
+          - procuraai-business-identity-adr:20
+          - results
+        map: 18
+      - path:
+          - actionContexts
+          - procuraai-business-identity-adr:22
+          - results
+        map: 19
+      - path:
+          - actionContexts
+          - procuraai-business-identity-adr:23
+          - results
+        map: 20
+      - path:
+          - actionContexts
+          - procuraai-business-identity-adr:4
+          - results
+        map: 21
+      - path:
+          - actionContexts
+          - procuraai-business-identity-adr:5
+          - results
+        map: 22
+      - path:
+          - actionContexts
+          - procuraai-business-identity-adr:7
+          - results
+        map: 23
+      - path:
+          - actionContexts
+          - procuraai-business-identity-adr:9
+          - results
+        map: 24
+      - path:
+          - outputs
+        map: 20
+      - path:
+          - waits
+          - "0"
+          - results
+        map: 25
+      - path:
+          - waits
+          - "1"
+          - results
+        map: 26
+      - path:
+          - waits
+          - "2"
+          - results
+        map: 27
+      - path:
+          - waits
+          - "3"
+          - results
+        map: 28
+      - path:
+          - evidenceWaits
+          - "0"
+          - results
+        map: 29
+      - path:
+          - evidenceWaits
+          - "1"
+          - results
+        map: 30
+      - path:
+          - evidenceWaits
+          - "2"
+          - results
+        map: 31
+      - path:
+          - evidenceWaits
+          - "3"
+          - results
+        map: 32
+      - path:
+          - evidenceWaits
+          - "4"
+          - results
+        map: 33
+      - path:
+          - evidenceWaits
+          - "5"
+          - results
+        map: 34
+  storageHash: 08746e5766125f73aff3fb8283a8038b6b8ab8aa80b900ab66a52f651e54ad47
+check_epoch: 5
