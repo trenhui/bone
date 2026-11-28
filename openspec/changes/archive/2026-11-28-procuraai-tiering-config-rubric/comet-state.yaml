@@ -1,0 +1,2497 @@
+# comet-execution: managed-run
+change_id: d50391f3-5cc7-4296-ac5d-33e39da3996b
+workflow: full
+language: zh-CN
+phase: archive
+context_compression: off
+build_mode: direct
+build_pause: null
+subagent_dispatch: null
+tdd_mode: direct
+review_mode: off
+isolation: worktree
+verify_mode: null
+auto_transition: true
+base_ref: 6fc0ab30501a83033713b0ab48cbba136f664113
+design_doc: openspec/changes/procuraai-tiering-config-rubric/design.md
+plan: docs/superpowers/plans/2026-11-28-procuraai-tiering-config-rubric.md
+verify_result: pass
+verify_failures: 0
+verification_report: docs/superpowers/reports/2026-11-28-procuraai-tiering-config-rubric.md
+branch_status: pending
+created_at: 2026-11-28
+verified_at: 2026-11-28
+archive_confirmation: confirmed
+archived: false
+bound_branch: comet/procuraai-tiering-config-rubric
+direct_override: true
+handoff_context: openspec/changes/procuraai-tiering-config-rubric/.comet/handoff/design-context.json
+handoff_hash: 2189569308e141b2d5bfa1fd851861fdc7f8f258bcd8fc915c918dbfd4c7fef4
+classic_profile: null
+classic_migration: null
+run_checkpoint:
+  schema: comet.workflow-run-checkpoint.v2
+  hash: ee57bec8b4621de9a8238cd210a55f8c33d7660a9441a3a38ded314e81c0e422
+  run:
+    protocolVersion: 1
+    schemaVersion: 1
+    runId: procuraai-tiering-config-rubric
+    revision: 1
+    workflow:
+      id: comet-classic-full
+      version: "1"
+      hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    definitionHashes:
+      '["comet-classic-full","1"]': ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    initialStateHash: db819d0fc4448d2c27d4bb5cbb28fef412166a7efc96d8cbd5b0908304c3477a
+    input:
+      change: procuraai-tiering-config-rubric
+      changeDir: openspec/changes/procuraai-tiering-config-rubric
+      workspaceBaseline:
+        ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+    state:
+      archiveConfirmation: confirmed
+      archived: false
+      autoTransition: true
+      baseRef: 6fc0ab30501a83033713b0ab48cbba136f664113
+      boundBranch: comet/procuraai-tiering-config-rubric
+      branchStatus: pending
+      buildMode: direct
+      buildPause: null
+      checkEpoch: 5
+      classicMigration: null
+      classicProfile: null
+      contextCompression: off
+      createdAt: 2026-11-28
+      designDoc: openspec/changes/procuraai-tiering-config-rubric/design.md
+      directOverride: true
+      handoffContext: openspec/changes/procuraai-tiering-config-rubric/.comet/handoff/design-context.json
+      handoffHash: 2189569308e141b2d5bfa1fd851861fdc7f8f258bcd8fc915c918dbfd4c7fef4
+      isolation: worktree
+      language: zh-CN
+      phase: archive
+      plan: docs/superpowers/plans/2026-11-28-procuraai-tiering-config-rubric.md
+      reviewMode: off
+      subagentDispatch: null
+      tddMode: direct
+      verificationReport: docs/superpowers/reports/2026-11-28-procuraai-tiering-config-rubric.md
+      verifiedAt: 2026-11-28
+      verifyFailures: 0
+      verifyMode: null
+      verifyResult: pass
+      workflow: full
+    status: running
+    sequence: 23
+    actions:
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-c1ade73c053852f0ec61677cf564656602342badc7cebbbd7f9cfdd3370a5318
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-tiering-config-rubric:1
+        input:
+          input:
+            change: procuraai-tiering-config-rubric
+            changeDir: openspec/changes/procuraai-tiering-config-rubric
+            workspaceBaseline:
+              ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+          outputs: {}
+        inputHash: 68d857d995aaa0cb20e54c992c4255460661e726f25ee3bd1cd9a224cd8b9dc3
+        outcome:
+          actionId: procuraai-tiering-config-rubric:1
+          attempt: 1
+          claimToken: portable-c1ade73c053852f0ec61677cf564656602342badc7cebbbd7f9cfdd3370a5318
+          inputHash: 68d857d995aaa0cb20e54c992c4255460661e726f25ee3bd1cd9a224cd8b9dc3
+          outcomeId: 602c8ce8-d4f6-41ec-a4cf-e2602e7ab480
+          output:
+            event: open-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: b9c159f8c3d5e5bdc2114f1a60e3b1103351cb9b69128400a170fb6b70cc33cf
+            outcomeId: 602c8ce8-d4f6-41ec-a4cf-e2602e7ab480
+        reconciliations: []
+        ref: comet-open
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-tiering-config-rubric
+        status: succeeded
+        stepId: full.open
+        type: invoke_skill
+      - attempt: 2
+        claim:
+          executorId: comet-classic-open-revalidate
+          token: portable-a21458637c6ccc8a3db49ac0ecdf048047f26a1ce81e2a7ce8071e43bb36831c
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-tiering-config-rubric:4
+        input:
+          input:
+            change: procuraai-tiering-config-rubric
+            changeDir: openspec/changes/procuraai-tiering-config-rubric
+            workspaceBaseline:
+              ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+          outputs: {}
+        inputHash: 43c3b1002aab7f59684d47aa490a4ded7f7e99738ae2f411aef402966d3eadb2
+        outcome:
+          actionId: procuraai-tiering-config-rubric:4
+          attempt: 2
+          claimToken: portable-a21458637c6ccc8a3db49ac0ecdf048047f26a1ce81e2a7ce8071e43bb36831c
+          inputHash: 43c3b1002aab7f59684d47aa490a4ded7f7e99738ae2f411aef402966d3eadb2
+          outcomeId: procuraai-tiering-config-rubric:4:2:executor-result
+          output:
+            contentHash: 3878ddbad29418edb5faf8bea6c3b35cb8eac8ae09266f9bd4c574379dd9e1eb
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: bd6356317d14d77ce9fd2082fffd01b0d8f8cd525533fce903a553a24228f8f1
+            outcomeId: procuraai-tiering-config-rubric:4:2:executor-result
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: comet state check open --recover 显示
+                record.status=missing、evidence.receiptRef=null、manifestRef=null，无本次
+                full.open.revalidate 的完整结果收据；原 claim 由 guard apply
+                触发后中断，核对状态目录未见对应收据，确认原尝试完全未执行；按 SOP 据实 mark-unknown 后重新执行。
+            resolution: not-executed
+        ref: classic-open-revalidate
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-tiering-config-rubric
+        status: succeeded
+        stepId: full.open.revalidate
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-544adbb1596db9210ff6b3e5f7bcfe4a412259c8e6fcd01c99c8129d97849659
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-tiering-config-rubric:5
+        input:
+          input:
+            change: procuraai-tiering-config-rubric
+            changeDir: openspec/changes/procuraai-tiering-config-rubric
+            workspaceBaseline:
+              ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+          outputs: {}
+        inputHash: 216881fbd8d7a83c9b3f1cebb4b87cb55ae099c3fa979c8fb1315b7bc84c7cd4
+        outcome:
+          actionId: procuraai-tiering-config-rubric:5
+          attempt: 1
+          claimToken: portable-544adbb1596db9210ff6b3e5f7bcfe4a412259c8e6fcd01c99c8129d97849659
+          inputHash: 216881fbd8d7a83c9b3f1cebb4b87cb55ae099c3fa979c8fb1315b7bc84c7cd4
+          outcomeId: ef97a6f3-ba28-455a-bf99-064264e2341c
+          output:
+            handoffContext: openspec/changes/procuraai-tiering-config-rubric/.comet/handoff/design-context.json
+            handoffHash: 2189569308e141b2d5bfa1fd851861fdc7f8f258bcd8fc915c918dbfd4c7fef4
+            proposal: 方案①：在 doc/ai-product/procuraAI/
+              新增根目录独立附件《客户分层与配置层级判据-D22-D23附件.md》。理由：D-22/D-23 均为 Proposed
+              开口项，根目录新文件不触发 A1/A7
+              锚点、门禁风险最低；二维分层两轴取成熟度阶梯(0.x→3.0，交易型→战略型→平台型)×客户规模(owner
+              可配置示例档、不复用失效定价映射)，逐格写服务档位/配置模式/接入方式；配置层级按材料原义写全全局/组织×领域(寻源/履约/商城/申请)、独立/继承、超级管理员/组织管理员，继承冲突裁决标待
+              owner 冻结；服务三档(核心/可选/拓展)与三条覆盖率曲线只作打包维度与 owner
+              示例值。边界：不改契约/门禁、不写死数字、不引用旧商业化族失效定价。详见 brainstorm-summary.md。
+            requirementsEvidence:
+              contentHash: af7cb9f25d84e2931ec164e90082776d457c60f3c7318816e5c5a3e2756a1ec0
+              ref: openspec/changes/procuraai-tiering-config-rubric
+            sourceEvidence:
+              contentHash: 3878ddbad29418edb5faf8bea6c3b35cb8eac8ae09266f9bd4c574379dd9e1eb
+              ref: openspec/changes/procuraai-tiering-config-rubric
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 7e66fa9c8a6a6019f9ce963678fe1b4f7831c82dae4b9a8f08b0614ede7868e6
+            outcomeId: ef97a6f3-ba28-455a-bf99-064264e2341c
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-tiering-config-rubric
+        status: succeeded
+        stepId: full.design.handoff
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-5cd10aabc510008f3c46e5ab3b041e7518fe492dfdddfef43a18cd75331404c0
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-tiering-config-rubric:7
+        input:
+          input:
+            change: procuraai-tiering-config-rubric
+            changeDir: openspec/changes/procuraai-tiering-config-rubric
+            workspaceBaseline:
+              ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+          outputs: {}
+        inputHash: 57453c7e454dec9a0a24b90fee25507df4d7b83f421c2287694aec2fa08d3e48
+        outcome:
+          actionId: procuraai-tiering-config-rubric:7
+          attempt: 1
+          claimToken: portable-5cd10aabc510008f3c46e5ab3b041e7518fe492dfdddfef43a18cd75331404c0
+          inputHash: 57453c7e454dec9a0a24b90fee25507df4d7b83f421c2287694aec2fa08d3e48
+          outcomeId: 44b9f54b-efac-4fbb-9e66-848dd79e8158
+          output:
+            designDoc: openspec/changes/procuraai-tiering-config-rubric/design.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 22a7f27c0819450d4b6b02bf3426fbe7c0972725a007f3586714a334e5970b1b
+            outcomeId: 44b9f54b-efac-4fbb-9e66-848dd79e8158
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-tiering-config-rubric
+        status: succeeded
+        stepId: full.design.document
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-328f126d68d5eb196a7d3c69d35c263af17c55dc8bbe3d977ea5fe2f0da4b697
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-tiering-config-rubric:9
+        input:
+          input:
+            change: procuraai-tiering-config-rubric
+            changeDir: openspec/changes/procuraai-tiering-config-rubric
+            workspaceBaseline:
+              ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+          outputs: {}
+        inputHash: 529b087c8efe7f038bfabac2a53fffdc2efabf59558f53bf8266a376c40e89ec
+        outcome:
+          actionId: procuraai-tiering-config-rubric:9
+          attempt: 1
+          claimToken: portable-328f126d68d5eb196a7d3c69d35c263af17c55dc8bbe3d977ea5fe2f0da4b697
+          inputHash: 529b087c8efe7f038bfabac2a53fffdc2efabf59558f53bf8266a376c40e89ec
+          outcomeId: 919a3d5c-fe81-4050-9129-afa7e2075751
+          output:
+            boundBranch: comet/procuraai-tiering-config-rubric
+            buildMode: direct
+            directOverride: true
+            isolation: worktree
+            reviewMode: off
+            subagentDispatch: null
+            tddMode: direct
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 95d5ad84237cf7434b3ccc97cbf4c3ea9152666d4522d2af0ef70fe05832ee25
+            outcomeId: 919a3d5c-fe81-4050-9129-afa7e2075751
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-tiering-config-rubric
+        status: succeeded
+        stepId: full.build.configure
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-a86819b94c55e62200f3bb898c88524b05ec375170a3096342936a9f79664706
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-tiering-config-rubric:11
+        input:
+          input:
+            change: procuraai-tiering-config-rubric
+            changeDir: openspec/changes/procuraai-tiering-config-rubric
+            workspaceBaseline:
+              ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+          outputs: {}
+        inputHash: 8e0b7b42ba85a01b4c09f2f1b0621e7518fe63c8d2331e3f2f0dadba6f30259b
+        outcome:
+          actionId: procuraai-tiering-config-rubric:11
+          attempt: 1
+          claimToken: portable-a86819b94c55e62200f3bb898c88524b05ec375170a3096342936a9f79664706
+          inputHash: 8e0b7b42ba85a01b4c09f2f1b0621e7518fe63c8d2331e3f2f0dadba6f30259b
+          outcomeId: 1abf3f50-9eac-408e-8bc9-21198962e762
+          output:
+            designEvidence:
+              contentHash: 86b3358d58b6bbc52b3377060aa9e00bac21bd62aa45e32023bfb629cd4b7210
+              ref: openspec/changes/procuraai-tiering-config-rubric/design.md
+            plan: docs/superpowers/plans/2026-11-28-procuraai-tiering-config-rubric.md
+            planEvidence:
+              contentHash: d3377892f0a29af85a4c441b5cbec23964ef607b15bffe0b21e3b5626939650f
+              ref: docs/superpowers/plans/2026-11-28-procuraai-tiering-config-rubric.md
+            taskRevision: 920e9bbb40177896739e249cf32d694785bb542fac9c03e6d8468e2f5e94f93d
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 1bdbb60d2cfd19811b8b2a78ca92f4265d737d9d86055b3690d652d949fc0cee
+            outcomeId: 1abf3f50-9eac-408e-8bc9-21198962e762
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-tiering-config-rubric
+        status: succeeded
+        stepId: full.build.plan
+        type: invoke_skill
+      - attempt: 2
+        claim:
+          executorId: comet-classic-state
+          sessionId: classic-builder/procuraai-tiering-config-rubric:13/2
+          token: portable-29a36b00c0e880499e08f8c9033dc98c70be87772d08fcc30f56bb0d7b9044ff
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-tiering-config-rubric:13
+        input:
+          input:
+            change: procuraai-tiering-config-rubric
+            changeDir: openspec/changes/procuraai-tiering-config-rubric
+            workspaceBaseline:
+              ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+          outputs: {}
+        inputHash: 070109eb72c0ae6193b3a0b1bf8dea3b8e9e6886e743d5a8c517bb24e0621c6d
+        outcome:
+          actionId: procuraai-tiering-config-rubric:13
+          attempt: 2
+          claimToken: portable-29a36b00c0e880499e08f8c9033dc98c70be87772d08fcc30f56bb0d7b9044ff
+          inputHash: 070109eb72c0ae6193b3a0b1bf8dea3b8e9e6886e743d5a8c517bb24e0621c6d
+          outcomeId: 4d30dda8-9de0-48b8-aaab-2bab5600b6bf
+          output:
+            event: build-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 5cc73aaa3a45965f926515171b99f6eb41badeca6bd6e7c7b85cb1777d056482
+            outcomeId: 4d30dda8-9de0-48b8-aaab-2bab5600b6bf
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: comet state check build --recover 显示
+                record.status=missing、evidence.receiptRef=null、manifestRef=null，无本次
+                full.build.execute 的完整结果收据；原 claim 由 complete-build
+                触发后中断，核对状态目录未见对应收据，确认原尝试完全未执行；文档产物与 11/11 任务勾选已由本会话实际完成，按 SOP 据实
+                mark-unknown 后重新执行。
+            resolution: not-executed
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-tiering-config-rubric
+        status: succeeded
+        stepId: full.build.execute
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-check
+          token: portable-78a1666e3f548912f57e417e699b4db2656a89a8aba30373c6cb36dad184b70d
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-tiering-config-rubric:14
+        input:
+          input:
+            change: procuraai-tiering-config-rubric
+            changeDir: openspec/changes/procuraai-tiering-config-rubric
+            workspaceBaseline:
+              ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+          outputs: {}
+        inputHash: bf1f23f039679df82aed0c64b85ea36787c3d26af162dbbf31c593bb02b3b2c3
+        outcome:
+          actionId: procuraai-tiering-config-rubric:14
+          attempt: 1
+          claimToken: portable-78a1666e3f548912f57e417e699b4db2656a89a8aba30373c6cb36dad184b70d
+          inputHash: bf1f23f039679df82aed0c64b85ea36787c3d26af162dbbf31c593bb02b3b2c3
+          outcomeId: 5951820d-af4e-4dd8-b389-6da4f72d5a01
+          output:
+            argv:
+              - python3
+              - tools/check_procura_alignment.py
+            changedDuringExecution: []
+            checkEpoch: 2
+            contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+            cwd: .
+            environment: 24861707b583faf862e472d8129a9a259807bfd494ca163aea144ee674e3807d
+            exitCode: 0
+            inputAfter: cd6a05272a43912512e8c968265bc60d61c39db012ddbabf8caeb278a5e075a8
+            inputBefore: cd6a05272a43912512e8c968265bc60d61c39db012ddbabf8caeb278a5e075a8
+            manifestHash: 3167e42d40b63c6f45555550e49a79669157fb9c234591f5b1dd57e0a2039294
+            manifestRef: .comet/runtime/classic-sdk-checks/d5058819dcbe8ba349abe282fc31a80ac369ff2dec77b01828379206eaa90c1a/77310d43-5070-4fc9-8b78-37d18e072638.manifest
+            receiptRef: .comet/runtime/classic-sdk-checks/d5058819dcbe8ba349abe282fc31a80ac369ff2dec77b01828379206eaa90c1a/0dbb7e6f-aa56-41ef-b4e3-325f70be3181.log
+            reusable: true
+            reused: false
+            scope: build
+            tier: full
+            timeoutMs: 900000
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 3d3aa6318470aa6827f1530fc20b1ca6591cc456cbfef89deaefe071b873b4c9
+            outcomeId: 5951820d-af4e-4dd8-b389-6da4f72d5a01
+        reconciliations: []
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-tiering-config-rubric
+        status: succeeded
+        stepId: full.build.check
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-d320144b5eb72747d5a1d4db8c3ca14ab6fbf0354a909bf008c4603f1edc96ed
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-tiering-config-rubric:16
+        input:
+          input:
+            change: procuraai-tiering-config-rubric
+            changeDir: openspec/changes/procuraai-tiering-config-rubric
+            workspaceBaseline:
+              ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+          outputs: {}
+        inputHash: 649bba11450bf09d05862cc07761a6becca96b5052652c36d1ead0e4d6b517f8
+        outcome:
+          actionId: procuraai-tiering-config-rubric:16
+          attempt: 1
+          claimToken: portable-d320144b5eb72747d5a1d4db8c3ca14ab6fbf0354a909bf008c4603f1edc96ed
+          inputHash: 649bba11450bf09d05862cc07761a6becca96b5052652c36d1ead0e4d6b517f8
+          outcomeId: 90207023-46b3-437a-84b4-2f16f0c61fc3
+          output:
+            event: verification-ready
+            verificationReport: docs/superpowers/reports/2026-11-28-procuraai-tiering-config-rubric.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: ba2896400be7569913c24721130db01ca531922ba33771721dd1e1137f1a9547
+            outcomeId: 90207023-46b3-437a-84b4-2f16f0c61fc3
+        reconciliations: []
+        ref: comet-verify
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-tiering-config-rubric
+        status: succeeded
+        stepId: full.verify.run
+        type: invoke_skill
+      - attempt: 2
+        claim:
+          executorId: comet-classic-check
+          token: portable-80e0a3e09523884744acb2fd1232c4d5daa2d102f2d991d752b4d7cf3d0f7699
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-tiering-config-rubric:18
+        input:
+          input:
+            change: procuraai-tiering-config-rubric
+            changeDir: openspec/changes/procuraai-tiering-config-rubric
+            workspaceBaseline:
+              ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+          outputs: {}
+        inputHash: d1b880070ec2cff3535017f7bc56bf38558426a917bba45f3d3140910f320413
+        outcome:
+          actionId: procuraai-tiering-config-rubric:18
+          attempt: 2
+          claimToken: portable-80e0a3e09523884744acb2fd1232c4d5daa2d102f2d991d752b4d7cf3d0f7699
+          inputHash: d1b880070ec2cff3535017f7bc56bf38558426a917bba45f3d3140910f320413
+          outcomeId: 6ca54c1a-fbfb-4504-b0c6-a812004eef55
+          output:
+            argv:
+              - python3
+              - tools/check_procura_alignment.py
+            changedDuringExecution: []
+            checkEpoch: 3
+            contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+            cwd: .
+            deliveryInputs:
+              doc/ai-product/procuraAI/客户分层与配置层级判据-D22-D23附件.md: git:c7e22d6def85feb91d36089a153093140ed9b940
+            environment: 24861707b583faf862e472d8129a9a259807bfd494ca163aea144ee674e3807d
+            exitCode: 0
+            inputAfter: cd6a05272a43912512e8c968265bc60d61c39db012ddbabf8caeb278a5e075a8
+            inputBefore: cd6a05272a43912512e8c968265bc60d61c39db012ddbabf8caeb278a5e075a8
+            manifestHash: 3167e42d40b63c6f45555550e49a79669157fb9c234591f5b1dd57e0a2039294
+            manifestRef: .comet/runtime/classic-sdk-checks/d5058819dcbe8ba349abe282fc31a80ac369ff2dec77b01828379206eaa90c1a/77310d43-5070-4fc9-8b78-37d18e072638.manifest
+            receiptRef: .comet/runtime/classic-sdk-checks/d5058819dcbe8ba349abe282fc31a80ac369ff2dec77b01828379206eaa90c1a/0dbb7e6f-aa56-41ef-b4e3-325f70be3181.log
+            reusable: true
+            reused: true
+            reusedFrom: procuraai-tiering-config-rubric:14
+            scope: verify
+            tier: full
+            timeoutMs: 900000
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 03c46c957201f6b11226dfb4dcf91803d241252f0247331ba630e68ce92a0f11
+            outcomeId: 6ca54c1a-fbfb-4504-b0c6-a812004eef55
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: guard verify --apply 返回 BLOCKED（Classic SDK has a running
+                Action）后原执行器中断；comet state check verify --recover 显示本次
+                full.verify.check 的 record.status=started、无完整
+                outcome（receiptRef/manifestRef 仅标记存在、无 exitCode
+                与完成收据），当前工作区未见对应结果文件，无法取得完整检查结果。据实标记 unknown 后重新核对并 fresh
+                重跑门禁；未编造成功收据。
+            resolution: not-executed
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-tiering-config-rubric
+        status: succeeded
+        stepId: full.verify.check
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-c468507de817dd7e5ca82d29f48f795ea75165aba636681b2801ab24a1e01b21
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-tiering-config-rubric:20
+        input:
+          input:
+            change: procuraai-tiering-config-rubric
+            changeDir: openspec/changes/procuraai-tiering-config-rubric
+            workspaceBaseline:
+              ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+          outputs: {}
+        inputHash: e9fe97471d8d93013991b6dfd6253276685d99c80b1b871efbd22856b96031f8
+        outcome:
+          actionId: procuraai-tiering-config-rubric:20
+          attempt: 1
+          claimToken: portable-c468507de817dd7e5ca82d29f48f795ea75165aba636681b2801ab24a1e01b21
+          inputHash: e9fe97471d8d93013991b6dfd6253276685d99c80b1b871efbd22856b96031f8
+          outcomeId: e713a9d6-50ff-41a1-9643-d492602aedd4
+          output:
+            summary: D-22 二维分层判据与 D-23 配置层级/管理员模型判据附件落地：根目录新增附件，逐格书面判据有材料证据；规模/百分比 owner
+              示例值、不引用失效定价；门禁 fresh 10/10 PASS exit=0；纯文档、不接门禁、不改真源契约。
+            targetBranch: comet/procuraai-tiering-config-rubric
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 6072f3180af7a4dd94e8bf69e02d209641ae482d24c1643d21787f6705b2e09c
+            outcomeId: e713a9d6-50ff-41a1-9643-d492602aedd4
+        reconciliations: []
+        ref: comet-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-tiering-config-rubric
+        status: succeeded
+        stepId: full.archive.prepare
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-archive-preflight
+          token: portable-df630e77172ca66082e20164e5610e268f652b73859d2ed9a030882c92590f2c
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-tiering-config-rubric:22
+        input:
+          input:
+            change: procuraai-tiering-config-rubric
+            changeDir: openspec/changes/procuraai-tiering-config-rubric
+            workspaceBaseline:
+              ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+          outputs: {}
+        inputHash: e52c3a13ee08d46126dab3ef0e492dfef59f0846ead49eef2241db802df013b7
+        outcome:
+          actionId: procuraai-tiering-config-rubric:22
+          attempt: 1
+          claimToken: portable-df630e77172ca66082e20164e5610e268f652b73859d2ed9a030882c92590f2c
+          inputHash: e52c3a13ee08d46126dab3ef0e492dfef59f0846ead49eef2241db802df013b7
+          outcomeId: 182e794a-5037-472c-b115-c840bb7a5f43
+          output:
+            baseCommit: 6fc0ab30501a83033713b0ab48cbba136f664113
+            deliveryAction: local
+            targetBranch: comet/procuraai-tiering-config-rubric
+            verifiedBranch: comet/procuraai-tiering-config-rubric
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 65d8856e2c28f61d3ef30339afa4adf625e4aba03534b17fc54d33e5cb94c8d9
+            outcomeId: 182e794a-5037-472c-b115-c840bb7a5f43
+        reconciliations: []
+        ref: classic-archive-preflight
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-tiering-config-rubric
+        status: succeeded
+        stepId: full.archive.preflight
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-archive
+          token: portable-6ee06bfead2005a2c11ad4c4dff33534678fac7c974148ed80058913214707ba
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-tiering-config-rubric:23
+        input:
+          input:
+            change: procuraai-tiering-config-rubric
+            changeDir: openspec/changes/procuraai-tiering-config-rubric
+            workspaceBaseline:
+              ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+          outputs: {}
+        inputHash: ac08ed62bc43971b3c5e6b6347b2a5e8ed4a85f04f691c2f129029f5f52b60ba
+        protocolVersion: 1
+        reason: Portable recovery requires reconciliation of external execution
+        receipts: []
+        reconciliations: []
+        ref: classic-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-tiering-config-rubric
+        status: unknown
+        stepId: full.archive.execute
+        type: call_tool
+    actionContexts:
+      procuraai-tiering-config-rubric:1:
+        results: {}
+        sequence: 1
+      procuraai-tiering-config-rubric:11:
+        results: {}
+        sequence: 11
+      procuraai-tiering-config-rubric:13:
+        results: {}
+        sequence: 13
+      procuraai-tiering-config-rubric:14:
+        results: {}
+        sequence: 14
+      procuraai-tiering-config-rubric:16:
+        results: {}
+        sequence: 16
+      procuraai-tiering-config-rubric:18:
+        results: {}
+        sequence: 18
+      procuraai-tiering-config-rubric:20:
+        results: {}
+        sequence: 20
+      procuraai-tiering-config-rubric:22:
+        results: {}
+        sequence: 22
+      procuraai-tiering-config-rubric:23:
+        results: {}
+        sequence: 23
+      procuraai-tiering-config-rubric:4:
+        results: {}
+        sequence: 4
+      procuraai-tiering-config-rubric:5:
+        results: {}
+        sequence: 5
+      procuraai-tiering-config-rubric:7:
+        results: {}
+        sequence: 7
+      procuraai-tiering-config-rubric:9:
+        results: {}
+        sequence: 9
+    waits:
+      - id: procuraai-tiering-config-rubric:3
+        stepId: full.open.confirm
+        sequence: 3
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-tiering-config-rubric
+            changeDir: openspec/changes/procuraai-tiering-config-rubric
+            workspaceBaseline:
+              ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: 3878ddbad29418edb5faf8bea6c3b35cb8eac8ae09266f9bd4c574379dd9e1eb
+              ref: openspec/changes/procuraai-tiering-config-rubric
+        proposalHash: 9cc05d8575936b751e745be460602e484dcb538dd5f779c3511f9cad7f002414
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-open-3878ddbad29418edb5faf8bea6c3b35cb8eac8ae09266f9bd4c574379dd9e1eb
+          choice: approved
+          proposalHash: 9cc05d8575936b751e745be460602e484dcb538dd5f779c3511f9cad7f002414
+      - id: procuraai-tiering-config-rubric:6
+        stepId: full.design.confirm
+        sequence: 6
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-tiering-config-rubric
+            changeDir: openspec/changes/procuraai-tiering-config-rubric
+            workspaceBaseline:
+              ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-tiering-config-rubric/.comet/handoff/design-context.json
+              handoffHash: 2189569308e141b2d5bfa1fd851861fdc7f8f258bcd8fc915c918dbfd4c7fef4
+              proposal: 方案①：在 doc/ai-product/procuraAI/
+                新增根目录独立附件《客户分层与配置层级判据-D22-D23附件.md》。理由：D-22/D-23 均为 Proposed
+                开口项，根目录新文件不触发 A1/A7
+                锚点、门禁风险最低；二维分层两轴取成熟度阶梯(0.x→3.0，交易型→战略型→平台型)×客户规模(owner
+                可配置示例档、不复用失效定价映射)，逐格写服务档位/配置模式/接入方式；配置层级按材料原义写全全局/组织×领域(寻源/履约/商城/申请)、独立/继承、超级管理员/组织管理员，继承冲突裁决标待
+                owner 冻结；服务三档(核心/可选/拓展)与三条覆盖率曲线只作打包维度与 owner
+                示例值。边界：不改契约/门禁、不写死数字、不引用旧商业化族失效定价。详见 brainstorm-summary.md。
+              requirementsEvidence:
+                contentHash: af7cb9f25d84e2931ec164e90082776d457c60f3c7318816e5c5a3e2756a1ec0
+                ref: openspec/changes/procuraai-tiering-config-rubric
+              sourceEvidence:
+                contentHash: 3878ddbad29418edb5faf8bea6c3b35cb8eac8ae09266f9bd4c574379dd9e1eb
+                ref: openspec/changes/procuraai-tiering-config-rubric
+        proposalHash: ef6c5db523483964050a4c021b8a6e64fd8809013b3223ef1fbc4b209540e6c7
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-design-ef6c5db523483964050a4c021b8a6e64fd8809013b3223ef1fbc4b209540e6c7-approved
+          choice: approved
+          proposalHash: ef6c5db523483964050a4c021b8a6e64fd8809013b3223ef1fbc4b209540e6c7
+      - id: procuraai-tiering-config-rubric:10
+        stepId: full.build.confirm
+        sequence: 10
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-tiering-config-rubric
+            changeDir: openspec/changes/procuraai-tiering-config-rubric
+            workspaceBaseline:
+              ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+          outputs:
+            full.build.configure:
+              boundBranch: comet/procuraai-tiering-config-rubric
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+        proposalHash: 6a809b70453425a4f1fb886d15ee4be4fbb31116835c182788db458e41611105
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: b3303edd-fe40-466e-a98a-6e9f25791328
+          choice: approved
+          proposalHash: 6a809b70453425a4f1fb886d15ee4be4fbb31116835c182788db458e41611105
+      - id: procuraai-tiering-config-rubric:21
+        stepId: full.archive.confirm
+        sequence: 21
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-tiering-config-rubric
+            changeDir: openspec/changes/procuraai-tiering-config-rubric
+            workspaceBaseline:
+              ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+          outputs:
+            full.archive.prepare:
+              summary: D-22 二维分层判据与 D-23 配置层级/管理员模型判据附件落地：根目录新增附件，逐格书面判据有材料证据；规模/百分比 owner
+                示例值、不引用失效定价；门禁 fresh 10/10 PASS exit=0；纯文档、不接门禁、不改真源契约。
+              targetBranch: comet/procuraai-tiering-config-rubric
+        proposalHash: 2a0487188dc6f73661f3875537e615898fb8195829a946830c708a0310257472
+        choices:
+          - local
+          - push
+          - pr
+          - reverify
+          - later
+        results: {}
+        decision:
+          id: classic-archive-2a0487188dc6f73661f3875537e615898fb8195829a946830c708a0310257472-local
+          choice: local
+          proposalHash: 2a0487188dc6f73661f3875537e615898fb8195829a946830c708a0310257472
+    evidenceWaits:
+      - id: procuraai-tiering-config-rubric:2
+        stepId: full.open.evidence
+        sequence: 2
+        kind: classic-open-artifacts
+        status: resolved
+        results: {}
+        receipt:
+          ref: openspec/changes/procuraai-tiering-config-rubric
+          contentHash: 3878ddbad29418edb5faf8bea6c3b35cb8eac8ae09266f9bd4c574379dd9e1eb
+          submissionId: 2fec96aa-9b14-4b54-92e7-19ab2e1ca337
+      - id: procuraai-tiering-config-rubric:8
+        stepId: full.design.evidence
+        sequence: 8
+        kind: classic-design-document
+        status: resolved
+        results: {}
+        receipt:
+          ref: openspec/changes/procuraai-tiering-config-rubric/design.md
+          contentHash: 86b3358d58b6bbc52b3377060aa9e00bac21bd62aa45e32023bfb629cd4b7210
+          submissionId: 08df448d-a8c5-4a9e-bb58-451d64c2e6a1
+      - id: procuraai-tiering-config-rubric:12
+        stepId: full.build.plan.evidence
+        sequence: 12
+        kind: classic-build-plan
+        status: resolved
+        results: {}
+        receipt:
+          ref: docs/superpowers/plans/2026-11-28-procuraai-tiering-config-rubric.md
+          contentHash: d3377892f0a29af85a4c441b5cbec23964ef607b15bffe0b21e3b5626939650f
+          submissionId: 4ea14535-aa93-4817-add8-813778432adb
+      - id: procuraai-tiering-config-rubric:15
+        stepId: full.build.check.evidence
+        sequence: 15
+        kind: classic-build-check
+        status: resolved
+        results: {}
+        receipt:
+          ref: .comet/runtime/classic-sdk-checks/d5058819dcbe8ba349abe282fc31a80ac369ff2dec77b01828379206eaa90c1a/0dbb7e6f-aa56-41ef-b4e3-325f70be3181.log
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          submissionId: b03b8a60-472e-4c41-8ca9-b74290ea3987
+      - id: procuraai-tiering-config-rubric:17
+        stepId: full.verify.report.evidence
+        sequence: 17
+        kind: classic-verification-report
+        status: resolved
+        results: {}
+        receipt:
+          ref: docs/superpowers/reports/2026-11-28-procuraai-tiering-config-rubric.md
+          contentHash: 5aaddd564a0ee117af23f51b750d7c00fbd222abddb0aca4e8aa3e92c44b6ea0
+          submissionId: fba76c01-845d-48d7-b2a6-3256d6d73884
+      - id: procuraai-tiering-config-rubric:19
+        stepId: full.verify.check.evidence
+        sequence: 19
+        kind: classic-verify-check
+        status: resolved
+        results: {}
+        receipt:
+          ref: .comet/runtime/classic-sdk-checks/d5058819dcbe8ba349abe282fc31a80ac369ff2dec77b01828379206eaa90c1a/0dbb7e6f-aa56-41ef-b4e3-325f70be3181.log
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          submissionId: 1cce5958-654b-4401-ab44-33742f2a75ae
+    ready: []
+    joins: {}
+    outputs: {}
+    children: []
+    lineage: []
+  sourceRevision: 45
+  sourceHash: 73a0bd66444a9c0d0e71d76e35c4f17b2e46e1a5f686faf169677619f86fbe23
+  pool:
+    version: 3
+    values:
+      - event: open-complete
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-tiering-config-rubric
+            changeDir: openspec/changes/procuraai-tiering-config-rubric
+            workspaceBaseline:
+              ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: 3878ddbad29418edb5faf8bea6c3b35cb8eac8ae09266f9bd4c574379dd9e1eb
+              ref: openspec/changes/procuraai-tiering-config-rubric
+      - contentHash: 3878ddbad29418edb5faf8bea6c3b35cb8eac8ae09266f9bd4c574379dd9e1eb
+        ref: openspec/changes/procuraai-tiering-config-rubric
+      - contentHash: 3878ddbad29418edb5faf8bea6c3b35cb8eac8ae09266f9bd4c574379dd9e1eb
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-tiering-config-rubric
+            changeDir: openspec/changes/procuraai-tiering-config-rubric
+            workspaceBaseline:
+              ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-tiering-config-rubric/.comet/handoff/design-context.json
+              handoffHash: 2189569308e141b2d5bfa1fd851861fdc7f8f258bcd8fc915c918dbfd4c7fef4
+              proposal: 方案①：在 doc/ai-product/procuraAI/
+                新增根目录独立附件《客户分层与配置层级判据-D22-D23附件.md》。理由：D-22/D-23 均为 Proposed
+                开口项，根目录新文件不触发 A1/A7
+                锚点、门禁风险最低；二维分层两轴取成熟度阶梯(0.x→3.0，交易型→战略型→平台型)×客户规模(owner
+                可配置示例档、不复用失效定价映射)，逐格写服务档位/配置模式/接入方式；配置层级按材料原义写全全局/组织×领域(寻源/履约/商城/申请)、独立/继承、超级管理员/组织管理员，继承冲突裁决标待
+                owner 冻结；服务三档(核心/可选/拓展)与三条覆盖率曲线只作打包维度与 owner
+                示例值。边界：不改契约/门禁、不写死数字、不引用旧商业化族失效定价。详见 brainstorm-summary.md。
+              requirementsEvidence:
+                contentHash: af7cb9f25d84e2931ec164e90082776d457c60f3c7318816e5c5a3e2756a1ec0
+                ref: openspec/changes/procuraai-tiering-config-rubric
+              sourceEvidence:
+                contentHash: 3878ddbad29418edb5faf8bea6c3b35cb8eac8ae09266f9bd4c574379dd9e1eb
+                ref: openspec/changes/procuraai-tiering-config-rubric
+      - handoffContext: openspec/changes/procuraai-tiering-config-rubric/.comet/handoff/design-context.json
+        handoffHash: 2189569308e141b2d5bfa1fd851861fdc7f8f258bcd8fc915c918dbfd4c7fef4
+        proposal: 方案①：在 doc/ai-product/procuraAI/
+          新增根目录独立附件《客户分层与配置层级判据-D22-D23附件.md》。理由：D-22/D-23 均为 Proposed
+          开口项，根目录新文件不触发 A1/A7
+          锚点、门禁风险最低；二维分层两轴取成熟度阶梯(0.x→3.0，交易型→战略型→平台型)×客户规模(owner
+          可配置示例档、不复用失效定价映射)，逐格写服务档位/配置模式/接入方式；配置层级按材料原义写全全局/组织×领域(寻源/履约/商城/申请)、独立/继承、超级管理员/组织管理员，继承冲突裁决标待
+          owner 冻结；服务三档(核心/可选/拓展)与三条覆盖率曲线只作打包维度与 owner
+          示例值。边界：不改契约/门禁、不写死数字、不引用旧商业化族失效定价。详见 brainstorm-summary.md。
+        requirementsEvidence:
+          contentHash: af7cb9f25d84e2931ec164e90082776d457c60f3c7318816e5c5a3e2756a1ec0
+          ref: openspec/changes/procuraai-tiering-config-rubric
+        sourceEvidence:
+          contentHash: 3878ddbad29418edb5faf8bea6c3b35cb8eac8ae09266f9bd4c574379dd9e1eb
+          ref: openspec/changes/procuraai-tiering-config-rubric
+      - designDoc: openspec/changes/procuraai-tiering-config-rubric/design.md
+      - contentHash: 86b3358d58b6bbc52b3377060aa9e00bac21bd62aa45e32023bfb629cd4b7210
+        ref: openspec/changes/procuraai-tiering-config-rubric/design.md
+      - boundBranch: comet/procuraai-tiering-config-rubric
+        buildMode: direct
+        directOverride: true
+        isolation: worktree
+        reviewMode: off
+        subagentDispatch: null
+        tddMode: direct
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-tiering-config-rubric
+            changeDir: openspec/changes/procuraai-tiering-config-rubric
+            workspaceBaseline:
+              ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+          outputs:
+            full.build.configure:
+              boundBranch: comet/procuraai-tiering-config-rubric
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+      - designEvidence:
+          contentHash: 86b3358d58b6bbc52b3377060aa9e00bac21bd62aa45e32023bfb629cd4b7210
+          ref: openspec/changes/procuraai-tiering-config-rubric/design.md
+        plan: docs/superpowers/plans/2026-11-28-procuraai-tiering-config-rubric.md
+        planEvidence:
+          contentHash: d3377892f0a29af85a4c441b5cbec23964ef607b15bffe0b21e3b5626939650f
+          ref: docs/superpowers/plans/2026-11-28-procuraai-tiering-config-rubric.md
+        taskRevision: 920e9bbb40177896739e249cf32d694785bb542fac9c03e6d8468e2f5e94f93d
+      - contentHash: d3377892f0a29af85a4c441b5cbec23964ef607b15bffe0b21e3b5626939650f
+        ref: docs/superpowers/plans/2026-11-28-procuraai-tiering-config-rubric.md
+      - event: build-complete
+      - argv:
+          - python3
+          - tools/check_procura_alignment.py
+        changedDuringExecution: []
+        checkEpoch: 2
+        contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        cwd: .
+        environment: 24861707b583faf862e472d8129a9a259807bfd494ca163aea144ee674e3807d
+        exitCode: 0
+        inputAfter: cd6a05272a43912512e8c968265bc60d61c39db012ddbabf8caeb278a5e075a8
+        inputBefore: cd6a05272a43912512e8c968265bc60d61c39db012ddbabf8caeb278a5e075a8
+        manifestHash: 3167e42d40b63c6f45555550e49a79669157fb9c234591f5b1dd57e0a2039294
+        manifestRef: .comet/runtime/classic-sdk-checks/d5058819dcbe8ba349abe282fc31a80ac369ff2dec77b01828379206eaa90c1a/77310d43-5070-4fc9-8b78-37d18e072638.manifest
+        receiptRef: .comet/runtime/classic-sdk-checks/d5058819dcbe8ba349abe282fc31a80ac369ff2dec77b01828379206eaa90c1a/0dbb7e6f-aa56-41ef-b4e3-325f70be3181.log
+        reusable: true
+        reused: false
+        scope: build
+        tier: full
+        timeoutMs: 900000
+      - contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        ref: .comet/runtime/classic-sdk-checks/d5058819dcbe8ba349abe282fc31a80ac369ff2dec77b01828379206eaa90c1a/0dbb7e6f-aa56-41ef-b4e3-325f70be3181.log
+      - contentHash: 5aaddd564a0ee117af23f51b750d7c00fbd222abddb0aca4e8aa3e92c44b6ea0
+        ref: docs/superpowers/reports/2026-11-28-procuraai-tiering-config-rubric.md
+      - event: verification-ready
+        verificationReport: docs/superpowers/reports/2026-11-28-procuraai-tiering-config-rubric.md
+      - argv:
+          - python3
+          - tools/check_procura_alignment.py
+        changedDuringExecution: []
+        checkEpoch: 3
+        contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        cwd: .
+        deliveryInputs:
+          doc/ai-product/procuraAI/客户分层与配置层级判据-D22-D23附件.md: git:c7e22d6def85feb91d36089a153093140ed9b940
+        environment: 24861707b583faf862e472d8129a9a259807bfd494ca163aea144ee674e3807d
+        exitCode: 0
+        inputAfter: cd6a05272a43912512e8c968265bc60d61c39db012ddbabf8caeb278a5e075a8
+        inputBefore: cd6a05272a43912512e8c968265bc60d61c39db012ddbabf8caeb278a5e075a8
+        manifestHash: 3167e42d40b63c6f45555550e49a79669157fb9c234591f5b1dd57e0a2039294
+        manifestRef: .comet/runtime/classic-sdk-checks/d5058819dcbe8ba349abe282fc31a80ac369ff2dec77b01828379206eaa90c1a/77310d43-5070-4fc9-8b78-37d18e072638.manifest
+        receiptRef: .comet/runtime/classic-sdk-checks/d5058819dcbe8ba349abe282fc31a80ac369ff2dec77b01828379206eaa90c1a/0dbb7e6f-aa56-41ef-b4e3-325f70be3181.log
+        reusable: true
+        reused: true
+        reusedFrom: procuraai-tiering-config-rubric:14
+        scope: verify
+        tier: full
+        timeoutMs: 900000
+      - choice: local
+        proposal:
+          input:
+            change: procuraai-tiering-config-rubric
+            changeDir: openspec/changes/procuraai-tiering-config-rubric
+            workspaceBaseline:
+              ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+          outputs:
+            full.archive.prepare:
+              summary: D-22 二维分层判据与 D-23 配置层级/管理员模型判据附件落地：根目录新增附件，逐格书面判据有材料证据；规模/百分比 owner
+                示例值、不引用失效定价；门禁 fresh 10/10 PASS exit=0；纯文档、不接门禁、不改真源契约。
+              targetBranch: comet/procuraai-tiering-config-rubric
+      - summary: D-22 二维分层判据与 D-23 配置层级/管理员模型判据附件落地：根目录新增附件，逐格书面判据有材料证据；规模/百分比 owner
+          示例值、不引用失效定价；门禁 fresh 10/10 PASS exit=0；纯文档、不接门禁、不改真源契约。
+        targetBranch: comet/procuraai-tiering-config-rubric
+      - baseCommit: 6fc0ab30501a83033713b0ab48cbba136f664113
+        deliveryAction: local
+        targetBranch: comet/procuraai-tiering-config-rubric
+        verifiedBranch: comet/procuraai-tiering-config-rubric
+      - sequence: 9
+        value:
+          boundBranch: comet/procuraai-tiering-config-rubric
+          buildMode: direct
+          directOverride: true
+          isolation: worktree
+          reviewMode: off
+          subagentDispatch: null
+          tddMode: direct
+      - sequence: 10
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-tiering-config-rubric
+              changeDir: openspec/changes/procuraai-tiering-config-rubric
+              workspaceBaseline:
+                ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+            outputs:
+              full.build.configure:
+                boundBranch: comet/procuraai-tiering-config-rubric
+                buildMode: direct
+                directOverride: true
+                isolation: worktree
+                reviewMode: off
+                subagentDispatch: null
+                tddMode: direct
+      - sequence: 6
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-tiering-config-rubric
+              changeDir: openspec/changes/procuraai-tiering-config-rubric
+              workspaceBaseline:
+                ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+            outputs:
+              full.design.handoff:
+                handoffContext: openspec/changes/procuraai-tiering-config-rubric/.comet/handoff/design-context.json
+                handoffHash: 2189569308e141b2d5bfa1fd851861fdc7f8f258bcd8fc915c918dbfd4c7fef4
+                proposal: 方案①：在 doc/ai-product/procuraAI/
+                  新增根目录独立附件《客户分层与配置层级判据-D22-D23附件.md》。理由：D-22/D-23 均为 Proposed
+                  开口项，根目录新文件不触发 A1/A7
+                  锚点、门禁风险最低；二维分层两轴取成熟度阶梯(0.x→3.0，交易型→战略型→平台型)×客户规模(owner
+                  可配置示例档、不复用失效定价映射)，逐格写服务档位/配置模式/接入方式；配置层级按材料原义写全全局/组织×领域(寻源/履约/商城/申请)、独立/继承、超级管理员/组织管理员，继承冲突裁决标待
+                  owner 冻结；服务三档(核心/可选/拓展)与三条覆盖率曲线只作打包维度与 owner
+                  示例值。边界：不改契约/门禁、不写死数字、不引用旧商业化族失效定价。详见 brainstorm-summary.md。
+                requirementsEvidence:
+                  contentHash: af7cb9f25d84e2931ec164e90082776d457c60f3c7318816e5c5a3e2756a1ec0
+                  ref: openspec/changes/procuraai-tiering-config-rubric
+                sourceEvidence:
+                  contentHash: 3878ddbad29418edb5faf8bea6c3b35cb8eac8ae09266f9bd4c574379dd9e1eb
+                  ref: openspec/changes/procuraai-tiering-config-rubric
+      - sequence: 7
+        value:
+          designDoc: openspec/changes/procuraai-tiering-config-rubric/design.md
+      - sequence: 8
+        value:
+          contentHash: 86b3358d58b6bbc52b3377060aa9e00bac21bd62aa45e32023bfb629cd4b7210
+          ref: openspec/changes/procuraai-tiering-config-rubric/design.md
+      - sequence: 5
+        value:
+          handoffContext: openspec/changes/procuraai-tiering-config-rubric/.comet/handoff/design-context.json
+          handoffHash: 2189569308e141b2d5bfa1fd851861fdc7f8f258bcd8fc915c918dbfd4c7fef4
+          proposal: 方案①：在 doc/ai-product/procuraAI/
+            新增根目录独立附件《客户分层与配置层级判据-D22-D23附件.md》。理由：D-22/D-23 均为 Proposed
+            开口项，根目录新文件不触发 A1/A7
+            锚点、门禁风险最低；二维分层两轴取成熟度阶梯(0.x→3.0，交易型→战略型→平台型)×客户规模(owner
+            可配置示例档、不复用失效定价映射)，逐格写服务档位/配置模式/接入方式；配置层级按材料原义写全全局/组织×领域(寻源/履约/商城/申请)、独立/继承、超级管理员/组织管理员，继承冲突裁决标待
+            owner 冻结；服务三档(核心/可选/拓展)与三条覆盖率曲线只作打包维度与 owner
+            示例值。边界：不改契约/门禁、不写死数字、不引用旧商业化族失效定价。详见 brainstorm-summary.md。
+          requirementsEvidence:
+            contentHash: af7cb9f25d84e2931ec164e90082776d457c60f3c7318816e5c5a3e2756a1ec0
+            ref: openspec/changes/procuraai-tiering-config-rubric
+          sourceEvidence:
+            contentHash: 3878ddbad29418edb5faf8bea6c3b35cb8eac8ae09266f9bd4c574379dd9e1eb
+            ref: openspec/changes/procuraai-tiering-config-rubric
+      - sequence: 1
+        value:
+          event: open-complete
+      - sequence: 3
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-tiering-config-rubric
+              changeDir: openspec/changes/procuraai-tiering-config-rubric
+              workspaceBaseline:
+                ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+            outputs:
+              full.open:
+                event: open-complete
+              full.open.evidence:
+                contentHash: 3878ddbad29418edb5faf8bea6c3b35cb8eac8ae09266f9bd4c574379dd9e1eb
+                ref: openspec/changes/procuraai-tiering-config-rubric
+      - sequence: 2
+        value:
+          contentHash: 3878ddbad29418edb5faf8bea6c3b35cb8eac8ae09266f9bd4c574379dd9e1eb
+          ref: openspec/changes/procuraai-tiering-config-rubric
+      - sequence: 4
+        value:
+          contentHash: 3878ddbad29418edb5faf8bea6c3b35cb8eac8ae09266f9bd4c574379dd9e1eb
+      - sequence: 11
+        value:
+          designEvidence:
+            contentHash: 86b3358d58b6bbc52b3377060aa9e00bac21bd62aa45e32023bfb629cd4b7210
+            ref: openspec/changes/procuraai-tiering-config-rubric/design.md
+          plan: docs/superpowers/plans/2026-11-28-procuraai-tiering-config-rubric.md
+          planEvidence:
+            contentHash: d3377892f0a29af85a4c441b5cbec23964ef607b15bffe0b21e3b5626939650f
+            ref: docs/superpowers/plans/2026-11-28-procuraai-tiering-config-rubric.md
+          taskRevision: 920e9bbb40177896739e249cf32d694785bb542fac9c03e6d8468e2f5e94f93d
+      - sequence: 12
+        value:
+          contentHash: d3377892f0a29af85a4c441b5cbec23964ef607b15bffe0b21e3b5626939650f
+          ref: docs/superpowers/plans/2026-11-28-procuraai-tiering-config-rubric.md
+      - sequence: 13
+        value:
+          event: build-complete
+      - sequence: 14
+        value:
+          argv:
+            - python3
+            - tools/check_procura_alignment.py
+          changedDuringExecution: []
+          checkEpoch: 2
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          cwd: .
+          environment: 24861707b583faf862e472d8129a9a259807bfd494ca163aea144ee674e3807d
+          exitCode: 0
+          inputAfter: cd6a05272a43912512e8c968265bc60d61c39db012ddbabf8caeb278a5e075a8
+          inputBefore: cd6a05272a43912512e8c968265bc60d61c39db012ddbabf8caeb278a5e075a8
+          manifestHash: 3167e42d40b63c6f45555550e49a79669157fb9c234591f5b1dd57e0a2039294
+          manifestRef: .comet/runtime/classic-sdk-checks/d5058819dcbe8ba349abe282fc31a80ac369ff2dec77b01828379206eaa90c1a/77310d43-5070-4fc9-8b78-37d18e072638.manifest
+          receiptRef: .comet/runtime/classic-sdk-checks/d5058819dcbe8ba349abe282fc31a80ac369ff2dec77b01828379206eaa90c1a/0dbb7e6f-aa56-41ef-b4e3-325f70be3181.log
+          reusable: true
+          reused: false
+          scope: build
+          tier: full
+          timeoutMs: 900000
+      - sequence: 15
+        value:
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          ref: .comet/runtime/classic-sdk-checks/d5058819dcbe8ba349abe282fc31a80ac369ff2dec77b01828379206eaa90c1a/0dbb7e6f-aa56-41ef-b4e3-325f70be3181.log
+      - sequence: 17
+        value:
+          contentHash: 5aaddd564a0ee117af23f51b750d7c00fbd222abddb0aca4e8aa3e92c44b6ea0
+          ref: docs/superpowers/reports/2026-11-28-procuraai-tiering-config-rubric.md
+      - sequence: 16
+        value:
+          event: verification-ready
+          verificationReport: docs/superpowers/reports/2026-11-28-procuraai-tiering-config-rubric.md
+      - sequence: 18
+        value:
+          argv:
+            - python3
+            - tools/check_procura_alignment.py
+          changedDuringExecution: []
+          checkEpoch: 3
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          cwd: .
+          deliveryInputs:
+            doc/ai-product/procuraAI/客户分层与配置层级判据-D22-D23附件.md: git:c7e22d6def85feb91d36089a153093140ed9b940
+          environment: 24861707b583faf862e472d8129a9a259807bfd494ca163aea144ee674e3807d
+          exitCode: 0
+          inputAfter: cd6a05272a43912512e8c968265bc60d61c39db012ddbabf8caeb278a5e075a8
+          inputBefore: cd6a05272a43912512e8c968265bc60d61c39db012ddbabf8caeb278a5e075a8
+          manifestHash: 3167e42d40b63c6f45555550e49a79669157fb9c234591f5b1dd57e0a2039294
+          manifestRef: .comet/runtime/classic-sdk-checks/d5058819dcbe8ba349abe282fc31a80ac369ff2dec77b01828379206eaa90c1a/77310d43-5070-4fc9-8b78-37d18e072638.manifest
+          receiptRef: .comet/runtime/classic-sdk-checks/d5058819dcbe8ba349abe282fc31a80ac369ff2dec77b01828379206eaa90c1a/0dbb7e6f-aa56-41ef-b4e3-325f70be3181.log
+          reusable: true
+          reused: true
+          reusedFrom: procuraai-tiering-config-rubric:14
+          scope: verify
+          tier: full
+          timeoutMs: 900000
+      - sequence: 19
+        value:
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          ref: .comet/runtime/classic-sdk-checks/d5058819dcbe8ba349abe282fc31a80ac369ff2dec77b01828379206eaa90c1a/0dbb7e6f-aa56-41ef-b4e3-325f70be3181.log
+      - sequence: 21
+        value:
+          choice: local
+          proposal:
+            input:
+              change: procuraai-tiering-config-rubric
+              changeDir: openspec/changes/procuraai-tiering-config-rubric
+              workspaceBaseline:
+                ref: d3eab845-e562-40f1-a77c-e8f02e7fc77f
+            outputs:
+              full.archive.prepare:
+                summary: D-22 二维分层判据与 D-23 配置层级/管理员模型判据附件落地：根目录新增附件，逐格书面判据有材料证据；规模/百分比 owner
+                  示例值、不引用失效定价；门禁 fresh 10/10 PASS exit=0；纯文档、不接门禁、不改真源契约。
+                targetBranch: comet/procuraai-tiering-config-rubric
+      - sequence: 20
+        value:
+          summary: D-22 二维分层判据与 D-23 配置层级/管理员模型判据附件落地：根目录新增附件，逐格书面判据有材料证据；规模/百分比 owner
+            示例值、不引用失效定价；门禁 fresh 10/10 PASS exit=0；纯文档、不接门禁、不改真源契约。
+          targetBranch: comet/procuraai-tiering-config-rubric
+      - sequence: 22
+        value:
+          baseCommit: 6fc0ab30501a83033713b0ab48cbba136f664113
+          deliveryAction: local
+          targetBranch: comet/procuraai-tiering-config-rubric
+          verifiedBranch: comet/procuraai-tiering-config-rubric
+    nodes:
+      - key: full.open
+        value: 0
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 1
+        left: 0
+        right: 1
+        height: 2
+      - key: full.open.revalidate
+        value: 3
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: 3
+        height: 2
+      - key: full.open.confirm
+        value: 1
+        left: 0
+        right: 4
+        height: 3
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 0
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 5
+        left: 6
+        right: 7
+        height: 2
+      - key: full.open.confirm
+        value: 1
+        left: 8
+        right: 4
+        height: 3
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 7
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 6
+        left: 10
+        right: 11
+        height: 2
+      - key: full.design.handoff
+        value: 5
+        left: 12
+        right: 7
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 13
+        right: 4
+        height: 4
+      - key: full.build.configure
+        value: 8
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 16
+        height: 2
+      - key: full.design.handoff
+        value: 5
+        left: 11
+        right: 7
+        height: 2
+      - key: full.design.document
+        value: 6
+        left: 17
+        right: 18
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 19
+        right: 4
+        height: 4
+      - key: full.build.plan
+        value: 10
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 11
+        left: 21
+        right: 22
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 23
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 4
+        height: 3
+      - key: full.design.document
+        value: 6
+        left: 24
+        right: 25
+        height: 4
+      - key: full.build.execute
+        value: 12
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 27
+        height: 2
+      - key: full.build.plan.evidence
+        value: 11
+        left: null
+        right: 22
+        height: 2
+      - key: full.build.plan
+        value: 10
+        left: 28
+        right: 29
+        height: 3
+      - key: full.design.document
+        value: 6
+        left: 30
+        right: 25
+        height: 4
+      - key: full.build.check
+        value: 13
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 8
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 14
+        left: 32
+        right: 33
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 34
+        right: 27
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 35
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 25
+        height: 5
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 16
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 15
+        left: null
+        right: 39
+        height: 2
+      - key: full.open.revalidate
+        value: 3
+        left: 38
+        right: 40
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 41
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 42
+        height: 5
+      - key: full.open.revalidate
+        value: 3
+        left: 38
+        right: null
+        height: 2
+      - key: full.verify.check.evidence
+        value: 14
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 15
+        left: 45
+        right: 39
+        height: 2
+      - key: full.verify.check
+        value: 17
+        left: 44
+        right: 46
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 47
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 48
+        height: 5
+      - key: full.archive.confirm
+        value: 18
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 13
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.prepare
+        value: 19
+        left: 50
+        right: 51
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 33
+        right: 27
+        height: 2
+      - key: full.build.check.evidence
+        value: 14
+        left: 52
+        right: 53
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 54
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 55
+        right: 48
+        height: 5
+      - key: full.archive.preflight
+        value: 20
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.confirm
+        value: 18
+        left: null
+        right: 57
+        height: 2
+      - key: full.archive.prepare
+        value: 19
+        left: 58
+        right: 51
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 53
+        right: 29
+        height: 3
+      - key: full.build.check.evidence
+        value: 14
+        left: 59
+        right: 60
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 61
+        right: 48
+        height: 5
+      - key: full.build.configure
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 22
+        left: 63
+        right: 64
+        height: 2
+      - key: full.design.evidence
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 26
+        left: 66
+        right: 67
+        height: 2
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: null
+        right: 69
+        height: 2
+      - key: full.open.confirm
+        value: 28
+        left: 68
+        right: 70
+        height: 3
+      - key: full.design.document
+        value: 24
+        left: 65
+        right: 71
+        height: 4
+      - key: full.build.plan
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 32
+        left: 73
+        right: 74
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: 63
+        right: 75
+        height: 3
+      - key: full.design.document
+        value: 24
+        left: 76
+        right: 71
+        height: 4
+      - key: full.build.execute
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 22
+        left: 63
+        right: 78
+        height: 2
+      - key: full.build.plan.evidence
+        value: 32
+        left: null
+        right: 74
+        height: 2
+      - key: full.build.plan
+        value: 31
+        left: 79
+        right: 80
+        height: 3
+      - key: full.design.document
+        value: 24
+        left: 81
+        right: 71
+        height: 4
+      - key: full.build.check
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 35
+        left: 83
+        right: 84
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: 85
+        right: 78
+        height: 3
+      - key: full.build.plan
+        value: 31
+        left: 86
+        right: 80
+        height: 4
+      - key: full.design.document
+        value: 24
+        left: 87
+        right: 71
+        height: 5
+      - key: full.open.evidence
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 37
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 36
+        left: null
+        right: 90
+        height: 2
+      - key: full.open.revalidate
+        value: 30
+        left: 89
+        right: 91
+        height: 3
+      - key: full.open.confirm
+        value: 28
+        left: 68
+        right: 92
+        height: 4
+      - key: full.design.document
+        value: 24
+        left: 87
+        right: 93
+        height: 5
+      - key: full.open.revalidate
+        value: 30
+        left: 89
+        right: null
+        height: 2
+      - key: full.verify.check.evidence
+        value: 39
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 36
+        left: 96
+        right: 90
+        height: 2
+      - key: full.verify.check
+        value: 38
+        left: 95
+        right: 97
+        height: 3
+      - key: full.open.confirm
+        value: 28
+        left: 68
+        right: 98
+        height: 4
+      - key: full.design.document
+        value: 24
+        left: 87
+        right: 99
+        height: 5
+      - key: full.archive.confirm
+        value: 40
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.prepare
+        value: 41
+        left: 101
+        right: 102
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: 84
+        right: 78
+        height: 2
+      - key: full.build.check.evidence
+        value: 35
+        left: 103
+        right: 104
+        height: 3
+      - key: full.build.plan
+        value: 31
+        left: 105
+        right: 80
+        height: 4
+      - key: full.design.document
+        value: 24
+        left: 106
+        right: 99
+        height: 5
+      - key: full.archive.preflight
+        value: 42
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.confirm
+        value: 40
+        left: null
+        right: 108
+        height: 2
+      - key: full.archive.prepare
+        value: 41
+        left: 109
+        right: 102
+        height: 3
+      - key: full.build.plan
+        value: 31
+        left: 104
+        right: 80
+        height: 3
+      - key: full.build.check.evidence
+        value: 35
+        left: 110
+        right: 111
+        height: 4
+      - key: full.design.document
+        value: 24
+        left: 112
+        right: 99
+        height: 5
+      - key: full.open
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 28
+        left: 114
+        right: 115
+        height: 2
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: null
+        right: 117
+        height: 2
+      - key: full.open.confirm
+        value: 28
+        left: 114
+        right: 118
+        height: 3
+      - key: full.design.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 26
+        left: 120
+        right: 121
+        height: 2
+      - key: full.open.confirm
+        value: 28
+        left: 122
+        right: 118
+        height: 3
+      - key: full.design.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 24
+        left: 124
+        right: 125
+        height: 2
+      - key: full.design.handoff
+        value: 26
+        left: 126
+        right: 121
+        height: 3
+      - key: full.open.confirm
+        value: 28
+        left: 127
+        right: 118
+        height: 4
+      - key: full.open.evidence
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 27
+        left: null
+        right: 129
+        height: 2
+      - key: full.design.handoff
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: 132
+        right: 133
+        height: 2
+      - key: full.open
+        value: 27
+        left: 131
+        right: 134
+        height: 3
+      - key: full.build.configure
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 25
+        left: 137
+        right: 138
+        height: 2
+      - key: full.design.confirm
+        value: 23
+        left: 136
+        right: 139
+        height: 3
+      - key: full.open
+        value: 27
+        left: 140
+        right: 134
+        height: 4
+      - key: full.archive.prepare
+        value: 41
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 34
+        left: 142
+        right: 143
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 32
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 31
+        left: null
+        right: 146
+        height: 2
+      - key: full.build.execute
+        value: 33
+        left: 145
+        right: 147
+        height: 3
+      - key: full.build.configure
+        value: 21
+        left: 144
+        right: 148
+        height: 4
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: 132
+        right: 150
+        height: 2
+      - key: full.verify.check.evidence
+        value: 39
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 37
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 36
+        left: 152
+        right: 153
+        height: 2
+      - key: full.verify.check
+        value: 38
+        left: 151
+        right: 154
+        height: 3
+      - key: full.open
+        value: 27
+        left: 139
+        right: 155
+        height: 4
+      - key: full.design.confirm
+        value: 23
+        left: 149
+        right: 156
+        height: 5
+      - key: full.open
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 24
+        left: 159
+        right: 160
+        height: 2
+      - key: full.open.confirm
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: 162
+        right: 163
+        height: 2
+      - key: full.open
+        value: 27
+        left: 161
+        right: 164
+        height: 3
+      - key: full.build.configure
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 22
+        left: 166
+        right: 167
+        height: 2
+      - key: full.design.document
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 25
+        left: 169
+        right: 170
+        height: 2
+      - key: full.design.confirm
+        value: 23
+        left: 168
+        right: 171
+        height: 3
+      - key: full.open
+        value: 27
+        left: 172
+        right: 164
+        height: 4
+      - key: full.build.check
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 21
+        left: 174
+        right: null
+        height: 2
+      - key: full.build.execute
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 32
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 31
+        left: 176
+        right: 177
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: 175
+        right: 178
+        height: 3
+      - key: full.open
+        value: 27
+        left: 171
+        right: 164
+        height: 3
+      - key: full.design.confirm
+        value: 23
+        left: 179
+        right: 180
+        height: 4
+      - key: full.build.check
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 35
+        left: 182
+        right: 183
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: 184
+        right: 178
+        height: 3
+      - key: full.verify.run
+        value: 37
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: 186
+        height: 2
+      - key: full.open.evidence
+        value: 29
+        left: 162
+        right: 187
+        height: 3
+      - key: full.open
+        value: 27
+        left: 171
+        right: 188
+        height: 4
+      - key: full.design.confirm
+        value: 23
+        left: 185
+        right: 189
+        height: 5
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: 162
+        right: 191
+        height: 2
+      - key: full.verify.report.evidence
+        value: 36
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 37
+        left: 193
+        right: null
+        height: 2
+      - key: full.verify.check
+        value: 38
+        left: 192
+        right: 194
+        height: 3
+      - key: full.open
+        value: 27
+        left: 171
+        right: 195
+        height: 4
+      - key: full.design.confirm
+        value: 23
+        left: 185
+        right: 196
+        height: 5
+    maps:
+      - null
+      - 2
+      - 5
+      - 9
+      - 14
+      - 20
+      - 26
+      - 31
+      - 37
+      - 43
+      - 49
+      - 56
+      - 62
+      - 72
+      - 77
+      - 82
+      - 88
+      - 94
+      - 100
+      - 107
+      - 113
+      - 116
+      - 119
+      - 123
+      - 128
+      - 130
+      - 135
+      - 141
+      - 157
+      - 158
+      - 165
+      - 173
+      - 181
+      - 190
+      - 197
+    bindings:
+      - path:
+          - actions
+          - "0"
+          - input
+          - outputs
+        map: 0
+      - path:
+          - actions
+          - "1"
+          - input
+          - outputs
+        map: 1
+      - path:
+          - actions
+          - "2"
+          - input
+          - outputs
+        map: 2
+      - path:
+          - actions
+          - "3"
+          - input
+          - outputs
+        map: 3
+      - path:
+          - actions
+          - "4"
+          - input
+          - outputs
+        map: 4
+      - path:
+          - actions
+          - "5"
+          - input
+          - outputs
+        map: 5
+      - path:
+          - actions
+          - "6"
+          - input
+          - outputs
+        map: 6
+      - path:
+          - actions
+          - "7"
+          - input
+          - outputs
+        map: 7
+      - path:
+          - actions
+          - "8"
+          - input
+          - outputs
+        map: 8
+      - path:
+          - actions
+          - "9"
+          - input
+          - outputs
+        map: 9
+      - path:
+          - actions
+          - "10"
+          - input
+          - outputs
+        map: 10
+      - path:
+          - actions
+          - "11"
+          - input
+          - outputs
+        map: 11
+      - path:
+          - actions
+          - "12"
+          - input
+          - outputs
+        map: 12
+      - path:
+          - actionContexts
+          - procuraai-tiering-config-rubric:1
+          - results
+        map: 0
+      - path:
+          - actionContexts
+          - procuraai-tiering-config-rubric:11
+          - results
+        map: 13
+      - path:
+          - actionContexts
+          - procuraai-tiering-config-rubric:13
+          - results
+        map: 14
+      - path:
+          - actionContexts
+          - procuraai-tiering-config-rubric:14
+          - results
+        map: 15
+      - path:
+          - actionContexts
+          - procuraai-tiering-config-rubric:16
+          - results
+        map: 16
+      - path:
+          - actionContexts
+          - procuraai-tiering-config-rubric:18
+          - results
+        map: 17
+      - path:
+          - actionContexts
+          - procuraai-tiering-config-rubric:20
+          - results
+        map: 18
+      - path:
+          - actionContexts
+          - procuraai-tiering-config-rubric:22
+          - results
+        map: 19
+      - path:
+          - actionContexts
+          - procuraai-tiering-config-rubric:23
+          - results
+        map: 20
+      - path:
+          - actionContexts
+          - procuraai-tiering-config-rubric:4
+          - results
+        map: 21
+      - path:
+          - actionContexts
+          - procuraai-tiering-config-rubric:5
+          - results
+        map: 22
+      - path:
+          - actionContexts
+          - procuraai-tiering-config-rubric:7
+          - results
+        map: 23
+      - path:
+          - actionContexts
+          - procuraai-tiering-config-rubric:9
+          - results
+        map: 24
+      - path:
+          - outputs
+        map: 20
+      - path:
+          - waits
+          - "0"
+          - results
+        map: 25
+      - path:
+          - waits
+          - "1"
+          - results
+        map: 26
+      - path:
+          - waits
+          - "2"
+          - results
+        map: 27
+      - path:
+          - waits
+          - "3"
+          - results
+        map: 28
+      - path:
+          - evidenceWaits
+          - "0"
+          - results
+        map: 29
+      - path:
+          - evidenceWaits
+          - "1"
+          - results
+        map: 30
+      - path:
+          - evidenceWaits
+          - "2"
+          - results
+        map: 31
+      - path:
+          - evidenceWaits
+          - "3"
+          - results
+        map: 32
+      - path:
+          - evidenceWaits
+          - "4"
+          - results
+        map: 33
+      - path:
+          - evidenceWaits
+          - "5"
+          - results
+        map: 34
+  storageHash: 9b2c2d535d64243831836d449a9a29f757284a8b307bd9adb69aca711129f74a
+check_epoch: 5
