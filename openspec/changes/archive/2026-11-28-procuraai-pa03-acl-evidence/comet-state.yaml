@@ -1,0 +1,2590 @@
+# comet-execution: managed-run
+change_id: aabd48b7-d91e-484e-b3ad-417bd5319f02
+workflow: full
+language: zh-CN
+phase: archive
+context_compression: off
+build_mode: direct
+build_pause: null
+subagent_dispatch: null
+tdd_mode: direct
+review_mode: off
+isolation: worktree
+verify_mode: null
+auto_transition: true
+base_ref: a2c0cc59672c158b151a75a8daf1df50e696bdaf
+design_doc: openspec/changes/archive/2026-11-28-procuraai-pa03-acl-evidence/design.md
+plan: docs/superpowers/plans/2026-11-28-procuraai-pa03-acl-evidence.md
+verify_result: pass
+verify_failures: 0
+verification_report: docs/superpowers/reports/2026-11-28-procuraai-pa03-acl-evidence.md
+branch_status: pending
+created_at: 2026-11-28
+verified_at: 2026-11-28
+archive_confirmation: confirmed
+archived: true
+bound_branch: comet/procuraai-pa03-acl-evidence
+direct_override: true
+handoff_context: openspec/changes/archive/2026-11-28-procuraai-pa03-acl-evidence/.comet/handoff/design-context.json
+handoff_hash: f14ea059bc1f04b4eac7fdcb6e684c367f0d0af802ffb5e3a35bb861c1004fe8
+classic_profile: null
+classic_migration: null
+run_checkpoint:
+  schema: comet.workflow-run-checkpoint.v2
+  hash: 59df84d03e211fa8ef1fcff8d5fafdb5cae6466001d2655f6c362905dabdf4c7
+  run:
+    protocolVersion: 1
+    schemaVersion: 1
+    runId: procuraai-pa03-acl-evidence
+    revision: 1
+    workflow:
+      id: comet-classic-full
+      version: "1"
+      hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    definitionHashes:
+      '["comet-classic-full","1"]': ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    initialStateHash: fbb9e78a0f71b9aba743b9db436fcc36f06fb5f6f80fe1e3d93636739fd2859f
+    input:
+      change: procuraai-pa03-acl-evidence
+      changeDir: openspec/changes/procuraai-pa03-acl-evidence
+      workspaceBaseline:
+        ref: bbc754a0-1c76-4987-91b2-bc87352697df
+    state:
+      archiveConfirmation: confirmed
+      archived: true
+      autoTransition: true
+      baseRef: a2c0cc59672c158b151a75a8daf1df50e696bdaf
+      boundBranch: comet/procuraai-pa03-acl-evidence
+      branchStatus: pending
+      buildMode: direct
+      buildPause: null
+      checkEpoch: 6
+      classicMigration: null
+      classicProfile: null
+      contextCompression: off
+      createdAt: 2026-11-28
+      designDoc: openspec/changes/archive/2026-11-28-procuraai-pa03-acl-evidence/design.md
+      directOverride: true
+      handoffContext: openspec/changes/archive/2026-11-28-procuraai-pa03-acl-evidence/.comet/handoff/design-context.json
+      handoffHash: f14ea059bc1f04b4eac7fdcb6e684c367f0d0af802ffb5e3a35bb861c1004fe8
+      isolation: worktree
+      language: zh-CN
+      phase: archive
+      plan: docs/superpowers/plans/2026-11-28-procuraai-pa03-acl-evidence.md
+      reviewMode: off
+      subagentDispatch: null
+      tddMode: direct
+      verificationReport: docs/superpowers/reports/2026-11-28-procuraai-pa03-acl-evidence.md
+      verifiedAt: 2026-11-28
+      verifyFailures: 0
+      verifyMode: null
+      verifyResult: pass
+      workflow: full
+    status: running
+    sequence: 24
+    actions:
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-33a94a679c1752c6be212aa7eeda85d63425f152da69c4fbecd72617ef9da74d
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-pa03-acl-evidence:1
+        input:
+          input:
+            change: procuraai-pa03-acl-evidence
+            changeDir: openspec/changes/procuraai-pa03-acl-evidence
+            workspaceBaseline:
+              ref: bbc754a0-1c76-4987-91b2-bc87352697df
+          outputs: {}
+        inputHash: d5f95d2510a6881ac026af87c47d65addebf141966718a88b842afab694701b2
+        outcome:
+          actionId: procuraai-pa03-acl-evidence:1
+          attempt: 1
+          claimToken: portable-33a94a679c1752c6be212aa7eeda85d63425f152da69c4fbecd72617ef9da74d
+          inputHash: d5f95d2510a6881ac026af87c47d65addebf141966718a88b842afab694701b2
+          outcomeId: f1e78331-9d1c-484d-8303-4bfd44692b0a
+          output:
+            event: open-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: b999c128f5f522bc9f6c2a737f653e82a84cbed9d37f9812742c4608d768d439
+            outcomeId: f1e78331-9d1c-484d-8303-4bfd44692b0a
+        reconciliations: []
+        ref: comet-open
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-pa03-acl-evidence
+        status: succeeded
+        stepId: full.open
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-open-revalidate
+          token: portable-99b3a88f23664c7d77f2464e03740010e5799b54db9253a3b7c1f28c4222cabc
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-pa03-acl-evidence:4
+        input:
+          input:
+            change: procuraai-pa03-acl-evidence
+            changeDir: openspec/changes/procuraai-pa03-acl-evidence
+            workspaceBaseline:
+              ref: bbc754a0-1c76-4987-91b2-bc87352697df
+          outputs: {}
+        inputHash: b86f13762775b61ddd3aed43f5f5b818a72aec9bf440e5c103aaaceb9c92275c
+        outcome:
+          actionId: procuraai-pa03-acl-evidence:4
+          attempt: 1
+          claimToken: portable-99b3a88f23664c7d77f2464e03740010e5799b54db9253a3b7c1f28c4222cabc
+          inputHash: b86f13762775b61ddd3aed43f5f5b818a72aec9bf440e5c103aaaceb9c92275c
+          outcomeId: procuraai-pa03-acl-evidence:4:1:executor-result
+          output:
+            contentHash: 1eb4d08b1815bc75eea79f81d8833d183c322e54a0f909b43bf95e24ab6cd08d
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 1c229db56cbe05762b6db8be83f7283b8853a73e225e129338497ff3450b7612
+            outcomeId: procuraai-pa03-acl-evidence:4:1:executor-result
+        reconciliations: []
+        ref: classic-open-revalidate
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-pa03-acl-evidence
+        status: succeeded
+        stepId: full.open.revalidate
+        type: call_tool
+      - attempt: 2
+        claim:
+          executorId: comet-classic-state
+          token: portable-acbc5c780622b9b4d54d7a1949ff9d57d41783c408d194f9b982ac354d103ba6
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-pa03-acl-evidence:5
+        input:
+          input:
+            change: procuraai-pa03-acl-evidence
+            changeDir: openspec/changes/procuraai-pa03-acl-evidence
+            workspaceBaseline:
+              ref: bbc754a0-1c76-4987-91b2-bc87352697df
+          outputs: {}
+        inputHash: 7b6cefdade393cfb6f4c747edd8bd2c709341602a71e7c94596d8d8bd84de9d6
+        outcome:
+          actionId: procuraai-pa03-acl-evidence:5
+          attempt: 2
+          claimToken: portable-acbc5c780622b9b4d54d7a1949ff9d57d41783c408d194f9b982ac354d103ba6
+          inputHash: 7b6cefdade393cfb6f4c747edd8bd2c709341602a71e7c94596d8d8bd84de9d6
+          outcomeId: 00a26630-b5a7-4b3d-a98f-7163ae9dd984
+          output:
+            handoffContext: openspec/changes/procuraai-pa03-acl-evidence/.comet/handoff/design-context.json
+            handoffHash: f14ea059bc1f04b4eac7fdcb6e684c367f0d0af802ffb5e3a35bb861c1004fe8
+            proposal: PA-03 ACL 论证材料附件提案：①新增独立提案态论证附件（材料证据→代价分析→边界对照→不新增决策声明，附负向约束）；②放弃在 §11
+              PA-03 行补证据列（改真源）；③放弃新立 ADR（违反不新增决策）。与 §11:446 / :194 只互引不改真源。用户已授权
+              direct+全论证+不越红线，建议 approved。
+            requirementsEvidence:
+              contentHash: 7996c79545ee101694390d2e4447c18c6d1c52c9f7c4f735c9b7901b0067b677
+              ref: openspec/changes/procuraai-pa03-acl-evidence
+            sourceEvidence:
+              contentHash: 1eb4d08b1815bc75eea79f81d8833d183c322e54a0f909b43bf95e24ab6cd08d
+              ref: openspec/changes/procuraai-pa03-acl-evidence
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 141c13d15721043959bc1432202ff5bd70d1f94e3b45356f33365434749eac88
+            outcomeId: 00a26630-b5a7-4b3d-a98f-7163ae9dd984
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: 核对来源：comet state check procuraai-pa03-acl-evidence design --recover（SOP
+                竞态恢复流程）。design handoff 锁超时后重试；recovery 显示
+                record.status=missing、receiptRef=null、command=null，原执行器未产出完整结果。已
+                dispatch mark-unknown 释放 claim，据实按 not-executed 重试。
+            resolution: not-executed
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-pa03-acl-evidence
+        status: succeeded
+        stepId: full.design.handoff
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-e4b6a9ab49f5d2f6e57eab09ae48f7e22d249526bf6a67c5ddbde50d1ee830aa
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-pa03-acl-evidence:7
+        input:
+          input:
+            change: procuraai-pa03-acl-evidence
+            changeDir: openspec/changes/procuraai-pa03-acl-evidence
+            workspaceBaseline:
+              ref: bbc754a0-1c76-4987-91b2-bc87352697df
+          outputs: {}
+        inputHash: 6ea1aab6e265d93b0ea6aa6a5bc3efa5440288642fea110e986489d3de842e02
+        outcome:
+          actionId: procuraai-pa03-acl-evidence:7
+          attempt: 1
+          claimToken: portable-e4b6a9ab49f5d2f6e57eab09ae48f7e22d249526bf6a67c5ddbde50d1ee830aa
+          inputHash: 6ea1aab6e265d93b0ea6aa6a5bc3efa5440288642fea110e986489d3de842e02
+          outcomeId: bddfec73-57a1-409e-a6b3-04a1285c7feb
+          output:
+            designDoc: openspec/changes/procuraai-pa03-acl-evidence/design.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: e28db7d5e8afe2ac23abeb99820449b07ed937fe1aeb73b569333f6713f5dcc9
+            outcomeId: bddfec73-57a1-409e-a6b3-04a1285c7feb
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-pa03-acl-evidence
+        status: succeeded
+        stepId: full.design.document
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-489eceb66aba4845147b030a383e40db21d292c10b7916e1945a1d3abe44128b
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-pa03-acl-evidence:9
+        input:
+          input:
+            change: procuraai-pa03-acl-evidence
+            changeDir: openspec/changes/procuraai-pa03-acl-evidence
+            workspaceBaseline:
+              ref: bbc754a0-1c76-4987-91b2-bc87352697df
+          outputs: {}
+        inputHash: 703a63540b86f752c2ec6fd6a699733899dcaddc6fd4ca8d0f6fb82d87b8e72b
+        outcome:
+          actionId: procuraai-pa03-acl-evidence:9
+          attempt: 1
+          claimToken: portable-489eceb66aba4845147b030a383e40db21d292c10b7916e1945a1d3abe44128b
+          inputHash: 703a63540b86f752c2ec6fd6a699733899dcaddc6fd4ca8d0f6fb82d87b8e72b
+          outcomeId: 99145bfb-c8b5-41f2-aca4-f66066840014
+          output:
+            boundBranch: comet/procuraai-pa03-acl-evidence
+            buildMode: direct
+            directOverride: true
+            isolation: worktree
+            reviewMode: off
+            subagentDispatch: null
+            tddMode: direct
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 4b47077db344f82dc6163be97efecbf73768aabfefe7fb3d640f171b44838844
+            outcomeId: 99145bfb-c8b5-41f2-aca4-f66066840014
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-pa03-acl-evidence
+        status: succeeded
+        stepId: full.build.configure
+        type: invoke_skill
+      - attempt: 2
+        claim:
+          executorId: comet-classic-state
+          token: portable-48c58bf03f89f3b188d1cdb9b2bdcfe448dedfb0219773ebd7b69505d96a3deb
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-pa03-acl-evidence:11
+        input:
+          input:
+            change: procuraai-pa03-acl-evidence
+            changeDir: openspec/changes/procuraai-pa03-acl-evidence
+            workspaceBaseline:
+              ref: bbc754a0-1c76-4987-91b2-bc87352697df
+          outputs: {}
+        inputHash: 9797c66ffdcba1a229f1b9705084791201a3b692958875ddaf0a7fd5f307e56b
+        outcome:
+          actionId: procuraai-pa03-acl-evidence:11
+          attempt: 2
+          claimToken: portable-48c58bf03f89f3b188d1cdb9b2bdcfe448dedfb0219773ebd7b69505d96a3deb
+          inputHash: 9797c66ffdcba1a229f1b9705084791201a3b692958875ddaf0a7fd5f307e56b
+          outcomeId: 471fc496-71ee-4985-ab7b-2937bf5afaab
+          output:
+            designEvidence:
+              contentHash: d3c53ea9cc75c3fb93d8edfe4fe231308acdd0f2c1954da4cbf7c9d80a09ef03
+              ref: openspec/changes/procuraai-pa03-acl-evidence/design.md
+            plan: docs/superpowers/plans/2026-11-28-procuraai-pa03-acl-evidence.md
+            planEvidence:
+              contentHash: 1253d7b89a966128a20adca72783f77d7788bcb4932ae6580a7bc64cc163701d
+              ref: docs/superpowers/plans/2026-11-28-procuraai-pa03-acl-evidence.md
+            taskRevision: db37319ccbc1a8c59626c8e57c213e6715c29bd944f7e655cccfb8296c2408b0
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: b8c291984b6472b7c3818b334868bf08f14482a787802d14cb1787c38dfc3e91
+            outcomeId: 471fc496-71ee-4985-ab7b-2937bf5afaab
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: 核对来源：comet state check procuraai-pa03-acl-evidence build --recover（SOP
+                竞态恢复流程）。build 配置竞态；recovery 显示
+                record.status=missing、receiptRef=null、command=null，原执行器未产出完整结果。已
+                dispatch mark-unknown 释放 claim，据实按 not-executed 重试。
+            resolution: not-executed
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-pa03-acl-evidence
+        status: succeeded
+        stepId: full.build.plan
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          sessionId: classic-builder/procuraai-pa03-acl-evidence:13/1
+          token: portable-2ec5f2db98a04253cb46ea9d6d48ac15b509ba40b08aef22585e699a5172d84a
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-pa03-acl-evidence:13
+        input:
+          input:
+            change: procuraai-pa03-acl-evidence
+            changeDir: openspec/changes/procuraai-pa03-acl-evidence
+            workspaceBaseline:
+              ref: bbc754a0-1c76-4987-91b2-bc87352697df
+          outputs: {}
+        inputHash: 49a662a9188cb7e94a1b2a9822989fbd54e934ba1184b6ad7dcaaf550d1a9668
+        outcome:
+          actionId: procuraai-pa03-acl-evidence:13
+          attempt: 1
+          claimToken: portable-2ec5f2db98a04253cb46ea9d6d48ac15b509ba40b08aef22585e699a5172d84a
+          inputHash: 49a662a9188cb7e94a1b2a9822989fbd54e934ba1184b6ad7dcaaf550d1a9668
+          outcomeId: 30d1a5ac-c215-4f83-a038-6c24655ebaa9
+          output:
+            event: build-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: d373c3ba0e8a313cfcc18c2419b71a53b2ccfbfbb092ab0b57eb80dbec9b5cf1
+            outcomeId: 30d1a5ac-c215-4f83-a038-6c24655ebaa9
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-pa03-acl-evidence
+        status: succeeded
+        stepId: full.build.execute
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-check
+          token: portable-25ed0145ef5a7e43dc45255149c55e24a07bca2493bf27e0c1329c354ce32064
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-pa03-acl-evidence:14
+        input:
+          input:
+            change: procuraai-pa03-acl-evidence
+            changeDir: openspec/changes/procuraai-pa03-acl-evidence
+            workspaceBaseline:
+              ref: bbc754a0-1c76-4987-91b2-bc87352697df
+          outputs: {}
+        inputHash: 29c8bfd33d249d30a361e3a65470bd3580d8cc50fd6326114bf4cc3e85a825d3
+        outcome:
+          actionId: procuraai-pa03-acl-evidence:14
+          attempt: 1
+          claimToken: portable-25ed0145ef5a7e43dc45255149c55e24a07bca2493bf27e0c1329c354ce32064
+          inputHash: 29c8bfd33d249d30a361e3a65470bd3580d8cc50fd6326114bf4cc3e85a825d3
+          outcomeId: 4b708aa3-89b3-49b8-bdd8-a1782540b588
+          output:
+            argv:
+              - python3
+              - tools/check_procura_alignment.py
+            changedDuringExecution: []
+            checkEpoch: 2
+            contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+            cwd: .
+            environment: 08769fbd6a482761dfcc290d4b0775a04b5ad1cfa1471bee75e40118b532a43e
+            exitCode: 0
+            inputAfter: cba09b5186c302be15fab7e43ad4acb218a3cb357ecd5cc6a8ac6b0e8f20596d
+            inputBefore: cba09b5186c302be15fab7e43ad4acb218a3cb357ecd5cc6a8ac6b0e8f20596d
+            manifestHash: b246a380bf5729ec490d649ca2d457102f778686a42e0cc2393bdec198166884
+            manifestRef: .comet/runtime/classic-sdk-checks/1519559d25c30d777deceb526d07577099dc390dc39280e14b570649f087e716/43697733-044c-48bf-b643-258615fcc399.manifest
+            receiptRef: .comet/runtime/classic-sdk-checks/1519559d25c30d777deceb526d07577099dc390dc39280e14b570649f087e716/dd5d8764-4ece-4120-a78e-d93499b90500.log
+            reusable: true
+            reused: false
+            scope: build
+            tier: full
+            timeoutMs: 900000
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 27988c9620818b3748bf961cbca54a6992b6fcb54774d99b5c395d4c082435da
+            outcomeId: 4b708aa3-89b3-49b8-bdd8-a1782540b588
+        reconciliations: []
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-pa03-acl-evidence
+        status: succeeded
+        stepId: full.build.check
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-c6f4c6ec173b7d6613f6043a60a04513680e53da05699cfafb462e676cb3cf4e
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-pa03-acl-evidence:16
+        input:
+          input:
+            change: procuraai-pa03-acl-evidence
+            changeDir: openspec/changes/procuraai-pa03-acl-evidence
+            workspaceBaseline:
+              ref: bbc754a0-1c76-4987-91b2-bc87352697df
+          outputs: {}
+        inputHash: 9d44980fd8f5d0bee7a887b7ed5481ea08ade5b1b487787282bd7c9922a447a5
+        outcome:
+          actionId: procuraai-pa03-acl-evidence:16
+          attempt: 1
+          claimToken: portable-c6f4c6ec173b7d6613f6043a60a04513680e53da05699cfafb462e676cb3cf4e
+          inputHash: 9d44980fd8f5d0bee7a887b7ed5481ea08ade5b1b487787282bd7c9922a447a5
+          outcomeId: 8172e6d5-1185-4743-8658-3de49985315a
+          output:
+            event: verification-ready
+            verificationReport: docs/superpowers/reports/2026-11-28-procuraai-pa03-acl-evidence.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 248c7fd5eea7f51430c3535c6b86b7489416231f5b11223f489f76ef11426548
+            outcomeId: 8172e6d5-1185-4743-8658-3de49985315a
+        reconciliations: []
+        ref: comet-verify
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-pa03-acl-evidence
+        status: succeeded
+        stepId: full.verify.run
+        type: invoke_skill
+      - attempt: 2
+        claim:
+          executorId: comet-classic-check
+          token: portable-c07555a3c75e3d51f536f407011184e7a1450dcb1aecd03264539694b56bb603
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-pa03-acl-evidence:18
+        input:
+          input:
+            change: procuraai-pa03-acl-evidence
+            changeDir: openspec/changes/procuraai-pa03-acl-evidence
+            workspaceBaseline:
+              ref: bbc754a0-1c76-4987-91b2-bc87352697df
+          outputs: {}
+        inputHash: e8b249086f9279c9a67f536aed4065329fea8fb73396d0cdd1b449e138e9ed7b
+        outcome:
+          actionId: procuraai-pa03-acl-evidence:18
+          attempt: 2
+          claimToken: portable-c07555a3c75e3d51f536f407011184e7a1450dcb1aecd03264539694b56bb603
+          inputHash: e8b249086f9279c9a67f536aed4065329fea8fb73396d0cdd1b449e138e9ed7b
+          outcomeId: aa07487ac652df4b84a9863ed92138d736f1cce3a575651dcd3b1248f415382f
+          output:
+            argv:
+              - python3
+              - tools/check_procura_alignment.py
+            changedDuringExecution: []
+            checkEpoch: 3
+            contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+            cwd: .
+            deliveryInputs:
+              doc/ai-product/procuraAI/PA03-ACL与CleanCore论证材料附件-下游边界不清反面佐证.md: git:79b9ef445843e84d765c6de3d201d637018c2185
+            environment: 08769fbd6a482761dfcc290d4b0775a04b5ad1cfa1471bee75e40118b532a43e
+            exitCode: 0
+            inputAfter: cba09b5186c302be15fab7e43ad4acb218a3cb357ecd5cc6a8ac6b0e8f20596d
+            inputBefore: cba09b5186c302be15fab7e43ad4acb218a3cb357ecd5cc6a8ac6b0e8f20596d
+            manifestHash: b246a380bf5729ec490d649ca2d457102f778686a42e0cc2393bdec198166884
+            manifestRef: .comet/runtime/classic-sdk-checks/1519559d25c30d777deceb526d07577099dc390dc39280e14b570649f087e716/43697733-044c-48bf-b643-258615fcc399.manifest
+            receiptRef: .comet/runtime/classic-sdk-checks/1519559d25c30d777deceb526d07577099dc390dc39280e14b570649f087e716/dd5d8764-4ece-4120-a78e-d93499b90500.log
+            reusable: true
+            reused: true
+            reusedFrom: procuraai-pa03-acl-evidence:14
+            scope: verify
+            tier: full
+            timeoutMs: 900000
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: c2817b220ba3029ea6b41884c7c6698dc023716f19d7d12038454e56585debee
+            outcomeId: aa07487ac652df4b84a9863ed92138d736f1cce3a575651dcd3b1248f415382f
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: 核对来源：comet state check procuraai-pa03-acl-evidence verify --recover（SOP
+                竞态恢复流程）。verify check 竞态；recovery 显示
+                record.status=missing、receiptRef=null、command=null，原执行器未产出完整结果。已
+                dispatch mark-unknown 释放 claim，据实按 not-executed 重试。
+            resolution: not-executed
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-pa03-acl-evidence
+        status: succeeded
+        stepId: full.verify.check
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-ad69e197a1306af459db4490d64e27183b7ee360da2c6f0329378af2b0edc098
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-pa03-acl-evidence:20
+        input:
+          input:
+            change: procuraai-pa03-acl-evidence
+            changeDir: openspec/changes/procuraai-pa03-acl-evidence
+            workspaceBaseline:
+              ref: bbc754a0-1c76-4987-91b2-bc87352697df
+          outputs: {}
+        inputHash: bfcd08baa126fed1eabd60f3d357f57b4a69a276385bfe7cfa2ca0015c3f858d
+        outcome:
+          actionId: procuraai-pa03-acl-evidence:20
+          attempt: 1
+          claimToken: portable-ad69e197a1306af459db4490d64e27183b7ee360da2c6f0329378af2b0edc098
+          inputHash: bfcd08baa126fed1eabd60f3d357f57b4a69a276385bfe7cfa2ca0015c3f858d
+          outcomeId: b7d7f3bb-d4e6-41f5-b29c-c049ac72de6f
+          output:
+            summary: 落地 PA-03 ACL 与 Clean Core 论证材料附件（提案态）：下游边界不清反面佐证，与 §11:446 / :194
+              互引不改真源，显式声明不新增架构决策；fresh 门禁 10/10 PASS exit=0。
+            targetBranch: comet/procuraai-pa03-acl-evidence
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: a1b6d4bec4be5790149af5c4d7246f8f08bdd1aecc1cbec4f936a71c5f818763
+            outcomeId: b7d7f3bb-d4e6-41f5-b29c-c049ac72de6f
+        reconciliations: []
+        ref: comet-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-pa03-acl-evidence
+        status: succeeded
+        stepId: full.archive.prepare
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-archive-preflight
+          token: portable-066cb59e800865c2ff0db0c771785d6fb36f9907e4c17732738be2b8f7c1c6ad
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-pa03-acl-evidence:22
+        input:
+          input:
+            change: procuraai-pa03-acl-evidence
+            changeDir: openspec/changes/procuraai-pa03-acl-evidence
+            workspaceBaseline:
+              ref: bbc754a0-1c76-4987-91b2-bc87352697df
+          outputs: {}
+        inputHash: 859a89988e6fa13e49612bc48a3b8bcd0b2e4e563aa16a338daa79ae6bd59bdc
+        outcome:
+          actionId: procuraai-pa03-acl-evidence:22
+          attempt: 1
+          claimToken: portable-066cb59e800865c2ff0db0c771785d6fb36f9907e4c17732738be2b8f7c1c6ad
+          inputHash: 859a89988e6fa13e49612bc48a3b8bcd0b2e4e563aa16a338daa79ae6bd59bdc
+          outcomeId: 7abb7f1f-bed0-4a2e-a83b-414eab1ea70b
+          output:
+            baseCommit: a2c0cc59672c158b151a75a8daf1df50e696bdaf
+            deliveryAction: local
+            targetBranch: comet/procuraai-pa03-acl-evidence
+            verifiedBranch: comet/procuraai-pa03-acl-evidence
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 526b95c417780bb846fae0136a323d5b5314064d7aa2fd28987fe7cda5fadbc1
+            outcomeId: 7abb7f1f-bed0-4a2e-a83b-414eab1ea70b
+        reconciliations: []
+        ref: classic-archive-preflight
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-pa03-acl-evidence
+        status: succeeded
+        stepId: full.archive.preflight
+        type: call_tool
+      - attempt: 2
+        claim:
+          executorId: comet-classic-archive
+          token: portable-23453617db3cdb1fc34d9d4273202dbe8a5ed4007e8e41a1b36a220f95d1b447
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-pa03-acl-evidence:23
+        input:
+          input:
+            change: procuraai-pa03-acl-evidence
+            changeDir: openspec/changes/procuraai-pa03-acl-evidence
+            workspaceBaseline:
+              ref: bbc754a0-1c76-4987-91b2-bc87352697df
+          outputs: {}
+        inputHash: a815adc55c592399e6288327b62312a5d249e6d1070c0cc528b6c5033de910e6
+        outcome:
+          actionId: procuraai-pa03-acl-evidence:23
+          artifacts:
+            - sha256: fce7af4ec9c3cfad8b1cec943b263bc79454b351ab03f1a21c33435e2814a402
+              uri: openspec/changes/archive/2026-11-28-procuraai-pa03-acl-evidence/.comet/archive-manifest.json
+          attempt: 2
+          claimToken: portable-23453617db3cdb1fc34d9d4273202dbe8a5ed4007e8e41a1b36a220f95d1b447
+          inputHash: a815adc55c592399e6288327b62312a5d249e6d1070c0cc528b6c5033de910e6
+          outcomeId: ede023e9-337c-4e55-a43f-c0ce721f50f5
+          output:
+            archiveDirectory: openspec/changes/archive/2026-11-28-procuraai-pa03-acl-evidence
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 0a8178fd8f2b24988a2b10035f31f677915c5ce97088fd7fd2daaedab783be54
+            outcomeId: ede023e9-337c-4e55-a43f-c0ce721f50f5
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: 核对来源：comet state check procuraai-pa03-acl-evidence archive
+                --recover（SOP 竞态恢复流程）。archive 决定竞态；recovery 显示
+                record.status=missing、receiptRef=null、command=null，原执行器未产出完整结果。已
+                dispatch mark-unknown 释放 claim，据实按 not-executed 重试。
+            resolution: not-executed
+        ref: classic-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-pa03-acl-evidence
+        status: succeeded
+        stepId: full.archive.execute
+        type: call_tool
+      - attempt: 1
+        id: procuraai-pa03-acl-evidence:24
+        input:
+          input:
+            change: procuraai-pa03-acl-evidence
+            changeDir: openspec/changes/procuraai-pa03-acl-evidence
+            workspaceBaseline:
+              ref: bbc754a0-1c76-4987-91b2-bc87352697df
+          outputs: {}
+        inputHash: 07fc73123d66c021fa104fac6be0282361d46119b0634b99739ce72531ed710f
+        protocolVersion: 1
+        receipts: []
+        reconciliations: []
+        ref: comet-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-pa03-acl-evidence
+        status: pending
+        stepId: full.archive.deliver
+        type: invoke_skill
+    actionContexts:
+      procuraai-pa03-acl-evidence:1:
+        results: {}
+        sequence: 1
+      procuraai-pa03-acl-evidence:11:
+        results: {}
+        sequence: 11
+      procuraai-pa03-acl-evidence:13:
+        results: {}
+        sequence: 13
+      procuraai-pa03-acl-evidence:14:
+        results: {}
+        sequence: 14
+      procuraai-pa03-acl-evidence:16:
+        results: {}
+        sequence: 16
+      procuraai-pa03-acl-evidence:18:
+        results: {}
+        sequence: 18
+      procuraai-pa03-acl-evidence:20:
+        results: {}
+        sequence: 20
+      procuraai-pa03-acl-evidence:22:
+        results: {}
+        sequence: 22
+      procuraai-pa03-acl-evidence:23:
+        results: {}
+        sequence: 23
+      procuraai-pa03-acl-evidence:24:
+        results: {}
+        sequence: 24
+      procuraai-pa03-acl-evidence:4:
+        results: {}
+        sequence: 4
+      procuraai-pa03-acl-evidence:5:
+        results: {}
+        sequence: 5
+      procuraai-pa03-acl-evidence:7:
+        results: {}
+        sequence: 7
+      procuraai-pa03-acl-evidence:9:
+        results: {}
+        sequence: 9
+    waits:
+      - id: procuraai-pa03-acl-evidence:3
+        stepId: full.open.confirm
+        sequence: 3
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-pa03-acl-evidence
+            changeDir: openspec/changes/procuraai-pa03-acl-evidence
+            workspaceBaseline:
+              ref: bbc754a0-1c76-4987-91b2-bc87352697df
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: 1eb4d08b1815bc75eea79f81d8833d183c322e54a0f909b43bf95e24ab6cd08d
+              ref: openspec/changes/procuraai-pa03-acl-evidence
+        proposalHash: 6de6b6001a163638aa72a2fde2ee48144bdb34b3be4bf7991ecf4cef2200de18
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-open-1eb4d08b1815bc75eea79f81d8833d183c322e54a0f909b43bf95e24ab6cd08d
+          choice: approved
+          proposalHash: 6de6b6001a163638aa72a2fde2ee48144bdb34b3be4bf7991ecf4cef2200de18
+      - id: procuraai-pa03-acl-evidence:6
+        stepId: full.design.confirm
+        sequence: 6
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-pa03-acl-evidence
+            changeDir: openspec/changes/procuraai-pa03-acl-evidence
+            workspaceBaseline:
+              ref: bbc754a0-1c76-4987-91b2-bc87352697df
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-pa03-acl-evidence/.comet/handoff/design-context.json
+              handoffHash: f14ea059bc1f04b4eac7fdcb6e684c367f0d0af802ffb5e3a35bb861c1004fe8
+              proposal: PA-03 ACL 论证材料附件提案：①新增独立提案态论证附件（材料证据→代价分析→边界对照→不新增决策声明，附负向约束）；②放弃在 §11
+                PA-03 行补证据列（改真源）；③放弃新立 ADR（违反不新增决策）。与 §11:446 / :194
+                只互引不改真源。用户已授权 direct+全论证+不越红线，建议 approved。
+              requirementsEvidence:
+                contentHash: 7996c79545ee101694390d2e4447c18c6d1c52c9f7c4f735c9b7901b0067b677
+                ref: openspec/changes/procuraai-pa03-acl-evidence
+              sourceEvidence:
+                contentHash: 1eb4d08b1815bc75eea79f81d8833d183c322e54a0f909b43bf95e24ab6cd08d
+                ref: openspec/changes/procuraai-pa03-acl-evidence
+        proposalHash: 403e703f4dde0ac63862d24b38ab1d203fc06f90e60d31f8c267f11aa08ce2a6
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-design-403e703f4dde0ac63862d24b38ab1d203fc06f90e60d31f8c267f11aa08ce2a6-approved
+          choice: approved
+          proposalHash: 403e703f4dde0ac63862d24b38ab1d203fc06f90e60d31f8c267f11aa08ce2a6
+      - id: procuraai-pa03-acl-evidence:10
+        stepId: full.build.confirm
+        sequence: 10
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-pa03-acl-evidence
+            changeDir: openspec/changes/procuraai-pa03-acl-evidence
+            workspaceBaseline:
+              ref: bbc754a0-1c76-4987-91b2-bc87352697df
+          outputs:
+            full.build.configure:
+              boundBranch: comet/procuraai-pa03-acl-evidence
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+        proposalHash: 389655046115197c14bde77f77250841b52faf2254614ab99d26712d4eac20fe
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: 8f6d18c3-ed43-4ffd-b122-b8c20cecc1f6
+          choice: approved
+          proposalHash: 389655046115197c14bde77f77250841b52faf2254614ab99d26712d4eac20fe
+      - id: procuraai-pa03-acl-evidence:21
+        stepId: full.archive.confirm
+        sequence: 21
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-pa03-acl-evidence
+            changeDir: openspec/changes/procuraai-pa03-acl-evidence
+            workspaceBaseline:
+              ref: bbc754a0-1c76-4987-91b2-bc87352697df
+          outputs:
+            full.archive.prepare:
+              summary: 落地 PA-03 ACL 与 Clean Core 论证材料附件（提案态）：下游边界不清反面佐证，与 §11:446 / :194
+                互引不改真源，显式声明不新增架构决策；fresh 门禁 10/10 PASS exit=0。
+              targetBranch: comet/procuraai-pa03-acl-evidence
+        proposalHash: 5719427e8599c7affc23d584c10878c75546689d7fdd4439e22406b2063b85fe
+        choices:
+          - local
+          - push
+          - pr
+          - reverify
+          - later
+        results: {}
+        decision:
+          id: classic-archive-5719427e8599c7affc23d584c10878c75546689d7fdd4439e22406b2063b85fe-local
+          choice: local
+          proposalHash: 5719427e8599c7affc23d584c10878c75546689d7fdd4439e22406b2063b85fe
+    evidenceWaits:
+      - id: procuraai-pa03-acl-evidence:2
+        stepId: full.open.evidence
+        sequence: 2
+        kind: classic-open-artifacts
+        status: resolved
+        results: {}
+        receipt:
+          ref: openspec/changes/procuraai-pa03-acl-evidence
+          contentHash: 1eb4d08b1815bc75eea79f81d8833d183c322e54a0f909b43bf95e24ab6cd08d
+          submissionId: e8bfb4a5-77fd-492a-8a37-5c297e6fbdc3
+      - id: procuraai-pa03-acl-evidence:8
+        stepId: full.design.evidence
+        sequence: 8
+        kind: classic-design-document
+        status: resolved
+        results: {}
+        receipt:
+          ref: openspec/changes/procuraai-pa03-acl-evidence/design.md
+          contentHash: d3c53ea9cc75c3fb93d8edfe4fe231308acdd0f2c1954da4cbf7c9d80a09ef03
+          submissionId: 97cf77a1-f927-4138-bc27-4b58a67554e9
+      - id: procuraai-pa03-acl-evidence:12
+        stepId: full.build.plan.evidence
+        sequence: 12
+        kind: classic-build-plan
+        status: resolved
+        results: {}
+        receipt:
+          ref: docs/superpowers/plans/2026-11-28-procuraai-pa03-acl-evidence.md
+          contentHash: 1253d7b89a966128a20adca72783f77d7788bcb4932ae6580a7bc64cc163701d
+          submissionId: dd4d31e5-392f-4115-aae1-aeba3815446e
+      - id: procuraai-pa03-acl-evidence:15
+        stepId: full.build.check.evidence
+        sequence: 15
+        kind: classic-build-check
+        status: resolved
+        results: {}
+        receipt:
+          ref: .comet/runtime/classic-sdk-checks/1519559d25c30d777deceb526d07577099dc390dc39280e14b570649f087e716/dd5d8764-4ece-4120-a78e-d93499b90500.log
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          submissionId: 04abf3ef-a490-454f-a34c-ee2254fc248b
+      - id: procuraai-pa03-acl-evidence:17
+        stepId: full.verify.report.evidence
+        sequence: 17
+        kind: classic-verification-report
+        status: resolved
+        results: {}
+        receipt:
+          ref: docs/superpowers/reports/2026-11-28-procuraai-pa03-acl-evidence.md
+          contentHash: 111517f8b469feeee5a5fc1240ace957f136496fab258324c12c4a75e0d35adb
+          submissionId: 3935ea71-5e7b-47b2-8260-7e85980f6d74
+      - id: procuraai-pa03-acl-evidence:19
+        stepId: full.verify.check.evidence
+        sequence: 19
+        kind: classic-verify-check
+        status: resolved
+        results: {}
+        receipt:
+          ref: .comet/runtime/classic-sdk-checks/1519559d25c30d777deceb526d07577099dc390dc39280e14b570649f087e716/dd5d8764-4ece-4120-a78e-d93499b90500.log
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          submissionId: 232ae1a6-2165-4c2d-a09a-aa2aa1e16e56
+    ready: []
+    joins: {}
+    outputs: {}
+    children: []
+    lineage: []
+  sourceRevision: 49
+  sourceHash: 685c14618856188f09780977d486c1949fdfdafd7aa1b55b786e7d858aa8d78b
+  pool:
+    version: 3
+    values:
+      - event: open-complete
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-pa03-acl-evidence
+            changeDir: openspec/changes/procuraai-pa03-acl-evidence
+            workspaceBaseline:
+              ref: bbc754a0-1c76-4987-91b2-bc87352697df
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: 1eb4d08b1815bc75eea79f81d8833d183c322e54a0f909b43bf95e24ab6cd08d
+              ref: openspec/changes/procuraai-pa03-acl-evidence
+      - contentHash: 1eb4d08b1815bc75eea79f81d8833d183c322e54a0f909b43bf95e24ab6cd08d
+        ref: openspec/changes/procuraai-pa03-acl-evidence
+      - contentHash: 1eb4d08b1815bc75eea79f81d8833d183c322e54a0f909b43bf95e24ab6cd08d
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-pa03-acl-evidence
+            changeDir: openspec/changes/procuraai-pa03-acl-evidence
+            workspaceBaseline:
+              ref: bbc754a0-1c76-4987-91b2-bc87352697df
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-pa03-acl-evidence/.comet/handoff/design-context.json
+              handoffHash: f14ea059bc1f04b4eac7fdcb6e684c367f0d0af802ffb5e3a35bb861c1004fe8
+              proposal: PA-03 ACL 论证材料附件提案：①新增独立提案态论证附件（材料证据→代价分析→边界对照→不新增决策声明，附负向约束）；②放弃在 §11
+                PA-03 行补证据列（改真源）；③放弃新立 ADR（违反不新增决策）。与 §11:446 / :194
+                只互引不改真源。用户已授权 direct+全论证+不越红线，建议 approved。
+              requirementsEvidence:
+                contentHash: 7996c79545ee101694390d2e4447c18c6d1c52c9f7c4f735c9b7901b0067b677
+                ref: openspec/changes/procuraai-pa03-acl-evidence
+              sourceEvidence:
+                contentHash: 1eb4d08b1815bc75eea79f81d8833d183c322e54a0f909b43bf95e24ab6cd08d
+                ref: openspec/changes/procuraai-pa03-acl-evidence
+      - handoffContext: openspec/changes/procuraai-pa03-acl-evidence/.comet/handoff/design-context.json
+        handoffHash: f14ea059bc1f04b4eac7fdcb6e684c367f0d0af802ffb5e3a35bb861c1004fe8
+        proposal: PA-03 ACL 论证材料附件提案：①新增独立提案态论证附件（材料证据→代价分析→边界对照→不新增决策声明，附负向约束）；②放弃在 §11
+          PA-03 行补证据列（改真源）；③放弃新立 ADR（违反不新增决策）。与 §11:446 / :194 只互引不改真源。用户已授权
+          direct+全论证+不越红线，建议 approved。
+        requirementsEvidence:
+          contentHash: 7996c79545ee101694390d2e4447c18c6d1c52c9f7c4f735c9b7901b0067b677
+          ref: openspec/changes/procuraai-pa03-acl-evidence
+        sourceEvidence:
+          contentHash: 1eb4d08b1815bc75eea79f81d8833d183c322e54a0f909b43bf95e24ab6cd08d
+          ref: openspec/changes/procuraai-pa03-acl-evidence
+      - designDoc: openspec/changes/procuraai-pa03-acl-evidence/design.md
+      - contentHash: d3c53ea9cc75c3fb93d8edfe4fe231308acdd0f2c1954da4cbf7c9d80a09ef03
+        ref: openspec/changes/procuraai-pa03-acl-evidence/design.md
+      - boundBranch: comet/procuraai-pa03-acl-evidence
+        buildMode: direct
+        directOverride: true
+        isolation: worktree
+        reviewMode: off
+        subagentDispatch: null
+        tddMode: direct
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-pa03-acl-evidence
+            changeDir: openspec/changes/procuraai-pa03-acl-evidence
+            workspaceBaseline:
+              ref: bbc754a0-1c76-4987-91b2-bc87352697df
+          outputs:
+            full.build.configure:
+              boundBranch: comet/procuraai-pa03-acl-evidence
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+      - designEvidence:
+          contentHash: d3c53ea9cc75c3fb93d8edfe4fe231308acdd0f2c1954da4cbf7c9d80a09ef03
+          ref: openspec/changes/procuraai-pa03-acl-evidence/design.md
+        plan: docs/superpowers/plans/2026-11-28-procuraai-pa03-acl-evidence.md
+        planEvidence:
+          contentHash: 1253d7b89a966128a20adca72783f77d7788bcb4932ae6580a7bc64cc163701d
+          ref: docs/superpowers/plans/2026-11-28-procuraai-pa03-acl-evidence.md
+        taskRevision: db37319ccbc1a8c59626c8e57c213e6715c29bd944f7e655cccfb8296c2408b0
+      - contentHash: 1253d7b89a966128a20adca72783f77d7788bcb4932ae6580a7bc64cc163701d
+        ref: docs/superpowers/plans/2026-11-28-procuraai-pa03-acl-evidence.md
+      - event: build-complete
+      - argv:
+          - python3
+          - tools/check_procura_alignment.py
+        changedDuringExecution: []
+        checkEpoch: 2
+        contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        cwd: .
+        environment: 08769fbd6a482761dfcc290d4b0775a04b5ad1cfa1471bee75e40118b532a43e
+        exitCode: 0
+        inputAfter: cba09b5186c302be15fab7e43ad4acb218a3cb357ecd5cc6a8ac6b0e8f20596d
+        inputBefore: cba09b5186c302be15fab7e43ad4acb218a3cb357ecd5cc6a8ac6b0e8f20596d
+        manifestHash: b246a380bf5729ec490d649ca2d457102f778686a42e0cc2393bdec198166884
+        manifestRef: .comet/runtime/classic-sdk-checks/1519559d25c30d777deceb526d07577099dc390dc39280e14b570649f087e716/43697733-044c-48bf-b643-258615fcc399.manifest
+        receiptRef: .comet/runtime/classic-sdk-checks/1519559d25c30d777deceb526d07577099dc390dc39280e14b570649f087e716/dd5d8764-4ece-4120-a78e-d93499b90500.log
+        reusable: true
+        reused: false
+        scope: build
+        tier: full
+        timeoutMs: 900000
+      - contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        ref: .comet/runtime/classic-sdk-checks/1519559d25c30d777deceb526d07577099dc390dc39280e14b570649f087e716/dd5d8764-4ece-4120-a78e-d93499b90500.log
+      - contentHash: 111517f8b469feeee5a5fc1240ace957f136496fab258324c12c4a75e0d35adb
+        ref: docs/superpowers/reports/2026-11-28-procuraai-pa03-acl-evidence.md
+      - event: verification-ready
+        verificationReport: docs/superpowers/reports/2026-11-28-procuraai-pa03-acl-evidence.md
+      - argv:
+          - python3
+          - tools/check_procura_alignment.py
+        changedDuringExecution: []
+        checkEpoch: 3
+        contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        cwd: .
+        deliveryInputs:
+          doc/ai-product/procuraAI/PA03-ACL与CleanCore论证材料附件-下游边界不清反面佐证.md: git:79b9ef445843e84d765c6de3d201d637018c2185
+        environment: 08769fbd6a482761dfcc290d4b0775a04b5ad1cfa1471bee75e40118b532a43e
+        exitCode: 0
+        inputAfter: cba09b5186c302be15fab7e43ad4acb218a3cb357ecd5cc6a8ac6b0e8f20596d
+        inputBefore: cba09b5186c302be15fab7e43ad4acb218a3cb357ecd5cc6a8ac6b0e8f20596d
+        manifestHash: b246a380bf5729ec490d649ca2d457102f778686a42e0cc2393bdec198166884
+        manifestRef: .comet/runtime/classic-sdk-checks/1519559d25c30d777deceb526d07577099dc390dc39280e14b570649f087e716/43697733-044c-48bf-b643-258615fcc399.manifest
+        receiptRef: .comet/runtime/classic-sdk-checks/1519559d25c30d777deceb526d07577099dc390dc39280e14b570649f087e716/dd5d8764-4ece-4120-a78e-d93499b90500.log
+        reusable: true
+        reused: true
+        reusedFrom: procuraai-pa03-acl-evidence:14
+        scope: verify
+        tier: full
+        timeoutMs: 900000
+      - choice: local
+        proposal:
+          input:
+            change: procuraai-pa03-acl-evidence
+            changeDir: openspec/changes/procuraai-pa03-acl-evidence
+            workspaceBaseline:
+              ref: bbc754a0-1c76-4987-91b2-bc87352697df
+          outputs:
+            full.archive.prepare:
+              summary: 落地 PA-03 ACL 与 Clean Core 论证材料附件（提案态）：下游边界不清反面佐证，与 §11:446 / :194
+                互引不改真源，显式声明不新增架构决策；fresh 门禁 10/10 PASS exit=0。
+              targetBranch: comet/procuraai-pa03-acl-evidence
+      - summary: 落地 PA-03 ACL 与 Clean Core 论证材料附件（提案态）：下游边界不清反面佐证，与 §11:446 / :194
+          互引不改真源，显式声明不新增架构决策；fresh 门禁 10/10 PASS exit=0。
+        targetBranch: comet/procuraai-pa03-acl-evidence
+      - baseCommit: a2c0cc59672c158b151a75a8daf1df50e696bdaf
+        deliveryAction: local
+        targetBranch: comet/procuraai-pa03-acl-evidence
+        verifiedBranch: comet/procuraai-pa03-acl-evidence
+      - archiveDirectory: openspec/changes/archive/2026-11-28-procuraai-pa03-acl-evidence
+      - sequence: 9
+        value:
+          boundBranch: comet/procuraai-pa03-acl-evidence
+          buildMode: direct
+          directOverride: true
+          isolation: worktree
+          reviewMode: off
+          subagentDispatch: null
+          tddMode: direct
+      - sequence: 10
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-pa03-acl-evidence
+              changeDir: openspec/changes/procuraai-pa03-acl-evidence
+              workspaceBaseline:
+                ref: bbc754a0-1c76-4987-91b2-bc87352697df
+            outputs:
+              full.build.configure:
+                boundBranch: comet/procuraai-pa03-acl-evidence
+                buildMode: direct
+                directOverride: true
+                isolation: worktree
+                reviewMode: off
+                subagentDispatch: null
+                tddMode: direct
+      - sequence: 6
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-pa03-acl-evidence
+              changeDir: openspec/changes/procuraai-pa03-acl-evidence
+              workspaceBaseline:
+                ref: bbc754a0-1c76-4987-91b2-bc87352697df
+            outputs:
+              full.design.handoff:
+                handoffContext: openspec/changes/procuraai-pa03-acl-evidence/.comet/handoff/design-context.json
+                handoffHash: f14ea059bc1f04b4eac7fdcb6e684c367f0d0af802ffb5e3a35bb861c1004fe8
+                proposal: PA-03 ACL 论证材料附件提案：①新增独立提案态论证附件（材料证据→代价分析→边界对照→不新增决策声明，附负向约束）；②放弃在 §11
+                  PA-03 行补证据列（改真源）；③放弃新立 ADR（违反不新增决策）。与 §11:446 / :194
+                  只互引不改真源。用户已授权 direct+全论证+不越红线，建议 approved。
+                requirementsEvidence:
+                  contentHash: 7996c79545ee101694390d2e4447c18c6d1c52c9f7c4f735c9b7901b0067b677
+                  ref: openspec/changes/procuraai-pa03-acl-evidence
+                sourceEvidence:
+                  contentHash: 1eb4d08b1815bc75eea79f81d8833d183c322e54a0f909b43bf95e24ab6cd08d
+                  ref: openspec/changes/procuraai-pa03-acl-evidence
+      - sequence: 7
+        value:
+          designDoc: openspec/changes/procuraai-pa03-acl-evidence/design.md
+      - sequence: 8
+        value:
+          contentHash: d3c53ea9cc75c3fb93d8edfe4fe231308acdd0f2c1954da4cbf7c9d80a09ef03
+          ref: openspec/changes/procuraai-pa03-acl-evidence/design.md
+      - sequence: 5
+        value:
+          handoffContext: openspec/changes/procuraai-pa03-acl-evidence/.comet/handoff/design-context.json
+          handoffHash: f14ea059bc1f04b4eac7fdcb6e684c367f0d0af802ffb5e3a35bb861c1004fe8
+          proposal: PA-03 ACL 论证材料附件提案：①新增独立提案态论证附件（材料证据→代价分析→边界对照→不新增决策声明，附负向约束）；②放弃在 §11
+            PA-03 行补证据列（改真源）；③放弃新立 ADR（违反不新增决策）。与 §11:446 / :194 只互引不改真源。用户已授权
+            direct+全论证+不越红线，建议 approved。
+          requirementsEvidence:
+            contentHash: 7996c79545ee101694390d2e4447c18c6d1c52c9f7c4f735c9b7901b0067b677
+            ref: openspec/changes/procuraai-pa03-acl-evidence
+          sourceEvidence:
+            contentHash: 1eb4d08b1815bc75eea79f81d8833d183c322e54a0f909b43bf95e24ab6cd08d
+            ref: openspec/changes/procuraai-pa03-acl-evidence
+      - sequence: 1
+        value:
+          event: open-complete
+      - sequence: 3
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-pa03-acl-evidence
+              changeDir: openspec/changes/procuraai-pa03-acl-evidence
+              workspaceBaseline:
+                ref: bbc754a0-1c76-4987-91b2-bc87352697df
+            outputs:
+              full.open:
+                event: open-complete
+              full.open.evidence:
+                contentHash: 1eb4d08b1815bc75eea79f81d8833d183c322e54a0f909b43bf95e24ab6cd08d
+                ref: openspec/changes/procuraai-pa03-acl-evidence
+      - sequence: 2
+        value:
+          contentHash: 1eb4d08b1815bc75eea79f81d8833d183c322e54a0f909b43bf95e24ab6cd08d
+          ref: openspec/changes/procuraai-pa03-acl-evidence
+      - sequence: 4
+        value:
+          contentHash: 1eb4d08b1815bc75eea79f81d8833d183c322e54a0f909b43bf95e24ab6cd08d
+      - sequence: 11
+        value:
+          designEvidence:
+            contentHash: d3c53ea9cc75c3fb93d8edfe4fe231308acdd0f2c1954da4cbf7c9d80a09ef03
+            ref: openspec/changes/procuraai-pa03-acl-evidence/design.md
+          plan: docs/superpowers/plans/2026-11-28-procuraai-pa03-acl-evidence.md
+          planEvidence:
+            contentHash: 1253d7b89a966128a20adca72783f77d7788bcb4932ae6580a7bc64cc163701d
+            ref: docs/superpowers/plans/2026-11-28-procuraai-pa03-acl-evidence.md
+          taskRevision: db37319ccbc1a8c59626c8e57c213e6715c29bd944f7e655cccfb8296c2408b0
+      - sequence: 12
+        value:
+          contentHash: 1253d7b89a966128a20adca72783f77d7788bcb4932ae6580a7bc64cc163701d
+          ref: docs/superpowers/plans/2026-11-28-procuraai-pa03-acl-evidence.md
+      - sequence: 13
+        value:
+          event: build-complete
+      - sequence: 14
+        value:
+          argv:
+            - python3
+            - tools/check_procura_alignment.py
+          changedDuringExecution: []
+          checkEpoch: 2
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          cwd: .
+          environment: 08769fbd6a482761dfcc290d4b0775a04b5ad1cfa1471bee75e40118b532a43e
+          exitCode: 0
+          inputAfter: cba09b5186c302be15fab7e43ad4acb218a3cb357ecd5cc6a8ac6b0e8f20596d
+          inputBefore: cba09b5186c302be15fab7e43ad4acb218a3cb357ecd5cc6a8ac6b0e8f20596d
+          manifestHash: b246a380bf5729ec490d649ca2d457102f778686a42e0cc2393bdec198166884
+          manifestRef: .comet/runtime/classic-sdk-checks/1519559d25c30d777deceb526d07577099dc390dc39280e14b570649f087e716/43697733-044c-48bf-b643-258615fcc399.manifest
+          receiptRef: .comet/runtime/classic-sdk-checks/1519559d25c30d777deceb526d07577099dc390dc39280e14b570649f087e716/dd5d8764-4ece-4120-a78e-d93499b90500.log
+          reusable: true
+          reused: false
+          scope: build
+          tier: full
+          timeoutMs: 900000
+      - sequence: 15
+        value:
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          ref: .comet/runtime/classic-sdk-checks/1519559d25c30d777deceb526d07577099dc390dc39280e14b570649f087e716/dd5d8764-4ece-4120-a78e-d93499b90500.log
+      - sequence: 17
+        value:
+          contentHash: 111517f8b469feeee5a5fc1240ace957f136496fab258324c12c4a75e0d35adb
+          ref: docs/superpowers/reports/2026-11-28-procuraai-pa03-acl-evidence.md
+      - sequence: 16
+        value:
+          event: verification-ready
+          verificationReport: docs/superpowers/reports/2026-11-28-procuraai-pa03-acl-evidence.md
+      - sequence: 18
+        value:
+          argv:
+            - python3
+            - tools/check_procura_alignment.py
+          changedDuringExecution: []
+          checkEpoch: 3
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          cwd: .
+          deliveryInputs:
+            doc/ai-product/procuraAI/PA03-ACL与CleanCore论证材料附件-下游边界不清反面佐证.md: git:79b9ef445843e84d765c6de3d201d637018c2185
+          environment: 08769fbd6a482761dfcc290d4b0775a04b5ad1cfa1471bee75e40118b532a43e
+          exitCode: 0
+          inputAfter: cba09b5186c302be15fab7e43ad4acb218a3cb357ecd5cc6a8ac6b0e8f20596d
+          inputBefore: cba09b5186c302be15fab7e43ad4acb218a3cb357ecd5cc6a8ac6b0e8f20596d
+          manifestHash: b246a380bf5729ec490d649ca2d457102f778686a42e0cc2393bdec198166884
+          manifestRef: .comet/runtime/classic-sdk-checks/1519559d25c30d777deceb526d07577099dc390dc39280e14b570649f087e716/43697733-044c-48bf-b643-258615fcc399.manifest
+          receiptRef: .comet/runtime/classic-sdk-checks/1519559d25c30d777deceb526d07577099dc390dc39280e14b570649f087e716/dd5d8764-4ece-4120-a78e-d93499b90500.log
+          reusable: true
+          reused: true
+          reusedFrom: procuraai-pa03-acl-evidence:14
+          scope: verify
+          tier: full
+          timeoutMs: 900000
+      - sequence: 19
+        value:
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          ref: .comet/runtime/classic-sdk-checks/1519559d25c30d777deceb526d07577099dc390dc39280e14b570649f087e716/dd5d8764-4ece-4120-a78e-d93499b90500.log
+      - sequence: 21
+        value:
+          choice: local
+          proposal:
+            input:
+              change: procuraai-pa03-acl-evidence
+              changeDir: openspec/changes/procuraai-pa03-acl-evidence
+              workspaceBaseline:
+                ref: bbc754a0-1c76-4987-91b2-bc87352697df
+            outputs:
+              full.archive.prepare:
+                summary: 落地 PA-03 ACL 与 Clean Core 论证材料附件（提案态）：下游边界不清反面佐证，与 §11:446 / :194
+                  互引不改真源，显式声明不新增架构决策；fresh 门禁 10/10 PASS exit=0。
+                targetBranch: comet/procuraai-pa03-acl-evidence
+      - sequence: 20
+        value:
+          summary: 落地 PA-03 ACL 与 Clean Core 论证材料附件（提案态）：下游边界不清反面佐证，与 §11:446 / :194
+            互引不改真源，显式声明不新增架构决策；fresh 门禁 10/10 PASS exit=0。
+          targetBranch: comet/procuraai-pa03-acl-evidence
+      - sequence: 22
+        value:
+          baseCommit: a2c0cc59672c158b151a75a8daf1df50e696bdaf
+          deliveryAction: local
+          targetBranch: comet/procuraai-pa03-acl-evidence
+          verifiedBranch: comet/procuraai-pa03-acl-evidence
+      - sequence: 23
+        value:
+          archiveDirectory: openspec/changes/archive/2026-11-28-procuraai-pa03-acl-evidence
+    nodes:
+      - key: full.open
+        value: 0
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 1
+        left: 0
+        right: 1
+        height: 2
+      - key: full.open.revalidate
+        value: 3
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: 3
+        height: 2
+      - key: full.open.confirm
+        value: 1
+        left: 0
+        right: 4
+        height: 3
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 0
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 5
+        left: 6
+        right: 7
+        height: 2
+      - key: full.open.confirm
+        value: 1
+        left: 8
+        right: 4
+        height: 3
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 7
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 6
+        left: 10
+        right: 11
+        height: 2
+      - key: full.design.handoff
+        value: 5
+        left: 12
+        right: 7
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 13
+        right: 4
+        height: 4
+      - key: full.build.configure
+        value: 8
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 16
+        height: 2
+      - key: full.design.handoff
+        value: 5
+        left: 11
+        right: 7
+        height: 2
+      - key: full.design.document
+        value: 6
+        left: 17
+        right: 18
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 19
+        right: 4
+        height: 4
+      - key: full.build.plan
+        value: 10
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 11
+        left: 21
+        right: 22
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 23
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 4
+        height: 3
+      - key: full.design.document
+        value: 6
+        left: 24
+        right: 25
+        height: 4
+      - key: full.build.execute
+        value: 12
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 27
+        height: 2
+      - key: full.build.plan.evidence
+        value: 11
+        left: null
+        right: 22
+        height: 2
+      - key: full.build.plan
+        value: 10
+        left: 28
+        right: 29
+        height: 3
+      - key: full.design.document
+        value: 6
+        left: 30
+        right: 25
+        height: 4
+      - key: full.build.check
+        value: 13
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 8
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 14
+        left: 32
+        right: 33
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 34
+        right: 27
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 35
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 25
+        height: 5
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 16
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 15
+        left: null
+        right: 39
+        height: 2
+      - key: full.open.revalidate
+        value: 3
+        left: 38
+        right: 40
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 41
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 42
+        height: 5
+      - key: full.open.revalidate
+        value: 3
+        left: 38
+        right: null
+        height: 2
+      - key: full.verify.check.evidence
+        value: 14
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 15
+        left: 45
+        right: 39
+        height: 2
+      - key: full.verify.check
+        value: 17
+        left: 44
+        right: 46
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 47
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 48
+        height: 5
+      - key: full.archive.confirm
+        value: 18
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 13
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.prepare
+        value: 19
+        left: 50
+        right: 51
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 33
+        right: 27
+        height: 2
+      - key: full.build.check.evidence
+        value: 14
+        left: 52
+        right: 53
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 54
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 55
+        right: 48
+        height: 5
+      - key: full.archive.preflight
+        value: 20
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.confirm
+        value: 18
+        left: null
+        right: 57
+        height: 2
+      - key: full.archive.prepare
+        value: 19
+        left: 58
+        right: 51
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 53
+        right: 29
+        height: 3
+      - key: full.build.check.evidence
+        value: 14
+        left: 59
+        right: 60
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 61
+        right: 48
+        height: 5
+      - key: full.archive.confirm
+        value: 18
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.preflight
+        value: 20
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.execute
+        value: 21
+        left: 63
+        right: 64
+        height: 2
+      - key: full.archive.prepare
+        value: 19
+        left: 65
+        right: 51
+        height: 3
+      - key: full.build.check.evidence
+        value: 14
+        left: 66
+        right: 60
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 67
+        right: 48
+        height: 5
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 23
+        left: 69
+        right: 70
+        height: 2
+      - key: full.design.evidence
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: 72
+        right: 73
+        height: 2
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: 75
+        height: 2
+      - key: full.open.confirm
+        value: 29
+        left: 74
+        right: 76
+        height: 3
+      - key: full.design.document
+        value: 25
+        left: 71
+        right: 77
+        height: 4
+      - key: full.build.plan
+        value: 32
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 33
+        left: 79
+        right: 80
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 69
+        right: 81
+        height: 3
+      - key: full.design.document
+        value: 25
+        left: 82
+        right: 77
+        height: 4
+      - key: full.build.execute
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 23
+        left: 69
+        right: 84
+        height: 2
+      - key: full.build.plan.evidence
+        value: 33
+        left: null
+        right: 80
+        height: 2
+      - key: full.build.plan
+        value: 32
+        left: 85
+        right: 86
+        height: 3
+      - key: full.design.document
+        value: 25
+        left: 87
+        right: 77
+        height: 4
+      - key: full.build.check
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 36
+        left: 89
+        right: 90
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 91
+        right: 84
+        height: 3
+      - key: full.build.plan
+        value: 32
+        left: 92
+        right: 86
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 93
+        right: 77
+        height: 5
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 38
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 37
+        left: null
+        right: 96
+        height: 2
+      - key: full.open.revalidate
+        value: 31
+        left: 95
+        right: 97
+        height: 3
+      - key: full.open.confirm
+        value: 29
+        left: 74
+        right: 98
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 93
+        right: 99
+        height: 5
+      - key: full.open.revalidate
+        value: 31
+        left: 95
+        right: null
+        height: 2
+      - key: full.verify.check.evidence
+        value: 40
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 37
+        left: 102
+        right: 96
+        height: 2
+      - key: full.verify.check
+        value: 39
+        left: 101
+        right: 103
+        height: 3
+      - key: full.open.confirm
+        value: 29
+        left: 74
+        right: 104
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 93
+        right: 105
+        height: 5
+      - key: full.archive.confirm
+        value: 41
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.prepare
+        value: 42
+        left: 107
+        right: 108
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 90
+        right: 84
+        height: 2
+      - key: full.build.check.evidence
+        value: 36
+        left: 109
+        right: 110
+        height: 3
+      - key: full.build.plan
+        value: 32
+        left: 111
+        right: 86
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 112
+        right: 105
+        height: 5
+      - key: full.archive.preflight
+        value: 43
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.confirm
+        value: 41
+        left: null
+        right: 114
+        height: 2
+      - key: full.archive.prepare
+        value: 42
+        left: 115
+        right: 108
+        height: 3
+      - key: full.build.plan
+        value: 32
+        left: 110
+        right: 86
+        height: 3
+      - key: full.build.check.evidence
+        value: 36
+        left: 116
+        right: 117
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 118
+        right: 105
+        height: 5
+      - key: full.archive.confirm
+        value: 41
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.preflight
+        value: 43
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.execute
+        value: 44
+        left: 120
+        right: 121
+        height: 2
+      - key: full.archive.prepare
+        value: 42
+        left: 122
+        right: 108
+        height: 3
+      - key: full.build.check.evidence
+        value: 36
+        left: 123
+        right: 117
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 124
+        right: 105
+        height: 5
+      - key: full.open
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 29
+        left: 126
+        right: 127
+        height: 2
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: 129
+        height: 2
+      - key: full.open.confirm
+        value: 29
+        left: 126
+        right: 130
+        height: 3
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: 132
+        right: 133
+        height: 2
+      - key: full.open.confirm
+        value: 29
+        left: 134
+        right: 130
+        height: 3
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 25
+        left: 136
+        right: 137
+        height: 2
+      - key: full.design.handoff
+        value: 27
+        left: 138
+        right: 133
+        height: 3
+      - key: full.open.confirm
+        value: 29
+        left: 139
+        right: 130
+        height: 4
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 28
+        left: null
+        right: 141
+        height: 2
+      - key: full.design.handoff
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: 144
+        right: 145
+        height: 2
+      - key: full.open
+        value: 28
+        left: 143
+        right: 146
+        height: 3
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 26
+        left: 149
+        right: 150
+        height: 2
+      - key: full.design.confirm
+        value: 24
+        left: 148
+        right: 151
+        height: 3
+      - key: full.open
+        value: 28
+        left: 152
+        right: 146
+        height: 4
+      - key: full.archive.prepare
+        value: 42
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 36
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 35
+        left: 154
+        right: 155
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 32
+        left: null
+        right: 158
+        height: 2
+      - key: full.build.execute
+        value: 34
+        left: 157
+        right: 159
+        height: 3
+      - key: full.build.configure
+        value: 22
+        left: 156
+        right: 160
+        height: 4
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: 144
+        right: 162
+        height: 2
+      - key: full.verify.check.evidence
+        value: 40
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 38
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 37
+        left: 164
+        right: 165
+        height: 2
+      - key: full.verify.check
+        value: 39
+        left: 163
+        right: 166
+        height: 3
+      - key: full.open
+        value: 28
+        left: 151
+        right: 167
+        height: 4
+      - key: full.design.confirm
+        value: 24
+        left: 161
+        right: 168
+        height: 5
+      - key: full.open
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 25
+        left: 171
+        right: 172
+        height: 2
+      - key: full.open.confirm
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: 174
+        right: 175
+        height: 2
+      - key: full.open
+        value: 28
+        left: 173
+        right: 176
+        height: 3
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 32
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 23
+        left: 178
+        right: 179
+        height: 2
+      - key: full.design.document
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 26
+        left: 181
+        right: 182
+        height: 2
+      - key: full.design.confirm
+        value: 24
+        left: 180
+        right: 183
+        height: 3
+      - key: full.open
+        value: 28
+        left: 184
+        right: 176
+        height: 4
+      - key: full.build.check
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 22
+        left: 186
+        right: null
+        height: 2
+      - key: full.build.execute
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 32
+        left: 188
+        right: 189
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 187
+        right: 190
+        height: 3
+      - key: full.open
+        value: 28
+        left: 183
+        right: 176
+        height: 3
+      - key: full.design.confirm
+        value: 24
+        left: 191
+        right: 192
+        height: 4
+      - key: full.build.check
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 36
+        left: 194
+        right: 195
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 196
+        right: 190
+        height: 3
+      - key: full.verify.run
+        value: 38
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: 198
+        height: 2
+      - key: full.open.evidence
+        value: 30
+        left: 174
+        right: 199
+        height: 3
+      - key: full.open
+        value: 28
+        left: 183
+        right: 200
+        height: 4
+      - key: full.design.confirm
+        value: 24
+        left: 197
+        right: 201
+        height: 5
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: 174
+        right: 203
+        height: 2
+      - key: full.verify.report.evidence
+        value: 37
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 38
+        left: 205
+        right: null
+        height: 2
+      - key: full.verify.check
+        value: 39
+        left: 204
+        right: 206
+        height: 3
+      - key: full.open
+        value: 28
+        left: 183
+        right: 207
+        height: 4
+      - key: full.design.confirm
+        value: 24
+        left: 197
+        right: 208
+        height: 5
+    maps:
+      - null
+      - 2
+      - 5
+      - 9
+      - 14
+      - 20
+      - 26
+      - 31
+      - 37
+      - 43
+      - 49
+      - 56
+      - 62
+      - 68
+      - 78
+      - 83
+      - 88
+      - 94
+      - 100
+      - 106
+      - 113
+      - 119
+      - 125
+      - 128
+      - 131
+      - 135
+      - 140
+      - 142
+      - 147
+      - 153
+      - 169
+      - 170
+      - 177
+      - 185
+      - 193
+      - 202
+      - 209
+    bindings:
+      - path:
+          - actions
+          - "0"
+          - input
+          - outputs
+        map: 0
+      - path:
+          - actions
+          - "1"
+          - input
+          - outputs
+        map: 1
+      - path:
+          - actions
+          - "2"
+          - input
+          - outputs
+        map: 2
+      - path:
+          - actions
+          - "3"
+          - input
+          - outputs
+        map: 3
+      - path:
+          - actions
+          - "4"
+          - input
+          - outputs
+        map: 4
+      - path:
+          - actions
+          - "5"
+          - input
+          - outputs
+        map: 5
+      - path:
+          - actions
+          - "6"
+          - input
+          - outputs
+        map: 6
+      - path:
+          - actions
+          - "7"
+          - input
+          - outputs
+        map: 7
+      - path:
+          - actions
+          - "8"
+          - input
+          - outputs
+        map: 8
+      - path:
+          - actions
+          - "9"
+          - input
+          - outputs
+        map: 9
+      - path:
+          - actions
+          - "10"
+          - input
+          - outputs
+        map: 10
+      - path:
+          - actions
+          - "11"
+          - input
+          - outputs
+        map: 11
+      - path:
+          - actions
+          - "12"
+          - input
+          - outputs
+        map: 12
+      - path:
+          - actions
+          - "13"
+          - input
+          - outputs
+        map: 13
+      - path:
+          - actionContexts
+          - procuraai-pa03-acl-evidence:1
+          - results
+        map: 0
+      - path:
+          - actionContexts
+          - procuraai-pa03-acl-evidence:11
+          - results
+        map: 14
+      - path:
+          - actionContexts
+          - procuraai-pa03-acl-evidence:13
+          - results
+        map: 15
+      - path:
+          - actionContexts
+          - procuraai-pa03-acl-evidence:14
+          - results
+        map: 16
+      - path:
+          - actionContexts
+          - procuraai-pa03-acl-evidence:16
+          - results
+        map: 17
+      - path:
+          - actionContexts
+          - procuraai-pa03-acl-evidence:18
+          - results
+        map: 18
+      - path:
+          - actionContexts
+          - procuraai-pa03-acl-evidence:20
+          - results
+        map: 19
+      - path:
+          - actionContexts
+          - procuraai-pa03-acl-evidence:22
+          - results
+        map: 20
+      - path:
+          - actionContexts
+          - procuraai-pa03-acl-evidence:23
+          - results
+        map: 21
+      - path:
+          - actionContexts
+          - procuraai-pa03-acl-evidence:24
+          - results
+        map: 22
+      - path:
+          - actionContexts
+          - procuraai-pa03-acl-evidence:4
+          - results
+        map: 23
+      - path:
+          - actionContexts
+          - procuraai-pa03-acl-evidence:5
+          - results
+        map: 24
+      - path:
+          - actionContexts
+          - procuraai-pa03-acl-evidence:7
+          - results
+        map: 25
+      - path:
+          - actionContexts
+          - procuraai-pa03-acl-evidence:9
+          - results
+        map: 26
+      - path:
+          - outputs
+        map: 22
+      - path:
+          - waits
+          - "0"
+          - results
+        map: 27
+      - path:
+          - waits
+          - "1"
+          - results
+        map: 28
+      - path:
+          - waits
+          - "2"
+          - results
+        map: 29
+      - path:
+          - waits
+          - "3"
+          - results
+        map: 30
+      - path:
+          - evidenceWaits
+          - "0"
+          - results
+        map: 31
+      - path:
+          - evidenceWaits
+          - "1"
+          - results
+        map: 32
+      - path:
+          - evidenceWaits
+          - "2"
+          - results
+        map: 33
+      - path:
+          - evidenceWaits
+          - "3"
+          - results
+        map: 34
+      - path:
+          - evidenceWaits
+          - "4"
+          - results
+        map: 35
+      - path:
+          - evidenceWaits
+          - "5"
+          - results
+        map: 36
+  storageHash: fe9d156214dad74866847c057a5627de531441ac41facd0640c46607efb178d9
+check_epoch: 6
