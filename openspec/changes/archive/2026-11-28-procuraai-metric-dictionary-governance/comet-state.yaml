@@ -1,0 +1,2590 @@
+# comet-execution: managed-run
+change_id: 31b6fabe-82c9-4cae-af50-165186191100
+workflow: full
+language: zh-CN
+phase: archive
+context_compression: off
+build_mode: direct
+build_pause: null
+subagent_dispatch: null
+tdd_mode: direct
+review_mode: off
+isolation: worktree
+verify_mode: null
+auto_transition: true
+base_ref: a2c0cc59672c158b151a75a8daf1df50e696bdaf
+design_doc: openspec/changes/archive/2026-11-28-procuraai-metric-dictionary-governance/design.md
+plan: docs/superpowers/plans/2026-11-28-procuraai-metric-dictionary-governance.md
+verify_result: pass
+verify_failures: 0
+verification_report: docs/superpowers/reports/2026-11-28-procuraai-metric-dictionary-governance.md
+branch_status: pending
+created_at: 2026-11-28
+verified_at: 2026-11-28
+archive_confirmation: confirmed
+archived: true
+bound_branch: comet/procuraai-metric-dictionary-governance
+direct_override: true
+handoff_context: openspec/changes/archive/2026-11-28-procuraai-metric-dictionary-governance/.comet/handoff/design-context.json
+handoff_hash: f43193dc954321dd9f85a710f73bc531c54c8ec1725f4479815cc4ce96092313
+classic_profile: null
+classic_migration: null
+run_checkpoint:
+  schema: comet.workflow-run-checkpoint.v2
+  hash: e493e6e9b2893a0b2076e8a7d2674e95ab627f7a380598c6de288c1dc2d6fa31
+  run:
+    protocolVersion: 1
+    schemaVersion: 1
+    runId: procuraai-metric-dictionary-governance
+    revision: 1
+    workflow:
+      id: comet-classic-full
+      version: "1"
+      hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    definitionHashes:
+      '["comet-classic-full","1"]': ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    initialStateHash: 5bb9f090866aac21ff3b7e3f998c55e91e782649191d49cd513da63c02186577
+    input:
+      change: procuraai-metric-dictionary-governance
+      changeDir: openspec/changes/procuraai-metric-dictionary-governance
+      workspaceBaseline:
+        ref: fb3754aa-ee15-4feb-89df-c1460977e820
+    state:
+      archiveConfirmation: confirmed
+      archived: true
+      autoTransition: true
+      baseRef: a2c0cc59672c158b151a75a8daf1df50e696bdaf
+      boundBranch: comet/procuraai-metric-dictionary-governance
+      branchStatus: pending
+      buildMode: direct
+      buildPause: null
+      checkEpoch: 6
+      classicMigration: null
+      classicProfile: null
+      contextCompression: off
+      createdAt: 2026-11-28
+      designDoc: openspec/changes/archive/2026-11-28-procuraai-metric-dictionary-governance/design.md
+      directOverride: true
+      handoffContext: openspec/changes/archive/2026-11-28-procuraai-metric-dictionary-governance/.comet/handoff/design-context.json
+      handoffHash: f43193dc954321dd9f85a710f73bc531c54c8ec1725f4479815cc4ce96092313
+      isolation: worktree
+      language: zh-CN
+      phase: archive
+      plan: docs/superpowers/plans/2026-11-28-procuraai-metric-dictionary-governance.md
+      reviewMode: off
+      subagentDispatch: null
+      tddMode: direct
+      verificationReport: docs/superpowers/reports/2026-11-28-procuraai-metric-dictionary-governance.md
+      verifiedAt: 2026-11-28
+      verifyFailures: 0
+      verifyMode: null
+      verifyResult: pass
+      workflow: full
+    status: running
+    sequence: 24
+    actions:
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-403ec9a133ee0e952d37502d1dd8b8984b8387cde5fde032e654bad181e1a18f
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-metric-dictionary-governance:1
+        input:
+          input:
+            change: procuraai-metric-dictionary-governance
+            changeDir: openspec/changes/procuraai-metric-dictionary-governance
+            workspaceBaseline:
+              ref: fb3754aa-ee15-4feb-89df-c1460977e820
+          outputs: {}
+        inputHash: 12116390052f5fc96cd70605ef6e7e3c17cd51b8035cda056814ffb09a79a370
+        outcome:
+          actionId: procuraai-metric-dictionary-governance:1
+          attempt: 1
+          claimToken: portable-403ec9a133ee0e952d37502d1dd8b8984b8387cde5fde032e654bad181e1a18f
+          inputHash: 12116390052f5fc96cd70605ef6e7e3c17cd51b8035cda056814ffb09a79a370
+          outcomeId: 1d09acbb-2ccf-4018-ba57-1a07896dd316
+          output:
+            event: open-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 1f178645db15f41f09d488cc47ee674859fb29ebea92291ad0ed60639d8050b1
+            outcomeId: 1d09acbb-2ccf-4018-ba57-1a07896dd316
+        reconciliations: []
+        ref: comet-open
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-metric-dictionary-governance
+        status: succeeded
+        stepId: full.open
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-open-revalidate
+          token: portable-aba8286eb8d0af54ceaf806398bce71cfc930cbcd3af57ac5a537bfa98c64193
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-metric-dictionary-governance:4
+        input:
+          input:
+            change: procuraai-metric-dictionary-governance
+            changeDir: openspec/changes/procuraai-metric-dictionary-governance
+            workspaceBaseline:
+              ref: fb3754aa-ee15-4feb-89df-c1460977e820
+          outputs: {}
+        inputHash: 377ec458ae3391224efe1a72172f4372db017db28e0ca5c7661f5bbcdba2946b
+        outcome:
+          actionId: procuraai-metric-dictionary-governance:4
+          attempt: 1
+          claimToken: portable-aba8286eb8d0af54ceaf806398bce71cfc930cbcd3af57ac5a537bfa98c64193
+          inputHash: 377ec458ae3391224efe1a72172f4372db017db28e0ca5c7661f5bbcdba2946b
+          outcomeId: procuraai-metric-dictionary-governance:4:1:executor-result
+          output:
+            contentHash: 58833a51f4e98170e18611e66da774f2ac86a710937a1fcaddf8b0813320393a
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 4c239cce0721e97a1b3414d74f427a21fab84e91d8f461375ae1fb9c51a13a09
+            outcomeId: procuraai-metric-dictionary-governance:4:1:executor-result
+        reconciliations: []
+        ref: classic-open-revalidate
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-metric-dictionary-governance
+        status: succeeded
+        stepId: full.open.revalidate
+        type: call_tool
+      - attempt: 3
+        claim:
+          executorId: comet-classic-state
+          token: portable-5ff045089e1707df0caf5f4946194baabc9eeb96210837aa92d82f9a8241e452
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-metric-dictionary-governance:5
+        input:
+          input:
+            change: procuraai-metric-dictionary-governance
+            changeDir: openspec/changes/procuraai-metric-dictionary-governance
+            workspaceBaseline:
+              ref: fb3754aa-ee15-4feb-89df-c1460977e820
+          outputs: {}
+        inputHash: 95b51624014cac0a8304e804f85051692a4e4293eee117bd9db5a456a351ad80
+        outcome:
+          actionId: procuraai-metric-dictionary-governance:5
+          attempt: 3
+          claimToken: portable-5ff045089e1707df0caf5f4946194baabc9eeb96210837aa92d82f9a8241e452
+          inputHash: 95b51624014cac0a8304e804f85051692a4e4293eee117bd9db5a456a351ad80
+          outcomeId: 53d66d72-32f3-4aa2-a52d-40dcdf38584f
+          output:
+            handoffContext: openspec/changes/procuraai-metric-dictionary-governance/.comet/handoff/design-context.json
+            handoffHash: f43193dc954321dd9f85a710f73bc531c54c8ec1725f4479815cc4ce96092313
+            proposal: 指标字典治理规则附件提案：①新增独立提案态附件（三要素：字典真源/口径 owner/变更流程，owner 与基线留空）；②放弃改蓝图
+              :127 S4 行（真源锚点不可改）；③放弃在韧性附件内追加治理章节（治理是跨指标共性）。以 D3-v2 §1 为同构范式，与 S4
+              韧性附件只互引不重复定义三项指标。用户已授权 direct+全论证+不越红线，建议 approved。
+            requirementsEvidence:
+              contentHash: 99d6dbc0a186cf1d2bb5aa2d65da49df656b4e776ecaced603b671b251730479
+              ref: openspec/changes/procuraai-metric-dictionary-governance
+            sourceEvidence:
+              contentHash: 58833a51f4e98170e18611e66da774f2ac86a710937a1fcaddf8b0813320393a
+              ref: openspec/changes/procuraai-metric-dictionary-governance
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 7b769e8e73fba90530bfe286d236573eb2faa7b126058e13a2e6776c5dc24b0d
+            outcomeId: 53d66d72-32f3-4aa2-a52d-40dcdf38584f
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: 核对来源：comet state check design --recover（SOP 竞态恢复）。action :5 attempt 1
+                record.status=missing、receiptRef=null、command=null，原执行器未产出完整结果；此前
+                propose-design 输出含多行 JSON 导致哈希提取失败、decide-design 空哈希被拒。已
+                dispatch mark-unknown 释放 claim，据实按 not-executed 重试。
+            resolution: not-executed
+          - attempt: 2
+            evidence:
+              summary: 核对来源：comet state check procuraai-metric-dictionary-governance design
+                --recover（SOP 竞态恢复流程）。design 提案批准；recovery 显示
+                record.status=missing、receiptRef=null、command=null，原执行器未产出完整结果。已
+                dispatch mark-unknown 释放 claim，据实按 not-executed 重试。
+            resolution: not-executed
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-metric-dictionary-governance
+        status: succeeded
+        stepId: full.design.handoff
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-f47a17940cfd12e4267b064eaf31b3ef0bcb124d2e33bb0cf153bc75c8d3992f
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-metric-dictionary-governance:7
+        input:
+          input:
+            change: procuraai-metric-dictionary-governance
+            changeDir: openspec/changes/procuraai-metric-dictionary-governance
+            workspaceBaseline:
+              ref: fb3754aa-ee15-4feb-89df-c1460977e820
+          outputs: {}
+        inputHash: 51e1b53b04c95de3a7d0e732e5d8c2b80b85fa6b7e8be62b097f7ccc874eea45
+        outcome:
+          actionId: procuraai-metric-dictionary-governance:7
+          attempt: 1
+          claimToken: portable-f47a17940cfd12e4267b064eaf31b3ef0bcb124d2e33bb0cf153bc75c8d3992f
+          inputHash: 51e1b53b04c95de3a7d0e732e5d8c2b80b85fa6b7e8be62b097f7ccc874eea45
+          outcomeId: 5a54bd72-0464-4987-b8cc-075ad1897792
+          output:
+            designDoc: openspec/changes/procuraai-metric-dictionary-governance/design.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 2aa92b102f36ebd8a85de5f12954e02a6e461e9d23c1d38221508254038cbf7b
+            outcomeId: 5a54bd72-0464-4987-b8cc-075ad1897792
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-metric-dictionary-governance
+        status: succeeded
+        stepId: full.design.document
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-14446d3f0fac6d051fde5407c8b188e9f88269c164425387ab4cfc091eea2206
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-metric-dictionary-governance:9
+        input:
+          input:
+            change: procuraai-metric-dictionary-governance
+            changeDir: openspec/changes/procuraai-metric-dictionary-governance
+            workspaceBaseline:
+              ref: fb3754aa-ee15-4feb-89df-c1460977e820
+          outputs: {}
+        inputHash: f39b73c856e5960090df8ba9d864f37d5ba5fab2573a4a9cfba6ea0022612526
+        outcome:
+          actionId: procuraai-metric-dictionary-governance:9
+          attempt: 1
+          claimToken: portable-14446d3f0fac6d051fde5407c8b188e9f88269c164425387ab4cfc091eea2206
+          inputHash: f39b73c856e5960090df8ba9d864f37d5ba5fab2573a4a9cfba6ea0022612526
+          outcomeId: 71651076-74cc-43ac-bf86-001b515b2f40
+          output:
+            boundBranch: comet/procuraai-metric-dictionary-governance
+            buildMode: direct
+            directOverride: true
+            isolation: worktree
+            reviewMode: off
+            subagentDispatch: null
+            tddMode: direct
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 7592dee6e12547deb661735dd9721cd65ca9b66337db2aa633e0eae26837205b
+            outcomeId: 71651076-74cc-43ac-bf86-001b515b2f40
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-metric-dictionary-governance
+        status: succeeded
+        stepId: full.build.configure
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-162d5dfa3f75cd522ef8bca4ec100d8416e59e0aabf30d93544bef81ac7c1204
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-metric-dictionary-governance:11
+        input:
+          input:
+            change: procuraai-metric-dictionary-governance
+            changeDir: openspec/changes/procuraai-metric-dictionary-governance
+            workspaceBaseline:
+              ref: fb3754aa-ee15-4feb-89df-c1460977e820
+          outputs: {}
+        inputHash: 875be309438f2b6922897a5dd75921304a192ff8d1a2add7c6332a9774af7282
+        outcome:
+          actionId: procuraai-metric-dictionary-governance:11
+          attempt: 1
+          claimToken: portable-162d5dfa3f75cd522ef8bca4ec100d8416e59e0aabf30d93544bef81ac7c1204
+          inputHash: 875be309438f2b6922897a5dd75921304a192ff8d1a2add7c6332a9774af7282
+          outcomeId: 03ecfb27-6171-42cf-a677-b64ac65e59ce
+          output:
+            designEvidence:
+              contentHash: 2af73a21d8594ecccb7309b379fce4c5d3b00a3bc94855594f65b1325601222c
+              ref: openspec/changes/procuraai-metric-dictionary-governance/design.md
+            plan: docs/superpowers/plans/2026-11-28-procuraai-metric-dictionary-governance.md
+            planEvidence:
+              contentHash: 41dbba21c03a008315be6bf0018a6f0442befbd7aef68721bf302d187f139f85
+              ref: docs/superpowers/plans/2026-11-28-procuraai-metric-dictionary-governance.md
+            taskRevision: 474f6febcdc39792b45223ae3800fbbc103b183d8b15dc21597be2324f68e7dd
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 3cb7afaa82302bea52791a0ec7b6682a57d1b77b7312945305cd1f7d07691ac7
+            outcomeId: 03ecfb27-6171-42cf-a677-b64ac65e59ce
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-metric-dictionary-governance
+        status: succeeded
+        stepId: full.build.plan
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          sessionId: classic-builder/procuraai-metric-dictionary-governance:13/1
+          token: portable-b7f145405f458f2d2ad094c3aa84306373998953e1e94c7861797d48790e89e0
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-metric-dictionary-governance:13
+        input:
+          input:
+            change: procuraai-metric-dictionary-governance
+            changeDir: openspec/changes/procuraai-metric-dictionary-governance
+            workspaceBaseline:
+              ref: fb3754aa-ee15-4feb-89df-c1460977e820
+          outputs: {}
+        inputHash: 94a81b74cd5b6f110ae4ccc12b1776c6a29ba671706c594b22a20b060b93d225
+        outcome:
+          actionId: procuraai-metric-dictionary-governance:13
+          attempt: 1
+          claimToken: portable-b7f145405f458f2d2ad094c3aa84306373998953e1e94c7861797d48790e89e0
+          inputHash: 94a81b74cd5b6f110ae4ccc12b1776c6a29ba671706c594b22a20b060b93d225
+          outcomeId: 723528a7-be73-4f39-a4c7-34b4c16d7cde
+          output:
+            event: build-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: caefe476ed0abf6aff586d8819bd1982de159b994168c0c11efa8e379c8a2c4c
+            outcomeId: 723528a7-be73-4f39-a4c7-34b4c16d7cde
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-metric-dictionary-governance
+        status: succeeded
+        stepId: full.build.execute
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-check
+          token: portable-eade1dd8db064480e7694faf5ac3e8e0b0c2fa306444d991be7b8251d6cdefb5
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-metric-dictionary-governance:14
+        input:
+          input:
+            change: procuraai-metric-dictionary-governance
+            changeDir: openspec/changes/procuraai-metric-dictionary-governance
+            workspaceBaseline:
+              ref: fb3754aa-ee15-4feb-89df-c1460977e820
+          outputs: {}
+        inputHash: d21353a5abdf504d0ca02361ff3322f4e472eaa360c8afd269abaa5edbb90b42
+        outcome:
+          actionId: procuraai-metric-dictionary-governance:14
+          attempt: 1
+          claimToken: portable-eade1dd8db064480e7694faf5ac3e8e0b0c2fa306444d991be7b8251d6cdefb5
+          inputHash: d21353a5abdf504d0ca02361ff3322f4e472eaa360c8afd269abaa5edbb90b42
+          outcomeId: eb308c1e-bb9c-48a6-90d3-9a128a26770d
+          output:
+            argv:
+              - python3
+              - tools/check_procura_alignment.py
+            changedDuringExecution: []
+            checkEpoch: 2
+            contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+            cwd: .
+            environment: 57c445d45c5fe161c8c7aee49adb6935f0dfc007f2ec61fcf2979606a00bf84a
+            exitCode: 0
+            inputAfter: adfcde3d61e3063ef9b8578c044d4091d2add7e1ad19c23e7c53d2924b841231
+            inputBefore: adfcde3d61e3063ef9b8578c044d4091d2add7e1ad19c23e7c53d2924b841231
+            manifestHash: 90ba7bedf3355438a114323bdec375d83eea60ff877b4bf88bbb764971150fe9
+            manifestRef: .comet/runtime/classic-sdk-checks/5c6332f2b03e3dcfc851383b0cf7657d607121a830f9ca9d95b6e14b65d72604/0a6d65e9-3468-457c-9948-668221bcb371.manifest
+            receiptRef: .comet/runtime/classic-sdk-checks/5c6332f2b03e3dcfc851383b0cf7657d607121a830f9ca9d95b6e14b65d72604/dcab2145-7d4b-4607-b436-4c9dc2524916.log
+            reusable: true
+            reused: false
+            scope: build
+            tier: full
+            timeoutMs: 900000
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 40c0d41d781e941709e38f1faaeedfc44ad7f5e187bdf32e9508f67841127c2a
+            outcomeId: eb308c1e-bb9c-48a6-90d3-9a128a26770d
+        reconciliations: []
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-metric-dictionary-governance
+        status: succeeded
+        stepId: full.build.check
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-db962a0073bd520f72a9ac50d51424cfc482f40e7d603c3aff056aca433f8472
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-metric-dictionary-governance:16
+        input:
+          input:
+            change: procuraai-metric-dictionary-governance
+            changeDir: openspec/changes/procuraai-metric-dictionary-governance
+            workspaceBaseline:
+              ref: fb3754aa-ee15-4feb-89df-c1460977e820
+          outputs: {}
+        inputHash: 0ad9f01302e1f0ceb60f5c90da1d0bd9d1f5033804f454c180f849965c8db777
+        outcome:
+          actionId: procuraai-metric-dictionary-governance:16
+          attempt: 1
+          claimToken: portable-db962a0073bd520f72a9ac50d51424cfc482f40e7d603c3aff056aca433f8472
+          inputHash: 0ad9f01302e1f0ceb60f5c90da1d0bd9d1f5033804f454c180f849965c8db777
+          outcomeId: 8809d255-ef27-4592-837c-adf087b3bcb4
+          output:
+            event: verification-ready
+            verificationReport: docs/superpowers/reports/2026-11-28-procuraai-metric-dictionary-governance.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: a52138c8f6a7d9c277190856d84e5f6d10ac1d39752e00f9c697ff80f84a2c9c
+            outcomeId: 8809d255-ef27-4592-837c-adf087b3bcb4
+        reconciliations: []
+        ref: comet-verify
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-metric-dictionary-governance
+        status: succeeded
+        stepId: full.verify.run
+        type: invoke_skill
+      - attempt: 2
+        claim:
+          executorId: comet-classic-check
+          token: portable-ed0d5fedaf91318e3d69fa16ec6c8b8f30f52abff98fc458eeaea1279985072d
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-metric-dictionary-governance:18
+        input:
+          input:
+            change: procuraai-metric-dictionary-governance
+            changeDir: openspec/changes/procuraai-metric-dictionary-governance
+            workspaceBaseline:
+              ref: fb3754aa-ee15-4feb-89df-c1460977e820
+          outputs: {}
+        inputHash: 6e577857c31f34556e4223e7f5663ecae32762e00dc267af84861cfb0c2af708
+        outcome:
+          actionId: procuraai-metric-dictionary-governance:18
+          attempt: 2
+          claimToken: portable-ed0d5fedaf91318e3d69fa16ec6c8b8f30f52abff98fc458eeaea1279985072d
+          inputHash: 6e577857c31f34556e4223e7f5663ecae32762e00dc267af84861cfb0c2af708
+          outcomeId: 80bea1e5-1eb4-4719-98c8-24a1182192d4
+          output:
+            argv:
+              - python3
+              - tools/check_procura_alignment.py
+            changedDuringExecution: []
+            checkEpoch: 3
+            contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+            cwd: .
+            deliveryInputs:
+              doc/ai-product/procuraAI/指标字典治理规则附件-口径Owner与字典真源.md: git:bd6fbd93db5d7b56ecec3c863211c9519e9d7a84
+            environment: 57c445d45c5fe161c8c7aee49adb6935f0dfc007f2ec61fcf2979606a00bf84a
+            exitCode: 0
+            inputAfter: adfcde3d61e3063ef9b8578c044d4091d2add7e1ad19c23e7c53d2924b841231
+            inputBefore: adfcde3d61e3063ef9b8578c044d4091d2add7e1ad19c23e7c53d2924b841231
+            manifestHash: 90ba7bedf3355438a114323bdec375d83eea60ff877b4bf88bbb764971150fe9
+            manifestRef: .comet/runtime/classic-sdk-checks/5c6332f2b03e3dcfc851383b0cf7657d607121a830f9ca9d95b6e14b65d72604/0a6d65e9-3468-457c-9948-668221bcb371.manifest
+            receiptRef: .comet/runtime/classic-sdk-checks/5c6332f2b03e3dcfc851383b0cf7657d607121a830f9ca9d95b6e14b65d72604/dcab2145-7d4b-4607-b436-4c9dc2524916.log
+            reusable: true
+            reused: true
+            reusedFrom: procuraai-metric-dictionary-governance:14
+            scope: verify
+            tier: full
+            timeoutMs: 900000
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 8f1f47b20cad0fcce5038a793608f09a6a5236bca4822577e2f79aff32c38c57
+            outcomeId: 80bea1e5-1eb4-4719-98c8-24a1182192d4
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: 核对来源：comet state check procuraai-metric-dictionary-governance verify
+                --recover（SOP 竞态恢复流程）。verify check 竞态；recovery 显示
+                record.status=missing、receiptRef=null、command=null，原执行器未产出完整结果。已
+                dispatch mark-unknown 释放 claim，据实按 not-executed 重试。
+            resolution: not-executed
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-metric-dictionary-governance
+        status: succeeded
+        stepId: full.verify.check
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-0e9e405e25bfb6228105530cdb4254e8259c97334d623d6b4d77c9255f34ca9d
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-metric-dictionary-governance:20
+        input:
+          input:
+            change: procuraai-metric-dictionary-governance
+            changeDir: openspec/changes/procuraai-metric-dictionary-governance
+            workspaceBaseline:
+              ref: fb3754aa-ee15-4feb-89df-c1460977e820
+          outputs: {}
+        inputHash: e0e6151c45df138ee1ac1a921075b9e708fde9f3e93e38b6912e4c99b6c510cb
+        outcome:
+          actionId: procuraai-metric-dictionary-governance:20
+          attempt: 1
+          claimToken: portable-0e9e405e25bfb6228105530cdb4254e8259c97334d623d6b4d77c9255f34ca9d
+          inputHash: e0e6151c45df138ee1ac1a921075b9e708fde9f3e93e38b6912e4c99b6c510cb
+          outcomeId: 9f424e4a-c2d9-4c49-90c9-978620829244
+          output:
+            summary: 落地指标字典治理规则附件（提案态）：字典真源/口径 owner/变更流程三要素，与 D3-v2 字段真源同构，与 S4
+              韧性附件互引不重复定义，基线留空待 owner 冻结；fresh 门禁 10/10 PASS exit=0。
+            targetBranch: comet/procuraai-metric-dictionary-governance
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 0e8704657d9f819c60e9418b0d86c9528b8bfbd9f9ea11562dfd51626d4fdfa2
+            outcomeId: 9f424e4a-c2d9-4c49-90c9-978620829244
+        reconciliations: []
+        ref: comet-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-metric-dictionary-governance
+        status: succeeded
+        stepId: full.archive.prepare
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-archive-preflight
+          token: portable-199b56e594d2d840a8b18f71d04e20ed663ff8ab59de3bea68df43d76a02f121
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-metric-dictionary-governance:22
+        input:
+          input:
+            change: procuraai-metric-dictionary-governance
+            changeDir: openspec/changes/procuraai-metric-dictionary-governance
+            workspaceBaseline:
+              ref: fb3754aa-ee15-4feb-89df-c1460977e820
+          outputs: {}
+        inputHash: 4dbd04a5fb2747e7b2b74151ca369b62178c5ccca2f56e6afb1e526db41da90a
+        outcome:
+          actionId: procuraai-metric-dictionary-governance:22
+          attempt: 1
+          claimToken: portable-199b56e594d2d840a8b18f71d04e20ed663ff8ab59de3bea68df43d76a02f121
+          inputHash: 4dbd04a5fb2747e7b2b74151ca369b62178c5ccca2f56e6afb1e526db41da90a
+          outcomeId: 5c27763b-a36c-45ac-9a20-21f7da584dd2
+          output:
+            baseCommit: a2c0cc59672c158b151a75a8daf1df50e696bdaf
+            deliveryAction: local
+            targetBranch: comet/procuraai-metric-dictionary-governance
+            verifiedBranch: comet/procuraai-metric-dictionary-governance
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 32c1962c0888c9a3002431232e120fe10648b55d9e1a4c4bf27751bdcbb4e7b0
+            outcomeId: 5c27763b-a36c-45ac-9a20-21f7da584dd2
+        reconciliations: []
+        ref: classic-archive-preflight
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-metric-dictionary-governance
+        status: succeeded
+        stepId: full.archive.preflight
+        type: call_tool
+      - attempt: 2
+        claim:
+          executorId: comet-classic-archive
+          token: portable-ca8ad82b531b395a0a786469bde2f910ce1587c3e01047f18c66cdcac2218620
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-metric-dictionary-governance:23
+        input:
+          input:
+            change: procuraai-metric-dictionary-governance
+            changeDir: openspec/changes/procuraai-metric-dictionary-governance
+            workspaceBaseline:
+              ref: fb3754aa-ee15-4feb-89df-c1460977e820
+          outputs: {}
+        inputHash: cc696efb0e5dfc01a0faf61ee8b1d285bb06e89e9640f2a931b21aee31442eca
+        outcome:
+          actionId: procuraai-metric-dictionary-governance:23
+          artifacts:
+            - sha256: 3f3d86d73e25b2c3aac230cfdc5963d73b4cc2e586b4263d65b1895c5e3b2aad
+              uri: openspec/changes/archive/2026-11-28-procuraai-metric-dictionary-governance/.comet/archive-manifest.json
+          attempt: 2
+          claimToken: portable-ca8ad82b531b395a0a786469bde2f910ce1587c3e01047f18c66cdcac2218620
+          inputHash: cc696efb0e5dfc01a0faf61ee8b1d285bb06e89e9640f2a931b21aee31442eca
+          outcomeId: 3fc2bdb8-dae2-415a-b1c7-3fa11983808c
+          output:
+            archiveDirectory: openspec/changes/archive/2026-11-28-procuraai-metric-dictionary-governance
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 6b1742b161dfd19b460b3e95528f9c6af78885808ce1e88479fe8bc388c45f07
+            outcomeId: 3fc2bdb8-dae2-415a-b1c7-3fa11983808c
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: 核对来源：comet state check procuraai-metric-dictionary-governance archive
+                --recover（SOP 竞态恢复流程）。archive 决定竞态；recovery 显示
+                record.status=missing、receiptRef=null、command=null，原执行器未产出完整结果。已
+                dispatch mark-unknown 释放 claim，据实按 not-executed 重试。
+            resolution: not-executed
+        ref: classic-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-metric-dictionary-governance
+        status: succeeded
+        stepId: full.archive.execute
+        type: call_tool
+      - attempt: 1
+        id: procuraai-metric-dictionary-governance:24
+        input:
+          input:
+            change: procuraai-metric-dictionary-governance
+            changeDir: openspec/changes/procuraai-metric-dictionary-governance
+            workspaceBaseline:
+              ref: fb3754aa-ee15-4feb-89df-c1460977e820
+          outputs: {}
+        inputHash: e989fa59a9919ccda3c71ed918a6547d7992a2cc9b69e426e538aea9384a8483
+        protocolVersion: 1
+        receipts: []
+        reconciliations: []
+        ref: comet-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-metric-dictionary-governance
+        status: pending
+        stepId: full.archive.deliver
+        type: invoke_skill
+    actionContexts:
+      procuraai-metric-dictionary-governance:1:
+        results: {}
+        sequence: 1
+      procuraai-metric-dictionary-governance:11:
+        results: {}
+        sequence: 11
+      procuraai-metric-dictionary-governance:13:
+        results: {}
+        sequence: 13
+      procuraai-metric-dictionary-governance:14:
+        results: {}
+        sequence: 14
+      procuraai-metric-dictionary-governance:16:
+        results: {}
+        sequence: 16
+      procuraai-metric-dictionary-governance:18:
+        results: {}
+        sequence: 18
+      procuraai-metric-dictionary-governance:20:
+        results: {}
+        sequence: 20
+      procuraai-metric-dictionary-governance:22:
+        results: {}
+        sequence: 22
+      procuraai-metric-dictionary-governance:23:
+        results: {}
+        sequence: 23
+      procuraai-metric-dictionary-governance:24:
+        results: {}
+        sequence: 24
+      procuraai-metric-dictionary-governance:4:
+        results: {}
+        sequence: 4
+      procuraai-metric-dictionary-governance:5:
+        results: {}
+        sequence: 5
+      procuraai-metric-dictionary-governance:7:
+        results: {}
+        sequence: 7
+      procuraai-metric-dictionary-governance:9:
+        results: {}
+        sequence: 9
+    waits:
+      - id: procuraai-metric-dictionary-governance:3
+        stepId: full.open.confirm
+        sequence: 3
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-metric-dictionary-governance
+            changeDir: openspec/changes/procuraai-metric-dictionary-governance
+            workspaceBaseline:
+              ref: fb3754aa-ee15-4feb-89df-c1460977e820
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: 58833a51f4e98170e18611e66da774f2ac86a710937a1fcaddf8b0813320393a
+              ref: openspec/changes/procuraai-metric-dictionary-governance
+        proposalHash: e11107fe67e4e9086e22060695fa3d02fc5f97ed2ab821a2fdab8a083bdef895
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-open-58833a51f4e98170e18611e66da774f2ac86a710937a1fcaddf8b0813320393a
+          choice: approved
+          proposalHash: e11107fe67e4e9086e22060695fa3d02fc5f97ed2ab821a2fdab8a083bdef895
+      - id: procuraai-metric-dictionary-governance:6
+        stepId: full.design.confirm
+        sequence: 6
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-metric-dictionary-governance
+            changeDir: openspec/changes/procuraai-metric-dictionary-governance
+            workspaceBaseline:
+              ref: fb3754aa-ee15-4feb-89df-c1460977e820
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-metric-dictionary-governance/.comet/handoff/design-context.json
+              handoffHash: f43193dc954321dd9f85a710f73bc531c54c8ec1725f4479815cc4ce96092313
+              proposal: 指标字典治理规则附件提案：①新增独立提案态附件（三要素：字典真源/口径 owner/变更流程，owner 与基线留空）；②放弃改蓝图
+                :127 S4 行（真源锚点不可改）；③放弃在韧性附件内追加治理章节（治理是跨指标共性）。以 D3-v2 §1 为同构范式，与
+                S4 韧性附件只互引不重复定义三项指标。用户已授权 direct+全论证+不越红线，建议 approved。
+              requirementsEvidence:
+                contentHash: 99d6dbc0a186cf1d2bb5aa2d65da49df656b4e776ecaced603b671b251730479
+                ref: openspec/changes/procuraai-metric-dictionary-governance
+              sourceEvidence:
+                contentHash: 58833a51f4e98170e18611e66da774f2ac86a710937a1fcaddf8b0813320393a
+                ref: openspec/changes/procuraai-metric-dictionary-governance
+        proposalHash: 1952ba482a283f02a69d7b7d390cf5aaba9760c3f5d6f1083d176c649dce8495
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-design-1952ba482a283f02a69d7b7d390cf5aaba9760c3f5d6f1083d176c649dce8495-approved
+          choice: approved
+          proposalHash: 1952ba482a283f02a69d7b7d390cf5aaba9760c3f5d6f1083d176c649dce8495
+      - id: procuraai-metric-dictionary-governance:10
+        stepId: full.build.confirm
+        sequence: 10
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-metric-dictionary-governance
+            changeDir: openspec/changes/procuraai-metric-dictionary-governance
+            workspaceBaseline:
+              ref: fb3754aa-ee15-4feb-89df-c1460977e820
+          outputs:
+            full.build.configure:
+              boundBranch: comet/procuraai-metric-dictionary-governance
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+        proposalHash: 0a3246b75c5ad3834ba18cb7f823f85b2dca034807af28de3c92ef5b76f305df
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: 8d63a188-c607-4c4c-bad4-4791a5d61c84
+          choice: approved
+          proposalHash: 0a3246b75c5ad3834ba18cb7f823f85b2dca034807af28de3c92ef5b76f305df
+      - id: procuraai-metric-dictionary-governance:21
+        stepId: full.archive.confirm
+        sequence: 21
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-metric-dictionary-governance
+            changeDir: openspec/changes/procuraai-metric-dictionary-governance
+            workspaceBaseline:
+              ref: fb3754aa-ee15-4feb-89df-c1460977e820
+          outputs:
+            full.archive.prepare:
+              summary: 落地指标字典治理规则附件（提案态）：字典真源/口径 owner/变更流程三要素，与 D3-v2 字段真源同构，与 S4
+                韧性附件互引不重复定义，基线留空待 owner 冻结；fresh 门禁 10/10 PASS exit=0。
+              targetBranch: comet/procuraai-metric-dictionary-governance
+        proposalHash: 564b0c2e022c1e1425ce1946ef16576269946cfe7ffd8b16a521b9ec0541f302
+        choices:
+          - local
+          - push
+          - pr
+          - reverify
+          - later
+        results: {}
+        decision:
+          id: classic-archive-564b0c2e022c1e1425ce1946ef16576269946cfe7ffd8b16a521b9ec0541f302-local
+          choice: local
+          proposalHash: 564b0c2e022c1e1425ce1946ef16576269946cfe7ffd8b16a521b9ec0541f302
+    evidenceWaits:
+      - id: procuraai-metric-dictionary-governance:2
+        stepId: full.open.evidence
+        sequence: 2
+        kind: classic-open-artifacts
+        status: resolved
+        results: {}
+        receipt:
+          ref: openspec/changes/procuraai-metric-dictionary-governance
+          contentHash: 58833a51f4e98170e18611e66da774f2ac86a710937a1fcaddf8b0813320393a
+          submissionId: a3cd5390-a611-4145-a779-7cfbcf9790ab
+      - id: procuraai-metric-dictionary-governance:8
+        stepId: full.design.evidence
+        sequence: 8
+        kind: classic-design-document
+        status: resolved
+        results: {}
+        receipt:
+          ref: openspec/changes/procuraai-metric-dictionary-governance/design.md
+          contentHash: 2af73a21d8594ecccb7309b379fce4c5d3b00a3bc94855594f65b1325601222c
+          submissionId: 2f6ec752-4808-4323-a6dc-d7cc1108de84
+      - id: procuraai-metric-dictionary-governance:12
+        stepId: full.build.plan.evidence
+        sequence: 12
+        kind: classic-build-plan
+        status: resolved
+        results: {}
+        receipt:
+          ref: docs/superpowers/plans/2026-11-28-procuraai-metric-dictionary-governance.md
+          contentHash: 41dbba21c03a008315be6bf0018a6f0442befbd7aef68721bf302d187f139f85
+          submissionId: d5abb0b9-8d7c-4d5e-945e-266dcc0b81f5
+      - id: procuraai-metric-dictionary-governance:15
+        stepId: full.build.check.evidence
+        sequence: 15
+        kind: classic-build-check
+        status: resolved
+        results: {}
+        receipt:
+          ref: .comet/runtime/classic-sdk-checks/5c6332f2b03e3dcfc851383b0cf7657d607121a830f9ca9d95b6e14b65d72604/dcab2145-7d4b-4607-b436-4c9dc2524916.log
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          submissionId: 3267af27-5a5e-4221-9fce-b351dc923d05
+      - id: procuraai-metric-dictionary-governance:17
+        stepId: full.verify.report.evidence
+        sequence: 17
+        kind: classic-verification-report
+        status: resolved
+        results: {}
+        receipt:
+          ref: docs/superpowers/reports/2026-11-28-procuraai-metric-dictionary-governance.md
+          contentHash: 9979f8ac101dbde1a6516166eb7a4032edead0670716dec433ac6e358a8e90a6
+          submissionId: cc29ac9f-5ebe-4213-ac52-243a232c44c4
+      - id: procuraai-metric-dictionary-governance:19
+        stepId: full.verify.check.evidence
+        sequence: 19
+        kind: classic-verify-check
+        status: resolved
+        results: {}
+        receipt:
+          ref: .comet/runtime/classic-sdk-checks/5c6332f2b03e3dcfc851383b0cf7657d607121a830f9ca9d95b6e14b65d72604/dcab2145-7d4b-4607-b436-4c9dc2524916.log
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          submissionId: 10cdebe2-3aaf-4787-9f71-65d78948c0ec
+    ready: []
+    joins: {}
+    outputs: {}
+    children: []
+    lineage: []
+  sourceRevision: 49
+  sourceHash: 76559e3ef99102f346a7ffc38000d1704ed82fa7a8565bf48ce9f1dd5e83bfd4
+  pool:
+    version: 3
+    values:
+      - event: open-complete
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-metric-dictionary-governance
+            changeDir: openspec/changes/procuraai-metric-dictionary-governance
+            workspaceBaseline:
+              ref: fb3754aa-ee15-4feb-89df-c1460977e820
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: 58833a51f4e98170e18611e66da774f2ac86a710937a1fcaddf8b0813320393a
+              ref: openspec/changes/procuraai-metric-dictionary-governance
+      - contentHash: 58833a51f4e98170e18611e66da774f2ac86a710937a1fcaddf8b0813320393a
+        ref: openspec/changes/procuraai-metric-dictionary-governance
+      - contentHash: 58833a51f4e98170e18611e66da774f2ac86a710937a1fcaddf8b0813320393a
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-metric-dictionary-governance
+            changeDir: openspec/changes/procuraai-metric-dictionary-governance
+            workspaceBaseline:
+              ref: fb3754aa-ee15-4feb-89df-c1460977e820
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-metric-dictionary-governance/.comet/handoff/design-context.json
+              handoffHash: f43193dc954321dd9f85a710f73bc531c54c8ec1725f4479815cc4ce96092313
+              proposal: 指标字典治理规则附件提案：①新增独立提案态附件（三要素：字典真源/口径 owner/变更流程，owner 与基线留空）；②放弃改蓝图
+                :127 S4 行（真源锚点不可改）；③放弃在韧性附件内追加治理章节（治理是跨指标共性）。以 D3-v2 §1 为同构范式，与
+                S4 韧性附件只互引不重复定义三项指标。用户已授权 direct+全论证+不越红线，建议 approved。
+              requirementsEvidence:
+                contentHash: 99d6dbc0a186cf1d2bb5aa2d65da49df656b4e776ecaced603b671b251730479
+                ref: openspec/changes/procuraai-metric-dictionary-governance
+              sourceEvidence:
+                contentHash: 58833a51f4e98170e18611e66da774f2ac86a710937a1fcaddf8b0813320393a
+                ref: openspec/changes/procuraai-metric-dictionary-governance
+      - handoffContext: openspec/changes/procuraai-metric-dictionary-governance/.comet/handoff/design-context.json
+        handoffHash: f43193dc954321dd9f85a710f73bc531c54c8ec1725f4479815cc4ce96092313
+        proposal: 指标字典治理规则附件提案：①新增独立提案态附件（三要素：字典真源/口径 owner/变更流程，owner 与基线留空）；②放弃改蓝图
+          :127 S4 行（真源锚点不可改）；③放弃在韧性附件内追加治理章节（治理是跨指标共性）。以 D3-v2 §1 为同构范式，与 S4
+          韧性附件只互引不重复定义三项指标。用户已授权 direct+全论证+不越红线，建议 approved。
+        requirementsEvidence:
+          contentHash: 99d6dbc0a186cf1d2bb5aa2d65da49df656b4e776ecaced603b671b251730479
+          ref: openspec/changes/procuraai-metric-dictionary-governance
+        sourceEvidence:
+          contentHash: 58833a51f4e98170e18611e66da774f2ac86a710937a1fcaddf8b0813320393a
+          ref: openspec/changes/procuraai-metric-dictionary-governance
+      - designDoc: openspec/changes/procuraai-metric-dictionary-governance/design.md
+      - contentHash: 2af73a21d8594ecccb7309b379fce4c5d3b00a3bc94855594f65b1325601222c
+        ref: openspec/changes/procuraai-metric-dictionary-governance/design.md
+      - boundBranch: comet/procuraai-metric-dictionary-governance
+        buildMode: direct
+        directOverride: true
+        isolation: worktree
+        reviewMode: off
+        subagentDispatch: null
+        tddMode: direct
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-metric-dictionary-governance
+            changeDir: openspec/changes/procuraai-metric-dictionary-governance
+            workspaceBaseline:
+              ref: fb3754aa-ee15-4feb-89df-c1460977e820
+          outputs:
+            full.build.configure:
+              boundBranch: comet/procuraai-metric-dictionary-governance
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+      - designEvidence:
+          contentHash: 2af73a21d8594ecccb7309b379fce4c5d3b00a3bc94855594f65b1325601222c
+          ref: openspec/changes/procuraai-metric-dictionary-governance/design.md
+        plan: docs/superpowers/plans/2026-11-28-procuraai-metric-dictionary-governance.md
+        planEvidence:
+          contentHash: 41dbba21c03a008315be6bf0018a6f0442befbd7aef68721bf302d187f139f85
+          ref: docs/superpowers/plans/2026-11-28-procuraai-metric-dictionary-governance.md
+        taskRevision: 474f6febcdc39792b45223ae3800fbbc103b183d8b15dc21597be2324f68e7dd
+      - contentHash: 41dbba21c03a008315be6bf0018a6f0442befbd7aef68721bf302d187f139f85
+        ref: docs/superpowers/plans/2026-11-28-procuraai-metric-dictionary-governance.md
+      - event: build-complete
+      - argv:
+          - python3
+          - tools/check_procura_alignment.py
+        changedDuringExecution: []
+        checkEpoch: 2
+        contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        cwd: .
+        environment: 57c445d45c5fe161c8c7aee49adb6935f0dfc007f2ec61fcf2979606a00bf84a
+        exitCode: 0
+        inputAfter: adfcde3d61e3063ef9b8578c044d4091d2add7e1ad19c23e7c53d2924b841231
+        inputBefore: adfcde3d61e3063ef9b8578c044d4091d2add7e1ad19c23e7c53d2924b841231
+        manifestHash: 90ba7bedf3355438a114323bdec375d83eea60ff877b4bf88bbb764971150fe9
+        manifestRef: .comet/runtime/classic-sdk-checks/5c6332f2b03e3dcfc851383b0cf7657d607121a830f9ca9d95b6e14b65d72604/0a6d65e9-3468-457c-9948-668221bcb371.manifest
+        receiptRef: .comet/runtime/classic-sdk-checks/5c6332f2b03e3dcfc851383b0cf7657d607121a830f9ca9d95b6e14b65d72604/dcab2145-7d4b-4607-b436-4c9dc2524916.log
+        reusable: true
+        reused: false
+        scope: build
+        tier: full
+        timeoutMs: 900000
+      - contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        ref: .comet/runtime/classic-sdk-checks/5c6332f2b03e3dcfc851383b0cf7657d607121a830f9ca9d95b6e14b65d72604/dcab2145-7d4b-4607-b436-4c9dc2524916.log
+      - contentHash: 9979f8ac101dbde1a6516166eb7a4032edead0670716dec433ac6e358a8e90a6
+        ref: docs/superpowers/reports/2026-11-28-procuraai-metric-dictionary-governance.md
+      - event: verification-ready
+        verificationReport: docs/superpowers/reports/2026-11-28-procuraai-metric-dictionary-governance.md
+      - argv:
+          - python3
+          - tools/check_procura_alignment.py
+        changedDuringExecution: []
+        checkEpoch: 3
+        contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        cwd: .
+        deliveryInputs:
+          doc/ai-product/procuraAI/指标字典治理规则附件-口径Owner与字典真源.md: git:bd6fbd93db5d7b56ecec3c863211c9519e9d7a84
+        environment: 57c445d45c5fe161c8c7aee49adb6935f0dfc007f2ec61fcf2979606a00bf84a
+        exitCode: 0
+        inputAfter: adfcde3d61e3063ef9b8578c044d4091d2add7e1ad19c23e7c53d2924b841231
+        inputBefore: adfcde3d61e3063ef9b8578c044d4091d2add7e1ad19c23e7c53d2924b841231
+        manifestHash: 90ba7bedf3355438a114323bdec375d83eea60ff877b4bf88bbb764971150fe9
+        manifestRef: .comet/runtime/classic-sdk-checks/5c6332f2b03e3dcfc851383b0cf7657d607121a830f9ca9d95b6e14b65d72604/0a6d65e9-3468-457c-9948-668221bcb371.manifest
+        receiptRef: .comet/runtime/classic-sdk-checks/5c6332f2b03e3dcfc851383b0cf7657d607121a830f9ca9d95b6e14b65d72604/dcab2145-7d4b-4607-b436-4c9dc2524916.log
+        reusable: true
+        reused: true
+        reusedFrom: procuraai-metric-dictionary-governance:14
+        scope: verify
+        tier: full
+        timeoutMs: 900000
+      - choice: local
+        proposal:
+          input:
+            change: procuraai-metric-dictionary-governance
+            changeDir: openspec/changes/procuraai-metric-dictionary-governance
+            workspaceBaseline:
+              ref: fb3754aa-ee15-4feb-89df-c1460977e820
+          outputs:
+            full.archive.prepare:
+              summary: 落地指标字典治理规则附件（提案态）：字典真源/口径 owner/变更流程三要素，与 D3-v2 字段真源同构，与 S4
+                韧性附件互引不重复定义，基线留空待 owner 冻结；fresh 门禁 10/10 PASS exit=0。
+              targetBranch: comet/procuraai-metric-dictionary-governance
+      - summary: 落地指标字典治理规则附件（提案态）：字典真源/口径 owner/变更流程三要素，与 D3-v2 字段真源同构，与 S4
+          韧性附件互引不重复定义，基线留空待 owner 冻结；fresh 门禁 10/10 PASS exit=0。
+        targetBranch: comet/procuraai-metric-dictionary-governance
+      - baseCommit: a2c0cc59672c158b151a75a8daf1df50e696bdaf
+        deliveryAction: local
+        targetBranch: comet/procuraai-metric-dictionary-governance
+        verifiedBranch: comet/procuraai-metric-dictionary-governance
+      - archiveDirectory: openspec/changes/archive/2026-11-28-procuraai-metric-dictionary-governance
+      - sequence: 9
+        value:
+          boundBranch: comet/procuraai-metric-dictionary-governance
+          buildMode: direct
+          directOverride: true
+          isolation: worktree
+          reviewMode: off
+          subagentDispatch: null
+          tddMode: direct
+      - sequence: 10
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-metric-dictionary-governance
+              changeDir: openspec/changes/procuraai-metric-dictionary-governance
+              workspaceBaseline:
+                ref: fb3754aa-ee15-4feb-89df-c1460977e820
+            outputs:
+              full.build.configure:
+                boundBranch: comet/procuraai-metric-dictionary-governance
+                buildMode: direct
+                directOverride: true
+                isolation: worktree
+                reviewMode: off
+                subagentDispatch: null
+                tddMode: direct
+      - sequence: 6
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-metric-dictionary-governance
+              changeDir: openspec/changes/procuraai-metric-dictionary-governance
+              workspaceBaseline:
+                ref: fb3754aa-ee15-4feb-89df-c1460977e820
+            outputs:
+              full.design.handoff:
+                handoffContext: openspec/changes/procuraai-metric-dictionary-governance/.comet/handoff/design-context.json
+                handoffHash: f43193dc954321dd9f85a710f73bc531c54c8ec1725f4479815cc4ce96092313
+                proposal: 指标字典治理规则附件提案：①新增独立提案态附件（三要素：字典真源/口径 owner/变更流程，owner 与基线留空）；②放弃改蓝图
+                  :127 S4 行（真源锚点不可改）；③放弃在韧性附件内追加治理章节（治理是跨指标共性）。以 D3-v2 §1
+                  为同构范式，与 S4 韧性附件只互引不重复定义三项指标。用户已授权 direct+全论证+不越红线，建议 approved。
+                requirementsEvidence:
+                  contentHash: 99d6dbc0a186cf1d2bb5aa2d65da49df656b4e776ecaced603b671b251730479
+                  ref: openspec/changes/procuraai-metric-dictionary-governance
+                sourceEvidence:
+                  contentHash: 58833a51f4e98170e18611e66da774f2ac86a710937a1fcaddf8b0813320393a
+                  ref: openspec/changes/procuraai-metric-dictionary-governance
+      - sequence: 7
+        value:
+          designDoc: openspec/changes/procuraai-metric-dictionary-governance/design.md
+      - sequence: 8
+        value:
+          contentHash: 2af73a21d8594ecccb7309b379fce4c5d3b00a3bc94855594f65b1325601222c
+          ref: openspec/changes/procuraai-metric-dictionary-governance/design.md
+      - sequence: 5
+        value:
+          handoffContext: openspec/changes/procuraai-metric-dictionary-governance/.comet/handoff/design-context.json
+          handoffHash: f43193dc954321dd9f85a710f73bc531c54c8ec1725f4479815cc4ce96092313
+          proposal: 指标字典治理规则附件提案：①新增独立提案态附件（三要素：字典真源/口径 owner/变更流程，owner 与基线留空）；②放弃改蓝图
+            :127 S4 行（真源锚点不可改）；③放弃在韧性附件内追加治理章节（治理是跨指标共性）。以 D3-v2 §1 为同构范式，与 S4
+            韧性附件只互引不重复定义三项指标。用户已授权 direct+全论证+不越红线，建议 approved。
+          requirementsEvidence:
+            contentHash: 99d6dbc0a186cf1d2bb5aa2d65da49df656b4e776ecaced603b671b251730479
+            ref: openspec/changes/procuraai-metric-dictionary-governance
+          sourceEvidence:
+            contentHash: 58833a51f4e98170e18611e66da774f2ac86a710937a1fcaddf8b0813320393a
+            ref: openspec/changes/procuraai-metric-dictionary-governance
+      - sequence: 1
+        value:
+          event: open-complete
+      - sequence: 3
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-metric-dictionary-governance
+              changeDir: openspec/changes/procuraai-metric-dictionary-governance
+              workspaceBaseline:
+                ref: fb3754aa-ee15-4feb-89df-c1460977e820
+            outputs:
+              full.open:
+                event: open-complete
+              full.open.evidence:
+                contentHash: 58833a51f4e98170e18611e66da774f2ac86a710937a1fcaddf8b0813320393a
+                ref: openspec/changes/procuraai-metric-dictionary-governance
+      - sequence: 2
+        value:
+          contentHash: 58833a51f4e98170e18611e66da774f2ac86a710937a1fcaddf8b0813320393a
+          ref: openspec/changes/procuraai-metric-dictionary-governance
+      - sequence: 4
+        value:
+          contentHash: 58833a51f4e98170e18611e66da774f2ac86a710937a1fcaddf8b0813320393a
+      - sequence: 11
+        value:
+          designEvidence:
+            contentHash: 2af73a21d8594ecccb7309b379fce4c5d3b00a3bc94855594f65b1325601222c
+            ref: openspec/changes/procuraai-metric-dictionary-governance/design.md
+          plan: docs/superpowers/plans/2026-11-28-procuraai-metric-dictionary-governance.md
+          planEvidence:
+            contentHash: 41dbba21c03a008315be6bf0018a6f0442befbd7aef68721bf302d187f139f85
+            ref: docs/superpowers/plans/2026-11-28-procuraai-metric-dictionary-governance.md
+          taskRevision: 474f6febcdc39792b45223ae3800fbbc103b183d8b15dc21597be2324f68e7dd
+      - sequence: 12
+        value:
+          contentHash: 41dbba21c03a008315be6bf0018a6f0442befbd7aef68721bf302d187f139f85
+          ref: docs/superpowers/plans/2026-11-28-procuraai-metric-dictionary-governance.md
+      - sequence: 13
+        value:
+          event: build-complete
+      - sequence: 14
+        value:
+          argv:
+            - python3
+            - tools/check_procura_alignment.py
+          changedDuringExecution: []
+          checkEpoch: 2
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          cwd: .
+          environment: 57c445d45c5fe161c8c7aee49adb6935f0dfc007f2ec61fcf2979606a00bf84a
+          exitCode: 0
+          inputAfter: adfcde3d61e3063ef9b8578c044d4091d2add7e1ad19c23e7c53d2924b841231
+          inputBefore: adfcde3d61e3063ef9b8578c044d4091d2add7e1ad19c23e7c53d2924b841231
+          manifestHash: 90ba7bedf3355438a114323bdec375d83eea60ff877b4bf88bbb764971150fe9
+          manifestRef: .comet/runtime/classic-sdk-checks/5c6332f2b03e3dcfc851383b0cf7657d607121a830f9ca9d95b6e14b65d72604/0a6d65e9-3468-457c-9948-668221bcb371.manifest
+          receiptRef: .comet/runtime/classic-sdk-checks/5c6332f2b03e3dcfc851383b0cf7657d607121a830f9ca9d95b6e14b65d72604/dcab2145-7d4b-4607-b436-4c9dc2524916.log
+          reusable: true
+          reused: false
+          scope: build
+          tier: full
+          timeoutMs: 900000
+      - sequence: 15
+        value:
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          ref: .comet/runtime/classic-sdk-checks/5c6332f2b03e3dcfc851383b0cf7657d607121a830f9ca9d95b6e14b65d72604/dcab2145-7d4b-4607-b436-4c9dc2524916.log
+      - sequence: 17
+        value:
+          contentHash: 9979f8ac101dbde1a6516166eb7a4032edead0670716dec433ac6e358a8e90a6
+          ref: docs/superpowers/reports/2026-11-28-procuraai-metric-dictionary-governance.md
+      - sequence: 16
+        value:
+          event: verification-ready
+          verificationReport: docs/superpowers/reports/2026-11-28-procuraai-metric-dictionary-governance.md
+      - sequence: 18
+        value:
+          argv:
+            - python3
+            - tools/check_procura_alignment.py
+          changedDuringExecution: []
+          checkEpoch: 3
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          cwd: .
+          deliveryInputs:
+            doc/ai-product/procuraAI/指标字典治理规则附件-口径Owner与字典真源.md: git:bd6fbd93db5d7b56ecec3c863211c9519e9d7a84
+          environment: 57c445d45c5fe161c8c7aee49adb6935f0dfc007f2ec61fcf2979606a00bf84a
+          exitCode: 0
+          inputAfter: adfcde3d61e3063ef9b8578c044d4091d2add7e1ad19c23e7c53d2924b841231
+          inputBefore: adfcde3d61e3063ef9b8578c044d4091d2add7e1ad19c23e7c53d2924b841231
+          manifestHash: 90ba7bedf3355438a114323bdec375d83eea60ff877b4bf88bbb764971150fe9
+          manifestRef: .comet/runtime/classic-sdk-checks/5c6332f2b03e3dcfc851383b0cf7657d607121a830f9ca9d95b6e14b65d72604/0a6d65e9-3468-457c-9948-668221bcb371.manifest
+          receiptRef: .comet/runtime/classic-sdk-checks/5c6332f2b03e3dcfc851383b0cf7657d607121a830f9ca9d95b6e14b65d72604/dcab2145-7d4b-4607-b436-4c9dc2524916.log
+          reusable: true
+          reused: true
+          reusedFrom: procuraai-metric-dictionary-governance:14
+          scope: verify
+          tier: full
+          timeoutMs: 900000
+      - sequence: 19
+        value:
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          ref: .comet/runtime/classic-sdk-checks/5c6332f2b03e3dcfc851383b0cf7657d607121a830f9ca9d95b6e14b65d72604/dcab2145-7d4b-4607-b436-4c9dc2524916.log
+      - sequence: 21
+        value:
+          choice: local
+          proposal:
+            input:
+              change: procuraai-metric-dictionary-governance
+              changeDir: openspec/changes/procuraai-metric-dictionary-governance
+              workspaceBaseline:
+                ref: fb3754aa-ee15-4feb-89df-c1460977e820
+            outputs:
+              full.archive.prepare:
+                summary: 落地指标字典治理规则附件（提案态）：字典真源/口径 owner/变更流程三要素，与 D3-v2 字段真源同构，与 S4
+                  韧性附件互引不重复定义，基线留空待 owner 冻结；fresh 门禁 10/10 PASS exit=0。
+                targetBranch: comet/procuraai-metric-dictionary-governance
+      - sequence: 20
+        value:
+          summary: 落地指标字典治理规则附件（提案态）：字典真源/口径 owner/变更流程三要素，与 D3-v2 字段真源同构，与 S4
+            韧性附件互引不重复定义，基线留空待 owner 冻结；fresh 门禁 10/10 PASS exit=0。
+          targetBranch: comet/procuraai-metric-dictionary-governance
+      - sequence: 22
+        value:
+          baseCommit: a2c0cc59672c158b151a75a8daf1df50e696bdaf
+          deliveryAction: local
+          targetBranch: comet/procuraai-metric-dictionary-governance
+          verifiedBranch: comet/procuraai-metric-dictionary-governance
+      - sequence: 23
+        value:
+          archiveDirectory: openspec/changes/archive/2026-11-28-procuraai-metric-dictionary-governance
+    nodes:
+      - key: full.open
+        value: 0
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 1
+        left: 0
+        right: 1
+        height: 2
+      - key: full.open.revalidate
+        value: 3
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: 3
+        height: 2
+      - key: full.open.confirm
+        value: 1
+        left: 0
+        right: 4
+        height: 3
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 0
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 5
+        left: 6
+        right: 7
+        height: 2
+      - key: full.open.confirm
+        value: 1
+        left: 8
+        right: 4
+        height: 3
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 7
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 6
+        left: 10
+        right: 11
+        height: 2
+      - key: full.design.handoff
+        value: 5
+        left: 12
+        right: 7
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 13
+        right: 4
+        height: 4
+      - key: full.build.configure
+        value: 8
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 16
+        height: 2
+      - key: full.design.handoff
+        value: 5
+        left: 11
+        right: 7
+        height: 2
+      - key: full.design.document
+        value: 6
+        left: 17
+        right: 18
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 19
+        right: 4
+        height: 4
+      - key: full.build.plan
+        value: 10
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 11
+        left: 21
+        right: 22
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 23
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 4
+        height: 3
+      - key: full.design.document
+        value: 6
+        left: 24
+        right: 25
+        height: 4
+      - key: full.build.execute
+        value: 12
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 27
+        height: 2
+      - key: full.build.plan.evidence
+        value: 11
+        left: null
+        right: 22
+        height: 2
+      - key: full.build.plan
+        value: 10
+        left: 28
+        right: 29
+        height: 3
+      - key: full.design.document
+        value: 6
+        left: 30
+        right: 25
+        height: 4
+      - key: full.build.check
+        value: 13
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 8
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 14
+        left: 32
+        right: 33
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 34
+        right: 27
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 35
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 25
+        height: 5
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 16
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 15
+        left: null
+        right: 39
+        height: 2
+      - key: full.open.revalidate
+        value: 3
+        left: 38
+        right: 40
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 41
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 42
+        height: 5
+      - key: full.open.revalidate
+        value: 3
+        left: 38
+        right: null
+        height: 2
+      - key: full.verify.check.evidence
+        value: 14
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 15
+        left: 45
+        right: 39
+        height: 2
+      - key: full.verify.check
+        value: 17
+        left: 44
+        right: 46
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 47
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 48
+        height: 5
+      - key: full.archive.confirm
+        value: 18
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 13
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.prepare
+        value: 19
+        left: 50
+        right: 51
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 33
+        right: 27
+        height: 2
+      - key: full.build.check.evidence
+        value: 14
+        left: 52
+        right: 53
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 54
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 55
+        right: 48
+        height: 5
+      - key: full.archive.preflight
+        value: 20
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.confirm
+        value: 18
+        left: null
+        right: 57
+        height: 2
+      - key: full.archive.prepare
+        value: 19
+        left: 58
+        right: 51
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 53
+        right: 29
+        height: 3
+      - key: full.build.check.evidence
+        value: 14
+        left: 59
+        right: 60
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 61
+        right: 48
+        height: 5
+      - key: full.archive.confirm
+        value: 18
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.preflight
+        value: 20
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.execute
+        value: 21
+        left: 63
+        right: 64
+        height: 2
+      - key: full.archive.prepare
+        value: 19
+        left: 65
+        right: 51
+        height: 3
+      - key: full.build.check.evidence
+        value: 14
+        left: 66
+        right: 60
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 67
+        right: 48
+        height: 5
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 23
+        left: 69
+        right: 70
+        height: 2
+      - key: full.design.evidence
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: 72
+        right: 73
+        height: 2
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: 75
+        height: 2
+      - key: full.open.confirm
+        value: 29
+        left: 74
+        right: 76
+        height: 3
+      - key: full.design.document
+        value: 25
+        left: 71
+        right: 77
+        height: 4
+      - key: full.build.plan
+        value: 32
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 33
+        left: 79
+        right: 80
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 69
+        right: 81
+        height: 3
+      - key: full.design.document
+        value: 25
+        left: 82
+        right: 77
+        height: 4
+      - key: full.build.execute
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 23
+        left: 69
+        right: 84
+        height: 2
+      - key: full.build.plan.evidence
+        value: 33
+        left: null
+        right: 80
+        height: 2
+      - key: full.build.plan
+        value: 32
+        left: 85
+        right: 86
+        height: 3
+      - key: full.design.document
+        value: 25
+        left: 87
+        right: 77
+        height: 4
+      - key: full.build.check
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 36
+        left: 89
+        right: 90
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 91
+        right: 84
+        height: 3
+      - key: full.build.plan
+        value: 32
+        left: 92
+        right: 86
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 93
+        right: 77
+        height: 5
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 38
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 37
+        left: null
+        right: 96
+        height: 2
+      - key: full.open.revalidate
+        value: 31
+        left: 95
+        right: 97
+        height: 3
+      - key: full.open.confirm
+        value: 29
+        left: 74
+        right: 98
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 93
+        right: 99
+        height: 5
+      - key: full.open.revalidate
+        value: 31
+        left: 95
+        right: null
+        height: 2
+      - key: full.verify.check.evidence
+        value: 40
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 37
+        left: 102
+        right: 96
+        height: 2
+      - key: full.verify.check
+        value: 39
+        left: 101
+        right: 103
+        height: 3
+      - key: full.open.confirm
+        value: 29
+        left: 74
+        right: 104
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 93
+        right: 105
+        height: 5
+      - key: full.archive.confirm
+        value: 41
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.prepare
+        value: 42
+        left: 107
+        right: 108
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 90
+        right: 84
+        height: 2
+      - key: full.build.check.evidence
+        value: 36
+        left: 109
+        right: 110
+        height: 3
+      - key: full.build.plan
+        value: 32
+        left: 111
+        right: 86
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 112
+        right: 105
+        height: 5
+      - key: full.archive.preflight
+        value: 43
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.confirm
+        value: 41
+        left: null
+        right: 114
+        height: 2
+      - key: full.archive.prepare
+        value: 42
+        left: 115
+        right: 108
+        height: 3
+      - key: full.build.plan
+        value: 32
+        left: 110
+        right: 86
+        height: 3
+      - key: full.build.check.evidence
+        value: 36
+        left: 116
+        right: 117
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 118
+        right: 105
+        height: 5
+      - key: full.archive.confirm
+        value: 41
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.preflight
+        value: 43
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.execute
+        value: 44
+        left: 120
+        right: 121
+        height: 2
+      - key: full.archive.prepare
+        value: 42
+        left: 122
+        right: 108
+        height: 3
+      - key: full.build.check.evidence
+        value: 36
+        left: 123
+        right: 117
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 124
+        right: 105
+        height: 5
+      - key: full.open
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 29
+        left: 126
+        right: 127
+        height: 2
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: 129
+        height: 2
+      - key: full.open.confirm
+        value: 29
+        left: 126
+        right: 130
+        height: 3
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: 132
+        right: 133
+        height: 2
+      - key: full.open.confirm
+        value: 29
+        left: 134
+        right: 130
+        height: 3
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 25
+        left: 136
+        right: 137
+        height: 2
+      - key: full.design.handoff
+        value: 27
+        left: 138
+        right: 133
+        height: 3
+      - key: full.open.confirm
+        value: 29
+        left: 139
+        right: 130
+        height: 4
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 28
+        left: null
+        right: 141
+        height: 2
+      - key: full.design.handoff
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: 144
+        right: 145
+        height: 2
+      - key: full.open
+        value: 28
+        left: 143
+        right: 146
+        height: 3
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 26
+        left: 149
+        right: 150
+        height: 2
+      - key: full.design.confirm
+        value: 24
+        left: 148
+        right: 151
+        height: 3
+      - key: full.open
+        value: 28
+        left: 152
+        right: 146
+        height: 4
+      - key: full.archive.prepare
+        value: 42
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 36
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 35
+        left: 154
+        right: 155
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 32
+        left: null
+        right: 158
+        height: 2
+      - key: full.build.execute
+        value: 34
+        left: 157
+        right: 159
+        height: 3
+      - key: full.build.configure
+        value: 22
+        left: 156
+        right: 160
+        height: 4
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: 144
+        right: 162
+        height: 2
+      - key: full.verify.check.evidence
+        value: 40
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 38
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 37
+        left: 164
+        right: 165
+        height: 2
+      - key: full.verify.check
+        value: 39
+        left: 163
+        right: 166
+        height: 3
+      - key: full.open
+        value: 28
+        left: 151
+        right: 167
+        height: 4
+      - key: full.design.confirm
+        value: 24
+        left: 161
+        right: 168
+        height: 5
+      - key: full.open
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 25
+        left: 171
+        right: 172
+        height: 2
+      - key: full.open.confirm
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: 174
+        right: 175
+        height: 2
+      - key: full.open
+        value: 28
+        left: 173
+        right: 176
+        height: 3
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 32
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 23
+        left: 178
+        right: 179
+        height: 2
+      - key: full.design.document
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 26
+        left: 181
+        right: 182
+        height: 2
+      - key: full.design.confirm
+        value: 24
+        left: 180
+        right: 183
+        height: 3
+      - key: full.open
+        value: 28
+        left: 184
+        right: 176
+        height: 4
+      - key: full.build.check
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 22
+        left: 186
+        right: null
+        height: 2
+      - key: full.build.execute
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 32
+        left: 188
+        right: 189
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 187
+        right: 190
+        height: 3
+      - key: full.open
+        value: 28
+        left: 183
+        right: 176
+        height: 3
+      - key: full.design.confirm
+        value: 24
+        left: 191
+        right: 192
+        height: 4
+      - key: full.build.check
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 36
+        left: 194
+        right: 195
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 196
+        right: 190
+        height: 3
+      - key: full.verify.run
+        value: 38
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: 198
+        height: 2
+      - key: full.open.evidence
+        value: 30
+        left: 174
+        right: 199
+        height: 3
+      - key: full.open
+        value: 28
+        left: 183
+        right: 200
+        height: 4
+      - key: full.design.confirm
+        value: 24
+        left: 197
+        right: 201
+        height: 5
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: 174
+        right: 203
+        height: 2
+      - key: full.verify.report.evidence
+        value: 37
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 38
+        left: 205
+        right: null
+        height: 2
+      - key: full.verify.check
+        value: 39
+        left: 204
+        right: 206
+        height: 3
+      - key: full.open
+        value: 28
+        left: 183
+        right: 207
+        height: 4
+      - key: full.design.confirm
+        value: 24
+        left: 197
+        right: 208
+        height: 5
+    maps:
+      - null
+      - 2
+      - 5
+      - 9
+      - 14
+      - 20
+      - 26
+      - 31
+      - 37
+      - 43
+      - 49
+      - 56
+      - 62
+      - 68
+      - 78
+      - 83
+      - 88
+      - 94
+      - 100
+      - 106
+      - 113
+      - 119
+      - 125
+      - 128
+      - 131
+      - 135
+      - 140
+      - 142
+      - 147
+      - 153
+      - 169
+      - 170
+      - 177
+      - 185
+      - 193
+      - 202
+      - 209
+    bindings:
+      - path:
+          - actions
+          - "0"
+          - input
+          - outputs
+        map: 0
+      - path:
+          - actions
+          - "1"
+          - input
+          - outputs
+        map: 1
+      - path:
+          - actions
+          - "2"
+          - input
+          - outputs
+        map: 2
+      - path:
+          - actions
+          - "3"
+          - input
+          - outputs
+        map: 3
+      - path:
+          - actions
+          - "4"
+          - input
+          - outputs
+        map: 4
+      - path:
+          - actions
+          - "5"
+          - input
+          - outputs
+        map: 5
+      - path:
+          - actions
+          - "6"
+          - input
+          - outputs
+        map: 6
+      - path:
+          - actions
+          - "7"
+          - input
+          - outputs
+        map: 7
+      - path:
+          - actions
+          - "8"
+          - input
+          - outputs
+        map: 8
+      - path:
+          - actions
+          - "9"
+          - input
+          - outputs
+        map: 9
+      - path:
+          - actions
+          - "10"
+          - input
+          - outputs
+        map: 10
+      - path:
+          - actions
+          - "11"
+          - input
+          - outputs
+        map: 11
+      - path:
+          - actions
+          - "12"
+          - input
+          - outputs
+        map: 12
+      - path:
+          - actions
+          - "13"
+          - input
+          - outputs
+        map: 13
+      - path:
+          - actionContexts
+          - procuraai-metric-dictionary-governance:1
+          - results
+        map: 0
+      - path:
+          - actionContexts
+          - procuraai-metric-dictionary-governance:11
+          - results
+        map: 14
+      - path:
+          - actionContexts
+          - procuraai-metric-dictionary-governance:13
+          - results
+        map: 15
+      - path:
+          - actionContexts
+          - procuraai-metric-dictionary-governance:14
+          - results
+        map: 16
+      - path:
+          - actionContexts
+          - procuraai-metric-dictionary-governance:16
+          - results
+        map: 17
+      - path:
+          - actionContexts
+          - procuraai-metric-dictionary-governance:18
+          - results
+        map: 18
+      - path:
+          - actionContexts
+          - procuraai-metric-dictionary-governance:20
+          - results
+        map: 19
+      - path:
+          - actionContexts
+          - procuraai-metric-dictionary-governance:22
+          - results
+        map: 20
+      - path:
+          - actionContexts
+          - procuraai-metric-dictionary-governance:23
+          - results
+        map: 21
+      - path:
+          - actionContexts
+          - procuraai-metric-dictionary-governance:24
+          - results
+        map: 22
+      - path:
+          - actionContexts
+          - procuraai-metric-dictionary-governance:4
+          - results
+        map: 23
+      - path:
+          - actionContexts
+          - procuraai-metric-dictionary-governance:5
+          - results
+        map: 24
+      - path:
+          - actionContexts
+          - procuraai-metric-dictionary-governance:7
+          - results
+        map: 25
+      - path:
+          - actionContexts
+          - procuraai-metric-dictionary-governance:9
+          - results
+        map: 26
+      - path:
+          - outputs
+        map: 22
+      - path:
+          - waits
+          - "0"
+          - results
+        map: 27
+      - path:
+          - waits
+          - "1"
+          - results
+        map: 28
+      - path:
+          - waits
+          - "2"
+          - results
+        map: 29
+      - path:
+          - waits
+          - "3"
+          - results
+        map: 30
+      - path:
+          - evidenceWaits
+          - "0"
+          - results
+        map: 31
+      - path:
+          - evidenceWaits
+          - "1"
+          - results
+        map: 32
+      - path:
+          - evidenceWaits
+          - "2"
+          - results
+        map: 33
+      - path:
+          - evidenceWaits
+          - "3"
+          - results
+        map: 34
+      - path:
+          - evidenceWaits
+          - "4"
+          - results
+        map: 35
+      - path:
+          - evidenceWaits
+          - "5"
+          - results
+        map: 36
+  storageHash: 1bf85935de17ee2f95a4b0578290d3091e36a628c72bf820950fdf8859d28924
+check_epoch: 6
