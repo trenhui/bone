@@ -1,0 +1,2495 @@
+# comet-execution: managed-run
+change_id: 68b503cb-1029-41bc-9f4f-94afc609d47b
+workflow: full
+language: zh-CN
+phase: archive
+context_compression: off
+build_mode: direct
+build_pause: null
+subagent_dispatch: null
+tdd_mode: direct
+review_mode: off
+isolation: worktree
+verify_mode: null
+auto_transition: true
+base_ref: 6fc0ab30501a83033713b0ab48cbba136f664113
+design_doc: openspec/changes/procuraai-resilience-metrics/design.md
+plan: docs/superpowers/plans/2026-11-28-procuraai-resilience-metrics.md
+verify_result: pass
+verify_failures: 0
+verification_report: docs/superpowers/reports/2026-11-28-procuraai-resilience-metrics.md
+branch_status: pending
+created_at: 2026-11-28
+verified_at: 2026-11-28
+archive_confirmation: confirmed
+archived: false
+bound_branch: comet/procuraai-resilience-metrics
+direct_override: true
+handoff_context: openspec/changes/procuraai-resilience-metrics/.comet/handoff/design-context.json
+handoff_hash: 90ef545a22056c7e85ebcb94576d0a1c8ff8c6a21f2e8eb10cdf377a7d4bd9f4
+classic_profile: null
+classic_migration: null
+run_checkpoint:
+  schema: comet.workflow-run-checkpoint.v2
+  hash: c719632d0218ff61f20a06fa270a2e5a65dba3721849e9275ba419dfea5d13ce
+  run:
+    protocolVersion: 1
+    schemaVersion: 1
+    runId: procuraai-resilience-metrics
+    revision: 1
+    workflow:
+      id: comet-classic-full
+      version: "1"
+      hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    definitionHashes:
+      '["comet-classic-full","1"]': ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    initialStateHash: 976dfc18bab92ae561483257a8e194b151d2a294fefe2e95a0b2f3a8bf5705d1
+    input:
+      change: procuraai-resilience-metrics
+      changeDir: openspec/changes/procuraai-resilience-metrics
+      workspaceBaseline:
+        ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+    state:
+      archiveConfirmation: confirmed
+      archived: false
+      autoTransition: true
+      baseRef: 6fc0ab30501a83033713b0ab48cbba136f664113
+      boundBranch: comet/procuraai-resilience-metrics
+      branchStatus: pending
+      buildMode: direct
+      buildPause: null
+      checkEpoch: 5
+      classicMigration: null
+      classicProfile: null
+      contextCompression: off
+      createdAt: 2026-11-28
+      designDoc: openspec/changes/procuraai-resilience-metrics/design.md
+      directOverride: true
+      handoffContext: openspec/changes/procuraai-resilience-metrics/.comet/handoff/design-context.json
+      handoffHash: 90ef545a22056c7e85ebcb94576d0a1c8ff8c6a21f2e8eb10cdf377a7d4bd9f4
+      isolation: worktree
+      language: zh-CN
+      phase: archive
+      plan: docs/superpowers/plans/2026-11-28-procuraai-resilience-metrics.md
+      reviewMode: off
+      subagentDispatch: null
+      tddMode: direct
+      verificationReport: docs/superpowers/reports/2026-11-28-procuraai-resilience-metrics.md
+      verifiedAt: 2026-11-28
+      verifyFailures: 0
+      verifyMode: null
+      verifyResult: pass
+      workflow: full
+    status: running
+    sequence: 23
+    actions:
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-8a4e7bc772dc97ef2d04d4718681ad41f60fdc541513f775e6084e01644721e9
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-resilience-metrics:1
+        input:
+          input:
+            change: procuraai-resilience-metrics
+            changeDir: openspec/changes/procuraai-resilience-metrics
+            workspaceBaseline:
+              ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+          outputs: {}
+        inputHash: 3d08dd626b212a943058c3bd73fa1ceee5881f00d77c9e7ed3c9f122837a70e1
+        outcome:
+          actionId: procuraai-resilience-metrics:1
+          attempt: 1
+          claimToken: portable-8a4e7bc772dc97ef2d04d4718681ad41f60fdc541513f775e6084e01644721e9
+          inputHash: 3d08dd626b212a943058c3bd73fa1ceee5881f00d77c9e7ed3c9f122837a70e1
+          outcomeId: 2285ee35-a3b0-4df3-bd4d-05022482c70a
+          output:
+            event: open-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: cc102decbcc839e653ebd4485e1256945beeee8bd992bdfba872f1d3840032ed
+            outcomeId: 2285ee35-a3b0-4df3-bd4d-05022482c70a
+        reconciliations: []
+        ref: comet-open
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-resilience-metrics
+        status: succeeded
+        stepId: full.open
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-open-revalidate
+          token: portable-de9358139de9c425075a50a02c38cbace88c7b2ac6632d838c4e7b5410031362
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-resilience-metrics:4
+        input:
+          input:
+            change: procuraai-resilience-metrics
+            changeDir: openspec/changes/procuraai-resilience-metrics
+            workspaceBaseline:
+              ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+          outputs: {}
+        inputHash: 42f13f86cd05f0ab898b599f9befa740be9329f61aec746c465405b8dfad4c9c
+        outcome:
+          actionId: procuraai-resilience-metrics:4
+          attempt: 1
+          claimToken: portable-de9358139de9c425075a50a02c38cbace88c7b2ac6632d838c4e7b5410031362
+          inputHash: 42f13f86cd05f0ab898b599f9befa740be9329f61aec746c465405b8dfad4c9c
+          outcomeId: procuraai-resilience-metrics:4:1:executor-result
+          output:
+            contentHash: b9897326244dab77237e1b6cf94d162db9bc8e3d3fa811b4fd9fc626efbffac0
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: ce09d29cfe244576a38dc91ee2ce8bcd1fca208ea3a6017b68b6f9caad5814fd
+            outcomeId: procuraai-resilience-metrics:4:1:executor-result
+        reconciliations: []
+        ref: classic-open-revalidate
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-resilience-metrics
+        status: succeeded
+        stepId: full.open.revalidate
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-d8ebc45fa5e157716e57ed05756c7dc283191b4eab3814e3cbad26d3890b5664
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-resilience-metrics:5
+        input:
+          input:
+            change: procuraai-resilience-metrics
+            changeDir: openspec/changes/procuraai-resilience-metrics
+            workspaceBaseline:
+              ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+          outputs: {}
+        inputHash: 7d4bfb1c1206601c8e9845907f965256926e2824b5c9d2e6bf46db333e0ba723
+        outcome:
+          actionId: procuraai-resilience-metrics:5
+          attempt: 1
+          claimToken: portable-d8ebc45fa5e157716e57ed05756c7dc283191b4eab3814e3cbad26d3890b5664
+          inputHash: 7d4bfb1c1206601c8e9845907f965256926e2824b5c9d2e6bf46db333e0ba723
+          outcomeId: 78c353ee-8de4-4f17-8b0d-78379f6fc765
+          output:
+            handoffContext: openspec/changes/procuraai-resilience-metrics/.comet/handoff/design-context.json
+            handoffHash: 90ef545a22056c7e85ebcb94576d0a1c8ff8c6a21f2e8eb10cdf377a7d4bd9f4
+            proposal: 方案①：在 doc/ai-product/procuraAI/
+              新增根目录独立附件《S4韧性指标补充-断供交付及时率平均交付周期.md》。理由：S4 真源 :127 已定纪律（基线空位 /
+              当前不可判定 / 伪造即判红），根目录新文件不触发 A1/A7 锚点；三项指标口径严格按 大IT成本&交付指标.txt
+              Sheet1/Sheet2 原义写，断供判定与节假日口径标待 owner 冻结；每项设口径
+              owner（留空）与基线（留空待实测），只作韧性维度补充不删改现有指标；不写阈值、不引用 Sheet4 目标值、不进门禁。详见
+              brainstorm-summary.md。
+            requirementsEvidence:
+              contentHash: ce579a77f036bf034efb794ab2c8c411c2b21976907bbd928b58cf0f180ea85b
+              ref: openspec/changes/procuraai-resilience-metrics
+            sourceEvidence:
+              contentHash: b9897326244dab77237e1b6cf94d162db9bc8e3d3fa811b4fd9fc626efbffac0
+              ref: openspec/changes/procuraai-resilience-metrics
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 5d4249aca9720f777de469b3a763b53bd12ea6717cbc75c3c40ceb9e8548ffb0
+            outcomeId: 78c353ee-8de4-4f17-8b0d-78379f6fc765
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-resilience-metrics
+        status: succeeded
+        stepId: full.design.handoff
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-b07ee0e6293ee835a2d21eeeea43db19fbaec458c731ac8984b69cbeaa28c66c
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-resilience-metrics:7
+        input:
+          input:
+            change: procuraai-resilience-metrics
+            changeDir: openspec/changes/procuraai-resilience-metrics
+            workspaceBaseline:
+              ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+          outputs: {}
+        inputHash: 2cd541c837c00211274d103408adb0cd75f34e73992300aa16bd6c313a1acaf3
+        outcome:
+          actionId: procuraai-resilience-metrics:7
+          attempt: 1
+          claimToken: portable-b07ee0e6293ee835a2d21eeeea43db19fbaec458c731ac8984b69cbeaa28c66c
+          inputHash: 2cd541c837c00211274d103408adb0cd75f34e73992300aa16bd6c313a1acaf3
+          outcomeId: bc8090b5-a417-4d94-b8f9-3f7c014e80dc
+          output:
+            designDoc: openspec/changes/procuraai-resilience-metrics/design.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 9aa827f60857c5d2fd4526addf91d7417be860af52b07c20819ba166bd1d12a5
+            outcomeId: bc8090b5-a417-4d94-b8f9-3f7c014e80dc
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-resilience-metrics
+        status: succeeded
+        stepId: full.design.document
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-ba1f10431321ec201b5c606f5a0d3541d4fc6a2245d1083e0eaed553b43aed83
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-resilience-metrics:9
+        input:
+          input:
+            change: procuraai-resilience-metrics
+            changeDir: openspec/changes/procuraai-resilience-metrics
+            workspaceBaseline:
+              ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+          outputs: {}
+        inputHash: c1804c825eee1e35346f2070d394adcac34c6ce1bc98f65732d534b333cdd969
+        outcome:
+          actionId: procuraai-resilience-metrics:9
+          attempt: 1
+          claimToken: portable-ba1f10431321ec201b5c606f5a0d3541d4fc6a2245d1083e0eaed553b43aed83
+          inputHash: c1804c825eee1e35346f2070d394adcac34c6ce1bc98f65732d534b333cdd969
+          outcomeId: 17faa2f6-6498-4826-b898-7b388d37aafa
+          output:
+            boundBranch: comet/procuraai-resilience-metrics
+            buildMode: direct
+            directOverride: true
+            isolation: worktree
+            reviewMode: off
+            subagentDispatch: null
+            tddMode: direct
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 41872a4a9481929c16497c331e2207d192bfbf64a8dfca2558aabe85da3dbb4a
+            outcomeId: 17faa2f6-6498-4826-b898-7b388d37aafa
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-resilience-metrics
+        status: succeeded
+        stepId: full.build.configure
+        type: invoke_skill
+      - attempt: 2
+        claim:
+          executorId: comet-classic-state
+          token: portable-da907d7925e22640e8f415c9de9b54f0ec1313158f00acb92543e39085d6824e
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-resilience-metrics:11
+        input:
+          input:
+            change: procuraai-resilience-metrics
+            changeDir: openspec/changes/procuraai-resilience-metrics
+            workspaceBaseline:
+              ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+          outputs: {}
+        inputHash: b8f297e45550fd7ae8522684f973de030971f685c9a57de3e285fee0015f7b01
+        outcome:
+          actionId: procuraai-resilience-metrics:11
+          attempt: 2
+          claimToken: portable-da907d7925e22640e8f415c9de9b54f0ec1313158f00acb92543e39085d6824e
+          inputHash: b8f297e45550fd7ae8522684f973de030971f685c9a57de3e285fee0015f7b01
+          outcomeId: 0c99f534-b159-4fbb-bd5f-b0e7f6e8de89
+          output:
+            designEvidence:
+              contentHash: 25727feb384fc0a2fcc2ab5982a8608716f74152fabb2ec35ffd62da2b50e9b6
+              ref: openspec/changes/procuraai-resilience-metrics/design.md
+            plan: docs/superpowers/plans/2026-11-28-procuraai-resilience-metrics.md
+            planEvidence:
+              contentHash: 25fa7d72f3939fb16ee5ed2a1b25e8e7c378185ac748d0b15d4776ff2680e050
+              ref: docs/superpowers/plans/2026-11-28-procuraai-resilience-metrics.md
+            taskRevision: c9b0c1f0e178a0a12f309c38ad5df8be38e0867fa9a59456f34754b5d2a7300e
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: ee5d678ea86dcf0c4c755d5ebd9898106f5ea1ecbc3e4282bbad6acd263163f8
+            outcomeId: 0c99f534-b159-4fbb-bd5f-b0e7f6e8de89
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: comet state check build --recover 显示
+                record.status=missing、receiptRef=null、manifestRef=null，无本次
+                full.build.plan 的完整结果收据；原 claim 由 submit-plan
+                触发后中断，核对状态目录未见对应收据，确认原尝试完全未执行；按 SOP 据实 mark-unknown 后重新提交计划。
+            resolution: not-executed
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-resilience-metrics
+        status: succeeded
+        stepId: full.build.plan
+        type: invoke_skill
+      - attempt: 2
+        claim:
+          executorId: comet-classic-state
+          sessionId: classic-builder/procuraai-resilience-metrics:13/2
+          token: portable-4322fd3b385511fe8adc1c44737a8df3f44ddb068b588102a964cff1f2429ab1
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-resilience-metrics:13
+        input:
+          input:
+            change: procuraai-resilience-metrics
+            changeDir: openspec/changes/procuraai-resilience-metrics
+            workspaceBaseline:
+              ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+          outputs: {}
+        inputHash: caf044da94fc86f46d3baf4dff703dcd079d4727441a0139648bc55247c363f0
+        outcome:
+          actionId: procuraai-resilience-metrics:13
+          attempt: 2
+          claimToken: portable-4322fd3b385511fe8adc1c44737a8df3f44ddb068b588102a964cff1f2429ab1
+          inputHash: caf044da94fc86f46d3baf4dff703dcd079d4727441a0139648bc55247c363f0
+          outcomeId: 532ba1de-f9e0-4b63-93b5-eb86521580d2
+          output:
+            event: build-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 68b47ded3d89781b4acef6bed0f889d71e45a1f128a5c43d532361988df8d3a4
+            outcomeId: 532ba1de-f9e0-4b63-93b5-eb86521580d2
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: comet state check build --recover 显示
+                record.status=missing、receiptRef=null，无本次 full.build.execute
+                的完整结果收据；原 claim 由 complete-build 触发后中断，确认原尝试完全未执行；文档附件与 9/9
+                任务勾选已由本会话实际完成，按 SOP 据实 mark-unknown 后重新执行。
+            resolution: not-executed
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-resilience-metrics
+        status: succeeded
+        stepId: full.build.execute
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-check
+          token: portable-4659bc233bc574e959a36a804cf849ec5fe5685fb9f499e1617da22ba19e5772
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-resilience-metrics:14
+        input:
+          input:
+            change: procuraai-resilience-metrics
+            changeDir: openspec/changes/procuraai-resilience-metrics
+            workspaceBaseline:
+              ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+          outputs: {}
+        inputHash: add233400f6154f4b6f83a965795a2d69887ea1b41567b2aef28bf5cfe6d4ee5
+        outcome:
+          actionId: procuraai-resilience-metrics:14
+          attempt: 1
+          claimToken: portable-4659bc233bc574e959a36a804cf849ec5fe5685fb9f499e1617da22ba19e5772
+          inputHash: add233400f6154f4b6f83a965795a2d69887ea1b41567b2aef28bf5cfe6d4ee5
+          outcomeId: cc98e998-41db-408e-ad31-e405298825bf
+          output:
+            argv:
+              - python3
+              - tools/check_procura_alignment.py
+            changedDuringExecution: []
+            checkEpoch: 2
+            contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+            cwd: .
+            environment: 74b91788eb385157158e12eb3971d6c358fcd7cf5631841466eff22404e18300
+            exitCode: 0
+            inputAfter: f7b04ca381c12b6a00cdb0ed32f1321dac488d03d5d718995438f7a96c7b6987
+            inputBefore: f7b04ca381c12b6a00cdb0ed32f1321dac488d03d5d718995438f7a96c7b6987
+            manifestHash: 73ec5996a39f30be75e96d1d487a30a190200fbd205daa2c5d41d72f8e188963
+            manifestRef: .comet/runtime/classic-sdk-checks/5c69e5bf50d2a246d27bcc4952cf24ced26bfda0a656e053758570f4e4ea0e71/bac2c7a7-7765-4752-aa3d-40367fe15f06.manifest
+            receiptRef: .comet/runtime/classic-sdk-checks/5c69e5bf50d2a246d27bcc4952cf24ced26bfda0a656e053758570f4e4ea0e71/bafa86d1-7bf0-4e50-a158-1e9fddd55d5b.log
+            reusable: true
+            reused: false
+            scope: build
+            tier: full
+            timeoutMs: 900000
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 2f785667769d4cf861669647f199a54e1be6375a0eaa5b198e6d40ff5ce6d0c1
+            outcomeId: cc98e998-41db-408e-ad31-e405298825bf
+        reconciliations: []
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-resilience-metrics
+        status: succeeded
+        stepId: full.build.check
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-78926e6f485c2cd21840e3578684ca94f18d2540ce2a9e2f0d28cc500168357e
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-resilience-metrics:16
+        input:
+          input:
+            change: procuraai-resilience-metrics
+            changeDir: openspec/changes/procuraai-resilience-metrics
+            workspaceBaseline:
+              ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+          outputs: {}
+        inputHash: a4541729716fd09b5c2c2be5a1f5e9623067fb099a9ea784cbf7ec7c661fc024
+        outcome:
+          actionId: procuraai-resilience-metrics:16
+          attempt: 1
+          claimToken: portable-78926e6f485c2cd21840e3578684ca94f18d2540ce2a9e2f0d28cc500168357e
+          inputHash: a4541729716fd09b5c2c2be5a1f5e9623067fb099a9ea784cbf7ec7c661fc024
+          outcomeId: cedaa6df-44d1-4b08-bfba-7f6d3c292b6e
+          output:
+            event: verification-ready
+            verificationReport: docs/superpowers/reports/2026-11-28-procuraai-resilience-metrics.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: f13719a3c93eef627fb9f99fe0ab45384ae7bb4c9350504dab225cf5d30e9f22
+            outcomeId: cedaa6df-44d1-4b08-bfba-7f6d3c292b6e
+        reconciliations: []
+        ref: comet-verify
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-resilience-metrics
+        status: succeeded
+        stepId: full.verify.run
+        type: invoke_skill
+      - attempt: 2
+        claim:
+          executorId: comet-classic-check
+          token: portable-cec81f67b27cd2931c5ccc071d4d2f5ac841889997ff260cb3e876bce6a38724
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-resilience-metrics:18
+        input:
+          input:
+            change: procuraai-resilience-metrics
+            changeDir: openspec/changes/procuraai-resilience-metrics
+            workspaceBaseline:
+              ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+          outputs: {}
+        inputHash: 94b329421f3f2e44d8e18f7328535edf068d502daa10123990937f33947bfdf2
+        outcome:
+          actionId: procuraai-resilience-metrics:18
+          attempt: 2
+          claimToken: portable-cec81f67b27cd2931c5ccc071d4d2f5ac841889997ff260cb3e876bce6a38724
+          inputHash: 94b329421f3f2e44d8e18f7328535edf068d502daa10123990937f33947bfdf2
+          outcomeId: 491eaf9615967e3b373c67ce1750d5a2c24026b0e9d20eb8da6e23a3295a9dde
+          output:
+            argv:
+              - python3
+              - tools/check_procura_alignment.py
+            changedDuringExecution: []
+            checkEpoch: 3
+            contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+            cwd: .
+            deliveryInputs:
+              doc/ai-product/procuraAI/S4韧性指标补充-断供交付及时率平均交付周期.md: git:15a241b97b8784ef193dfb27733aaf2726515dbc
+            environment: 74b91788eb385157158e12eb3971d6c358fcd7cf5631841466eff22404e18300
+            exitCode: 0
+            inputAfter: f7b04ca381c12b6a00cdb0ed32f1321dac488d03d5d718995438f7a96c7b6987
+            inputBefore: f7b04ca381c12b6a00cdb0ed32f1321dac488d03d5d718995438f7a96c7b6987
+            manifestHash: 73ec5996a39f30be75e96d1d487a30a190200fbd205daa2c5d41d72f8e188963
+            manifestRef: .comet/runtime/classic-sdk-checks/5c69e5bf50d2a246d27bcc4952cf24ced26bfda0a656e053758570f4e4ea0e71/bac2c7a7-7765-4752-aa3d-40367fe15f06.manifest
+            receiptRef: .comet/runtime/classic-sdk-checks/5c69e5bf50d2a246d27bcc4952cf24ced26bfda0a656e053758570f4e4ea0e71/bafa86d1-7bf0-4e50-a158-1e9fddd55d5b.log
+            reusable: true
+            reused: true
+            reusedFrom: procuraai-resilience-metrics:14
+            scope: verify
+            tier: full
+            timeoutMs: 900000
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 32c9ebd1e8c94d325762f9287eef987fc4829fde4889d3c09050bae346a61094
+            outcomeId: 491eaf9615967e3b373c67ce1750d5a2c24026b0e9d20eb8da6e23a3295a9dde
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: guard verify --apply 返回 BLOCKED 后原执行器中断；state check verify --recover
+                显示本次 full.verify.check 的 record.status=started、无完整
+                outcome（仅标记收据存在，无 exitCode 与完成结果），当前工作区未见对应结果文件，无法取得完整检查结果。据实
+                mark-unknown 后重跑门禁；未编造成功收据。
+            resolution: not-executed
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-resilience-metrics
+        status: succeeded
+        stepId: full.verify.check
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-8ee5846472660f18c65de4b190d50331a0ef5b562c65b88edd23187d4d4b0fc2
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-resilience-metrics:20
+        input:
+          input:
+            change: procuraai-resilience-metrics
+            changeDir: openspec/changes/procuraai-resilience-metrics
+            workspaceBaseline:
+              ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+          outputs: {}
+        inputHash: 3f21ab45a013e9edc6295cbd96e83171e5ee357d5ecc25ad0f58bbeeb098c6d2
+        outcome:
+          actionId: procuraai-resilience-metrics:20
+          attempt: 1
+          claimToken: portable-8ee5846472660f18c65de4b190d50331a0ef5b562c65b88edd23187d4d4b0fc2
+          inputHash: 3f21ab45a013e9edc6295cbd96e83171e5ee357d5ecc25ad0f58bbeeb098c6d2
+          outcomeId: 4cad73b0-db82-4b63-93b2-68fb8fc34a63
+          output:
+            summary: S4 指标字典补断供/交付及时率/平均交付周期三项韧性指标口径附件：口径 owner 与基线留空待 owner 冻结/实测；与 S4
+              现有字典明确为韧性维度补充；不写阈值、不进门禁；门禁 fresh 10/10 PASS exit=0。
+            targetBranch: comet/procuraai-resilience-metrics
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 3d1c06d369b8d76e9e23ca8f6c1a25c2cc60966e98eaba9de5a06186b07a85af
+            outcomeId: 4cad73b0-db82-4b63-93b2-68fb8fc34a63
+        reconciliations: []
+        ref: comet-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-resilience-metrics
+        status: succeeded
+        stepId: full.archive.prepare
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-archive-preflight
+          token: portable-a8f28fd29fb03404e8d878b645101f26cd091febb4c0ba5523b8bf41944e3c68
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-resilience-metrics:22
+        input:
+          input:
+            change: procuraai-resilience-metrics
+            changeDir: openspec/changes/procuraai-resilience-metrics
+            workspaceBaseline:
+              ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+          outputs: {}
+        inputHash: 5811d1e3a8909de76d7f3ee71acb52f31f9daef3ab42b1b0029fad3ce17601a8
+        outcome:
+          actionId: procuraai-resilience-metrics:22
+          attempt: 1
+          claimToken: portable-a8f28fd29fb03404e8d878b645101f26cd091febb4c0ba5523b8bf41944e3c68
+          inputHash: 5811d1e3a8909de76d7f3ee71acb52f31f9daef3ab42b1b0029fad3ce17601a8
+          outcomeId: bf8d7f19-d547-4b40-b789-e1b28929ff88
+          output:
+            baseCommit: 6fc0ab30501a83033713b0ab48cbba136f664113
+            deliveryAction: local
+            targetBranch: comet/procuraai-resilience-metrics
+            verifiedBranch: comet/procuraai-resilience-metrics
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: a04b9d5c34324daf7db047e62a3d172b4d23e1c34e74e2c363c7ca8bb25021da
+            outcomeId: bf8d7f19-d547-4b40-b789-e1b28929ff88
+        reconciliations: []
+        ref: classic-archive-preflight
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-resilience-metrics
+        status: succeeded
+        stepId: full.archive.preflight
+        type: call_tool
+      - attempt: 2
+        claim:
+          executorId: comet-classic-archive
+          token: portable-6704fa6301a8900ba4eec635ae8694a291cea7929e27c70abbe1640ee8e5de22
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-resilience-metrics:23
+        input:
+          input:
+            change: procuraai-resilience-metrics
+            changeDir: openspec/changes/procuraai-resilience-metrics
+            workspaceBaseline:
+              ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+          outputs: {}
+        inputHash: 5be4d1565837b0f6fdaeb6f4416d6db9774635c3272a507b62d4203e4dc98160
+        protocolVersion: 1
+        reason: Portable recovery requires reconciliation of external execution
+        receipts: []
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: comet state check archive --recover 显示
+                record.status=missing、receiptRef=null，无本次 full.archive.execute
+                的完整结果收据；原 claim 由 decide-archive/guard archive --apply
+                触发后中断，确认原尝试完全未执行；按 SOP 据实 mark-unknown 后重新执行归档。
+            resolution: not-executed
+        ref: classic-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-resilience-metrics
+        status: unknown
+        stepId: full.archive.execute
+        type: call_tool
+    actionContexts:
+      procuraai-resilience-metrics:1:
+        results: {}
+        sequence: 1
+      procuraai-resilience-metrics:11:
+        results: {}
+        sequence: 11
+      procuraai-resilience-metrics:13:
+        results: {}
+        sequence: 13
+      procuraai-resilience-metrics:14:
+        results: {}
+        sequence: 14
+      procuraai-resilience-metrics:16:
+        results: {}
+        sequence: 16
+      procuraai-resilience-metrics:18:
+        results: {}
+        sequence: 18
+      procuraai-resilience-metrics:20:
+        results: {}
+        sequence: 20
+      procuraai-resilience-metrics:22:
+        results: {}
+        sequence: 22
+      procuraai-resilience-metrics:23:
+        results: {}
+        sequence: 23
+      procuraai-resilience-metrics:4:
+        results: {}
+        sequence: 4
+      procuraai-resilience-metrics:5:
+        results: {}
+        sequence: 5
+      procuraai-resilience-metrics:7:
+        results: {}
+        sequence: 7
+      procuraai-resilience-metrics:9:
+        results: {}
+        sequence: 9
+    waits:
+      - id: procuraai-resilience-metrics:3
+        stepId: full.open.confirm
+        sequence: 3
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-resilience-metrics
+            changeDir: openspec/changes/procuraai-resilience-metrics
+            workspaceBaseline:
+              ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: b9897326244dab77237e1b6cf94d162db9bc8e3d3fa811b4fd9fc626efbffac0
+              ref: openspec/changes/procuraai-resilience-metrics
+        proposalHash: 679f952e6e83557f4b545681b95b54bf8c3dec131983b058ba426dc0329a76c9
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-open-b9897326244dab77237e1b6cf94d162db9bc8e3d3fa811b4fd9fc626efbffac0
+          choice: approved
+          proposalHash: 679f952e6e83557f4b545681b95b54bf8c3dec131983b058ba426dc0329a76c9
+      - id: procuraai-resilience-metrics:6
+        stepId: full.design.confirm
+        sequence: 6
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-resilience-metrics
+            changeDir: openspec/changes/procuraai-resilience-metrics
+            workspaceBaseline:
+              ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-resilience-metrics/.comet/handoff/design-context.json
+              handoffHash: 90ef545a22056c7e85ebcb94576d0a1c8ff8c6a21f2e8eb10cdf377a7d4bd9f4
+              proposal: 方案①：在 doc/ai-product/procuraAI/
+                新增根目录独立附件《S4韧性指标补充-断供交付及时率平均交付周期.md》。理由：S4 真源 :127 已定纪律（基线空位 /
+                当前不可判定 / 伪造即判红），根目录新文件不触发 A1/A7 锚点；三项指标口径严格按 大IT成本&交付指标.txt
+                Sheet1/Sheet2 原义写，断供判定与节假日口径标待 owner 冻结；每项设口径
+                owner（留空）与基线（留空待实测），只作韧性维度补充不删改现有指标；不写阈值、不引用 Sheet4 目标值、不进门禁。详见
+                brainstorm-summary.md。
+              requirementsEvidence:
+                contentHash: ce579a77f036bf034efb794ab2c8c411c2b21976907bbd928b58cf0f180ea85b
+                ref: openspec/changes/procuraai-resilience-metrics
+              sourceEvidence:
+                contentHash: b9897326244dab77237e1b6cf94d162db9bc8e3d3fa811b4fd9fc626efbffac0
+                ref: openspec/changes/procuraai-resilience-metrics
+        proposalHash: 581c770808e2623599c7a13405f313dfe1f05d3ce7d353f922d867c049ddf271
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-design-581c770808e2623599c7a13405f313dfe1f05d3ce7d353f922d867c049ddf271-approved
+          choice: approved
+          proposalHash: 581c770808e2623599c7a13405f313dfe1f05d3ce7d353f922d867c049ddf271
+      - id: procuraai-resilience-metrics:10
+        stepId: full.build.confirm
+        sequence: 10
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-resilience-metrics
+            changeDir: openspec/changes/procuraai-resilience-metrics
+            workspaceBaseline:
+              ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+          outputs:
+            full.build.configure:
+              boundBranch: comet/procuraai-resilience-metrics
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+        proposalHash: a1edacd5516f69848b5f5fb756814fb00d151140b43557ea1bacae4fbe7c170b
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: a0b31bc7-97cb-44e3-abb6-c1acc82d8f67
+          choice: approved
+          proposalHash: a1edacd5516f69848b5f5fb756814fb00d151140b43557ea1bacae4fbe7c170b
+      - id: procuraai-resilience-metrics:21
+        stepId: full.archive.confirm
+        sequence: 21
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-resilience-metrics
+            changeDir: openspec/changes/procuraai-resilience-metrics
+            workspaceBaseline:
+              ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+          outputs:
+            full.archive.prepare:
+              summary: S4 指标字典补断供/交付及时率/平均交付周期三项韧性指标口径附件：口径 owner 与基线留空待 owner 冻结/实测；与 S4
+                现有字典明确为韧性维度补充；不写阈值、不进门禁；门禁 fresh 10/10 PASS exit=0。
+              targetBranch: comet/procuraai-resilience-metrics
+        proposalHash: 5d858609601eb2f6336a1e61de5b6aaa319f92f1e7ee70562089984a0bee9d31
+        choices:
+          - local
+          - push
+          - pr
+          - reverify
+          - later
+        results: {}
+        decision:
+          id: classic-archive-5d858609601eb2f6336a1e61de5b6aaa319f92f1e7ee70562089984a0bee9d31-local
+          choice: local
+          proposalHash: 5d858609601eb2f6336a1e61de5b6aaa319f92f1e7ee70562089984a0bee9d31
+    evidenceWaits:
+      - id: procuraai-resilience-metrics:2
+        stepId: full.open.evidence
+        sequence: 2
+        kind: classic-open-artifacts
+        status: resolved
+        results: {}
+        receipt:
+          ref: openspec/changes/procuraai-resilience-metrics
+          contentHash: b9897326244dab77237e1b6cf94d162db9bc8e3d3fa811b4fd9fc626efbffac0
+          submissionId: 191e56aa-ab51-4562-ac9c-0989886dae5a
+      - id: procuraai-resilience-metrics:8
+        stepId: full.design.evidence
+        sequence: 8
+        kind: classic-design-document
+        status: resolved
+        results: {}
+        receipt:
+          ref: openspec/changes/procuraai-resilience-metrics/design.md
+          contentHash: 25727feb384fc0a2fcc2ab5982a8608716f74152fabb2ec35ffd62da2b50e9b6
+          submissionId: 93c4a385-3f73-40d6-a873-ec94f9ee5c54
+      - id: procuraai-resilience-metrics:12
+        stepId: full.build.plan.evidence
+        sequence: 12
+        kind: classic-build-plan
+        status: resolved
+        results: {}
+        receipt:
+          ref: docs/superpowers/plans/2026-11-28-procuraai-resilience-metrics.md
+          contentHash: 25fa7d72f3939fb16ee5ed2a1b25e8e7c378185ac748d0b15d4776ff2680e050
+          submissionId: 072719d0-2045-46b7-9743-85cc3bfdf1f8
+      - id: procuraai-resilience-metrics:15
+        stepId: full.build.check.evidence
+        sequence: 15
+        kind: classic-build-check
+        status: resolved
+        results: {}
+        receipt:
+          ref: .comet/runtime/classic-sdk-checks/5c69e5bf50d2a246d27bcc4952cf24ced26bfda0a656e053758570f4e4ea0e71/bafa86d1-7bf0-4e50-a158-1e9fddd55d5b.log
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          submissionId: f707c6a2-a08f-4ab6-8216-e30cdba0e18b
+      - id: procuraai-resilience-metrics:17
+        stepId: full.verify.report.evidence
+        sequence: 17
+        kind: classic-verification-report
+        status: resolved
+        results: {}
+        receipt:
+          ref: docs/superpowers/reports/2026-11-28-procuraai-resilience-metrics.md
+          contentHash: 3c1a44b4864cd7487bd9882485571543840bb3f89144b952cf3d7edb8216e38d
+          submissionId: ffb22075-caf1-454e-8821-55807c775271
+      - id: procuraai-resilience-metrics:19
+        stepId: full.verify.check.evidence
+        sequence: 19
+        kind: classic-verify-check
+        status: resolved
+        results: {}
+        receipt:
+          ref: .comet/runtime/classic-sdk-checks/5c69e5bf50d2a246d27bcc4952cf24ced26bfda0a656e053758570f4e4ea0e71/bafa86d1-7bf0-4e50-a158-1e9fddd55d5b.log
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          submissionId: d32efce0-74bf-4647-b3df-7c7219671e9f
+    ready: []
+    joins: {}
+    outputs: {}
+    children: []
+    lineage: []
+  sourceRevision: 48
+  sourceHash: fa8f4eae35da9182f719a3035b8913bdb3e7f3b88c455ba0fa6a1358c781f433
+  pool:
+    version: 3
+    values:
+      - event: open-complete
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-resilience-metrics
+            changeDir: openspec/changes/procuraai-resilience-metrics
+            workspaceBaseline:
+              ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: b9897326244dab77237e1b6cf94d162db9bc8e3d3fa811b4fd9fc626efbffac0
+              ref: openspec/changes/procuraai-resilience-metrics
+      - contentHash: b9897326244dab77237e1b6cf94d162db9bc8e3d3fa811b4fd9fc626efbffac0
+        ref: openspec/changes/procuraai-resilience-metrics
+      - contentHash: b9897326244dab77237e1b6cf94d162db9bc8e3d3fa811b4fd9fc626efbffac0
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-resilience-metrics
+            changeDir: openspec/changes/procuraai-resilience-metrics
+            workspaceBaseline:
+              ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-resilience-metrics/.comet/handoff/design-context.json
+              handoffHash: 90ef545a22056c7e85ebcb94576d0a1c8ff8c6a21f2e8eb10cdf377a7d4bd9f4
+              proposal: 方案①：在 doc/ai-product/procuraAI/
+                新增根目录独立附件《S4韧性指标补充-断供交付及时率平均交付周期.md》。理由：S4 真源 :127 已定纪律（基线空位 /
+                当前不可判定 / 伪造即判红），根目录新文件不触发 A1/A7 锚点；三项指标口径严格按 大IT成本&交付指标.txt
+                Sheet1/Sheet2 原义写，断供判定与节假日口径标待 owner 冻结；每项设口径
+                owner（留空）与基线（留空待实测），只作韧性维度补充不删改现有指标；不写阈值、不引用 Sheet4 目标值、不进门禁。详见
+                brainstorm-summary.md。
+              requirementsEvidence:
+                contentHash: ce579a77f036bf034efb794ab2c8c411c2b21976907bbd928b58cf0f180ea85b
+                ref: openspec/changes/procuraai-resilience-metrics
+              sourceEvidence:
+                contentHash: b9897326244dab77237e1b6cf94d162db9bc8e3d3fa811b4fd9fc626efbffac0
+                ref: openspec/changes/procuraai-resilience-metrics
+      - handoffContext: openspec/changes/procuraai-resilience-metrics/.comet/handoff/design-context.json
+        handoffHash: 90ef545a22056c7e85ebcb94576d0a1c8ff8c6a21f2e8eb10cdf377a7d4bd9f4
+        proposal: 方案①：在 doc/ai-product/procuraAI/
+          新增根目录独立附件《S4韧性指标补充-断供交付及时率平均交付周期.md》。理由：S4 真源 :127 已定纪律（基线空位 / 当前不可判定
+          / 伪造即判红），根目录新文件不触发 A1/A7 锚点；三项指标口径严格按 大IT成本&交付指标.txt Sheet1/Sheet2
+          原义写，断供判定与节假日口径标待 owner 冻结；每项设口径
+          owner（留空）与基线（留空待实测），只作韧性维度补充不删改现有指标；不写阈值、不引用 Sheet4 目标值、不进门禁。详见
+          brainstorm-summary.md。
+        requirementsEvidence:
+          contentHash: ce579a77f036bf034efb794ab2c8c411c2b21976907bbd928b58cf0f180ea85b
+          ref: openspec/changes/procuraai-resilience-metrics
+        sourceEvidence:
+          contentHash: b9897326244dab77237e1b6cf94d162db9bc8e3d3fa811b4fd9fc626efbffac0
+          ref: openspec/changes/procuraai-resilience-metrics
+      - designDoc: openspec/changes/procuraai-resilience-metrics/design.md
+      - contentHash: 25727feb384fc0a2fcc2ab5982a8608716f74152fabb2ec35ffd62da2b50e9b6
+        ref: openspec/changes/procuraai-resilience-metrics/design.md
+      - boundBranch: comet/procuraai-resilience-metrics
+        buildMode: direct
+        directOverride: true
+        isolation: worktree
+        reviewMode: off
+        subagentDispatch: null
+        tddMode: direct
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-resilience-metrics
+            changeDir: openspec/changes/procuraai-resilience-metrics
+            workspaceBaseline:
+              ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+          outputs:
+            full.build.configure:
+              boundBranch: comet/procuraai-resilience-metrics
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+      - designEvidence:
+          contentHash: 25727feb384fc0a2fcc2ab5982a8608716f74152fabb2ec35ffd62da2b50e9b6
+          ref: openspec/changes/procuraai-resilience-metrics/design.md
+        plan: docs/superpowers/plans/2026-11-28-procuraai-resilience-metrics.md
+        planEvidence:
+          contentHash: 25fa7d72f3939fb16ee5ed2a1b25e8e7c378185ac748d0b15d4776ff2680e050
+          ref: docs/superpowers/plans/2026-11-28-procuraai-resilience-metrics.md
+        taskRevision: c9b0c1f0e178a0a12f309c38ad5df8be38e0867fa9a59456f34754b5d2a7300e
+      - contentHash: 25fa7d72f3939fb16ee5ed2a1b25e8e7c378185ac748d0b15d4776ff2680e050
+        ref: docs/superpowers/plans/2026-11-28-procuraai-resilience-metrics.md
+      - event: build-complete
+      - argv:
+          - python3
+          - tools/check_procura_alignment.py
+        changedDuringExecution: []
+        checkEpoch: 2
+        contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        cwd: .
+        environment: 74b91788eb385157158e12eb3971d6c358fcd7cf5631841466eff22404e18300
+        exitCode: 0
+        inputAfter: f7b04ca381c12b6a00cdb0ed32f1321dac488d03d5d718995438f7a96c7b6987
+        inputBefore: f7b04ca381c12b6a00cdb0ed32f1321dac488d03d5d718995438f7a96c7b6987
+        manifestHash: 73ec5996a39f30be75e96d1d487a30a190200fbd205daa2c5d41d72f8e188963
+        manifestRef: .comet/runtime/classic-sdk-checks/5c69e5bf50d2a246d27bcc4952cf24ced26bfda0a656e053758570f4e4ea0e71/bac2c7a7-7765-4752-aa3d-40367fe15f06.manifest
+        receiptRef: .comet/runtime/classic-sdk-checks/5c69e5bf50d2a246d27bcc4952cf24ced26bfda0a656e053758570f4e4ea0e71/bafa86d1-7bf0-4e50-a158-1e9fddd55d5b.log
+        reusable: true
+        reused: false
+        scope: build
+        tier: full
+        timeoutMs: 900000
+      - contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        ref: .comet/runtime/classic-sdk-checks/5c69e5bf50d2a246d27bcc4952cf24ced26bfda0a656e053758570f4e4ea0e71/bafa86d1-7bf0-4e50-a158-1e9fddd55d5b.log
+      - contentHash: 3c1a44b4864cd7487bd9882485571543840bb3f89144b952cf3d7edb8216e38d
+        ref: docs/superpowers/reports/2026-11-28-procuraai-resilience-metrics.md
+      - event: verification-ready
+        verificationReport: docs/superpowers/reports/2026-11-28-procuraai-resilience-metrics.md
+      - argv:
+          - python3
+          - tools/check_procura_alignment.py
+        changedDuringExecution: []
+        checkEpoch: 3
+        contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        cwd: .
+        deliveryInputs:
+          doc/ai-product/procuraAI/S4韧性指标补充-断供交付及时率平均交付周期.md: git:15a241b97b8784ef193dfb27733aaf2726515dbc
+        environment: 74b91788eb385157158e12eb3971d6c358fcd7cf5631841466eff22404e18300
+        exitCode: 0
+        inputAfter: f7b04ca381c12b6a00cdb0ed32f1321dac488d03d5d718995438f7a96c7b6987
+        inputBefore: f7b04ca381c12b6a00cdb0ed32f1321dac488d03d5d718995438f7a96c7b6987
+        manifestHash: 73ec5996a39f30be75e96d1d487a30a190200fbd205daa2c5d41d72f8e188963
+        manifestRef: .comet/runtime/classic-sdk-checks/5c69e5bf50d2a246d27bcc4952cf24ced26bfda0a656e053758570f4e4ea0e71/bac2c7a7-7765-4752-aa3d-40367fe15f06.manifest
+        receiptRef: .comet/runtime/classic-sdk-checks/5c69e5bf50d2a246d27bcc4952cf24ced26bfda0a656e053758570f4e4ea0e71/bafa86d1-7bf0-4e50-a158-1e9fddd55d5b.log
+        reusable: true
+        reused: true
+        reusedFrom: procuraai-resilience-metrics:14
+        scope: verify
+        tier: full
+        timeoutMs: 900000
+      - choice: local
+        proposal:
+          input:
+            change: procuraai-resilience-metrics
+            changeDir: openspec/changes/procuraai-resilience-metrics
+            workspaceBaseline:
+              ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+          outputs:
+            full.archive.prepare:
+              summary: S4 指标字典补断供/交付及时率/平均交付周期三项韧性指标口径附件：口径 owner 与基线留空待 owner 冻结/实测；与 S4
+                现有字典明确为韧性维度补充；不写阈值、不进门禁；门禁 fresh 10/10 PASS exit=0。
+              targetBranch: comet/procuraai-resilience-metrics
+      - summary: S4 指标字典补断供/交付及时率/平均交付周期三项韧性指标口径附件：口径 owner 与基线留空待 owner 冻结/实测；与 S4
+          现有字典明确为韧性维度补充；不写阈值、不进门禁；门禁 fresh 10/10 PASS exit=0。
+        targetBranch: comet/procuraai-resilience-metrics
+      - baseCommit: 6fc0ab30501a83033713b0ab48cbba136f664113
+        deliveryAction: local
+        targetBranch: comet/procuraai-resilience-metrics
+        verifiedBranch: comet/procuraai-resilience-metrics
+      - sequence: 9
+        value:
+          boundBranch: comet/procuraai-resilience-metrics
+          buildMode: direct
+          directOverride: true
+          isolation: worktree
+          reviewMode: off
+          subagentDispatch: null
+          tddMode: direct
+      - sequence: 10
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-resilience-metrics
+              changeDir: openspec/changes/procuraai-resilience-metrics
+              workspaceBaseline:
+                ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+            outputs:
+              full.build.configure:
+                boundBranch: comet/procuraai-resilience-metrics
+                buildMode: direct
+                directOverride: true
+                isolation: worktree
+                reviewMode: off
+                subagentDispatch: null
+                tddMode: direct
+      - sequence: 6
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-resilience-metrics
+              changeDir: openspec/changes/procuraai-resilience-metrics
+              workspaceBaseline:
+                ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+            outputs:
+              full.design.handoff:
+                handoffContext: openspec/changes/procuraai-resilience-metrics/.comet/handoff/design-context.json
+                handoffHash: 90ef545a22056c7e85ebcb94576d0a1c8ff8c6a21f2e8eb10cdf377a7d4bd9f4
+                proposal: 方案①：在 doc/ai-product/procuraAI/
+                  新增根目录独立附件《S4韧性指标补充-断供交付及时率平均交付周期.md》。理由：S4 真源 :127 已定纪律（基线空位 /
+                  当前不可判定 / 伪造即判红），根目录新文件不触发 A1/A7 锚点；三项指标口径严格按 大IT成本&交付指标.txt
+                  Sheet1/Sheet2 原义写，断供判定与节假日口径标待 owner 冻结；每项设口径
+                  owner（留空）与基线（留空待实测），只作韧性维度补充不删改现有指标；不写阈值、不引用 Sheet4
+                  目标值、不进门禁。详见 brainstorm-summary.md。
+                requirementsEvidence:
+                  contentHash: ce579a77f036bf034efb794ab2c8c411c2b21976907bbd928b58cf0f180ea85b
+                  ref: openspec/changes/procuraai-resilience-metrics
+                sourceEvidence:
+                  contentHash: b9897326244dab77237e1b6cf94d162db9bc8e3d3fa811b4fd9fc626efbffac0
+                  ref: openspec/changes/procuraai-resilience-metrics
+      - sequence: 7
+        value:
+          designDoc: openspec/changes/procuraai-resilience-metrics/design.md
+      - sequence: 8
+        value:
+          contentHash: 25727feb384fc0a2fcc2ab5982a8608716f74152fabb2ec35ffd62da2b50e9b6
+          ref: openspec/changes/procuraai-resilience-metrics/design.md
+      - sequence: 5
+        value:
+          handoffContext: openspec/changes/procuraai-resilience-metrics/.comet/handoff/design-context.json
+          handoffHash: 90ef545a22056c7e85ebcb94576d0a1c8ff8c6a21f2e8eb10cdf377a7d4bd9f4
+          proposal: 方案①：在 doc/ai-product/procuraAI/
+            新增根目录独立附件《S4韧性指标补充-断供交付及时率平均交付周期.md》。理由：S4 真源 :127 已定纪律（基线空位 /
+            当前不可判定 / 伪造即判红），根目录新文件不触发 A1/A7 锚点；三项指标口径严格按 大IT成本&交付指标.txt
+            Sheet1/Sheet2 原义写，断供判定与节假日口径标待 owner 冻结；每项设口径
+            owner（留空）与基线（留空待实测），只作韧性维度补充不删改现有指标；不写阈值、不引用 Sheet4 目标值、不进门禁。详见
+            brainstorm-summary.md。
+          requirementsEvidence:
+            contentHash: ce579a77f036bf034efb794ab2c8c411c2b21976907bbd928b58cf0f180ea85b
+            ref: openspec/changes/procuraai-resilience-metrics
+          sourceEvidence:
+            contentHash: b9897326244dab77237e1b6cf94d162db9bc8e3d3fa811b4fd9fc626efbffac0
+            ref: openspec/changes/procuraai-resilience-metrics
+      - sequence: 1
+        value:
+          event: open-complete
+      - sequence: 3
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-resilience-metrics
+              changeDir: openspec/changes/procuraai-resilience-metrics
+              workspaceBaseline:
+                ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+            outputs:
+              full.open:
+                event: open-complete
+              full.open.evidence:
+                contentHash: b9897326244dab77237e1b6cf94d162db9bc8e3d3fa811b4fd9fc626efbffac0
+                ref: openspec/changes/procuraai-resilience-metrics
+      - sequence: 2
+        value:
+          contentHash: b9897326244dab77237e1b6cf94d162db9bc8e3d3fa811b4fd9fc626efbffac0
+          ref: openspec/changes/procuraai-resilience-metrics
+      - sequence: 4
+        value:
+          contentHash: b9897326244dab77237e1b6cf94d162db9bc8e3d3fa811b4fd9fc626efbffac0
+      - sequence: 11
+        value:
+          designEvidence:
+            contentHash: 25727feb384fc0a2fcc2ab5982a8608716f74152fabb2ec35ffd62da2b50e9b6
+            ref: openspec/changes/procuraai-resilience-metrics/design.md
+          plan: docs/superpowers/plans/2026-11-28-procuraai-resilience-metrics.md
+          planEvidence:
+            contentHash: 25fa7d72f3939fb16ee5ed2a1b25e8e7c378185ac748d0b15d4776ff2680e050
+            ref: docs/superpowers/plans/2026-11-28-procuraai-resilience-metrics.md
+          taskRevision: c9b0c1f0e178a0a12f309c38ad5df8be38e0867fa9a59456f34754b5d2a7300e
+      - sequence: 12
+        value:
+          contentHash: 25fa7d72f3939fb16ee5ed2a1b25e8e7c378185ac748d0b15d4776ff2680e050
+          ref: docs/superpowers/plans/2026-11-28-procuraai-resilience-metrics.md
+      - sequence: 13
+        value:
+          event: build-complete
+      - sequence: 14
+        value:
+          argv:
+            - python3
+            - tools/check_procura_alignment.py
+          changedDuringExecution: []
+          checkEpoch: 2
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          cwd: .
+          environment: 74b91788eb385157158e12eb3971d6c358fcd7cf5631841466eff22404e18300
+          exitCode: 0
+          inputAfter: f7b04ca381c12b6a00cdb0ed32f1321dac488d03d5d718995438f7a96c7b6987
+          inputBefore: f7b04ca381c12b6a00cdb0ed32f1321dac488d03d5d718995438f7a96c7b6987
+          manifestHash: 73ec5996a39f30be75e96d1d487a30a190200fbd205daa2c5d41d72f8e188963
+          manifestRef: .comet/runtime/classic-sdk-checks/5c69e5bf50d2a246d27bcc4952cf24ced26bfda0a656e053758570f4e4ea0e71/bac2c7a7-7765-4752-aa3d-40367fe15f06.manifest
+          receiptRef: .comet/runtime/classic-sdk-checks/5c69e5bf50d2a246d27bcc4952cf24ced26bfda0a656e053758570f4e4ea0e71/bafa86d1-7bf0-4e50-a158-1e9fddd55d5b.log
+          reusable: true
+          reused: false
+          scope: build
+          tier: full
+          timeoutMs: 900000
+      - sequence: 15
+        value:
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          ref: .comet/runtime/classic-sdk-checks/5c69e5bf50d2a246d27bcc4952cf24ced26bfda0a656e053758570f4e4ea0e71/bafa86d1-7bf0-4e50-a158-1e9fddd55d5b.log
+      - sequence: 17
+        value:
+          contentHash: 3c1a44b4864cd7487bd9882485571543840bb3f89144b952cf3d7edb8216e38d
+          ref: docs/superpowers/reports/2026-11-28-procuraai-resilience-metrics.md
+      - sequence: 16
+        value:
+          event: verification-ready
+          verificationReport: docs/superpowers/reports/2026-11-28-procuraai-resilience-metrics.md
+      - sequence: 18
+        value:
+          argv:
+            - python3
+            - tools/check_procura_alignment.py
+          changedDuringExecution: []
+          checkEpoch: 3
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          cwd: .
+          deliveryInputs:
+            doc/ai-product/procuraAI/S4韧性指标补充-断供交付及时率平均交付周期.md: git:15a241b97b8784ef193dfb27733aaf2726515dbc
+          environment: 74b91788eb385157158e12eb3971d6c358fcd7cf5631841466eff22404e18300
+          exitCode: 0
+          inputAfter: f7b04ca381c12b6a00cdb0ed32f1321dac488d03d5d718995438f7a96c7b6987
+          inputBefore: f7b04ca381c12b6a00cdb0ed32f1321dac488d03d5d718995438f7a96c7b6987
+          manifestHash: 73ec5996a39f30be75e96d1d487a30a190200fbd205daa2c5d41d72f8e188963
+          manifestRef: .comet/runtime/classic-sdk-checks/5c69e5bf50d2a246d27bcc4952cf24ced26bfda0a656e053758570f4e4ea0e71/bac2c7a7-7765-4752-aa3d-40367fe15f06.manifest
+          receiptRef: .comet/runtime/classic-sdk-checks/5c69e5bf50d2a246d27bcc4952cf24ced26bfda0a656e053758570f4e4ea0e71/bafa86d1-7bf0-4e50-a158-1e9fddd55d5b.log
+          reusable: true
+          reused: true
+          reusedFrom: procuraai-resilience-metrics:14
+          scope: verify
+          tier: full
+          timeoutMs: 900000
+      - sequence: 19
+        value:
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          ref: .comet/runtime/classic-sdk-checks/5c69e5bf50d2a246d27bcc4952cf24ced26bfda0a656e053758570f4e4ea0e71/bafa86d1-7bf0-4e50-a158-1e9fddd55d5b.log
+      - sequence: 21
+        value:
+          choice: local
+          proposal:
+            input:
+              change: procuraai-resilience-metrics
+              changeDir: openspec/changes/procuraai-resilience-metrics
+              workspaceBaseline:
+                ref: 654f82fb-3840-4ca7-9860-20487f261aaa
+            outputs:
+              full.archive.prepare:
+                summary: S4 指标字典补断供/交付及时率/平均交付周期三项韧性指标口径附件：口径 owner 与基线留空待 owner 冻结/实测；与 S4
+                  现有字典明确为韧性维度补充；不写阈值、不进门禁；门禁 fresh 10/10 PASS exit=0。
+                targetBranch: comet/procuraai-resilience-metrics
+      - sequence: 20
+        value:
+          summary: S4 指标字典补断供/交付及时率/平均交付周期三项韧性指标口径附件：口径 owner 与基线留空待 owner 冻结/实测；与 S4
+            现有字典明确为韧性维度补充；不写阈值、不进门禁；门禁 fresh 10/10 PASS exit=0。
+          targetBranch: comet/procuraai-resilience-metrics
+      - sequence: 22
+        value:
+          baseCommit: 6fc0ab30501a83033713b0ab48cbba136f664113
+          deliveryAction: local
+          targetBranch: comet/procuraai-resilience-metrics
+          verifiedBranch: comet/procuraai-resilience-metrics
+    nodes:
+      - key: full.open
+        value: 0
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 1
+        left: 0
+        right: 1
+        height: 2
+      - key: full.open.revalidate
+        value: 3
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: 3
+        height: 2
+      - key: full.open.confirm
+        value: 1
+        left: 0
+        right: 4
+        height: 3
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 0
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 5
+        left: 6
+        right: 7
+        height: 2
+      - key: full.open.confirm
+        value: 1
+        left: 8
+        right: 4
+        height: 3
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 7
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 6
+        left: 10
+        right: 11
+        height: 2
+      - key: full.design.handoff
+        value: 5
+        left: 12
+        right: 7
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 13
+        right: 4
+        height: 4
+      - key: full.build.configure
+        value: 8
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 16
+        height: 2
+      - key: full.design.handoff
+        value: 5
+        left: 11
+        right: 7
+        height: 2
+      - key: full.design.document
+        value: 6
+        left: 17
+        right: 18
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 19
+        right: 4
+        height: 4
+      - key: full.build.plan
+        value: 10
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 11
+        left: 21
+        right: 22
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 23
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 4
+        height: 3
+      - key: full.design.document
+        value: 6
+        left: 24
+        right: 25
+        height: 4
+      - key: full.build.execute
+        value: 12
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 27
+        height: 2
+      - key: full.build.plan.evidence
+        value: 11
+        left: null
+        right: 22
+        height: 2
+      - key: full.build.plan
+        value: 10
+        left: 28
+        right: 29
+        height: 3
+      - key: full.design.document
+        value: 6
+        left: 30
+        right: 25
+        height: 4
+      - key: full.build.check
+        value: 13
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 8
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 14
+        left: 32
+        right: 33
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 34
+        right: 27
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 35
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 25
+        height: 5
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 16
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 15
+        left: null
+        right: 39
+        height: 2
+      - key: full.open.revalidate
+        value: 3
+        left: 38
+        right: 40
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 41
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 42
+        height: 5
+      - key: full.open.revalidate
+        value: 3
+        left: 38
+        right: null
+        height: 2
+      - key: full.verify.check.evidence
+        value: 14
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 15
+        left: 45
+        right: 39
+        height: 2
+      - key: full.verify.check
+        value: 17
+        left: 44
+        right: 46
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 47
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 48
+        height: 5
+      - key: full.archive.confirm
+        value: 18
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 13
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.prepare
+        value: 19
+        left: 50
+        right: 51
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 33
+        right: 27
+        height: 2
+      - key: full.build.check.evidence
+        value: 14
+        left: 52
+        right: 53
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 54
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 55
+        right: 48
+        height: 5
+      - key: full.archive.preflight
+        value: 20
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.confirm
+        value: 18
+        left: null
+        right: 57
+        height: 2
+      - key: full.archive.prepare
+        value: 19
+        left: 58
+        right: 51
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 53
+        right: 29
+        height: 3
+      - key: full.build.check.evidence
+        value: 14
+        left: 59
+        right: 60
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 61
+        right: 48
+        height: 5
+      - key: full.build.configure
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 22
+        left: 63
+        right: 64
+        height: 2
+      - key: full.design.evidence
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 26
+        left: 66
+        right: 67
+        height: 2
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: null
+        right: 69
+        height: 2
+      - key: full.open.confirm
+        value: 28
+        left: 68
+        right: 70
+        height: 3
+      - key: full.design.document
+        value: 24
+        left: 65
+        right: 71
+        height: 4
+      - key: full.build.plan
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 32
+        left: 73
+        right: 74
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: 63
+        right: 75
+        height: 3
+      - key: full.design.document
+        value: 24
+        left: 76
+        right: 71
+        height: 4
+      - key: full.build.execute
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 22
+        left: 63
+        right: 78
+        height: 2
+      - key: full.build.plan.evidence
+        value: 32
+        left: null
+        right: 74
+        height: 2
+      - key: full.build.plan
+        value: 31
+        left: 79
+        right: 80
+        height: 3
+      - key: full.design.document
+        value: 24
+        left: 81
+        right: 71
+        height: 4
+      - key: full.build.check
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 35
+        left: 83
+        right: 84
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: 85
+        right: 78
+        height: 3
+      - key: full.build.plan
+        value: 31
+        left: 86
+        right: 80
+        height: 4
+      - key: full.design.document
+        value: 24
+        left: 87
+        right: 71
+        height: 5
+      - key: full.open.evidence
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 37
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 36
+        left: null
+        right: 90
+        height: 2
+      - key: full.open.revalidate
+        value: 30
+        left: 89
+        right: 91
+        height: 3
+      - key: full.open.confirm
+        value: 28
+        left: 68
+        right: 92
+        height: 4
+      - key: full.design.document
+        value: 24
+        left: 87
+        right: 93
+        height: 5
+      - key: full.open.revalidate
+        value: 30
+        left: 89
+        right: null
+        height: 2
+      - key: full.verify.check.evidence
+        value: 39
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 36
+        left: 96
+        right: 90
+        height: 2
+      - key: full.verify.check
+        value: 38
+        left: 95
+        right: 97
+        height: 3
+      - key: full.open.confirm
+        value: 28
+        left: 68
+        right: 98
+        height: 4
+      - key: full.design.document
+        value: 24
+        left: 87
+        right: 99
+        height: 5
+      - key: full.archive.confirm
+        value: 40
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.prepare
+        value: 41
+        left: 101
+        right: 102
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: 84
+        right: 78
+        height: 2
+      - key: full.build.check.evidence
+        value: 35
+        left: 103
+        right: 104
+        height: 3
+      - key: full.build.plan
+        value: 31
+        left: 105
+        right: 80
+        height: 4
+      - key: full.design.document
+        value: 24
+        left: 106
+        right: 99
+        height: 5
+      - key: full.archive.preflight
+        value: 42
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.confirm
+        value: 40
+        left: null
+        right: 108
+        height: 2
+      - key: full.archive.prepare
+        value: 41
+        left: 109
+        right: 102
+        height: 3
+      - key: full.build.plan
+        value: 31
+        left: 104
+        right: 80
+        height: 3
+      - key: full.build.check.evidence
+        value: 35
+        left: 110
+        right: 111
+        height: 4
+      - key: full.design.document
+        value: 24
+        left: 112
+        right: 99
+        height: 5
+      - key: full.open
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 28
+        left: 114
+        right: 115
+        height: 2
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: null
+        right: 117
+        height: 2
+      - key: full.open.confirm
+        value: 28
+        left: 114
+        right: 118
+        height: 3
+      - key: full.design.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 26
+        left: 120
+        right: 121
+        height: 2
+      - key: full.open.confirm
+        value: 28
+        left: 122
+        right: 118
+        height: 3
+      - key: full.design.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 24
+        left: 124
+        right: 125
+        height: 2
+      - key: full.design.handoff
+        value: 26
+        left: 126
+        right: 121
+        height: 3
+      - key: full.open.confirm
+        value: 28
+        left: 127
+        right: 118
+        height: 4
+      - key: full.open.evidence
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 27
+        left: null
+        right: 129
+        height: 2
+      - key: full.design.handoff
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: 132
+        right: 133
+        height: 2
+      - key: full.open
+        value: 27
+        left: 131
+        right: 134
+        height: 3
+      - key: full.build.configure
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 25
+        left: 137
+        right: 138
+        height: 2
+      - key: full.design.confirm
+        value: 23
+        left: 136
+        right: 139
+        height: 3
+      - key: full.open
+        value: 27
+        left: 140
+        right: 134
+        height: 4
+      - key: full.archive.prepare
+        value: 41
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 34
+        left: 142
+        right: 143
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 32
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 31
+        left: null
+        right: 146
+        height: 2
+      - key: full.build.execute
+        value: 33
+        left: 145
+        right: 147
+        height: 3
+      - key: full.build.configure
+        value: 21
+        left: 144
+        right: 148
+        height: 4
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: 132
+        right: 150
+        height: 2
+      - key: full.verify.check.evidence
+        value: 39
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 37
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 36
+        left: 152
+        right: 153
+        height: 2
+      - key: full.verify.check
+        value: 38
+        left: 151
+        right: 154
+        height: 3
+      - key: full.open
+        value: 27
+        left: 139
+        right: 155
+        height: 4
+      - key: full.design.confirm
+        value: 23
+        left: 149
+        right: 156
+        height: 5
+      - key: full.open
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 24
+        left: 159
+        right: 160
+        height: 2
+      - key: full.open.confirm
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: 162
+        right: 163
+        height: 2
+      - key: full.open
+        value: 27
+        left: 161
+        right: 164
+        height: 3
+      - key: full.build.configure
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 22
+        left: 166
+        right: 167
+        height: 2
+      - key: full.design.document
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 25
+        left: 169
+        right: 170
+        height: 2
+      - key: full.design.confirm
+        value: 23
+        left: 168
+        right: 171
+        height: 3
+      - key: full.open
+        value: 27
+        left: 172
+        right: 164
+        height: 4
+      - key: full.build.check
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 21
+        left: 174
+        right: null
+        height: 2
+      - key: full.build.execute
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 32
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 31
+        left: 176
+        right: 177
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: 175
+        right: 178
+        height: 3
+      - key: full.open
+        value: 27
+        left: 171
+        right: 164
+        height: 3
+      - key: full.design.confirm
+        value: 23
+        left: 179
+        right: 180
+        height: 4
+      - key: full.build.check
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 35
+        left: 182
+        right: 183
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: 184
+        right: 178
+        height: 3
+      - key: full.verify.run
+        value: 37
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: 186
+        height: 2
+      - key: full.open.evidence
+        value: 29
+        left: 162
+        right: 187
+        height: 3
+      - key: full.open
+        value: 27
+        left: 171
+        right: 188
+        height: 4
+      - key: full.design.confirm
+        value: 23
+        left: 185
+        right: 189
+        height: 5
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: 162
+        right: 191
+        height: 2
+      - key: full.verify.report.evidence
+        value: 36
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 37
+        left: 193
+        right: null
+        height: 2
+      - key: full.verify.check
+        value: 38
+        left: 192
+        right: 194
+        height: 3
+      - key: full.open
+        value: 27
+        left: 171
+        right: 195
+        height: 4
+      - key: full.design.confirm
+        value: 23
+        left: 185
+        right: 196
+        height: 5
+    maps:
+      - null
+      - 2
+      - 5
+      - 9
+      - 14
+      - 20
+      - 26
+      - 31
+      - 37
+      - 43
+      - 49
+      - 56
+      - 62
+      - 72
+      - 77
+      - 82
+      - 88
+      - 94
+      - 100
+      - 107
+      - 113
+      - 116
+      - 119
+      - 123
+      - 128
+      - 130
+      - 135
+      - 141
+      - 157
+      - 158
+      - 165
+      - 173
+      - 181
+      - 190
+      - 197
+    bindings:
+      - path:
+          - actions
+          - "0"
+          - input
+          - outputs
+        map: 0
+      - path:
+          - actions
+          - "1"
+          - input
+          - outputs
+        map: 1
+      - path:
+          - actions
+          - "2"
+          - input
+          - outputs
+        map: 2
+      - path:
+          - actions
+          - "3"
+          - input
+          - outputs
+        map: 3
+      - path:
+          - actions
+          - "4"
+          - input
+          - outputs
+        map: 4
+      - path:
+          - actions
+          - "5"
+          - input
+          - outputs
+        map: 5
+      - path:
+          - actions
+          - "6"
+          - input
+          - outputs
+        map: 6
+      - path:
+          - actions
+          - "7"
+          - input
+          - outputs
+        map: 7
+      - path:
+          - actions
+          - "8"
+          - input
+          - outputs
+        map: 8
+      - path:
+          - actions
+          - "9"
+          - input
+          - outputs
+        map: 9
+      - path:
+          - actions
+          - "10"
+          - input
+          - outputs
+        map: 10
+      - path:
+          - actions
+          - "11"
+          - input
+          - outputs
+        map: 11
+      - path:
+          - actions
+          - "12"
+          - input
+          - outputs
+        map: 12
+      - path:
+          - actionContexts
+          - procuraai-resilience-metrics:1
+          - results
+        map: 0
+      - path:
+          - actionContexts
+          - procuraai-resilience-metrics:11
+          - results
+        map: 13
+      - path:
+          - actionContexts
+          - procuraai-resilience-metrics:13
+          - results
+        map: 14
+      - path:
+          - actionContexts
+          - procuraai-resilience-metrics:14
+          - results
+        map: 15
+      - path:
+          - actionContexts
+          - procuraai-resilience-metrics:16
+          - results
+        map: 16
+      - path:
+          - actionContexts
+          - procuraai-resilience-metrics:18
+          - results
+        map: 17
+      - path:
+          - actionContexts
+          - procuraai-resilience-metrics:20
+          - results
+        map: 18
+      - path:
+          - actionContexts
+          - procuraai-resilience-metrics:22
+          - results
+        map: 19
+      - path:
+          - actionContexts
+          - procuraai-resilience-metrics:23
+          - results
+        map: 20
+      - path:
+          - actionContexts
+          - procuraai-resilience-metrics:4
+          - results
+        map: 21
+      - path:
+          - actionContexts
+          - procuraai-resilience-metrics:5
+          - results
+        map: 22
+      - path:
+          - actionContexts
+          - procuraai-resilience-metrics:7
+          - results
+        map: 23
+      - path:
+          - actionContexts
+          - procuraai-resilience-metrics:9
+          - results
+        map: 24
+      - path:
+          - outputs
+        map: 20
+      - path:
+          - waits
+          - "0"
+          - results
+        map: 25
+      - path:
+          - waits
+          - "1"
+          - results
+        map: 26
+      - path:
+          - waits
+          - "2"
+          - results
+        map: 27
+      - path:
+          - waits
+          - "3"
+          - results
+        map: 28
+      - path:
+          - evidenceWaits
+          - "0"
+          - results
+        map: 29
+      - path:
+          - evidenceWaits
+          - "1"
+          - results
+        map: 30
+      - path:
+          - evidenceWaits
+          - "2"
+          - results
+        map: 31
+      - path:
+          - evidenceWaits
+          - "3"
+          - results
+        map: 32
+      - path:
+          - evidenceWaits
+          - "4"
+          - results
+        map: 33
+      - path:
+          - evidenceWaits
+          - "5"
+          - results
+        map: 34
+  storageHash: d9b354d407862965e895f94c2cfd30859cc76c4f3a0c0f4b943e67c108c4cefe
+check_epoch: 5
