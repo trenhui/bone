@@ -1,0 +1,2492 @@
+# comet-execution: managed-run
+change_id: 6aec3faf-e0b7-4396-b9d4-3af539866de8
+workflow: full
+language: zh-CN
+phase: archive
+context_compression: off
+build_mode: direct
+build_pause: null
+subagent_dispatch: null
+tdd_mode: direct
+review_mode: off
+isolation: worktree
+verify_mode: null
+auto_transition: true
+base_ref: 6fc0ab30501a83033713b0ab48cbba136f664113
+design_doc: openspec/changes/procuraai-procurement-brain-fields/design.md
+plan: docs/superpowers/plans/2026-11-28-procuraai-procurement-brain-fields.md
+verify_result: pass
+verify_failures: 0
+verification_report: docs/superpowers/reports/2026-11-28-procuraai-procurement-brain-fields.md
+branch_status: pending
+created_at: 2026-11-28
+verified_at: 2026-11-28
+archive_confirmation: confirmed
+archived: false
+bound_branch: comet/procuraai-procurement-brain-fields
+direct_override: true
+handoff_context: openspec/changes/procuraai-procurement-brain-fields/.comet/handoff/design-context.json
+handoff_hash: e8b070476480ce637bfb997d7dce6a908f668f4f656c0d4484f0519ac21df891
+classic_profile: null
+classic_migration: null
+run_checkpoint:
+  schema: comet.workflow-run-checkpoint.v2
+  hash: f191298b2a52b0e3c212b9421550b7eae958e12f985235a68fdcc103ab8afcfd
+  run:
+    protocolVersion: 1
+    schemaVersion: 1
+    runId: procuraai-procurement-brain-fields
+    revision: 1
+    workflow:
+      id: comet-classic-full
+      version: "1"
+      hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    definitionHashes:
+      '["comet-classic-full","1"]': ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    initialStateHash: 75bd88895585c32fca8af7e0d4d882185be03a985d59ac36e028fd412a863736
+    input:
+      change: procuraai-procurement-brain-fields
+      changeDir: openspec/changes/procuraai-procurement-brain-fields
+      workspaceBaseline:
+        ref: 9afce52c-daac-48c6-b832-83fff184ea78
+    state:
+      archiveConfirmation: confirmed
+      archived: false
+      autoTransition: true
+      baseRef: 6fc0ab30501a83033713b0ab48cbba136f664113
+      boundBranch: comet/procuraai-procurement-brain-fields
+      branchStatus: pending
+      buildMode: direct
+      buildPause: null
+      checkEpoch: 5
+      classicMigration: null
+      classicProfile: null
+      contextCompression: off
+      createdAt: 2026-11-28
+      designDoc: openspec/changes/procuraai-procurement-brain-fields/design.md
+      directOverride: true
+      handoffContext: openspec/changes/procuraai-procurement-brain-fields/.comet/handoff/design-context.json
+      handoffHash: e8b070476480ce637bfb997d7dce6a908f668f4f656c0d4484f0519ac21df891
+      isolation: worktree
+      language: zh-CN
+      phase: archive
+      plan: docs/superpowers/plans/2026-11-28-procuraai-procurement-brain-fields.md
+      reviewMode: off
+      subagentDispatch: null
+      tddMode: direct
+      verificationReport: docs/superpowers/reports/2026-11-28-procuraai-procurement-brain-fields.md
+      verifiedAt: 2026-11-28
+      verifyFailures: 0
+      verifyMode: null
+      verifyResult: pass
+      workflow: full
+    status: running
+    sequence: 23
+    actions:
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-e404ca0c1c1d9335fcaabf4b2bcf5782afa9ca37e2b0cf2ccb1388c9f625769d
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-procurement-brain-fields:1
+        input:
+          input:
+            change: procuraai-procurement-brain-fields
+            changeDir: openspec/changes/procuraai-procurement-brain-fields
+            workspaceBaseline:
+              ref: 9afce52c-daac-48c6-b832-83fff184ea78
+          outputs: {}
+        inputHash: 17ed34fc4a9b676c1717d3acd01b73ecbbcbb3ba8ab3dbe7e6fecb9fa7b52233
+        outcome:
+          actionId: procuraai-procurement-brain-fields:1
+          attempt: 1
+          claimToken: portable-e404ca0c1c1d9335fcaabf4b2bcf5782afa9ca37e2b0cf2ccb1388c9f625769d
+          inputHash: 17ed34fc4a9b676c1717d3acd01b73ecbbcbb3ba8ab3dbe7e6fecb9fa7b52233
+          outcomeId: 09ccab51-9a1d-4a3a-92ee-fd4b269d690a
+          output:
+            event: open-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: f9c14104e8c5578dc3a513af6cd3ea290c1c0a1dd4266b2c66870b1f2bf4769b
+            outcomeId: 09ccab51-9a1d-4a3a-92ee-fd4b269d690a
+        reconciliations: []
+        ref: comet-open
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-procurement-brain-fields
+        status: succeeded
+        stepId: full.open
+        type: invoke_skill
+      - attempt: 2
+        claim:
+          executorId: comet-classic-open-revalidate
+          token: portable-f713c225b74f9b02722dca84e325135dd5756ddf54a90f3f4d904bdcfbc56c52
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-procurement-brain-fields:4
+        input:
+          input:
+            change: procuraai-procurement-brain-fields
+            changeDir: openspec/changes/procuraai-procurement-brain-fields
+            workspaceBaseline:
+              ref: 9afce52c-daac-48c6-b832-83fff184ea78
+          outputs: {}
+        inputHash: a72a004e9f74a5df558afa4953fdc42f1c7116ad63b2d16d22fc6ed03e4243e8
+        outcome:
+          actionId: procuraai-procurement-brain-fields:4
+          attempt: 2
+          claimToken: portable-f713c225b74f9b02722dca84e325135dd5756ddf54a90f3f4d904bdcfbc56c52
+          inputHash: a72a004e9f74a5df558afa4953fdc42f1c7116ad63b2d16d22fc6ed03e4243e8
+          outcomeId: procuraai-procurement-brain-fields:4:2:executor-result
+          output:
+            contentHash: 740a34578ceb936fe7506c9943b13397b075935ba8d09ccd4efed63d30d2924e
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 174728405dcf9cf3f6aa1d1b12005388f6fa41aa4b3ff320e0048c17f33bc308
+            outcomeId: procuraai-procurement-brain-fields:4:2:executor-result
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: guard open --apply 返回 BLOCKED（Classic SDK has a running Action）；state
+                check --recover 显示 full.open.revalidate Action 的
+                record.status=missing、receiptRef=null、manifestRef=null，无执行记录或完成收据，确认原尝试完全未执行，据实标记
+                not-executed 后重新执行核对。
+            resolution: not-executed
+        ref: classic-open-revalidate
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-procurement-brain-fields
+        status: succeeded
+        stepId: full.open.revalidate
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-7e3a5cb0d3599e1c0531bee9419686fdd91d417386195df678b1156219fe836d
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-procurement-brain-fields:5
+        input:
+          input:
+            change: procuraai-procurement-brain-fields
+            changeDir: openspec/changes/procuraai-procurement-brain-fields
+            workspaceBaseline:
+              ref: 9afce52c-daac-48c6-b832-83fff184ea78
+          outputs: {}
+        inputHash: df31f6e549bcfe5de2a5c85c3ba110fa925d545a66753085b27f6ebff86c7d65
+        outcome:
+          actionId: procuraai-procurement-brain-fields:5
+          attempt: 1
+          claimToken: portable-7e3a5cb0d3599e1c0531bee9419686fdd91d417386195df678b1156219fe836d
+          inputHash: df31f6e549bcfe5de2a5c85c3ba110fa925d545a66753085b27f6ebff86c7d65
+          outcomeId: 35aa3e4b-9aef-40e9-907e-3ab2c18b0503
+          output:
+            handoffContext: openspec/changes/procuraai-procurement-brain-fields/.comet/handoff/design-context.json
+            handoffHash: e8b070476480ce637bfb997d7dce6a908f668f4f656c0d4484f0519ac21df891
+            proposal: 三方案并列论证：①根目录新增 F1⑤ 字段级清单附件（不进硬编码真源集合、规避 A1/A7 锚点，推荐）；②并入 04
+              卷/蓝图正文（改真源锚点，弃）；③detailed-design 新增卷（误读为第 7 卷 LLD，弃）。附件以 PO
+              为中心覆盖组织/采购员/供应商/价格/类目/科目/项目/合同八维，每条关联键+来源字段+查询路径+证据出处，字段只引用真源已有字段（领域
+              §5.3 / 04 卷 / 01 卷），材料独有维度标待 owner 映射；结构化率口径分子/分母明确、阈值留空标示例值非承诺；不改
+              DDL/openapi/门禁/能力码，避开 A10.16 黑名单。
+            requirementsEvidence:
+              contentHash: 6169ebfa554c20bb351b37985ef07a5701c87df2a519278cbad6c54cd912f508
+              ref: openspec/changes/procuraai-procurement-brain-fields
+            sourceEvidence:
+              contentHash: 740a34578ceb936fe7506c9943b13397b075935ba8d09ccd4efed63d30d2924e
+              ref: openspec/changes/procuraai-procurement-brain-fields
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 0cc1497e5ae7efab83f0823f66f50a57b3ff9bc39107d43a3ef81c55e30f59be
+            outcomeId: 35aa3e4b-9aef-40e9-907e-3ab2c18b0503
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-procurement-brain-fields
+        status: succeeded
+        stepId: full.design.handoff
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-40443cb6bc07ddec82ca853bbc380ae2170789b0ec3a83ea02f0db008759614f
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-procurement-brain-fields:7
+        input:
+          input:
+            change: procuraai-procurement-brain-fields
+            changeDir: openspec/changes/procuraai-procurement-brain-fields
+            workspaceBaseline:
+              ref: 9afce52c-daac-48c6-b832-83fff184ea78
+          outputs: {}
+        inputHash: c2f5a8037190e32a3fa8d154d673f17c7178c08ac2f703ddd92bff2cd72fcf33
+        outcome:
+          actionId: procuraai-procurement-brain-fields:7
+          attempt: 1
+          claimToken: portable-40443cb6bc07ddec82ca853bbc380ae2170789b0ec3a83ea02f0db008759614f
+          inputHash: c2f5a8037190e32a3fa8d154d673f17c7178c08ac2f703ddd92bff2cd72fcf33
+          outcomeId: 63d5695a-f13a-4c16-b4ee-2551d077a0a5
+          output:
+            designDoc: openspec/changes/procuraai-procurement-brain-fields/design.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: fb3c07e27f20b77d3b3176583496b474358584540ec08a8fd185cb563be1ae92
+            outcomeId: 63d5695a-f13a-4c16-b4ee-2551d077a0a5
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-procurement-brain-fields
+        status: succeeded
+        stepId: full.design.document
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-2f2f47439bd2afa5aca455a65a09d8d7e302d9d5f43769cea2c4797088b32bb0
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-procurement-brain-fields:9
+        input:
+          input:
+            change: procuraai-procurement-brain-fields
+            changeDir: openspec/changes/procuraai-procurement-brain-fields
+            workspaceBaseline:
+              ref: 9afce52c-daac-48c6-b832-83fff184ea78
+          outputs: {}
+        inputHash: 2bacd1e065c1af1ea4e902b9f8d7f97173a7c5d88170ad54d150e379c8c2f771
+        outcome:
+          actionId: procuraai-procurement-brain-fields:9
+          attempt: 1
+          claimToken: portable-2f2f47439bd2afa5aca455a65a09d8d7e302d9d5f43769cea2c4797088b32bb0
+          inputHash: 2bacd1e065c1af1ea4e902b9f8d7f97173a7c5d88170ad54d150e379c8c2f771
+          outcomeId: a99cc8d5-2708-48b1-a057-8fad6b46643c
+          output:
+            boundBranch: comet/procuraai-procurement-brain-fields
+            buildMode: direct
+            directOverride: true
+            isolation: worktree
+            reviewMode: off
+            subagentDispatch: null
+            tddMode: direct
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 6253a3cc984ae9a79df39a9ac15f077142bccaf06067644f4b64673fb245ca1d
+            outcomeId: a99cc8d5-2708-48b1-a057-8fad6b46643c
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-procurement-brain-fields
+        status: succeeded
+        stepId: full.build.configure
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-5764e5fd9db6c650e573f51d8150feab1265e2eaab00b2efdd1a669f2daa7d0e
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-procurement-brain-fields:11
+        input:
+          input:
+            change: procuraai-procurement-brain-fields
+            changeDir: openspec/changes/procuraai-procurement-brain-fields
+            workspaceBaseline:
+              ref: 9afce52c-daac-48c6-b832-83fff184ea78
+          outputs: {}
+        inputHash: 72b3525e6674b0fc3bfaf2b30a30db5ca84c9c9916ddb9c25ea0701d58d56057
+        outcome:
+          actionId: procuraai-procurement-brain-fields:11
+          attempt: 1
+          claimToken: portable-5764e5fd9db6c650e573f51d8150feab1265e2eaab00b2efdd1a669f2daa7d0e
+          inputHash: 72b3525e6674b0fc3bfaf2b30a30db5ca84c9c9916ddb9c25ea0701d58d56057
+          outcomeId: 30e0b945-5d65-4532-a4be-c6cc3570fb7f
+          output:
+            designEvidence:
+              contentHash: 2110d8b77013176f5080bcfd124091879d0d7c46c610acaca9590f76f72f87f0
+              ref: openspec/changes/procuraai-procurement-brain-fields/design.md
+            plan: docs/superpowers/plans/2026-11-28-procuraai-procurement-brain-fields.md
+            planEvidence:
+              contentHash: c06eb853bc261d1d9b339e1368d264e9fe4b07c50279101404b0d02ee73f7152
+              ref: docs/superpowers/plans/2026-11-28-procuraai-procurement-brain-fields.md
+            taskRevision: 289e00a86ff6b4aa3775e475e81b1763362d882fda55d79e1eb871627189b2aa
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: cbad2c35491f9070759182053b21d71f7fe836dd1c45af1d4c54e1aadeb2ccdd
+            outcomeId: 30e0b945-5d65-4532-a4be-c6cc3570fb7f
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-procurement-brain-fields
+        status: succeeded
+        stepId: full.build.plan
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          sessionId: classic-builder/procuraai-procurement-brain-fields:13/1
+          token: portable-5fc84fcbd93a667c044d829d45bd01269fa6e1cbb33827b9e952e7afce116446
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-procurement-brain-fields:13
+        input:
+          input:
+            change: procuraai-procurement-brain-fields
+            changeDir: openspec/changes/procuraai-procurement-brain-fields
+            workspaceBaseline:
+              ref: 9afce52c-daac-48c6-b832-83fff184ea78
+          outputs: {}
+        inputHash: b07b939d046b4db82dc83100e7253fb028653ff27a418fb3122bea24a9327221
+        outcome:
+          actionId: procuraai-procurement-brain-fields:13
+          attempt: 1
+          claimToken: portable-5fc84fcbd93a667c044d829d45bd01269fa6e1cbb33827b9e952e7afce116446
+          inputHash: b07b939d046b4db82dc83100e7253fb028653ff27a418fb3122bea24a9327221
+          outcomeId: c0c385dd-bbec-4be2-84ca-ec605e964346
+          output:
+            event: build-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 540f3cf46d85ce91a4dd367c5285176bfdde32910dacab1929b0aa51a66f4e0a
+            outcomeId: c0c385dd-bbec-4be2-84ca-ec605e964346
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-procurement-brain-fields
+        status: succeeded
+        stepId: full.build.execute
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-check
+          token: portable-a502300b152243ef2082a7f41fb827b083263ff56d4da01683c2a786da7b03d6
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-procurement-brain-fields:14
+        input:
+          input:
+            change: procuraai-procurement-brain-fields
+            changeDir: openspec/changes/procuraai-procurement-brain-fields
+            workspaceBaseline:
+              ref: 9afce52c-daac-48c6-b832-83fff184ea78
+          outputs: {}
+        inputHash: 714c2c72fef3ef932f6d4f9477b42cbfa979c4ad7047f56767935faa44ee18ff
+        outcome:
+          actionId: procuraai-procurement-brain-fields:14
+          attempt: 1
+          claimToken: portable-a502300b152243ef2082a7f41fb827b083263ff56d4da01683c2a786da7b03d6
+          inputHash: 714c2c72fef3ef932f6d4f9477b42cbfa979c4ad7047f56767935faa44ee18ff
+          outcomeId: 6ecc701dc7d2abaa4ce0853a7af80a3d4656c68a78e842aafdd51d8d5b04c43c
+          output:
+            argv:
+              - python3
+              - tools/check_procura_alignment.py
+            changedDuringExecution: []
+            checkEpoch: 2
+            contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+            cwd: .
+            environment: 44f0789d36acee7708fe8ca317e26ef2cf572ff00e948dd2d895f24f04fe29a4
+            exitCode: 0
+            inputAfter: cde567dc76fbb888379f678ddc3da8f21b0894496cfd7721128cca512c94a352
+            inputBefore: cde567dc76fbb888379f678ddc3da8f21b0894496cfd7721128cca512c94a352
+            manifestHash: 6f309a1d7f0c9c4a818d20b2934c13864dde54c732b620ee1c8968ae1b9f7606
+            manifestRef: .comet/runtime/classic-sdk-checks/f36bc2db56a12a271dcce8a9e27306cd3130fa33319adeb3b0f5ec6763022e7f/10532bd0-7526-48e2-86e1-bcc1fc828b91.manifest
+            receiptRef: .comet/runtime/classic-sdk-checks/f36bc2db56a12a271dcce8a9e27306cd3130fa33319adeb3b0f5ec6763022e7f/01bd93d5-aec7-4659-b90c-9d5231e38967.log
+            reusable: true
+            reused: false
+            scope: build
+            tier: full
+            timeoutMs: 900000
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 572d466eb6200f96537937d534726cbb8619ad77501048565105769f42fac7cf
+            outcomeId: 6ecc701dc7d2abaa4ce0853a7af80a3d4656c68a78e842aafdd51d8d5b04c43c
+        reconciliations: []
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-procurement-brain-fields
+        status: succeeded
+        stepId: full.build.check
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-fa459acce10bfefbf19f8be8a8f8f4395061bd0c43b804ba570d3483fb40e847
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-procurement-brain-fields:16
+        input:
+          input:
+            change: procuraai-procurement-brain-fields
+            changeDir: openspec/changes/procuraai-procurement-brain-fields
+            workspaceBaseline:
+              ref: 9afce52c-daac-48c6-b832-83fff184ea78
+          outputs: {}
+        inputHash: acb116d2bdd57e1717fa1fb22e982799645e5987be57f562f5a288b5420946b0
+        outcome:
+          actionId: procuraai-procurement-brain-fields:16
+          attempt: 1
+          claimToken: portable-fa459acce10bfefbf19f8be8a8f8f4395061bd0c43b804ba570d3483fb40e847
+          inputHash: acb116d2bdd57e1717fa1fb22e982799645e5987be57f562f5a288b5420946b0
+          outcomeId: 6fe0ad59-6443-4e48-8771-a76177498c31
+          output:
+            event: verification-ready
+            verificationReport: docs/superpowers/reports/2026-11-28-procuraai-procurement-brain-fields.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: a88e7e9f39e57f130236ab2eaa6429c69a56d0d227336392c1af99e4ff834186
+            outcomeId: 6fe0ad59-6443-4e48-8771-a76177498c31
+        reconciliations: []
+        ref: comet-verify
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-procurement-brain-fields
+        status: succeeded
+        stepId: full.verify.run
+        type: invoke_skill
+      - attempt: 2
+        claim:
+          executorId: comet-classic-check
+          token: portable-82f355fcafb6a314cfabd7e11b7b70b631c5fbb66137f64eedb9d7b9e22a6792
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-procurement-brain-fields:18
+        input:
+          input:
+            change: procuraai-procurement-brain-fields
+            changeDir: openspec/changes/procuraai-procurement-brain-fields
+            workspaceBaseline:
+              ref: 9afce52c-daac-48c6-b832-83fff184ea78
+          outputs: {}
+        inputHash: e7da08e9221a9d52611c03a5d42687be48f07c0b582642a332ec1ca09814cd56
+        outcome:
+          actionId: procuraai-procurement-brain-fields:18
+          attempt: 2
+          claimToken: portable-82f355fcafb6a314cfabd7e11b7b70b631c5fbb66137f64eedb9d7b9e22a6792
+          inputHash: e7da08e9221a9d52611c03a5d42687be48f07c0b582642a332ec1ca09814cd56
+          outcomeId: 59fddda3-5675-478f-8e08-83afddcd5c0e
+          output:
+            argv:
+              - python3
+              - tools/check_procura_alignment.py
+            changedDuringExecution: []
+            checkEpoch: 3
+            contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+            cwd: .
+            deliveryInputs:
+              doc/ai-product/procuraAI/采购大脑字段级关联清单-F1⑤附件.md: git:bfa0aff1b801b7881cbfb1d72be140c58f74d90f
+            environment: 44f0789d36acee7708fe8ca317e26ef2cf572ff00e948dd2d895f24f04fe29a4
+            exitCode: 0
+            inputAfter: cde567dc76fbb888379f678ddc3da8f21b0894496cfd7721128cca512c94a352
+            inputBefore: cde567dc76fbb888379f678ddc3da8f21b0894496cfd7721128cca512c94a352
+            manifestHash: 6f309a1d7f0c9c4a818d20b2934c13864dde54c732b620ee1c8968ae1b9f7606
+            manifestRef: .comet/runtime/classic-sdk-checks/f36bc2db56a12a271dcce8a9e27306cd3130fa33319adeb3b0f5ec6763022e7f/10532bd0-7526-48e2-86e1-bcc1fc828b91.manifest
+            receiptRef: .comet/runtime/classic-sdk-checks/f36bc2db56a12a271dcce8a9e27306cd3130fa33319adeb3b0f5ec6763022e7f/01bd93d5-aec7-4659-b90c-9d5231e38967.log
+            reusable: true
+            reused: true
+            reusedFrom: procuraai-procurement-brain-fields:14
+            scope: verify
+            tier: full
+            timeoutMs: 900000
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 70221d4456dfb27ce66d7421629b0ff45e7a532e92e41a13c27cdabb0981f068
+            outcomeId: 59fddda3-5675-478f-8e08-83afddcd5c0e
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: guard verify --apply 返回 BLOCKED（Classic SDK has a running Action）；state
+                check --recover 显示 full.verify.check Action 的
+                record.status=missing、receiptRef=null，无执行记录或完成收据，确认原尝试完全未执行，据实标记
+                not-executed 后重新执行核对。
+            resolution: not-executed
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-procurement-brain-fields
+        status: succeeded
+        stepId: full.verify.check
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-d000ba5aee2205d1e796337bbf709f607c852eba66da746e66d55e06aad1aa71
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-procurement-brain-fields:20
+        input:
+          input:
+            change: procuraai-procurement-brain-fields
+            changeDir: openspec/changes/procuraai-procurement-brain-fields
+            workspaceBaseline:
+              ref: 9afce52c-daac-48c6-b832-83fff184ea78
+          outputs: {}
+        inputHash: a77e658e7a875673a6ced416babd4364e325d3140b0b2f36161d362882660abe
+        outcome:
+          actionId: procuraai-procurement-brain-fields:20
+          attempt: 1
+          claimToken: portable-d000ba5aee2205d1e796337bbf709f607c852eba66da746e66d55e06aad1aa71
+          inputHash: a77e658e7a875673a6ced416babd4364e325d3140b0b2f36161d362882660abe
+          outcomeId: 1e10bcac-5dae-4688-9e29-85b8fd34fc71
+          output:
+            summary: 采购大脑关联模型落成 F1⑤ 字段级清单附件：以 PO 为中心八维字段逐条可关联可查询，与 04 卷 §5.3 价格链、01 卷
+              vendor_profile 字段对齐，结构化率口径明确且阈值留 owner；门禁 10/10 PASS
+              exit=0；纯文档产物，不改 DDL/openapi/门禁/能力码。
+            targetBranch: comet/procuraai-procurement-brain-fields
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 5d17cb32d603f2c01ecafda1656c1e541959dbad2f1c4f1a7d80bff6eb3d157d
+            outcomeId: 1e10bcac-5dae-4688-9e29-85b8fd34fc71
+        reconciliations: []
+        ref: comet-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-procurement-brain-fields
+        status: succeeded
+        stepId: full.archive.prepare
+        type: invoke_skill
+      - attempt: 2
+        claim:
+          executorId: comet-classic-archive-preflight
+          token: portable-08b90301727ef558d7fd8348bc01197d3af63ba4456060bcbc95363a705d7109
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-procurement-brain-fields:22
+        input:
+          input:
+            change: procuraai-procurement-brain-fields
+            changeDir: openspec/changes/procuraai-procurement-brain-fields
+            workspaceBaseline:
+              ref: 9afce52c-daac-48c6-b832-83fff184ea78
+          outputs: {}
+        inputHash: 31dd0272cdff281d60756179004b74f16427b2769279b972c7c811647843e3d8
+        outcome:
+          actionId: procuraai-procurement-brain-fields:22
+          attempt: 2
+          claimToken: portable-08b90301727ef558d7fd8348bc01197d3af63ba4456060bcbc95363a705d7109
+          inputHash: 31dd0272cdff281d60756179004b74f16427b2769279b972c7c811647843e3d8
+          outcomeId: 5f1fe947-1254-45a2-ac52-8118f454d2e8
+          output:
+            baseCommit: 6fc0ab30501a83033713b0ab48cbba136f664113
+            deliveryAction: local
+            targetBranch: comet/procuraai-procurement-brain-fields
+            verifiedBranch: comet/procuraai-procurement-brain-fields
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: e8171c470b8975c55f40460208c64b0e5275e5b025eec43710bb6fe17330909a
+            outcomeId: 5f1fe947-1254-45a2-ac52-8118f454d2e8
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: decide-archive local 后 guard archive --apply 返回 BLOCKED（Classic SDK has
+                a running Action）；state check --recover 显示 full.archive.execute
+                Action 的
+                record.status=missing、receiptRef=null，归档目录不存在，确认原尝试完全未执行，据实标记
+                not-executed 后重跑 apply。
+            resolution: not-executed
+        ref: classic-archive-preflight
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-procurement-brain-fields
+        status: succeeded
+        stepId: full.archive.preflight
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-archive
+          token: portable-b8fb63a9c66b6439b95407e43bd33a40469144847b9a22cebd391928e6130889
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-procurement-brain-fields:23
+        input:
+          input:
+            change: procuraai-procurement-brain-fields
+            changeDir: openspec/changes/procuraai-procurement-brain-fields
+            workspaceBaseline:
+              ref: 9afce52c-daac-48c6-b832-83fff184ea78
+          outputs: {}
+        inputHash: dae1070dd6ce680e591c36f9df956312c96289dfc8bdee57d7aaf1475534c8fe
+        protocolVersion: 1
+        reason: Portable recovery requires reconciliation of external execution
+        receipts: []
+        reconciliations: []
+        ref: classic-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-procurement-brain-fields
+        status: unknown
+        stepId: full.archive.execute
+        type: call_tool
+    actionContexts:
+      procuraai-procurement-brain-fields:1:
+        results: {}
+        sequence: 1
+      procuraai-procurement-brain-fields:11:
+        results: {}
+        sequence: 11
+      procuraai-procurement-brain-fields:13:
+        results: {}
+        sequence: 13
+      procuraai-procurement-brain-fields:14:
+        results: {}
+        sequence: 14
+      procuraai-procurement-brain-fields:16:
+        results: {}
+        sequence: 16
+      procuraai-procurement-brain-fields:18:
+        results: {}
+        sequence: 18
+      procuraai-procurement-brain-fields:20:
+        results: {}
+        sequence: 20
+      procuraai-procurement-brain-fields:22:
+        results: {}
+        sequence: 22
+      procuraai-procurement-brain-fields:23:
+        results: {}
+        sequence: 23
+      procuraai-procurement-brain-fields:4:
+        results: {}
+        sequence: 4
+      procuraai-procurement-brain-fields:5:
+        results: {}
+        sequence: 5
+      procuraai-procurement-brain-fields:7:
+        results: {}
+        sequence: 7
+      procuraai-procurement-brain-fields:9:
+        results: {}
+        sequence: 9
+    waits:
+      - id: procuraai-procurement-brain-fields:3
+        stepId: full.open.confirm
+        sequence: 3
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-procurement-brain-fields
+            changeDir: openspec/changes/procuraai-procurement-brain-fields
+            workspaceBaseline:
+              ref: 9afce52c-daac-48c6-b832-83fff184ea78
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: 740a34578ceb936fe7506c9943b13397b075935ba8d09ccd4efed63d30d2924e
+              ref: openspec/changes/procuraai-procurement-brain-fields
+        proposalHash: 6ca4d42e6e110e57a34939ce897a91b169a7ed95249d7e1439e7374903572ec1
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-open-740a34578ceb936fe7506c9943b13397b075935ba8d09ccd4efed63d30d2924e
+          choice: approved
+          proposalHash: 6ca4d42e6e110e57a34939ce897a91b169a7ed95249d7e1439e7374903572ec1
+      - id: procuraai-procurement-brain-fields:6
+        stepId: full.design.confirm
+        sequence: 6
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-procurement-brain-fields
+            changeDir: openspec/changes/procuraai-procurement-brain-fields
+            workspaceBaseline:
+              ref: 9afce52c-daac-48c6-b832-83fff184ea78
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-procurement-brain-fields/.comet/handoff/design-context.json
+              handoffHash: e8b070476480ce637bfb997d7dce6a908f668f4f656c0d4484f0519ac21df891
+              proposal: 三方案并列论证：①根目录新增 F1⑤ 字段级清单附件（不进硬编码真源集合、规避 A1/A7 锚点，推荐）；②并入 04
+                卷/蓝图正文（改真源锚点，弃）；③detailed-design 新增卷（误读为第 7 卷 LLD，弃）。附件以 PO
+                为中心覆盖组织/采购员/供应商/价格/类目/科目/项目/合同八维，每条关联键+来源字段+查询路径+证据出处，字段只引用真源已有字段（领域
+                §5.3 / 04 卷 / 01 卷），材料独有维度标待 owner
+                映射；结构化率口径分子/分母明确、阈值留空标示例值非承诺；不改 DDL/openapi/门禁/能力码，避开 A10.16
+                黑名单。
+              requirementsEvidence:
+                contentHash: 6169ebfa554c20bb351b37985ef07a5701c87df2a519278cbad6c54cd912f508
+                ref: openspec/changes/procuraai-procurement-brain-fields
+              sourceEvidence:
+                contentHash: 740a34578ceb936fe7506c9943b13397b075935ba8d09ccd4efed63d30d2924e
+                ref: openspec/changes/procuraai-procurement-brain-fields
+        proposalHash: e9751e85bc01f51a9f8d920b49efdef967aa3a45cb00d954babb9208ec0ece46
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-design-e9751e85bc01f51a9f8d920b49efdef967aa3a45cb00d954babb9208ec0ece46-approved
+          choice: approved
+          proposalHash: e9751e85bc01f51a9f8d920b49efdef967aa3a45cb00d954babb9208ec0ece46
+      - id: procuraai-procurement-brain-fields:10
+        stepId: full.build.confirm
+        sequence: 10
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-procurement-brain-fields
+            changeDir: openspec/changes/procuraai-procurement-brain-fields
+            workspaceBaseline:
+              ref: 9afce52c-daac-48c6-b832-83fff184ea78
+          outputs:
+            full.build.configure:
+              boundBranch: comet/procuraai-procurement-brain-fields
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+        proposalHash: adf81efb5376b8408a470fd63c89f8d1b1ddfb59745c51d6ad05f651d74c1169
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-build-adf81efb5376b8408a470fd63c89f8d1b1ddfb59745c51d6ad05f651d74c1169-approved
+          choice: approved
+          proposalHash: adf81efb5376b8408a470fd63c89f8d1b1ddfb59745c51d6ad05f651d74c1169
+      - id: procuraai-procurement-brain-fields:21
+        stepId: full.archive.confirm
+        sequence: 21
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-procurement-brain-fields
+            changeDir: openspec/changes/procuraai-procurement-brain-fields
+            workspaceBaseline:
+              ref: 9afce52c-daac-48c6-b832-83fff184ea78
+          outputs:
+            full.archive.prepare:
+              summary: 采购大脑关联模型落成 F1⑤ 字段级清单附件：以 PO 为中心八维字段逐条可关联可查询，与 04 卷 §5.3 价格链、01 卷
+                vendor_profile 字段对齐，结构化率口径明确且阈值留 owner；门禁 10/10 PASS
+                exit=0；纯文档产物，不改 DDL/openapi/门禁/能力码。
+              targetBranch: comet/procuraai-procurement-brain-fields
+        proposalHash: dae27910d347759652a57c0654412728b9ade2ceb5bcaca1141d2ebc70943975
+        choices:
+          - local
+          - push
+          - pr
+          - reverify
+          - later
+        results: {}
+        decision:
+          id: classic-archive-dae27910d347759652a57c0654412728b9ade2ceb5bcaca1141d2ebc70943975-local
+          choice: local
+          proposalHash: dae27910d347759652a57c0654412728b9ade2ceb5bcaca1141d2ebc70943975
+    evidenceWaits:
+      - id: procuraai-procurement-brain-fields:2
+        stepId: full.open.evidence
+        sequence: 2
+        kind: classic-open-artifacts
+        status: resolved
+        results: {}
+        receipt:
+          ref: openspec/changes/procuraai-procurement-brain-fields
+          contentHash: 740a34578ceb936fe7506c9943b13397b075935ba8d09ccd4efed63d30d2924e
+          submissionId: 9c84abe0-4d36-4ca3-9edb-ebbb00945360
+      - id: procuraai-procurement-brain-fields:8
+        stepId: full.design.evidence
+        sequence: 8
+        kind: classic-design-document
+        status: resolved
+        results: {}
+        receipt:
+          ref: openspec/changes/procuraai-procurement-brain-fields/design.md
+          contentHash: 2110d8b77013176f5080bcfd124091879d0d7c46c610acaca9590f76f72f87f0
+          submissionId: d7084908-c1cf-4c04-97df-7333df923e21
+      - id: procuraai-procurement-brain-fields:12
+        stepId: full.build.plan.evidence
+        sequence: 12
+        kind: classic-build-plan
+        status: resolved
+        results: {}
+        receipt:
+          ref: docs/superpowers/plans/2026-11-28-procuraai-procurement-brain-fields.md
+          contentHash: c06eb853bc261d1d9b339e1368d264e9fe4b07c50279101404b0d02ee73f7152
+          submissionId: 1cf074ec-9d60-4f44-a700-67e5b78feb20
+      - id: procuraai-procurement-brain-fields:15
+        stepId: full.build.check.evidence
+        sequence: 15
+        kind: classic-build-check
+        status: resolved
+        results: {}
+        receipt:
+          ref: .comet/runtime/classic-sdk-checks/f36bc2db56a12a271dcce8a9e27306cd3130fa33319adeb3b0f5ec6763022e7f/01bd93d5-aec7-4659-b90c-9d5231e38967.log
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          submissionId: 0ed7ef0e-2c4a-4495-80fe-2474f44d357c
+      - id: procuraai-procurement-brain-fields:17
+        stepId: full.verify.report.evidence
+        sequence: 17
+        kind: classic-verification-report
+        status: resolved
+        results: {}
+        receipt:
+          ref: docs/superpowers/reports/2026-11-28-procuraai-procurement-brain-fields.md
+          contentHash: 7f3af3251d3422dc7a33c1268f9cde8fd823b718ebca754f7eb14a53cb4dcb62
+          submissionId: 4c4e91b7-8d54-4676-b169-55745d67a2d7
+      - id: procuraai-procurement-brain-fields:19
+        stepId: full.verify.check.evidence
+        sequence: 19
+        kind: classic-verify-check
+        status: resolved
+        results: {}
+        receipt:
+          ref: .comet/runtime/classic-sdk-checks/f36bc2db56a12a271dcce8a9e27306cd3130fa33319adeb3b0f5ec6763022e7f/01bd93d5-aec7-4659-b90c-9d5231e38967.log
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          submissionId: 058a72ea-d81e-4df3-a5ae-876a81f3c656
+    ready: []
+    joins: {}
+    outputs: {}
+    children: []
+    lineage: []
+  sourceRevision: 45
+  sourceHash: 4c97ee3e4918e18612763ad9fb4a7910473310997d0f10734abe66f937a2bd5c
+  pool:
+    version: 3
+    values:
+      - event: open-complete
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-procurement-brain-fields
+            changeDir: openspec/changes/procuraai-procurement-brain-fields
+            workspaceBaseline:
+              ref: 9afce52c-daac-48c6-b832-83fff184ea78
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: 740a34578ceb936fe7506c9943b13397b075935ba8d09ccd4efed63d30d2924e
+              ref: openspec/changes/procuraai-procurement-brain-fields
+      - contentHash: 740a34578ceb936fe7506c9943b13397b075935ba8d09ccd4efed63d30d2924e
+        ref: openspec/changes/procuraai-procurement-brain-fields
+      - contentHash: 740a34578ceb936fe7506c9943b13397b075935ba8d09ccd4efed63d30d2924e
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-procurement-brain-fields
+            changeDir: openspec/changes/procuraai-procurement-brain-fields
+            workspaceBaseline:
+              ref: 9afce52c-daac-48c6-b832-83fff184ea78
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-procurement-brain-fields/.comet/handoff/design-context.json
+              handoffHash: e8b070476480ce637bfb997d7dce6a908f668f4f656c0d4484f0519ac21df891
+              proposal: 三方案并列论证：①根目录新增 F1⑤ 字段级清单附件（不进硬编码真源集合、规避 A1/A7 锚点，推荐）；②并入 04
+                卷/蓝图正文（改真源锚点，弃）；③detailed-design 新增卷（误读为第 7 卷 LLD，弃）。附件以 PO
+                为中心覆盖组织/采购员/供应商/价格/类目/科目/项目/合同八维，每条关联键+来源字段+查询路径+证据出处，字段只引用真源已有字段（领域
+                §5.3 / 04 卷 / 01 卷），材料独有维度标待 owner
+                映射；结构化率口径分子/分母明确、阈值留空标示例值非承诺；不改 DDL/openapi/门禁/能力码，避开 A10.16
+                黑名单。
+              requirementsEvidence:
+                contentHash: 6169ebfa554c20bb351b37985ef07a5701c87df2a519278cbad6c54cd912f508
+                ref: openspec/changes/procuraai-procurement-brain-fields
+              sourceEvidence:
+                contentHash: 740a34578ceb936fe7506c9943b13397b075935ba8d09ccd4efed63d30d2924e
+                ref: openspec/changes/procuraai-procurement-brain-fields
+      - handoffContext: openspec/changes/procuraai-procurement-brain-fields/.comet/handoff/design-context.json
+        handoffHash: e8b070476480ce637bfb997d7dce6a908f668f4f656c0d4484f0519ac21df891
+        proposal: 三方案并列论证：①根目录新增 F1⑤ 字段级清单附件（不进硬编码真源集合、规避 A1/A7 锚点，推荐）；②并入 04
+          卷/蓝图正文（改真源锚点，弃）；③detailed-design 新增卷（误读为第 7 卷 LLD，弃）。附件以 PO
+          为中心覆盖组织/采购员/供应商/价格/类目/科目/项目/合同八维，每条关联键+来源字段+查询路径+证据出处，字段只引用真源已有字段（领域
+          §5.3 / 04 卷 / 01 卷），材料独有维度标待 owner 映射；结构化率口径分子/分母明确、阈值留空标示例值非承诺；不改
+          DDL/openapi/门禁/能力码，避开 A10.16 黑名单。
+        requirementsEvidence:
+          contentHash: 6169ebfa554c20bb351b37985ef07a5701c87df2a519278cbad6c54cd912f508
+          ref: openspec/changes/procuraai-procurement-brain-fields
+        sourceEvidence:
+          contentHash: 740a34578ceb936fe7506c9943b13397b075935ba8d09ccd4efed63d30d2924e
+          ref: openspec/changes/procuraai-procurement-brain-fields
+      - designDoc: openspec/changes/procuraai-procurement-brain-fields/design.md
+      - contentHash: 2110d8b77013176f5080bcfd124091879d0d7c46c610acaca9590f76f72f87f0
+        ref: openspec/changes/procuraai-procurement-brain-fields/design.md
+      - boundBranch: comet/procuraai-procurement-brain-fields
+        buildMode: direct
+        directOverride: true
+        isolation: worktree
+        reviewMode: off
+        subagentDispatch: null
+        tddMode: direct
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-procurement-brain-fields
+            changeDir: openspec/changes/procuraai-procurement-brain-fields
+            workspaceBaseline:
+              ref: 9afce52c-daac-48c6-b832-83fff184ea78
+          outputs:
+            full.build.configure:
+              boundBranch: comet/procuraai-procurement-brain-fields
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+      - designEvidence:
+          contentHash: 2110d8b77013176f5080bcfd124091879d0d7c46c610acaca9590f76f72f87f0
+          ref: openspec/changes/procuraai-procurement-brain-fields/design.md
+        plan: docs/superpowers/plans/2026-11-28-procuraai-procurement-brain-fields.md
+        planEvidence:
+          contentHash: c06eb853bc261d1d9b339e1368d264e9fe4b07c50279101404b0d02ee73f7152
+          ref: docs/superpowers/plans/2026-11-28-procuraai-procurement-brain-fields.md
+        taskRevision: 289e00a86ff6b4aa3775e475e81b1763362d882fda55d79e1eb871627189b2aa
+      - contentHash: c06eb853bc261d1d9b339e1368d264e9fe4b07c50279101404b0d02ee73f7152
+        ref: docs/superpowers/plans/2026-11-28-procuraai-procurement-brain-fields.md
+      - event: build-complete
+      - argv:
+          - python3
+          - tools/check_procura_alignment.py
+        changedDuringExecution: []
+        checkEpoch: 2
+        contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        cwd: .
+        environment: 44f0789d36acee7708fe8ca317e26ef2cf572ff00e948dd2d895f24f04fe29a4
+        exitCode: 0
+        inputAfter: cde567dc76fbb888379f678ddc3da8f21b0894496cfd7721128cca512c94a352
+        inputBefore: cde567dc76fbb888379f678ddc3da8f21b0894496cfd7721128cca512c94a352
+        manifestHash: 6f309a1d7f0c9c4a818d20b2934c13864dde54c732b620ee1c8968ae1b9f7606
+        manifestRef: .comet/runtime/classic-sdk-checks/f36bc2db56a12a271dcce8a9e27306cd3130fa33319adeb3b0f5ec6763022e7f/10532bd0-7526-48e2-86e1-bcc1fc828b91.manifest
+        receiptRef: .comet/runtime/classic-sdk-checks/f36bc2db56a12a271dcce8a9e27306cd3130fa33319adeb3b0f5ec6763022e7f/01bd93d5-aec7-4659-b90c-9d5231e38967.log
+        reusable: true
+        reused: false
+        scope: build
+        tier: full
+        timeoutMs: 900000
+      - contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        ref: .comet/runtime/classic-sdk-checks/f36bc2db56a12a271dcce8a9e27306cd3130fa33319adeb3b0f5ec6763022e7f/01bd93d5-aec7-4659-b90c-9d5231e38967.log
+      - contentHash: 7f3af3251d3422dc7a33c1268f9cde8fd823b718ebca754f7eb14a53cb4dcb62
+        ref: docs/superpowers/reports/2026-11-28-procuraai-procurement-brain-fields.md
+      - event: verification-ready
+        verificationReport: docs/superpowers/reports/2026-11-28-procuraai-procurement-brain-fields.md
+      - argv:
+          - python3
+          - tools/check_procura_alignment.py
+        changedDuringExecution: []
+        checkEpoch: 3
+        contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        cwd: .
+        deliveryInputs:
+          doc/ai-product/procuraAI/采购大脑字段级关联清单-F1⑤附件.md: git:bfa0aff1b801b7881cbfb1d72be140c58f74d90f
+        environment: 44f0789d36acee7708fe8ca317e26ef2cf572ff00e948dd2d895f24f04fe29a4
+        exitCode: 0
+        inputAfter: cde567dc76fbb888379f678ddc3da8f21b0894496cfd7721128cca512c94a352
+        inputBefore: cde567dc76fbb888379f678ddc3da8f21b0894496cfd7721128cca512c94a352
+        manifestHash: 6f309a1d7f0c9c4a818d20b2934c13864dde54c732b620ee1c8968ae1b9f7606
+        manifestRef: .comet/runtime/classic-sdk-checks/f36bc2db56a12a271dcce8a9e27306cd3130fa33319adeb3b0f5ec6763022e7f/10532bd0-7526-48e2-86e1-bcc1fc828b91.manifest
+        receiptRef: .comet/runtime/classic-sdk-checks/f36bc2db56a12a271dcce8a9e27306cd3130fa33319adeb3b0f5ec6763022e7f/01bd93d5-aec7-4659-b90c-9d5231e38967.log
+        reusable: true
+        reused: true
+        reusedFrom: procuraai-procurement-brain-fields:14
+        scope: verify
+        tier: full
+        timeoutMs: 900000
+      - choice: local
+        proposal:
+          input:
+            change: procuraai-procurement-brain-fields
+            changeDir: openspec/changes/procuraai-procurement-brain-fields
+            workspaceBaseline:
+              ref: 9afce52c-daac-48c6-b832-83fff184ea78
+          outputs:
+            full.archive.prepare:
+              summary: 采购大脑关联模型落成 F1⑤ 字段级清单附件：以 PO 为中心八维字段逐条可关联可查询，与 04 卷 §5.3 价格链、01 卷
+                vendor_profile 字段对齐，结构化率口径明确且阈值留 owner；门禁 10/10 PASS
+                exit=0；纯文档产物，不改 DDL/openapi/门禁/能力码。
+              targetBranch: comet/procuraai-procurement-brain-fields
+      - summary: 采购大脑关联模型落成 F1⑤ 字段级清单附件：以 PO 为中心八维字段逐条可关联可查询，与 04 卷 §5.3 价格链、01 卷
+          vendor_profile 字段对齐，结构化率口径明确且阈值留 owner；门禁 10/10 PASS exit=0；纯文档产物，不改
+          DDL/openapi/门禁/能力码。
+        targetBranch: comet/procuraai-procurement-brain-fields
+      - baseCommit: 6fc0ab30501a83033713b0ab48cbba136f664113
+        deliveryAction: local
+        targetBranch: comet/procuraai-procurement-brain-fields
+        verifiedBranch: comet/procuraai-procurement-brain-fields
+      - sequence: 9
+        value:
+          boundBranch: comet/procuraai-procurement-brain-fields
+          buildMode: direct
+          directOverride: true
+          isolation: worktree
+          reviewMode: off
+          subagentDispatch: null
+          tddMode: direct
+      - sequence: 10
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-procurement-brain-fields
+              changeDir: openspec/changes/procuraai-procurement-brain-fields
+              workspaceBaseline:
+                ref: 9afce52c-daac-48c6-b832-83fff184ea78
+            outputs:
+              full.build.configure:
+                boundBranch: comet/procuraai-procurement-brain-fields
+                buildMode: direct
+                directOverride: true
+                isolation: worktree
+                reviewMode: off
+                subagentDispatch: null
+                tddMode: direct
+      - sequence: 6
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-procurement-brain-fields
+              changeDir: openspec/changes/procuraai-procurement-brain-fields
+              workspaceBaseline:
+                ref: 9afce52c-daac-48c6-b832-83fff184ea78
+            outputs:
+              full.design.handoff:
+                handoffContext: openspec/changes/procuraai-procurement-brain-fields/.comet/handoff/design-context.json
+                handoffHash: e8b070476480ce637bfb997d7dce6a908f668f4f656c0d4484f0519ac21df891
+                proposal: 三方案并列论证：①根目录新增 F1⑤ 字段级清单附件（不进硬编码真源集合、规避 A1/A7 锚点，推荐）；②并入 04
+                  卷/蓝图正文（改真源锚点，弃）；③detailed-design 新增卷（误读为第 7 卷 LLD，弃）。附件以 PO
+                  为中心覆盖组织/采购员/供应商/价格/类目/科目/项目/合同八维，每条关联键+来源字段+查询路径+证据出处，字段只引用真源已有字段（领域
+                  §5.3 / 04 卷 / 01 卷），材料独有维度标待 owner
+                  映射；结构化率口径分子/分母明确、阈值留空标示例值非承诺；不改 DDL/openapi/门禁/能力码，避开 A10.16
+                  黑名单。
+                requirementsEvidence:
+                  contentHash: 6169ebfa554c20bb351b37985ef07a5701c87df2a519278cbad6c54cd912f508
+                  ref: openspec/changes/procuraai-procurement-brain-fields
+                sourceEvidence:
+                  contentHash: 740a34578ceb936fe7506c9943b13397b075935ba8d09ccd4efed63d30d2924e
+                  ref: openspec/changes/procuraai-procurement-brain-fields
+      - sequence: 7
+        value:
+          designDoc: openspec/changes/procuraai-procurement-brain-fields/design.md
+      - sequence: 8
+        value:
+          contentHash: 2110d8b77013176f5080bcfd124091879d0d7c46c610acaca9590f76f72f87f0
+          ref: openspec/changes/procuraai-procurement-brain-fields/design.md
+      - sequence: 5
+        value:
+          handoffContext: openspec/changes/procuraai-procurement-brain-fields/.comet/handoff/design-context.json
+          handoffHash: e8b070476480ce637bfb997d7dce6a908f668f4f656c0d4484f0519ac21df891
+          proposal: 三方案并列论证：①根目录新增 F1⑤ 字段级清单附件（不进硬编码真源集合、规避 A1/A7 锚点，推荐）；②并入 04
+            卷/蓝图正文（改真源锚点，弃）；③detailed-design 新增卷（误读为第 7 卷 LLD，弃）。附件以 PO
+            为中心覆盖组织/采购员/供应商/价格/类目/科目/项目/合同八维，每条关联键+来源字段+查询路径+证据出处，字段只引用真源已有字段（领域
+            §5.3 / 04 卷 / 01 卷），材料独有维度标待 owner 映射；结构化率口径分子/分母明确、阈值留空标示例值非承诺；不改
+            DDL/openapi/门禁/能力码，避开 A10.16 黑名单。
+          requirementsEvidence:
+            contentHash: 6169ebfa554c20bb351b37985ef07a5701c87df2a519278cbad6c54cd912f508
+            ref: openspec/changes/procuraai-procurement-brain-fields
+          sourceEvidence:
+            contentHash: 740a34578ceb936fe7506c9943b13397b075935ba8d09ccd4efed63d30d2924e
+            ref: openspec/changes/procuraai-procurement-brain-fields
+      - sequence: 1
+        value:
+          event: open-complete
+      - sequence: 3
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-procurement-brain-fields
+              changeDir: openspec/changes/procuraai-procurement-brain-fields
+              workspaceBaseline:
+                ref: 9afce52c-daac-48c6-b832-83fff184ea78
+            outputs:
+              full.open:
+                event: open-complete
+              full.open.evidence:
+                contentHash: 740a34578ceb936fe7506c9943b13397b075935ba8d09ccd4efed63d30d2924e
+                ref: openspec/changes/procuraai-procurement-brain-fields
+      - sequence: 2
+        value:
+          contentHash: 740a34578ceb936fe7506c9943b13397b075935ba8d09ccd4efed63d30d2924e
+          ref: openspec/changes/procuraai-procurement-brain-fields
+      - sequence: 4
+        value:
+          contentHash: 740a34578ceb936fe7506c9943b13397b075935ba8d09ccd4efed63d30d2924e
+      - sequence: 11
+        value:
+          designEvidence:
+            contentHash: 2110d8b77013176f5080bcfd124091879d0d7c46c610acaca9590f76f72f87f0
+            ref: openspec/changes/procuraai-procurement-brain-fields/design.md
+          plan: docs/superpowers/plans/2026-11-28-procuraai-procurement-brain-fields.md
+          planEvidence:
+            contentHash: c06eb853bc261d1d9b339e1368d264e9fe4b07c50279101404b0d02ee73f7152
+            ref: docs/superpowers/plans/2026-11-28-procuraai-procurement-brain-fields.md
+          taskRevision: 289e00a86ff6b4aa3775e475e81b1763362d882fda55d79e1eb871627189b2aa
+      - sequence: 12
+        value:
+          contentHash: c06eb853bc261d1d9b339e1368d264e9fe4b07c50279101404b0d02ee73f7152
+          ref: docs/superpowers/plans/2026-11-28-procuraai-procurement-brain-fields.md
+      - sequence: 13
+        value:
+          event: build-complete
+      - sequence: 14
+        value:
+          argv:
+            - python3
+            - tools/check_procura_alignment.py
+          changedDuringExecution: []
+          checkEpoch: 2
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          cwd: .
+          environment: 44f0789d36acee7708fe8ca317e26ef2cf572ff00e948dd2d895f24f04fe29a4
+          exitCode: 0
+          inputAfter: cde567dc76fbb888379f678ddc3da8f21b0894496cfd7721128cca512c94a352
+          inputBefore: cde567dc76fbb888379f678ddc3da8f21b0894496cfd7721128cca512c94a352
+          manifestHash: 6f309a1d7f0c9c4a818d20b2934c13864dde54c732b620ee1c8968ae1b9f7606
+          manifestRef: .comet/runtime/classic-sdk-checks/f36bc2db56a12a271dcce8a9e27306cd3130fa33319adeb3b0f5ec6763022e7f/10532bd0-7526-48e2-86e1-bcc1fc828b91.manifest
+          receiptRef: .comet/runtime/classic-sdk-checks/f36bc2db56a12a271dcce8a9e27306cd3130fa33319adeb3b0f5ec6763022e7f/01bd93d5-aec7-4659-b90c-9d5231e38967.log
+          reusable: true
+          reused: false
+          scope: build
+          tier: full
+          timeoutMs: 900000
+      - sequence: 15
+        value:
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          ref: .comet/runtime/classic-sdk-checks/f36bc2db56a12a271dcce8a9e27306cd3130fa33319adeb3b0f5ec6763022e7f/01bd93d5-aec7-4659-b90c-9d5231e38967.log
+      - sequence: 17
+        value:
+          contentHash: 7f3af3251d3422dc7a33c1268f9cde8fd823b718ebca754f7eb14a53cb4dcb62
+          ref: docs/superpowers/reports/2026-11-28-procuraai-procurement-brain-fields.md
+      - sequence: 16
+        value:
+          event: verification-ready
+          verificationReport: docs/superpowers/reports/2026-11-28-procuraai-procurement-brain-fields.md
+      - sequence: 18
+        value:
+          argv:
+            - python3
+            - tools/check_procura_alignment.py
+          changedDuringExecution: []
+          checkEpoch: 3
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          cwd: .
+          deliveryInputs:
+            doc/ai-product/procuraAI/采购大脑字段级关联清单-F1⑤附件.md: git:bfa0aff1b801b7881cbfb1d72be140c58f74d90f
+          environment: 44f0789d36acee7708fe8ca317e26ef2cf572ff00e948dd2d895f24f04fe29a4
+          exitCode: 0
+          inputAfter: cde567dc76fbb888379f678ddc3da8f21b0894496cfd7721128cca512c94a352
+          inputBefore: cde567dc76fbb888379f678ddc3da8f21b0894496cfd7721128cca512c94a352
+          manifestHash: 6f309a1d7f0c9c4a818d20b2934c13864dde54c732b620ee1c8968ae1b9f7606
+          manifestRef: .comet/runtime/classic-sdk-checks/f36bc2db56a12a271dcce8a9e27306cd3130fa33319adeb3b0f5ec6763022e7f/10532bd0-7526-48e2-86e1-bcc1fc828b91.manifest
+          receiptRef: .comet/runtime/classic-sdk-checks/f36bc2db56a12a271dcce8a9e27306cd3130fa33319adeb3b0f5ec6763022e7f/01bd93d5-aec7-4659-b90c-9d5231e38967.log
+          reusable: true
+          reused: true
+          reusedFrom: procuraai-procurement-brain-fields:14
+          scope: verify
+          tier: full
+          timeoutMs: 900000
+      - sequence: 19
+        value:
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          ref: .comet/runtime/classic-sdk-checks/f36bc2db56a12a271dcce8a9e27306cd3130fa33319adeb3b0f5ec6763022e7f/01bd93d5-aec7-4659-b90c-9d5231e38967.log
+      - sequence: 21
+        value:
+          choice: local
+          proposal:
+            input:
+              change: procuraai-procurement-brain-fields
+              changeDir: openspec/changes/procuraai-procurement-brain-fields
+              workspaceBaseline:
+                ref: 9afce52c-daac-48c6-b832-83fff184ea78
+            outputs:
+              full.archive.prepare:
+                summary: 采购大脑关联模型落成 F1⑤ 字段级清单附件：以 PO 为中心八维字段逐条可关联可查询，与 04 卷 §5.3 价格链、01 卷
+                  vendor_profile 字段对齐，结构化率口径明确且阈值留 owner；门禁 10/10 PASS
+                  exit=0；纯文档产物，不改 DDL/openapi/门禁/能力码。
+                targetBranch: comet/procuraai-procurement-brain-fields
+      - sequence: 20
+        value:
+          summary: 采购大脑关联模型落成 F1⑤ 字段级清单附件：以 PO 为中心八维字段逐条可关联可查询，与 04 卷 §5.3 价格链、01 卷
+            vendor_profile 字段对齐，结构化率口径明确且阈值留 owner；门禁 10/10 PASS exit=0；纯文档产物，不改
+            DDL/openapi/门禁/能力码。
+          targetBranch: comet/procuraai-procurement-brain-fields
+      - sequence: 22
+        value:
+          baseCommit: 6fc0ab30501a83033713b0ab48cbba136f664113
+          deliveryAction: local
+          targetBranch: comet/procuraai-procurement-brain-fields
+          verifiedBranch: comet/procuraai-procurement-brain-fields
+    nodes:
+      - key: full.open
+        value: 0
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 1
+        left: 0
+        right: 1
+        height: 2
+      - key: full.open.revalidate
+        value: 3
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: 3
+        height: 2
+      - key: full.open.confirm
+        value: 1
+        left: 0
+        right: 4
+        height: 3
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 0
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 5
+        left: 6
+        right: 7
+        height: 2
+      - key: full.open.confirm
+        value: 1
+        left: 8
+        right: 4
+        height: 3
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 7
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 6
+        left: 10
+        right: 11
+        height: 2
+      - key: full.design.handoff
+        value: 5
+        left: 12
+        right: 7
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 13
+        right: 4
+        height: 4
+      - key: full.build.configure
+        value: 8
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 16
+        height: 2
+      - key: full.design.handoff
+        value: 5
+        left: 11
+        right: 7
+        height: 2
+      - key: full.design.document
+        value: 6
+        left: 17
+        right: 18
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 19
+        right: 4
+        height: 4
+      - key: full.build.plan
+        value: 10
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 11
+        left: 21
+        right: 22
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 23
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 4
+        height: 3
+      - key: full.design.document
+        value: 6
+        left: 24
+        right: 25
+        height: 4
+      - key: full.build.execute
+        value: 12
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 27
+        height: 2
+      - key: full.build.plan.evidence
+        value: 11
+        left: null
+        right: 22
+        height: 2
+      - key: full.build.plan
+        value: 10
+        left: 28
+        right: 29
+        height: 3
+      - key: full.design.document
+        value: 6
+        left: 30
+        right: 25
+        height: 4
+      - key: full.build.check
+        value: 13
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 8
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 14
+        left: 32
+        right: 33
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 34
+        right: 27
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 35
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 25
+        height: 5
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 16
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 15
+        left: null
+        right: 39
+        height: 2
+      - key: full.open.revalidate
+        value: 3
+        left: 38
+        right: 40
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 41
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 42
+        height: 5
+      - key: full.open.revalidate
+        value: 3
+        left: 38
+        right: null
+        height: 2
+      - key: full.verify.check.evidence
+        value: 14
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 15
+        left: 45
+        right: 39
+        height: 2
+      - key: full.verify.check
+        value: 17
+        left: 44
+        right: 46
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 47
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 48
+        height: 5
+      - key: full.archive.confirm
+        value: 18
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 13
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.prepare
+        value: 19
+        left: 50
+        right: 51
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 33
+        right: 27
+        height: 2
+      - key: full.build.check.evidence
+        value: 14
+        left: 52
+        right: 53
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 54
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 55
+        right: 48
+        height: 5
+      - key: full.archive.preflight
+        value: 20
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.confirm
+        value: 18
+        left: null
+        right: 57
+        height: 2
+      - key: full.archive.prepare
+        value: 19
+        left: 58
+        right: 51
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 53
+        right: 29
+        height: 3
+      - key: full.build.check.evidence
+        value: 14
+        left: 59
+        right: 60
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 61
+        right: 48
+        height: 5
+      - key: full.build.configure
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 22
+        left: 63
+        right: 64
+        height: 2
+      - key: full.design.evidence
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 26
+        left: 66
+        right: 67
+        height: 2
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: null
+        right: 69
+        height: 2
+      - key: full.open.confirm
+        value: 28
+        left: 68
+        right: 70
+        height: 3
+      - key: full.design.document
+        value: 24
+        left: 65
+        right: 71
+        height: 4
+      - key: full.build.plan
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 32
+        left: 73
+        right: 74
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: 63
+        right: 75
+        height: 3
+      - key: full.design.document
+        value: 24
+        left: 76
+        right: 71
+        height: 4
+      - key: full.build.execute
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 22
+        left: 63
+        right: 78
+        height: 2
+      - key: full.build.plan.evidence
+        value: 32
+        left: null
+        right: 74
+        height: 2
+      - key: full.build.plan
+        value: 31
+        left: 79
+        right: 80
+        height: 3
+      - key: full.design.document
+        value: 24
+        left: 81
+        right: 71
+        height: 4
+      - key: full.build.check
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 35
+        left: 83
+        right: 84
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: 85
+        right: 78
+        height: 3
+      - key: full.build.plan
+        value: 31
+        left: 86
+        right: 80
+        height: 4
+      - key: full.design.document
+        value: 24
+        left: 87
+        right: 71
+        height: 5
+      - key: full.open.evidence
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 37
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 36
+        left: null
+        right: 90
+        height: 2
+      - key: full.open.revalidate
+        value: 30
+        left: 89
+        right: 91
+        height: 3
+      - key: full.open.confirm
+        value: 28
+        left: 68
+        right: 92
+        height: 4
+      - key: full.design.document
+        value: 24
+        left: 87
+        right: 93
+        height: 5
+      - key: full.open.revalidate
+        value: 30
+        left: 89
+        right: null
+        height: 2
+      - key: full.verify.check.evidence
+        value: 39
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 36
+        left: 96
+        right: 90
+        height: 2
+      - key: full.verify.check
+        value: 38
+        left: 95
+        right: 97
+        height: 3
+      - key: full.open.confirm
+        value: 28
+        left: 68
+        right: 98
+        height: 4
+      - key: full.design.document
+        value: 24
+        left: 87
+        right: 99
+        height: 5
+      - key: full.archive.confirm
+        value: 40
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.prepare
+        value: 41
+        left: 101
+        right: 102
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: 84
+        right: 78
+        height: 2
+      - key: full.build.check.evidence
+        value: 35
+        left: 103
+        right: 104
+        height: 3
+      - key: full.build.plan
+        value: 31
+        left: 105
+        right: 80
+        height: 4
+      - key: full.design.document
+        value: 24
+        left: 106
+        right: 99
+        height: 5
+      - key: full.archive.preflight
+        value: 42
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.confirm
+        value: 40
+        left: null
+        right: 108
+        height: 2
+      - key: full.archive.prepare
+        value: 41
+        left: 109
+        right: 102
+        height: 3
+      - key: full.build.plan
+        value: 31
+        left: 104
+        right: 80
+        height: 3
+      - key: full.build.check.evidence
+        value: 35
+        left: 110
+        right: 111
+        height: 4
+      - key: full.design.document
+        value: 24
+        left: 112
+        right: 99
+        height: 5
+      - key: full.open
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 28
+        left: 114
+        right: 115
+        height: 2
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: null
+        right: 117
+        height: 2
+      - key: full.open.confirm
+        value: 28
+        left: 114
+        right: 118
+        height: 3
+      - key: full.design.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 26
+        left: 120
+        right: 121
+        height: 2
+      - key: full.open.confirm
+        value: 28
+        left: 122
+        right: 118
+        height: 3
+      - key: full.design.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 24
+        left: 124
+        right: 125
+        height: 2
+      - key: full.design.handoff
+        value: 26
+        left: 126
+        right: 121
+        height: 3
+      - key: full.open.confirm
+        value: 28
+        left: 127
+        right: 118
+        height: 4
+      - key: full.open.evidence
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 27
+        left: null
+        right: 129
+        height: 2
+      - key: full.design.handoff
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: 132
+        right: 133
+        height: 2
+      - key: full.open
+        value: 27
+        left: 131
+        right: 134
+        height: 3
+      - key: full.build.configure
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 25
+        left: 137
+        right: 138
+        height: 2
+      - key: full.design.confirm
+        value: 23
+        left: 136
+        right: 139
+        height: 3
+      - key: full.open
+        value: 27
+        left: 140
+        right: 134
+        height: 4
+      - key: full.archive.prepare
+        value: 41
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 34
+        left: 142
+        right: 143
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 32
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 31
+        left: null
+        right: 146
+        height: 2
+      - key: full.build.execute
+        value: 33
+        left: 145
+        right: 147
+        height: 3
+      - key: full.build.configure
+        value: 21
+        left: 144
+        right: 148
+        height: 4
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: 132
+        right: 150
+        height: 2
+      - key: full.verify.check.evidence
+        value: 39
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 37
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 36
+        left: 152
+        right: 153
+        height: 2
+      - key: full.verify.check
+        value: 38
+        left: 151
+        right: 154
+        height: 3
+      - key: full.open
+        value: 27
+        left: 139
+        right: 155
+        height: 4
+      - key: full.design.confirm
+        value: 23
+        left: 149
+        right: 156
+        height: 5
+      - key: full.open
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 24
+        left: 159
+        right: 160
+        height: 2
+      - key: full.open.confirm
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: 162
+        right: 163
+        height: 2
+      - key: full.open
+        value: 27
+        left: 161
+        right: 164
+        height: 3
+      - key: full.build.configure
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 22
+        left: 166
+        right: 167
+        height: 2
+      - key: full.design.document
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 25
+        left: 169
+        right: 170
+        height: 2
+      - key: full.design.confirm
+        value: 23
+        left: 168
+        right: 171
+        height: 3
+      - key: full.open
+        value: 27
+        left: 172
+        right: 164
+        height: 4
+      - key: full.build.check
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 21
+        left: 174
+        right: null
+        height: 2
+      - key: full.build.execute
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 32
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 31
+        left: 176
+        right: 177
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: 175
+        right: 178
+        height: 3
+      - key: full.open
+        value: 27
+        left: 171
+        right: 164
+        height: 3
+      - key: full.design.confirm
+        value: 23
+        left: 179
+        right: 180
+        height: 4
+      - key: full.build.check
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 35
+        left: 182
+        right: 183
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: 184
+        right: 178
+        height: 3
+      - key: full.verify.run
+        value: 37
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: 186
+        height: 2
+      - key: full.open.evidence
+        value: 29
+        left: 162
+        right: 187
+        height: 3
+      - key: full.open
+        value: 27
+        left: 171
+        right: 188
+        height: 4
+      - key: full.design.confirm
+        value: 23
+        left: 185
+        right: 189
+        height: 5
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: 162
+        right: 191
+        height: 2
+      - key: full.verify.report.evidence
+        value: 36
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 37
+        left: 193
+        right: null
+        height: 2
+      - key: full.verify.check
+        value: 38
+        left: 192
+        right: 194
+        height: 3
+      - key: full.open
+        value: 27
+        left: 171
+        right: 195
+        height: 4
+      - key: full.design.confirm
+        value: 23
+        left: 185
+        right: 196
+        height: 5
+    maps:
+      - null
+      - 2
+      - 5
+      - 9
+      - 14
+      - 20
+      - 26
+      - 31
+      - 37
+      - 43
+      - 49
+      - 56
+      - 62
+      - 72
+      - 77
+      - 82
+      - 88
+      - 94
+      - 100
+      - 107
+      - 113
+      - 116
+      - 119
+      - 123
+      - 128
+      - 130
+      - 135
+      - 141
+      - 157
+      - 158
+      - 165
+      - 173
+      - 181
+      - 190
+      - 197
+    bindings:
+      - path:
+          - actions
+          - "0"
+          - input
+          - outputs
+        map: 0
+      - path:
+          - actions
+          - "1"
+          - input
+          - outputs
+        map: 1
+      - path:
+          - actions
+          - "2"
+          - input
+          - outputs
+        map: 2
+      - path:
+          - actions
+          - "3"
+          - input
+          - outputs
+        map: 3
+      - path:
+          - actions
+          - "4"
+          - input
+          - outputs
+        map: 4
+      - path:
+          - actions
+          - "5"
+          - input
+          - outputs
+        map: 5
+      - path:
+          - actions
+          - "6"
+          - input
+          - outputs
+        map: 6
+      - path:
+          - actions
+          - "7"
+          - input
+          - outputs
+        map: 7
+      - path:
+          - actions
+          - "8"
+          - input
+          - outputs
+        map: 8
+      - path:
+          - actions
+          - "9"
+          - input
+          - outputs
+        map: 9
+      - path:
+          - actions
+          - "10"
+          - input
+          - outputs
+        map: 10
+      - path:
+          - actions
+          - "11"
+          - input
+          - outputs
+        map: 11
+      - path:
+          - actions
+          - "12"
+          - input
+          - outputs
+        map: 12
+      - path:
+          - actionContexts
+          - procuraai-procurement-brain-fields:1
+          - results
+        map: 0
+      - path:
+          - actionContexts
+          - procuraai-procurement-brain-fields:11
+          - results
+        map: 13
+      - path:
+          - actionContexts
+          - procuraai-procurement-brain-fields:13
+          - results
+        map: 14
+      - path:
+          - actionContexts
+          - procuraai-procurement-brain-fields:14
+          - results
+        map: 15
+      - path:
+          - actionContexts
+          - procuraai-procurement-brain-fields:16
+          - results
+        map: 16
+      - path:
+          - actionContexts
+          - procuraai-procurement-brain-fields:18
+          - results
+        map: 17
+      - path:
+          - actionContexts
+          - procuraai-procurement-brain-fields:20
+          - results
+        map: 18
+      - path:
+          - actionContexts
+          - procuraai-procurement-brain-fields:22
+          - results
+        map: 19
+      - path:
+          - actionContexts
+          - procuraai-procurement-brain-fields:23
+          - results
+        map: 20
+      - path:
+          - actionContexts
+          - procuraai-procurement-brain-fields:4
+          - results
+        map: 21
+      - path:
+          - actionContexts
+          - procuraai-procurement-brain-fields:5
+          - results
+        map: 22
+      - path:
+          - actionContexts
+          - procuraai-procurement-brain-fields:7
+          - results
+        map: 23
+      - path:
+          - actionContexts
+          - procuraai-procurement-brain-fields:9
+          - results
+        map: 24
+      - path:
+          - outputs
+        map: 20
+      - path:
+          - waits
+          - "0"
+          - results
+        map: 25
+      - path:
+          - waits
+          - "1"
+          - results
+        map: 26
+      - path:
+          - waits
+          - "2"
+          - results
+        map: 27
+      - path:
+          - waits
+          - "3"
+          - results
+        map: 28
+      - path:
+          - evidenceWaits
+          - "0"
+          - results
+        map: 29
+      - path:
+          - evidenceWaits
+          - "1"
+          - results
+        map: 30
+      - path:
+          - evidenceWaits
+          - "2"
+          - results
+        map: 31
+      - path:
+          - evidenceWaits
+          - "3"
+          - results
+        map: 32
+      - path:
+          - evidenceWaits
+          - "4"
+          - results
+        map: 33
+      - path:
+          - evidenceWaits
+          - "5"
+          - results
+        map: 34
+  storageHash: e23a4e75bc60a01218f3b499f3a55219c0db7715dd750c6a63e9ba8283d32caa
+check_epoch: 5
