@@ -1,0 +1,2475 @@
+# comet-execution: managed-run
+change_id: e7cb5352-d9a0-472a-a701-035fc553101a
+workflow: full
+language: zh-CN
+phase: archive
+context_compression: off
+build_mode: direct
+build_pause: null
+subagent_dispatch: null
+tdd_mode: direct
+review_mode: off
+isolation: worktree
+verify_mode: null
+auto_transition: true
+base_ref: 6fc0ab30501a83033713b0ab48cbba136f664113
+design_doc: openspec/changes/procuraai-delivery-playbook/design.md
+plan: docs/superpowers/plans/2026-11-28-procuraai-delivery-playbook.md
+verify_result: pass
+verify_failures: 0
+verification_report: docs/superpowers/reports/2026-11-28-procuraai-delivery-playbook.md
+branch_status: pending
+created_at: 2026-11-28
+verified_at: 2026-11-28
+archive_confirmation: confirmed
+archived: false
+bound_branch: comet/procuraai-delivery-playbook
+direct_override: true
+handoff_context: openspec/changes/procuraai-delivery-playbook/.comet/handoff/design-context.json
+handoff_hash: e0798c10c923a34e735b866c9490b32cf60b5d308e988c6caf574c4dab79ce5b
+classic_profile: null
+classic_migration: null
+run_checkpoint:
+  schema: comet.workflow-run-checkpoint.v2
+  hash: 750aaec01493ec98d9ab99b0444038be652300a7f693b30b4ebceb767b5d57a0
+  run:
+    protocolVersion: 1
+    schemaVersion: 1
+    runId: procuraai-delivery-playbook
+    revision: 1
+    workflow:
+      id: comet-classic-full
+      version: "1"
+      hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    definitionHashes:
+      '["comet-classic-full","1"]': ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    initialStateHash: fb4358983819598edaccf7829b0e31adfb2d0ffba2ccbdadd34808bbac3c210f
+    input:
+      change: procuraai-delivery-playbook
+      changeDir: openspec/changes/procuraai-delivery-playbook
+      workspaceBaseline:
+        ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+    state:
+      archiveConfirmation: confirmed
+      archived: false
+      autoTransition: true
+      baseRef: 6fc0ab30501a83033713b0ab48cbba136f664113
+      boundBranch: comet/procuraai-delivery-playbook
+      branchStatus: pending
+      buildMode: direct
+      buildPause: null
+      checkEpoch: 5
+      classicMigration: null
+      classicProfile: null
+      contextCompression: off
+      createdAt: 2026-11-28
+      designDoc: openspec/changes/procuraai-delivery-playbook/design.md
+      directOverride: true
+      handoffContext: openspec/changes/procuraai-delivery-playbook/.comet/handoff/design-context.json
+      handoffHash: e0798c10c923a34e735b866c9490b32cf60b5d308e988c6caf574c4dab79ce5b
+      isolation: worktree
+      language: zh-CN
+      phase: archive
+      plan: docs/superpowers/plans/2026-11-28-procuraai-delivery-playbook.md
+      reviewMode: off
+      subagentDispatch: null
+      tddMode: direct
+      verificationReport: docs/superpowers/reports/2026-11-28-procuraai-delivery-playbook.md
+      verifiedAt: 2026-11-28
+      verifyFailures: 0
+      verifyMode: null
+      verifyResult: pass
+      workflow: full
+    status: running
+    sequence: 23
+    actions:
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-7b3a2b043a573598496f6489aa268d755203434ec369f6e86314e2d2a167adfb
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-delivery-playbook:1
+        input:
+          input:
+            change: procuraai-delivery-playbook
+            changeDir: openspec/changes/procuraai-delivery-playbook
+            workspaceBaseline:
+              ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+          outputs: {}
+        inputHash: 8ee7a3429c1b571a0723ffe21db572f671cfd99e6ca4544229f90688603dae35
+        outcome:
+          actionId: procuraai-delivery-playbook:1
+          attempt: 1
+          claimToken: portable-7b3a2b043a573598496f6489aa268d755203434ec369f6e86314e2d2a167adfb
+          inputHash: 8ee7a3429c1b571a0723ffe21db572f671cfd99e6ca4544229f90688603dae35
+          outcomeId: 92e84f7b-5fde-4986-bfd9-b3c749d97b96
+          output:
+            event: open-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 54f610137310719d542f99432179b7161e4a1a1b5d0b5a25196222e3729f16bb
+            outcomeId: 92e84f7b-5fde-4986-bfd9-b3c749d97b96
+        reconciliations: []
+        ref: comet-open
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-delivery-playbook
+        status: succeeded
+        stepId: full.open
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-open-revalidate
+          token: portable-b8d93fb2f2d6c63425036c38865327db295b22c14150c276dccc7f5fc3f3361e
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-delivery-playbook:4
+        input:
+          input:
+            change: procuraai-delivery-playbook
+            changeDir: openspec/changes/procuraai-delivery-playbook
+            workspaceBaseline:
+              ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+          outputs: {}
+        inputHash: 33b4f6765d7c1918650ddda77c683808afc132fd0b4a9187ad5a8951799bfd37
+        outcome:
+          actionId: procuraai-delivery-playbook:4
+          attempt: 1
+          claimToken: portable-b8d93fb2f2d6c63425036c38865327db295b22c14150c276dccc7f5fc3f3361e
+          inputHash: 33b4f6765d7c1918650ddda77c683808afc132fd0b4a9187ad5a8951799bfd37
+          outcomeId: procuraai-delivery-playbook:4:1:executor-result
+          output:
+            contentHash: 5c19d03ecee2635147805570b9e0b75d25c0098c5adeb494909e6d371a7efb66
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 2a74a7818d23cc107700ec7bba789d84d8a14261d792635a5234c37e21d2983c
+            outcomeId: procuraai-delivery-playbook:4:1:executor-result
+        reconciliations: []
+        ref: classic-open-revalidate
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-delivery-playbook
+        status: succeeded
+        stepId: full.open.revalidate
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-79a8ee41700c48f8c58e0a1ef48ca119fb99144b441cb2eb27f5a95ea81c3773
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-delivery-playbook:5
+        input:
+          input:
+            change: procuraai-delivery-playbook
+            changeDir: openspec/changes/procuraai-delivery-playbook
+            workspaceBaseline:
+              ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+          outputs: {}
+        inputHash: 1947e696f557bf0a1aa6fdda82266eb61a092bc12e040258801f16ec3a91426d
+        outcome:
+          actionId: procuraai-delivery-playbook:5
+          attempt: 1
+          claimToken: portable-79a8ee41700c48f8c58e0a1ef48ca119fb99144b441cb2eb27f5a95ea81c3773
+          inputHash: 1947e696f557bf0a1aa6fdda82266eb61a092bc12e040258801f16ec3a91426d
+          outcomeId: 977b2813-7b73-413e-b91c-aca313dda1ef
+          output:
+            handoffContext: openspec/changes/procuraai-delivery-playbook/.comet/handoff/design-context.json
+            handoffHash: e0798c10c923a34e735b866c9490b32cf60b5d308e988c6caf574c4dab79ce5b
+            proposal: 方案①：在 doc/ai-product/procuraAI/
+              新增根目录独立附件《交付Playbook附件-服务分层覆盖率曲线与双周滚动.md》。理由：D-23 仅 Proposed
+              开口项，根目录新文件不触发 A1/A7 锚点；服务三档按 采购中台构想v3.0.txt:47 原义写、只作打包维度；三条覆盖率曲线按
+              :17 写推进方向、百分比全留 owner 示例值；双周滚动按 FY2020数字化项目计划:8 与 蚂蚁kickoff:26
+              写，单需求责任人字段按 盒马二期:8,14 写；附件登记显式声明 WBS 真源为 采购总体架构方案 §12、不改 WBS 数值。详见
+              brainstorm-summary.md。
+            requirementsEvidence:
+              contentHash: 7a543feb875693a273990b89754ee06b2019abdd445c0f966d5c277d563d4dd5
+              ref: openspec/changes/procuraai-delivery-playbook
+            sourceEvidence:
+              contentHash: 5c19d03ecee2635147805570b9e0b75d25c0098c5adeb494909e6d371a7efb66
+              ref: openspec/changes/procuraai-delivery-playbook
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 15da65a7d61920343b05320d8a93da7a0c033868facaa1ea18e06be8043605f5
+            outcomeId: 977b2813-7b73-413e-b91c-aca313dda1ef
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-delivery-playbook
+        status: succeeded
+        stepId: full.design.handoff
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-f9d4e92644ce98bed35cb18a5fa55875395eec5407c7cfeac19d07c178075638
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-delivery-playbook:7
+        input:
+          input:
+            change: procuraai-delivery-playbook
+            changeDir: openspec/changes/procuraai-delivery-playbook
+            workspaceBaseline:
+              ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+          outputs: {}
+        inputHash: 68351b1628dae74525cdb22776dc25a0b1dc5d000318c240f046158de32d9556
+        outcome:
+          actionId: procuraai-delivery-playbook:7
+          attempt: 1
+          claimToken: portable-f9d4e92644ce98bed35cb18a5fa55875395eec5407c7cfeac19d07c178075638
+          inputHash: 68351b1628dae74525cdb22776dc25a0b1dc5d000318c240f046158de32d9556
+          outcomeId: 59c3e7f1-ca8d-49f5-b35e-dc74f54d5a95
+          output:
+            designDoc: openspec/changes/procuraai-delivery-playbook/design.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 8636c60d3366fa7db62062260a72743cf71fbcb675faace68ef463f5fc182c7b
+            outcomeId: 59c3e7f1-ca8d-49f5-b35e-dc74f54d5a95
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-delivery-playbook
+        status: succeeded
+        stepId: full.design.document
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-7cdb76dfb118a58638e204d8fdd73a23d7aa05bb372901bcc3a6a3ff680ffd61
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-delivery-playbook:9
+        input:
+          input:
+            change: procuraai-delivery-playbook
+            changeDir: openspec/changes/procuraai-delivery-playbook
+            workspaceBaseline:
+              ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+          outputs: {}
+        inputHash: e4ba0ec8297588bdf7e3eb402e89267c31ad8994855597a9e33547d116d1bca5
+        outcome:
+          actionId: procuraai-delivery-playbook:9
+          attempt: 1
+          claimToken: portable-7cdb76dfb118a58638e204d8fdd73a23d7aa05bb372901bcc3a6a3ff680ffd61
+          inputHash: e4ba0ec8297588bdf7e3eb402e89267c31ad8994855597a9e33547d116d1bca5
+          outcomeId: 2db29f2a-c809-4852-91ff-efd9635f3e60
+          output:
+            boundBranch: comet/procuraai-delivery-playbook
+            buildMode: direct
+            directOverride: true
+            isolation: worktree
+            reviewMode: off
+            subagentDispatch: null
+            tddMode: direct
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: f9005cb14eb27dd44c08d73ef0434006fe440a9478f76ffd5b60fa5118cb14a3
+            outcomeId: 2db29f2a-c809-4852-91ff-efd9635f3e60
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-delivery-playbook
+        status: succeeded
+        stepId: full.build.configure
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-25b72eccaa03bd1c408479a4ea723f5d88ca6ad8c1d5b0679544ab412486b2c8
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-delivery-playbook:11
+        input:
+          input:
+            change: procuraai-delivery-playbook
+            changeDir: openspec/changes/procuraai-delivery-playbook
+            workspaceBaseline:
+              ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+          outputs: {}
+        inputHash: 68734f1a7fb148795a236a2e36160d5479e2a2bf840996f841495d603cba2ddc
+        outcome:
+          actionId: procuraai-delivery-playbook:11
+          attempt: 1
+          claimToken: portable-25b72eccaa03bd1c408479a4ea723f5d88ca6ad8c1d5b0679544ab412486b2c8
+          inputHash: 68734f1a7fb148795a236a2e36160d5479e2a2bf840996f841495d603cba2ddc
+          outcomeId: cc94409b-d463-4664-8d84-f8edd5bb08d0
+          output:
+            designEvidence:
+              contentHash: 4f5bf4f1531adcff9f25be823098495207a297777b6120b88c281ef70c3cb68d
+              ref: openspec/changes/procuraai-delivery-playbook/design.md
+            plan: docs/superpowers/plans/2026-11-28-procuraai-delivery-playbook.md
+            planEvidence:
+              contentHash: 07e9d90b5cf693cf2d4296a37edfe1a46a3b879b555b5132ddcd70e9960ca35f
+              ref: docs/superpowers/plans/2026-11-28-procuraai-delivery-playbook.md
+            taskRevision: 4901d6c013dfc9e7710313ff4d03b82070ab00d45029df3630f5ffc42e8c114e
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: fba1701944fa9769b0a094fccad44df495ad895db35ef37d97494484b493fb83
+            outcomeId: cc94409b-d463-4664-8d84-f8edd5bb08d0
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-delivery-playbook
+        status: succeeded
+        stepId: full.build.plan
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          sessionId: classic-builder/procuraai-delivery-playbook:13/1
+          token: portable-491fbdb7a7a6506467fa125ba7ab7929459b2c6d4005c118a579b7249ac9b652
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-delivery-playbook:13
+        input:
+          input:
+            change: procuraai-delivery-playbook
+            changeDir: openspec/changes/procuraai-delivery-playbook
+            workspaceBaseline:
+              ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+          outputs: {}
+        inputHash: 6eb6c7df42723c06b292d952e6a333f83043a0ba689b95695f4666cc9363f7df
+        outcome:
+          actionId: procuraai-delivery-playbook:13
+          attempt: 1
+          claimToken: portable-491fbdb7a7a6506467fa125ba7ab7929459b2c6d4005c118a579b7249ac9b652
+          inputHash: 6eb6c7df42723c06b292d952e6a333f83043a0ba689b95695f4666cc9363f7df
+          outcomeId: cedabef5-686c-4d18-baf8-09e112de959a
+          output:
+            event: build-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: cdbb66fa7996e5147fbd5c15c2aff1b15a127ca7af314d300e5495c5920896eb
+            outcomeId: cedabef5-686c-4d18-baf8-09e112de959a
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-delivery-playbook
+        status: succeeded
+        stepId: full.build.execute
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-check
+          token: portable-a359b27a5183eaec400e6953a38d90bcfd533c236e76171d92df7ac3a2d84f95
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-delivery-playbook:14
+        input:
+          input:
+            change: procuraai-delivery-playbook
+            changeDir: openspec/changes/procuraai-delivery-playbook
+            workspaceBaseline:
+              ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+          outputs: {}
+        inputHash: 8edea8ee8f1157c1757d508e9f84f410706865844f44ef3d84380da974d7c556
+        outcome:
+          actionId: procuraai-delivery-playbook:14
+          attempt: 1
+          claimToken: portable-a359b27a5183eaec400e6953a38d90bcfd533c236e76171d92df7ac3a2d84f95
+          inputHash: 8edea8ee8f1157c1757d508e9f84f410706865844f44ef3d84380da974d7c556
+          outcomeId: 75c03306-99f5-42ef-bff7-53c7e5490dc6
+          output:
+            argv:
+              - python3
+              - tools/check_procura_alignment.py
+            changedDuringExecution: []
+            checkEpoch: 2
+            contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+            cwd: .
+            environment: 9624f0c85182db5a7df528ae816ed8127df5aa36caf4bc42c369db8414c69641
+            exitCode: 0
+            inputAfter: 078e910a80e029f9ef5cc6824da703e4465aa5631ffcba2480702fd90a1eb877
+            inputBefore: 078e910a80e029f9ef5cc6824da703e4465aa5631ffcba2480702fd90a1eb877
+            manifestHash: eecc1cea20f9bf825f3b0a93a6429436ce83dab7c146eb67f9f337a6fe60198d
+            manifestRef: .comet/runtime/classic-sdk-checks/cfc5e2950d97d4fd53867e9bacedd11c49ee21dac0fe20bfc5a4720629289dbd/ece9e215-4f3b-4eb5-af2e-3663188cf256.manifest
+            receiptRef: .comet/runtime/classic-sdk-checks/cfc5e2950d97d4fd53867e9bacedd11c49ee21dac0fe20bfc5a4720629289dbd/45a3d029-3020-423a-86af-92ca3aa1d62e.log
+            reusable: true
+            reused: false
+            scope: build
+            tier: full
+            timeoutMs: 900000
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 13e6bf8c064a5930227179ae515efdc64ec1dc6763fe7b70596a722fd62308fd
+            outcomeId: 75c03306-99f5-42ef-bff7-53c7e5490dc6
+        reconciliations: []
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-delivery-playbook
+        status: succeeded
+        stepId: full.build.check
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-d003f41fa2fcad07d0ecaf6457ba5540a8dd6b0ebb8c2f4d3ce6c6b77bea36eb
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-delivery-playbook:16
+        input:
+          input:
+            change: procuraai-delivery-playbook
+            changeDir: openspec/changes/procuraai-delivery-playbook
+            workspaceBaseline:
+              ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+          outputs: {}
+        inputHash: 42113fd49907af7f2baee4a7188324e8b7700e356454a8765bdb6cdb98bc3070
+        outcome:
+          actionId: procuraai-delivery-playbook:16
+          attempt: 1
+          claimToken: portable-d003f41fa2fcad07d0ecaf6457ba5540a8dd6b0ebb8c2f4d3ce6c6b77bea36eb
+          inputHash: 42113fd49907af7f2baee4a7188324e8b7700e356454a8765bdb6cdb98bc3070
+          outcomeId: 61356c7f-7c58-4377-938b-43fa117a50ac
+          output:
+            event: verification-ready
+            verificationReport: docs/superpowers/reports/2026-11-28-procuraai-delivery-playbook.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 995d84debe01134f74ba9873c69a7e0617f49bf5498d74fcff2c9ea8245c8ad5
+            outcomeId: 61356c7f-7c58-4377-938b-43fa117a50ac
+        reconciliations: []
+        ref: comet-verify
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-delivery-playbook
+        status: succeeded
+        stepId: full.verify.run
+        type: invoke_skill
+      - attempt: 2
+        claim:
+          executorId: comet-classic-check
+          token: portable-42665588b59cb4d08fa7afec73652d7675d57fb9f1bd3515c42ae89dd903d010
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-delivery-playbook:18
+        input:
+          input:
+            change: procuraai-delivery-playbook
+            changeDir: openspec/changes/procuraai-delivery-playbook
+            workspaceBaseline:
+              ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+          outputs: {}
+        inputHash: d53396cb771c829cb615a51fcc32ca34fb2283f23f6dba7ae6a3dd21860c8e40
+        outcome:
+          actionId: procuraai-delivery-playbook:18
+          attempt: 2
+          claimToken: portable-42665588b59cb4d08fa7afec73652d7675d57fb9f1bd3515c42ae89dd903d010
+          inputHash: d53396cb771c829cb615a51fcc32ca34fb2283f23f6dba7ae6a3dd21860c8e40
+          outcomeId: ee543f33af7f16c8235764cc0a33ebd58fee6486f284b8e17af27c781b6b37b2
+          output:
+            argv:
+              - python3
+              - tools/check_procura_alignment.py
+            changedDuringExecution: []
+            checkEpoch: 3
+            contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+            cwd: .
+            deliveryInputs:
+              doc/ai-product/procuraAI/交付Playbook附件-服务分层覆盖率曲线与双周滚动.md: git:a55ab857f5182f7a28a4c05a9a45da1c16647fec
+            environment: 9624f0c85182db5a7df528ae816ed8127df5aa36caf4bc42c369db8414c69641
+            exitCode: 0
+            inputAfter: 078e910a80e029f9ef5cc6824da703e4465aa5631ffcba2480702fd90a1eb877
+            inputBefore: 078e910a80e029f9ef5cc6824da703e4465aa5631ffcba2480702fd90a1eb877
+            manifestHash: eecc1cea20f9bf825f3b0a93a6429436ce83dab7c146eb67f9f337a6fe60198d
+            manifestRef: .comet/runtime/classic-sdk-checks/cfc5e2950d97d4fd53867e9bacedd11c49ee21dac0fe20bfc5a4720629289dbd/ece9e215-4f3b-4eb5-af2e-3663188cf256.manifest
+            receiptRef: .comet/runtime/classic-sdk-checks/cfc5e2950d97d4fd53867e9bacedd11c49ee21dac0fe20bfc5a4720629289dbd/45a3d029-3020-423a-86af-92ca3aa1d62e.log
+            reusable: true
+            reused: true
+            reusedFrom: procuraai-delivery-playbook:14
+            scope: verify
+            tier: full
+            timeoutMs: 900000
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 18f38db8802b50d21afff098ac3ceba259e0f1c036c8cdb5de788ccc5c82f892
+            outcomeId: ee543f33af7f16c8235764cc0a33ebd58fee6486f284b8e17af27c781b6b37b2
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: guard verify --apply 返回 BLOCKED 后原执行器中断；state check verify --recover
+                显示本次 full.verify.check 的 record.status=started、无完整
+                outcome（仅标记收据存在，无 exitCode 与完成结果），无法取得完整检查结果。据实 mark-unknown
+                后重跑门禁；未编造成功收据。
+            resolution: not-executed
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-delivery-playbook
+        status: succeeded
+        stepId: full.verify.check
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-aab6595de0fd89a927d1a6a46ae11c4c1108ab2508c24f777d8880626e1c7df1
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-delivery-playbook:20
+        input:
+          input:
+            change: procuraai-delivery-playbook
+            changeDir: openspec/changes/procuraai-delivery-playbook
+            workspaceBaseline:
+              ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+          outputs: {}
+        inputHash: 98e7b81973700f57fb37bd538e3dc3b01378e49f0294a32af9a4a9229c2bd352
+        outcome:
+          actionId: procuraai-delivery-playbook:20
+          attempt: 1
+          claimToken: portable-aab6595de0fd89a927d1a6a46ae11c4c1108ab2508c24f777d8880626e1c7df1
+          inputHash: 98e7b81973700f57fb37bd538e3dc3b01378e49f0294a32af9a4a9229c2bd352
+          outcomeId: 8c816f56-2b07-4fa5-bc8e-f691cd78845d
+          output:
+            summary: 交付 Playbook 附件落地：服务三档、三条覆盖率曲线、双周滚动 + 单需求责任人字段与附件登记；百分比留 owner、不改 WBS
+              数值、不进门禁；门禁 fresh 10/10 PASS exit=0。
+            targetBranch: comet/procuraai-delivery-playbook
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 85eb4b26a50178c705dacabb2bd041f25f9b1b76ed201e4f9514a1c2de02fe7d
+            outcomeId: 8c816f56-2b07-4fa5-bc8e-f691cd78845d
+        reconciliations: []
+        ref: comet-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-delivery-playbook
+        status: succeeded
+        stepId: full.archive.prepare
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-archive-preflight
+          token: portable-ba059601d63256bbbf5159c7ef4a600e464aea0bebe88ddcefaefe2a2c16c067
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-delivery-playbook:22
+        input:
+          input:
+            change: procuraai-delivery-playbook
+            changeDir: openspec/changes/procuraai-delivery-playbook
+            workspaceBaseline:
+              ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+          outputs: {}
+        inputHash: 27adc9e55ce50a6bb854cbac0e8d435efce2195b91f484fc09b5d87c1ee411eb
+        outcome:
+          actionId: procuraai-delivery-playbook:22
+          attempt: 1
+          claimToken: portable-ba059601d63256bbbf5159c7ef4a600e464aea0bebe88ddcefaefe2a2c16c067
+          inputHash: 27adc9e55ce50a6bb854cbac0e8d435efce2195b91f484fc09b5d87c1ee411eb
+          outcomeId: f1a89c2c-6d64-466c-851a-8cd78351a087
+          output:
+            baseCommit: 6fc0ab30501a83033713b0ab48cbba136f664113
+            deliveryAction: local
+            targetBranch: comet/procuraai-delivery-playbook
+            verifiedBranch: comet/procuraai-delivery-playbook
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 42420371184836910d82f926a8dae7242ec5a6cbbfc262d54c8a641e7812fc4f
+            outcomeId: f1a89c2c-6d64-466c-851a-8cd78351a087
+        reconciliations: []
+        ref: classic-archive-preflight
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-delivery-playbook
+        status: succeeded
+        stepId: full.archive.preflight
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-archive
+          token: portable-815df85aa6b95a870a98c27e575c6117fc3c37c9d578932576ac7faf691ee7c5
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-delivery-playbook:23
+        input:
+          input:
+            change: procuraai-delivery-playbook
+            changeDir: openspec/changes/procuraai-delivery-playbook
+            workspaceBaseline:
+              ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+          outputs: {}
+        inputHash: 4fde6c1e81551b7db26bcff211e3afccef12249d07ff90537e21d2df6d0f6a9f
+        protocolVersion: 1
+        reason: Portable recovery requires reconciliation of external execution
+        receipts: []
+        reconciliations: []
+        ref: classic-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-delivery-playbook
+        status: unknown
+        stepId: full.archive.execute
+        type: call_tool
+    actionContexts:
+      procuraai-delivery-playbook:1:
+        results: {}
+        sequence: 1
+      procuraai-delivery-playbook:11:
+        results: {}
+        sequence: 11
+      procuraai-delivery-playbook:13:
+        results: {}
+        sequence: 13
+      procuraai-delivery-playbook:14:
+        results: {}
+        sequence: 14
+      procuraai-delivery-playbook:16:
+        results: {}
+        sequence: 16
+      procuraai-delivery-playbook:18:
+        results: {}
+        sequence: 18
+      procuraai-delivery-playbook:20:
+        results: {}
+        sequence: 20
+      procuraai-delivery-playbook:22:
+        results: {}
+        sequence: 22
+      procuraai-delivery-playbook:23:
+        results: {}
+        sequence: 23
+      procuraai-delivery-playbook:4:
+        results: {}
+        sequence: 4
+      procuraai-delivery-playbook:5:
+        results: {}
+        sequence: 5
+      procuraai-delivery-playbook:7:
+        results: {}
+        sequence: 7
+      procuraai-delivery-playbook:9:
+        results: {}
+        sequence: 9
+    waits:
+      - id: procuraai-delivery-playbook:3
+        stepId: full.open.confirm
+        sequence: 3
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-delivery-playbook
+            changeDir: openspec/changes/procuraai-delivery-playbook
+            workspaceBaseline:
+              ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: 5c19d03ecee2635147805570b9e0b75d25c0098c5adeb494909e6d371a7efb66
+              ref: openspec/changes/procuraai-delivery-playbook
+        proposalHash: 1b0eca88d3a93c32f45cdcbf4cb6dc2ca33223f5ece19c5e38d3bbe5d71f2d5c
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-open-5c19d03ecee2635147805570b9e0b75d25c0098c5adeb494909e6d371a7efb66
+          choice: approved
+          proposalHash: 1b0eca88d3a93c32f45cdcbf4cb6dc2ca33223f5ece19c5e38d3bbe5d71f2d5c
+      - id: procuraai-delivery-playbook:6
+        stepId: full.design.confirm
+        sequence: 6
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-delivery-playbook
+            changeDir: openspec/changes/procuraai-delivery-playbook
+            workspaceBaseline:
+              ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-delivery-playbook/.comet/handoff/design-context.json
+              handoffHash: e0798c10c923a34e735b866c9490b32cf60b5d308e988c6caf574c4dab79ce5b
+              proposal: 方案①：在 doc/ai-product/procuraAI/
+                新增根目录独立附件《交付Playbook附件-服务分层覆盖率曲线与双周滚动.md》。理由：D-23 仅 Proposed
+                开口项，根目录新文件不触发 A1/A7 锚点；服务三档按 采购中台构想v3.0.txt:47
+                原义写、只作打包维度；三条覆盖率曲线按 :17 写推进方向、百分比全留 owner 示例值；双周滚动按
+                FY2020数字化项目计划:8 与 蚂蚁kickoff:26 写，单需求责任人字段按 盒马二期:8,14 写；附件登记显式声明
+                WBS 真源为 采购总体架构方案 §12、不改 WBS 数值。详见 brainstorm-summary.md。
+              requirementsEvidence:
+                contentHash: 7a543feb875693a273990b89754ee06b2019abdd445c0f966d5c277d563d4dd5
+                ref: openspec/changes/procuraai-delivery-playbook
+              sourceEvidence:
+                contentHash: 5c19d03ecee2635147805570b9e0b75d25c0098c5adeb494909e6d371a7efb66
+                ref: openspec/changes/procuraai-delivery-playbook
+        proposalHash: 1b330dd994593eb88e431239f03afbc61a889fd5215b93512b42a56da2daddd8
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-design-1b330dd994593eb88e431239f03afbc61a889fd5215b93512b42a56da2daddd8-approved
+          choice: approved
+          proposalHash: 1b330dd994593eb88e431239f03afbc61a889fd5215b93512b42a56da2daddd8
+      - id: procuraai-delivery-playbook:10
+        stepId: full.build.confirm
+        sequence: 10
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-delivery-playbook
+            changeDir: openspec/changes/procuraai-delivery-playbook
+            workspaceBaseline:
+              ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+          outputs:
+            full.build.configure:
+              boundBranch: comet/procuraai-delivery-playbook
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+        proposalHash: 32a06ac2d6b2ba7a28fad7fe3707e67aa5911d3721f6ffe14e3bba8a1c8eb7e5
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-build-32a06ac2d6b2ba7a28fad7fe3707e67aa5911d3721f6ffe14e3bba8a1c8eb7e5-approved
+          choice: approved
+          proposalHash: 32a06ac2d6b2ba7a28fad7fe3707e67aa5911d3721f6ffe14e3bba8a1c8eb7e5
+      - id: procuraai-delivery-playbook:21
+        stepId: full.archive.confirm
+        sequence: 21
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-delivery-playbook
+            changeDir: openspec/changes/procuraai-delivery-playbook
+            workspaceBaseline:
+              ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+          outputs:
+            full.archive.prepare:
+              summary: 交付 Playbook 附件落地：服务三档、三条覆盖率曲线、双周滚动 + 单需求责任人字段与附件登记；百分比留 owner、不改 WBS
+                数值、不进门禁；门禁 fresh 10/10 PASS exit=0。
+              targetBranch: comet/procuraai-delivery-playbook
+        proposalHash: 12b1c9184fb90ebfdb63eda311d6e5541a2dfa0ff7c8041137c5b89287d4aafb
+        choices:
+          - local
+          - push
+          - pr
+          - reverify
+          - later
+        results: {}
+        decision:
+          id: classic-archive-12b1c9184fb90ebfdb63eda311d6e5541a2dfa0ff7c8041137c5b89287d4aafb-local
+          choice: local
+          proposalHash: 12b1c9184fb90ebfdb63eda311d6e5541a2dfa0ff7c8041137c5b89287d4aafb
+    evidenceWaits:
+      - id: procuraai-delivery-playbook:2
+        stepId: full.open.evidence
+        sequence: 2
+        kind: classic-open-artifacts
+        status: resolved
+        results: {}
+        receipt:
+          ref: openspec/changes/procuraai-delivery-playbook
+          contentHash: 5c19d03ecee2635147805570b9e0b75d25c0098c5adeb494909e6d371a7efb66
+          submissionId: 7e313810-c884-4fc3-a140-136cff63903b
+      - id: procuraai-delivery-playbook:8
+        stepId: full.design.evidence
+        sequence: 8
+        kind: classic-design-document
+        status: resolved
+        results: {}
+        receipt:
+          ref: openspec/changes/procuraai-delivery-playbook/design.md
+          contentHash: 4f5bf4f1531adcff9f25be823098495207a297777b6120b88c281ef70c3cb68d
+          submissionId: 42e95b00-a65f-46d1-914d-2222050c01b1
+      - id: procuraai-delivery-playbook:12
+        stepId: full.build.plan.evidence
+        sequence: 12
+        kind: classic-build-plan
+        status: resolved
+        results: {}
+        receipt:
+          ref: docs/superpowers/plans/2026-11-28-procuraai-delivery-playbook.md
+          contentHash: 07e9d90b5cf693cf2d4296a37edfe1a46a3b879b555b5132ddcd70e9960ca35f
+          submissionId: 381e04bc-f259-403f-8197-dda063c9038a
+      - id: procuraai-delivery-playbook:15
+        stepId: full.build.check.evidence
+        sequence: 15
+        kind: classic-build-check
+        status: resolved
+        results: {}
+        receipt:
+          ref: .comet/runtime/classic-sdk-checks/cfc5e2950d97d4fd53867e9bacedd11c49ee21dac0fe20bfc5a4720629289dbd/45a3d029-3020-423a-86af-92ca3aa1d62e.log
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          submissionId: df714368-dbb0-4b49-8ab7-71287f4e27a8
+      - id: procuraai-delivery-playbook:17
+        stepId: full.verify.report.evidence
+        sequence: 17
+        kind: classic-verification-report
+        status: resolved
+        results: {}
+        receipt:
+          ref: docs/superpowers/reports/2026-11-28-procuraai-delivery-playbook.md
+          contentHash: 57d4b20f7dac5a20e4e11f08e305953a866919474c8d21b0651f8e164df6bd55
+          submissionId: b7a01b64-8b79-4d5c-8958-d59d66ce2af7
+      - id: procuraai-delivery-playbook:19
+        stepId: full.verify.check.evidence
+        sequence: 19
+        kind: classic-verify-check
+        status: resolved
+        results: {}
+        receipt:
+          ref: .comet/runtime/classic-sdk-checks/cfc5e2950d97d4fd53867e9bacedd11c49ee21dac0fe20bfc5a4720629289dbd/45a3d029-3020-423a-86af-92ca3aa1d62e.log
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          submissionId: 2013d51d-6e9a-499f-823a-5f519eda009c
+    ready: []
+    joins: {}
+    outputs: {}
+    children: []
+    lineage: []
+  sourceRevision: 39
+  sourceHash: 4ee5ea266fb1451b3e542002064203a586390d8805a72fa05804dd94d8578a41
+  pool:
+    version: 3
+    values:
+      - event: open-complete
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-delivery-playbook
+            changeDir: openspec/changes/procuraai-delivery-playbook
+            workspaceBaseline:
+              ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: 5c19d03ecee2635147805570b9e0b75d25c0098c5adeb494909e6d371a7efb66
+              ref: openspec/changes/procuraai-delivery-playbook
+      - contentHash: 5c19d03ecee2635147805570b9e0b75d25c0098c5adeb494909e6d371a7efb66
+        ref: openspec/changes/procuraai-delivery-playbook
+      - contentHash: 5c19d03ecee2635147805570b9e0b75d25c0098c5adeb494909e6d371a7efb66
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-delivery-playbook
+            changeDir: openspec/changes/procuraai-delivery-playbook
+            workspaceBaseline:
+              ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-delivery-playbook/.comet/handoff/design-context.json
+              handoffHash: e0798c10c923a34e735b866c9490b32cf60b5d308e988c6caf574c4dab79ce5b
+              proposal: 方案①：在 doc/ai-product/procuraAI/
+                新增根目录独立附件《交付Playbook附件-服务分层覆盖率曲线与双周滚动.md》。理由：D-23 仅 Proposed
+                开口项，根目录新文件不触发 A1/A7 锚点；服务三档按 采购中台构想v3.0.txt:47
+                原义写、只作打包维度；三条覆盖率曲线按 :17 写推进方向、百分比全留 owner 示例值；双周滚动按
+                FY2020数字化项目计划:8 与 蚂蚁kickoff:26 写，单需求责任人字段按 盒马二期:8,14 写；附件登记显式声明
+                WBS 真源为 采购总体架构方案 §12、不改 WBS 数值。详见 brainstorm-summary.md。
+              requirementsEvidence:
+                contentHash: 7a543feb875693a273990b89754ee06b2019abdd445c0f966d5c277d563d4dd5
+                ref: openspec/changes/procuraai-delivery-playbook
+              sourceEvidence:
+                contentHash: 5c19d03ecee2635147805570b9e0b75d25c0098c5adeb494909e6d371a7efb66
+                ref: openspec/changes/procuraai-delivery-playbook
+      - handoffContext: openspec/changes/procuraai-delivery-playbook/.comet/handoff/design-context.json
+        handoffHash: e0798c10c923a34e735b866c9490b32cf60b5d308e988c6caf574c4dab79ce5b
+        proposal: 方案①：在 doc/ai-product/procuraAI/
+          新增根目录独立附件《交付Playbook附件-服务分层覆盖率曲线与双周滚动.md》。理由：D-23 仅 Proposed
+          开口项，根目录新文件不触发 A1/A7 锚点；服务三档按 采购中台构想v3.0.txt:47 原义写、只作打包维度；三条覆盖率曲线按 :17
+          写推进方向、百分比全留 owner 示例值；双周滚动按 FY2020数字化项目计划:8 与 蚂蚁kickoff:26 写，单需求责任人字段按
+          盒马二期:8,14 写；附件登记显式声明 WBS 真源为 采购总体架构方案 §12、不改 WBS 数值。详见
+          brainstorm-summary.md。
+        requirementsEvidence:
+          contentHash: 7a543feb875693a273990b89754ee06b2019abdd445c0f966d5c277d563d4dd5
+          ref: openspec/changes/procuraai-delivery-playbook
+        sourceEvidence:
+          contentHash: 5c19d03ecee2635147805570b9e0b75d25c0098c5adeb494909e6d371a7efb66
+          ref: openspec/changes/procuraai-delivery-playbook
+      - designDoc: openspec/changes/procuraai-delivery-playbook/design.md
+      - contentHash: 4f5bf4f1531adcff9f25be823098495207a297777b6120b88c281ef70c3cb68d
+        ref: openspec/changes/procuraai-delivery-playbook/design.md
+      - boundBranch: comet/procuraai-delivery-playbook
+        buildMode: direct
+        directOverride: true
+        isolation: worktree
+        reviewMode: off
+        subagentDispatch: null
+        tddMode: direct
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-delivery-playbook
+            changeDir: openspec/changes/procuraai-delivery-playbook
+            workspaceBaseline:
+              ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+          outputs:
+            full.build.configure:
+              boundBranch: comet/procuraai-delivery-playbook
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+      - designEvidence:
+          contentHash: 4f5bf4f1531adcff9f25be823098495207a297777b6120b88c281ef70c3cb68d
+          ref: openspec/changes/procuraai-delivery-playbook/design.md
+        plan: docs/superpowers/plans/2026-11-28-procuraai-delivery-playbook.md
+        planEvidence:
+          contentHash: 07e9d90b5cf693cf2d4296a37edfe1a46a3b879b555b5132ddcd70e9960ca35f
+          ref: docs/superpowers/plans/2026-11-28-procuraai-delivery-playbook.md
+        taskRevision: 4901d6c013dfc9e7710313ff4d03b82070ab00d45029df3630f5ffc42e8c114e
+      - contentHash: 07e9d90b5cf693cf2d4296a37edfe1a46a3b879b555b5132ddcd70e9960ca35f
+        ref: docs/superpowers/plans/2026-11-28-procuraai-delivery-playbook.md
+      - event: build-complete
+      - argv:
+          - python3
+          - tools/check_procura_alignment.py
+        changedDuringExecution: []
+        checkEpoch: 2
+        contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        cwd: .
+        environment: 9624f0c85182db5a7df528ae816ed8127df5aa36caf4bc42c369db8414c69641
+        exitCode: 0
+        inputAfter: 078e910a80e029f9ef5cc6824da703e4465aa5631ffcba2480702fd90a1eb877
+        inputBefore: 078e910a80e029f9ef5cc6824da703e4465aa5631ffcba2480702fd90a1eb877
+        manifestHash: eecc1cea20f9bf825f3b0a93a6429436ce83dab7c146eb67f9f337a6fe60198d
+        manifestRef: .comet/runtime/classic-sdk-checks/cfc5e2950d97d4fd53867e9bacedd11c49ee21dac0fe20bfc5a4720629289dbd/ece9e215-4f3b-4eb5-af2e-3663188cf256.manifest
+        receiptRef: .comet/runtime/classic-sdk-checks/cfc5e2950d97d4fd53867e9bacedd11c49ee21dac0fe20bfc5a4720629289dbd/45a3d029-3020-423a-86af-92ca3aa1d62e.log
+        reusable: true
+        reused: false
+        scope: build
+        tier: full
+        timeoutMs: 900000
+      - contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        ref: .comet/runtime/classic-sdk-checks/cfc5e2950d97d4fd53867e9bacedd11c49ee21dac0fe20bfc5a4720629289dbd/45a3d029-3020-423a-86af-92ca3aa1d62e.log
+      - contentHash: 57d4b20f7dac5a20e4e11f08e305953a866919474c8d21b0651f8e164df6bd55
+        ref: docs/superpowers/reports/2026-11-28-procuraai-delivery-playbook.md
+      - event: verification-ready
+        verificationReport: docs/superpowers/reports/2026-11-28-procuraai-delivery-playbook.md
+      - argv:
+          - python3
+          - tools/check_procura_alignment.py
+        changedDuringExecution: []
+        checkEpoch: 3
+        contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        cwd: .
+        deliveryInputs:
+          doc/ai-product/procuraAI/交付Playbook附件-服务分层覆盖率曲线与双周滚动.md: git:a55ab857f5182f7a28a4c05a9a45da1c16647fec
+        environment: 9624f0c85182db5a7df528ae816ed8127df5aa36caf4bc42c369db8414c69641
+        exitCode: 0
+        inputAfter: 078e910a80e029f9ef5cc6824da703e4465aa5631ffcba2480702fd90a1eb877
+        inputBefore: 078e910a80e029f9ef5cc6824da703e4465aa5631ffcba2480702fd90a1eb877
+        manifestHash: eecc1cea20f9bf825f3b0a93a6429436ce83dab7c146eb67f9f337a6fe60198d
+        manifestRef: .comet/runtime/classic-sdk-checks/cfc5e2950d97d4fd53867e9bacedd11c49ee21dac0fe20bfc5a4720629289dbd/ece9e215-4f3b-4eb5-af2e-3663188cf256.manifest
+        receiptRef: .comet/runtime/classic-sdk-checks/cfc5e2950d97d4fd53867e9bacedd11c49ee21dac0fe20bfc5a4720629289dbd/45a3d029-3020-423a-86af-92ca3aa1d62e.log
+        reusable: true
+        reused: true
+        reusedFrom: procuraai-delivery-playbook:14
+        scope: verify
+        tier: full
+        timeoutMs: 900000
+      - choice: local
+        proposal:
+          input:
+            change: procuraai-delivery-playbook
+            changeDir: openspec/changes/procuraai-delivery-playbook
+            workspaceBaseline:
+              ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+          outputs:
+            full.archive.prepare:
+              summary: 交付 Playbook 附件落地：服务三档、三条覆盖率曲线、双周滚动 + 单需求责任人字段与附件登记；百分比留 owner、不改 WBS
+                数值、不进门禁；门禁 fresh 10/10 PASS exit=0。
+              targetBranch: comet/procuraai-delivery-playbook
+      - summary: 交付 Playbook 附件落地：服务三档、三条覆盖率曲线、双周滚动 + 单需求责任人字段与附件登记；百分比留 owner、不改 WBS
+          数值、不进门禁；门禁 fresh 10/10 PASS exit=0。
+        targetBranch: comet/procuraai-delivery-playbook
+      - baseCommit: 6fc0ab30501a83033713b0ab48cbba136f664113
+        deliveryAction: local
+        targetBranch: comet/procuraai-delivery-playbook
+        verifiedBranch: comet/procuraai-delivery-playbook
+      - sequence: 9
+        value:
+          boundBranch: comet/procuraai-delivery-playbook
+          buildMode: direct
+          directOverride: true
+          isolation: worktree
+          reviewMode: off
+          subagentDispatch: null
+          tddMode: direct
+      - sequence: 10
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-delivery-playbook
+              changeDir: openspec/changes/procuraai-delivery-playbook
+              workspaceBaseline:
+                ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+            outputs:
+              full.build.configure:
+                boundBranch: comet/procuraai-delivery-playbook
+                buildMode: direct
+                directOverride: true
+                isolation: worktree
+                reviewMode: off
+                subagentDispatch: null
+                tddMode: direct
+      - sequence: 6
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-delivery-playbook
+              changeDir: openspec/changes/procuraai-delivery-playbook
+              workspaceBaseline:
+                ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+            outputs:
+              full.design.handoff:
+                handoffContext: openspec/changes/procuraai-delivery-playbook/.comet/handoff/design-context.json
+                handoffHash: e0798c10c923a34e735b866c9490b32cf60b5d308e988c6caf574c4dab79ce5b
+                proposal: 方案①：在 doc/ai-product/procuraAI/
+                  新增根目录独立附件《交付Playbook附件-服务分层覆盖率曲线与双周滚动.md》。理由：D-23 仅 Proposed
+                  开口项，根目录新文件不触发 A1/A7 锚点；服务三档按 采购中台构想v3.0.txt:47
+                  原义写、只作打包维度；三条覆盖率曲线按 :17 写推进方向、百分比全留 owner 示例值；双周滚动按
+                  FY2020数字化项目计划:8 与 蚂蚁kickoff:26 写，单需求责任人字段按 盒马二期:8,14
+                  写；附件登记显式声明 WBS 真源为 采购总体架构方案 §12、不改 WBS 数值。详见
+                  brainstorm-summary.md。
+                requirementsEvidence:
+                  contentHash: 7a543feb875693a273990b89754ee06b2019abdd445c0f966d5c277d563d4dd5
+                  ref: openspec/changes/procuraai-delivery-playbook
+                sourceEvidence:
+                  contentHash: 5c19d03ecee2635147805570b9e0b75d25c0098c5adeb494909e6d371a7efb66
+                  ref: openspec/changes/procuraai-delivery-playbook
+      - sequence: 7
+        value:
+          designDoc: openspec/changes/procuraai-delivery-playbook/design.md
+      - sequence: 8
+        value:
+          contentHash: 4f5bf4f1531adcff9f25be823098495207a297777b6120b88c281ef70c3cb68d
+          ref: openspec/changes/procuraai-delivery-playbook/design.md
+      - sequence: 5
+        value:
+          handoffContext: openspec/changes/procuraai-delivery-playbook/.comet/handoff/design-context.json
+          handoffHash: e0798c10c923a34e735b866c9490b32cf60b5d308e988c6caf574c4dab79ce5b
+          proposal: 方案①：在 doc/ai-product/procuraAI/
+            新增根目录独立附件《交付Playbook附件-服务分层覆盖率曲线与双周滚动.md》。理由：D-23 仅 Proposed
+            开口项，根目录新文件不触发 A1/A7 锚点；服务三档按 采购中台构想v3.0.txt:47 原义写、只作打包维度；三条覆盖率曲线按
+            :17 写推进方向、百分比全留 owner 示例值；双周滚动按 FY2020数字化项目计划:8 与 蚂蚁kickoff:26
+            写，单需求责任人字段按 盒马二期:8,14 写；附件登记显式声明 WBS 真源为 采购总体架构方案 §12、不改 WBS 数值。详见
+            brainstorm-summary.md。
+          requirementsEvidence:
+            contentHash: 7a543feb875693a273990b89754ee06b2019abdd445c0f966d5c277d563d4dd5
+            ref: openspec/changes/procuraai-delivery-playbook
+          sourceEvidence:
+            contentHash: 5c19d03ecee2635147805570b9e0b75d25c0098c5adeb494909e6d371a7efb66
+            ref: openspec/changes/procuraai-delivery-playbook
+      - sequence: 1
+        value:
+          event: open-complete
+      - sequence: 3
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-delivery-playbook
+              changeDir: openspec/changes/procuraai-delivery-playbook
+              workspaceBaseline:
+                ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+            outputs:
+              full.open:
+                event: open-complete
+              full.open.evidence:
+                contentHash: 5c19d03ecee2635147805570b9e0b75d25c0098c5adeb494909e6d371a7efb66
+                ref: openspec/changes/procuraai-delivery-playbook
+      - sequence: 2
+        value:
+          contentHash: 5c19d03ecee2635147805570b9e0b75d25c0098c5adeb494909e6d371a7efb66
+          ref: openspec/changes/procuraai-delivery-playbook
+      - sequence: 4
+        value:
+          contentHash: 5c19d03ecee2635147805570b9e0b75d25c0098c5adeb494909e6d371a7efb66
+      - sequence: 11
+        value:
+          designEvidence:
+            contentHash: 4f5bf4f1531adcff9f25be823098495207a297777b6120b88c281ef70c3cb68d
+            ref: openspec/changes/procuraai-delivery-playbook/design.md
+          plan: docs/superpowers/plans/2026-11-28-procuraai-delivery-playbook.md
+          planEvidence:
+            contentHash: 07e9d90b5cf693cf2d4296a37edfe1a46a3b879b555b5132ddcd70e9960ca35f
+            ref: docs/superpowers/plans/2026-11-28-procuraai-delivery-playbook.md
+          taskRevision: 4901d6c013dfc9e7710313ff4d03b82070ab00d45029df3630f5ffc42e8c114e
+      - sequence: 12
+        value:
+          contentHash: 07e9d90b5cf693cf2d4296a37edfe1a46a3b879b555b5132ddcd70e9960ca35f
+          ref: docs/superpowers/plans/2026-11-28-procuraai-delivery-playbook.md
+      - sequence: 13
+        value:
+          event: build-complete
+      - sequence: 14
+        value:
+          argv:
+            - python3
+            - tools/check_procura_alignment.py
+          changedDuringExecution: []
+          checkEpoch: 2
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          cwd: .
+          environment: 9624f0c85182db5a7df528ae816ed8127df5aa36caf4bc42c369db8414c69641
+          exitCode: 0
+          inputAfter: 078e910a80e029f9ef5cc6824da703e4465aa5631ffcba2480702fd90a1eb877
+          inputBefore: 078e910a80e029f9ef5cc6824da703e4465aa5631ffcba2480702fd90a1eb877
+          manifestHash: eecc1cea20f9bf825f3b0a93a6429436ce83dab7c146eb67f9f337a6fe60198d
+          manifestRef: .comet/runtime/classic-sdk-checks/cfc5e2950d97d4fd53867e9bacedd11c49ee21dac0fe20bfc5a4720629289dbd/ece9e215-4f3b-4eb5-af2e-3663188cf256.manifest
+          receiptRef: .comet/runtime/classic-sdk-checks/cfc5e2950d97d4fd53867e9bacedd11c49ee21dac0fe20bfc5a4720629289dbd/45a3d029-3020-423a-86af-92ca3aa1d62e.log
+          reusable: true
+          reused: false
+          scope: build
+          tier: full
+          timeoutMs: 900000
+      - sequence: 15
+        value:
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          ref: .comet/runtime/classic-sdk-checks/cfc5e2950d97d4fd53867e9bacedd11c49ee21dac0fe20bfc5a4720629289dbd/45a3d029-3020-423a-86af-92ca3aa1d62e.log
+      - sequence: 17
+        value:
+          contentHash: 57d4b20f7dac5a20e4e11f08e305953a866919474c8d21b0651f8e164df6bd55
+          ref: docs/superpowers/reports/2026-11-28-procuraai-delivery-playbook.md
+      - sequence: 16
+        value:
+          event: verification-ready
+          verificationReport: docs/superpowers/reports/2026-11-28-procuraai-delivery-playbook.md
+      - sequence: 18
+        value:
+          argv:
+            - python3
+            - tools/check_procura_alignment.py
+          changedDuringExecution: []
+          checkEpoch: 3
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          cwd: .
+          deliveryInputs:
+            doc/ai-product/procuraAI/交付Playbook附件-服务分层覆盖率曲线与双周滚动.md: git:a55ab857f5182f7a28a4c05a9a45da1c16647fec
+          environment: 9624f0c85182db5a7df528ae816ed8127df5aa36caf4bc42c369db8414c69641
+          exitCode: 0
+          inputAfter: 078e910a80e029f9ef5cc6824da703e4465aa5631ffcba2480702fd90a1eb877
+          inputBefore: 078e910a80e029f9ef5cc6824da703e4465aa5631ffcba2480702fd90a1eb877
+          manifestHash: eecc1cea20f9bf825f3b0a93a6429436ce83dab7c146eb67f9f337a6fe60198d
+          manifestRef: .comet/runtime/classic-sdk-checks/cfc5e2950d97d4fd53867e9bacedd11c49ee21dac0fe20bfc5a4720629289dbd/ece9e215-4f3b-4eb5-af2e-3663188cf256.manifest
+          receiptRef: .comet/runtime/classic-sdk-checks/cfc5e2950d97d4fd53867e9bacedd11c49ee21dac0fe20bfc5a4720629289dbd/45a3d029-3020-423a-86af-92ca3aa1d62e.log
+          reusable: true
+          reused: true
+          reusedFrom: procuraai-delivery-playbook:14
+          scope: verify
+          tier: full
+          timeoutMs: 900000
+      - sequence: 19
+        value:
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          ref: .comet/runtime/classic-sdk-checks/cfc5e2950d97d4fd53867e9bacedd11c49ee21dac0fe20bfc5a4720629289dbd/45a3d029-3020-423a-86af-92ca3aa1d62e.log
+      - sequence: 21
+        value:
+          choice: local
+          proposal:
+            input:
+              change: procuraai-delivery-playbook
+              changeDir: openspec/changes/procuraai-delivery-playbook
+              workspaceBaseline:
+                ref: 55a80805-8b60-4029-97b2-c0e14fc5ddad
+            outputs:
+              full.archive.prepare:
+                summary: 交付 Playbook 附件落地：服务三档、三条覆盖率曲线、双周滚动 + 单需求责任人字段与附件登记；百分比留 owner、不改 WBS
+                  数值、不进门禁；门禁 fresh 10/10 PASS exit=0。
+                targetBranch: comet/procuraai-delivery-playbook
+      - sequence: 20
+        value:
+          summary: 交付 Playbook 附件落地：服务三档、三条覆盖率曲线、双周滚动 + 单需求责任人字段与附件登记；百分比留 owner、不改 WBS
+            数值、不进门禁；门禁 fresh 10/10 PASS exit=0。
+          targetBranch: comet/procuraai-delivery-playbook
+      - sequence: 22
+        value:
+          baseCommit: 6fc0ab30501a83033713b0ab48cbba136f664113
+          deliveryAction: local
+          targetBranch: comet/procuraai-delivery-playbook
+          verifiedBranch: comet/procuraai-delivery-playbook
+    nodes:
+      - key: full.open
+        value: 0
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 1
+        left: 0
+        right: 1
+        height: 2
+      - key: full.open.revalidate
+        value: 3
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: 3
+        height: 2
+      - key: full.open.confirm
+        value: 1
+        left: 0
+        right: 4
+        height: 3
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 0
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 5
+        left: 6
+        right: 7
+        height: 2
+      - key: full.open.confirm
+        value: 1
+        left: 8
+        right: 4
+        height: 3
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 7
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 6
+        left: 10
+        right: 11
+        height: 2
+      - key: full.design.handoff
+        value: 5
+        left: 12
+        right: 7
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 13
+        right: 4
+        height: 4
+      - key: full.build.configure
+        value: 8
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 16
+        height: 2
+      - key: full.design.handoff
+        value: 5
+        left: 11
+        right: 7
+        height: 2
+      - key: full.design.document
+        value: 6
+        left: 17
+        right: 18
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 19
+        right: 4
+        height: 4
+      - key: full.build.plan
+        value: 10
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 11
+        left: 21
+        right: 22
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 23
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 4
+        height: 3
+      - key: full.design.document
+        value: 6
+        left: 24
+        right: 25
+        height: 4
+      - key: full.build.execute
+        value: 12
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 27
+        height: 2
+      - key: full.build.plan.evidence
+        value: 11
+        left: null
+        right: 22
+        height: 2
+      - key: full.build.plan
+        value: 10
+        left: 28
+        right: 29
+        height: 3
+      - key: full.design.document
+        value: 6
+        left: 30
+        right: 25
+        height: 4
+      - key: full.build.check
+        value: 13
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 8
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 14
+        left: 32
+        right: 33
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 34
+        right: 27
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 35
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 25
+        height: 5
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 16
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 15
+        left: null
+        right: 39
+        height: 2
+      - key: full.open.revalidate
+        value: 3
+        left: 38
+        right: 40
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 41
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 42
+        height: 5
+      - key: full.open.revalidate
+        value: 3
+        left: 38
+        right: null
+        height: 2
+      - key: full.verify.check.evidence
+        value: 14
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 15
+        left: 45
+        right: 39
+        height: 2
+      - key: full.verify.check
+        value: 17
+        left: 44
+        right: 46
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 47
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 48
+        height: 5
+      - key: full.archive.confirm
+        value: 18
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 13
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.prepare
+        value: 19
+        left: 50
+        right: 51
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 33
+        right: 27
+        height: 2
+      - key: full.build.check.evidence
+        value: 14
+        left: 52
+        right: 53
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 54
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 55
+        right: 48
+        height: 5
+      - key: full.archive.preflight
+        value: 20
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.confirm
+        value: 18
+        left: null
+        right: 57
+        height: 2
+      - key: full.archive.prepare
+        value: 19
+        left: 58
+        right: 51
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 53
+        right: 29
+        height: 3
+      - key: full.build.check.evidence
+        value: 14
+        left: 59
+        right: 60
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 61
+        right: 48
+        height: 5
+      - key: full.build.configure
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 22
+        left: 63
+        right: 64
+        height: 2
+      - key: full.design.evidence
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 26
+        left: 66
+        right: 67
+        height: 2
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: null
+        right: 69
+        height: 2
+      - key: full.open.confirm
+        value: 28
+        left: 68
+        right: 70
+        height: 3
+      - key: full.design.document
+        value: 24
+        left: 65
+        right: 71
+        height: 4
+      - key: full.build.plan
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 32
+        left: 73
+        right: 74
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: 63
+        right: 75
+        height: 3
+      - key: full.design.document
+        value: 24
+        left: 76
+        right: 71
+        height: 4
+      - key: full.build.execute
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 22
+        left: 63
+        right: 78
+        height: 2
+      - key: full.build.plan.evidence
+        value: 32
+        left: null
+        right: 74
+        height: 2
+      - key: full.build.plan
+        value: 31
+        left: 79
+        right: 80
+        height: 3
+      - key: full.design.document
+        value: 24
+        left: 81
+        right: 71
+        height: 4
+      - key: full.build.check
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 35
+        left: 83
+        right: 84
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: 85
+        right: 78
+        height: 3
+      - key: full.build.plan
+        value: 31
+        left: 86
+        right: 80
+        height: 4
+      - key: full.design.document
+        value: 24
+        left: 87
+        right: 71
+        height: 5
+      - key: full.open.evidence
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 37
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 36
+        left: null
+        right: 90
+        height: 2
+      - key: full.open.revalidate
+        value: 30
+        left: 89
+        right: 91
+        height: 3
+      - key: full.open.confirm
+        value: 28
+        left: 68
+        right: 92
+        height: 4
+      - key: full.design.document
+        value: 24
+        left: 87
+        right: 93
+        height: 5
+      - key: full.open.revalidate
+        value: 30
+        left: 89
+        right: null
+        height: 2
+      - key: full.verify.check.evidence
+        value: 39
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 36
+        left: 96
+        right: 90
+        height: 2
+      - key: full.verify.check
+        value: 38
+        left: 95
+        right: 97
+        height: 3
+      - key: full.open.confirm
+        value: 28
+        left: 68
+        right: 98
+        height: 4
+      - key: full.design.document
+        value: 24
+        left: 87
+        right: 99
+        height: 5
+      - key: full.archive.confirm
+        value: 40
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.prepare
+        value: 41
+        left: 101
+        right: 102
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: 84
+        right: 78
+        height: 2
+      - key: full.build.check.evidence
+        value: 35
+        left: 103
+        right: 104
+        height: 3
+      - key: full.build.plan
+        value: 31
+        left: 105
+        right: 80
+        height: 4
+      - key: full.design.document
+        value: 24
+        left: 106
+        right: 99
+        height: 5
+      - key: full.archive.preflight
+        value: 42
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.confirm
+        value: 40
+        left: null
+        right: 108
+        height: 2
+      - key: full.archive.prepare
+        value: 41
+        left: 109
+        right: 102
+        height: 3
+      - key: full.build.plan
+        value: 31
+        left: 104
+        right: 80
+        height: 3
+      - key: full.build.check.evidence
+        value: 35
+        left: 110
+        right: 111
+        height: 4
+      - key: full.design.document
+        value: 24
+        left: 112
+        right: 99
+        height: 5
+      - key: full.open
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 28
+        left: 114
+        right: 115
+        height: 2
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: null
+        right: 117
+        height: 2
+      - key: full.open.confirm
+        value: 28
+        left: 114
+        right: 118
+        height: 3
+      - key: full.design.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 26
+        left: 120
+        right: 121
+        height: 2
+      - key: full.open.confirm
+        value: 28
+        left: 122
+        right: 118
+        height: 3
+      - key: full.design.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 24
+        left: 124
+        right: 125
+        height: 2
+      - key: full.design.handoff
+        value: 26
+        left: 126
+        right: 121
+        height: 3
+      - key: full.open.confirm
+        value: 28
+        left: 127
+        right: 118
+        height: 4
+      - key: full.open.evidence
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 27
+        left: null
+        right: 129
+        height: 2
+      - key: full.design.handoff
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: 132
+        right: 133
+        height: 2
+      - key: full.open
+        value: 27
+        left: 131
+        right: 134
+        height: 3
+      - key: full.build.configure
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 25
+        left: 137
+        right: 138
+        height: 2
+      - key: full.design.confirm
+        value: 23
+        left: 136
+        right: 139
+        height: 3
+      - key: full.open
+        value: 27
+        left: 140
+        right: 134
+        height: 4
+      - key: full.archive.prepare
+        value: 41
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 34
+        left: 142
+        right: 143
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 32
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 31
+        left: null
+        right: 146
+        height: 2
+      - key: full.build.execute
+        value: 33
+        left: 145
+        right: 147
+        height: 3
+      - key: full.build.configure
+        value: 21
+        left: 144
+        right: 148
+        height: 4
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: 132
+        right: 150
+        height: 2
+      - key: full.verify.check.evidence
+        value: 39
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 37
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 36
+        left: 152
+        right: 153
+        height: 2
+      - key: full.verify.check
+        value: 38
+        left: 151
+        right: 154
+        height: 3
+      - key: full.open
+        value: 27
+        left: 139
+        right: 155
+        height: 4
+      - key: full.design.confirm
+        value: 23
+        left: 149
+        right: 156
+        height: 5
+      - key: full.open
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 24
+        left: 159
+        right: 160
+        height: 2
+      - key: full.open.confirm
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: 162
+        right: 163
+        height: 2
+      - key: full.open
+        value: 27
+        left: 161
+        right: 164
+        height: 3
+      - key: full.build.configure
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 22
+        left: 166
+        right: 167
+        height: 2
+      - key: full.design.document
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 25
+        left: 169
+        right: 170
+        height: 2
+      - key: full.design.confirm
+        value: 23
+        left: 168
+        right: 171
+        height: 3
+      - key: full.open
+        value: 27
+        left: 172
+        right: 164
+        height: 4
+      - key: full.build.check
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 21
+        left: 174
+        right: null
+        height: 2
+      - key: full.build.execute
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 32
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 31
+        left: 176
+        right: 177
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: 175
+        right: 178
+        height: 3
+      - key: full.open
+        value: 27
+        left: 171
+        right: 164
+        height: 3
+      - key: full.design.confirm
+        value: 23
+        left: 179
+        right: 180
+        height: 4
+      - key: full.build.check
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 35
+        left: 182
+        right: 183
+        height: 2
+      - key: full.build.confirm
+        value: 22
+        left: 184
+        right: 178
+        height: 3
+      - key: full.verify.run
+        value: 37
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: 186
+        height: 2
+      - key: full.open.evidence
+        value: 29
+        left: 162
+        right: 187
+        height: 3
+      - key: full.open
+        value: 27
+        left: 171
+        right: 188
+        height: 4
+      - key: full.design.confirm
+        value: 23
+        left: 185
+        right: 189
+        height: 5
+      - key: full.open.revalidate
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 29
+        left: 162
+        right: 191
+        height: 2
+      - key: full.verify.report.evidence
+        value: 36
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 37
+        left: 193
+        right: null
+        height: 2
+      - key: full.verify.check
+        value: 38
+        left: 192
+        right: 194
+        height: 3
+      - key: full.open
+        value: 27
+        left: 171
+        right: 195
+        height: 4
+      - key: full.design.confirm
+        value: 23
+        left: 185
+        right: 196
+        height: 5
+    maps:
+      - null
+      - 2
+      - 5
+      - 9
+      - 14
+      - 20
+      - 26
+      - 31
+      - 37
+      - 43
+      - 49
+      - 56
+      - 62
+      - 72
+      - 77
+      - 82
+      - 88
+      - 94
+      - 100
+      - 107
+      - 113
+      - 116
+      - 119
+      - 123
+      - 128
+      - 130
+      - 135
+      - 141
+      - 157
+      - 158
+      - 165
+      - 173
+      - 181
+      - 190
+      - 197
+    bindings:
+      - path:
+          - actions
+          - "0"
+          - input
+          - outputs
+        map: 0
+      - path:
+          - actions
+          - "1"
+          - input
+          - outputs
+        map: 1
+      - path:
+          - actions
+          - "2"
+          - input
+          - outputs
+        map: 2
+      - path:
+          - actions
+          - "3"
+          - input
+          - outputs
+        map: 3
+      - path:
+          - actions
+          - "4"
+          - input
+          - outputs
+        map: 4
+      - path:
+          - actions
+          - "5"
+          - input
+          - outputs
+        map: 5
+      - path:
+          - actions
+          - "6"
+          - input
+          - outputs
+        map: 6
+      - path:
+          - actions
+          - "7"
+          - input
+          - outputs
+        map: 7
+      - path:
+          - actions
+          - "8"
+          - input
+          - outputs
+        map: 8
+      - path:
+          - actions
+          - "9"
+          - input
+          - outputs
+        map: 9
+      - path:
+          - actions
+          - "10"
+          - input
+          - outputs
+        map: 10
+      - path:
+          - actions
+          - "11"
+          - input
+          - outputs
+        map: 11
+      - path:
+          - actions
+          - "12"
+          - input
+          - outputs
+        map: 12
+      - path:
+          - actionContexts
+          - procuraai-delivery-playbook:1
+          - results
+        map: 0
+      - path:
+          - actionContexts
+          - procuraai-delivery-playbook:11
+          - results
+        map: 13
+      - path:
+          - actionContexts
+          - procuraai-delivery-playbook:13
+          - results
+        map: 14
+      - path:
+          - actionContexts
+          - procuraai-delivery-playbook:14
+          - results
+        map: 15
+      - path:
+          - actionContexts
+          - procuraai-delivery-playbook:16
+          - results
+        map: 16
+      - path:
+          - actionContexts
+          - procuraai-delivery-playbook:18
+          - results
+        map: 17
+      - path:
+          - actionContexts
+          - procuraai-delivery-playbook:20
+          - results
+        map: 18
+      - path:
+          - actionContexts
+          - procuraai-delivery-playbook:22
+          - results
+        map: 19
+      - path:
+          - actionContexts
+          - procuraai-delivery-playbook:23
+          - results
+        map: 20
+      - path:
+          - actionContexts
+          - procuraai-delivery-playbook:4
+          - results
+        map: 21
+      - path:
+          - actionContexts
+          - procuraai-delivery-playbook:5
+          - results
+        map: 22
+      - path:
+          - actionContexts
+          - procuraai-delivery-playbook:7
+          - results
+        map: 23
+      - path:
+          - actionContexts
+          - procuraai-delivery-playbook:9
+          - results
+        map: 24
+      - path:
+          - outputs
+        map: 20
+      - path:
+          - waits
+          - "0"
+          - results
+        map: 25
+      - path:
+          - waits
+          - "1"
+          - results
+        map: 26
+      - path:
+          - waits
+          - "2"
+          - results
+        map: 27
+      - path:
+          - waits
+          - "3"
+          - results
+        map: 28
+      - path:
+          - evidenceWaits
+          - "0"
+          - results
+        map: 29
+      - path:
+          - evidenceWaits
+          - "1"
+          - results
+        map: 30
+      - path:
+          - evidenceWaits
+          - "2"
+          - results
+        map: 31
+      - path:
+          - evidenceWaits
+          - "3"
+          - results
+        map: 32
+      - path:
+          - evidenceWaits
+          - "4"
+          - results
+        map: 33
+      - path:
+          - evidenceWaits
+          - "5"
+          - results
+        map: 34
+  storageHash: 8d462607e08c515025c9967ad11294d42ca9530c7e2502022f38cf9b370c5034
+check_epoch: 5
