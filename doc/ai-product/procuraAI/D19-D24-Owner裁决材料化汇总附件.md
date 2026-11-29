@@ -12,7 +12,7 @@ date: 2026-11-29
 
 > **裁决声明**：2026-11-29 用户明确授权把本附件五项推荐草案转为正式裁决并落地。owner 以角色 + “本轮用户授权”登记，**实名会签栏保留待补签**，不伪造姓名。已裁决不等于所有外部依赖已闭合：ADR 实名会签、企业 ER 库编号对齐、指标基线实测仍按各节列明。
 >
-> **边界**：本附件不新增能力码 / G 卡，不改 D3-v2 §3 红线、§1.1 四维可见性矩阵、`FULL_GATE_KEYS`、A10.16 黑名单与 CI 三入口判据集合；新增口径不在 CI 三入口判据集合内。
+> **边界**：本附件不新增能力码 / G 卡，不改 D3-v2 §3 红线与 §1.1 四维可见性矩阵；D-27 已按 D-11 四入口一致流程把新增守护接入 CI 三入口判据集合（`ownerRulingGate` / `ownerRulingProbe`），A10.16 黑名单精确串保持原样。
 
 ## 1 D-21 `business_identity_id` 语义
 
@@ -60,18 +60,32 @@ date: 2026-11-29
 
 ## 5 是否纳入 CI 三入口判据集合（L3）
 
-- **状态**：Accepted + 外部依赖
+- **状态**：Landed
 - **owner**：架构评审 / QA（本轮用户授权；实名待补签）
-- **正式裁决**：本轮**不把任何新增裁决口径或候选规则接入 CI 三入口判据集合**。保持 `FULL_GATE_KEYS`、A10.16 黑名单与三入口源码原样。新增项目脚本 `scripts/check_owner_ruling_landing.py` 以 monitor 模式落地守护，含 5 类注入反证；不在 CI 三入口判据集合内。如后续确需纳管，须按 D-11 四入口一致流程另行立项，补齐门禁常量与注入必红反证后再接入。
-- **未闭合风险**：A10.17 锁死判据集合，夹带会转红或造成假绿；只写文档不接门禁时，删除文档主门禁仍绿，不能声称“已接门禁治理”。
-- **真源锚点**：`tools/check_procura_alignment.py:264-273,283-299,2044-2045`；`decisions/DECISION-REGISTER.md:56,75`（D-11）；报告 §4.5；`scripts/check_owner_ruling_landing.py`。
-- **落地证据**：本地守护正常态 PASS、`--self-test` 5/5 反证命中；主门禁 fresh 10/10 PASS；三入口源码与主门禁常量 diff 为空。
-- **待裁决动作**：无（本轮不接入已裁决）；后续纳入 CI 三入口判据集合须另立 L3 项目，属外部依赖。
+- **正式裁决**：2026-11-29 用户授权 L3 后，按 D-11 四入口一致流程把 `scripts/check_owner_ruling_landing.py` 接入 CI 三入口判据集合，新增 `ownerRulingGate`（主判据）与 `ownerRulingProbe`（注入反证）两 key；`FULL_GATE_KEYS`、`FAST_GATE_KEYS`、`CI_PROCURA_STEP_MIN`、`GATE_CMD_RE`、`_cmd_key` 同步更新，`ci.yml` +2 blocking step、`scripts/check.sh` G0 +1 快反馈、一键脚本 +2 命令，并补 3 条 A10.17 注入必红反证。A10.16 黑名单精确串未改。
+- **未闭合风险**：实名会签未补前不得声称架构评审 / QA 已签字；本轮只守文档族与配置真源一致性，不代表规则引擎实现或企业 ER 编号已生效。
+- **真源锚点**：`tools/check_procura_alignment.py` 判据常量区 / `_cmd_key` / A10.17 自检探针；`.github/workflows/ci.yml` 的 `ProcuraAI Owner Ruling*` 两 step；`scripts/check.sh` G0；`scripts/check-procura-ci.sh`；`decisions/DECISION-REGISTER.md:56`（D-11）；`scripts/check_owner_ruling_landing.py`。
+- **落地证据**：本地守护正常态 PASS、`--self-test` 7/7 反证命中；主门禁 `--self-test` 新增 3 条必红探针、`CI_PROCURA_STEP_MIN` 14、当前态清单 probes 由源码派生；主门禁 fresh 10/10 PASS。
+- **待裁决动作**：无（接入已裁决并落地）；架构评审 / QA 实名补签为外部依赖。
 - **会签栏**：架构评审（实名待补签） / QA（实名待补签） / 采购域 TL（实名待补签） / 日期（待补）
 
 ## 6 边界复核
 
 - 本附件已完成五项正式裁决；实名会签栏仍为待补签，不冒充已签署。
-- `DECISION-REGISTER.md` D-21/D-24 改为 `Accepted + 外部依赖`，新增 D-25/D-26/D-27 登记指标 / 阈值 / CI 三项裁决；不新增能力码 / G 卡。
-- 不改 D3-v2 §3 红线、§1.1 四维可见性矩阵、`FULL_GATE_KEYS`、A10.16 黑名单与 CI 三入口判据集合；新增口径不在 CI 三入口判据集合内。
-- fresh `python3 tools/check_procura_alignment.py` 10/10 PASS、exit=0 与本地守护 PASS / 注入反证 5/5 为交付前实证。
+- `DECISION-REGISTER.md` D-21/D-24/D-25 为 `Accepted + 外部依赖`，D-26/D-27 为 `Landed`；不新增能力码 / G 卡。
+- 不改 D3-v2 §3 红线、§1.1 四维可见性矩阵与 A10.16 黑名单精确串；D-27 已按 D-11 四入口一致流程接入 CI 三入口判据集合（`ownerRulingGate` / `ownerRulingProbe`）。
+- fresh `python3 tools/check_procura_alignment.py` 10/10 PASS、exit=0 与本地守护 PASS / 注入反证 7/7 为交付前实证。
+
+## 7 外部依赖的业界建议提案值（未生效）
+
+> 用户 2026-11-29 选择“按业界建议写提案值”作为未提供真实输入时的缺省处理。以下均为 **Proposal / 非实测 / 非承诺 / 未生效**；真实姓名、企业 ER 导出、Shadow 实测结果与正式冻结值到位后，按各真源文件的变更流程回填，回填前对应字段保持 fail-closed。
+
+| 外部依赖 | 业界实践 | 提案值（未生效） | 生效前置 |
+|---|---|---|---|
+| D-02 四角色实名会签 | 职责分离 / 四眼原则：CISO、财务、采购、数据保护官各自实名、时间戳与证据链接 | 角色矩阵与证据模板保持空栏：`CISO ___ / 财务负责人 ___ / 采购负责人 ___ / 数据保护官 ___ / 日期 ___ / 证据 ___`；不填任何姓名 | 四位真实姓名 + 签署日期 + 会议纪要 / 邮件 / 工单号 |
+| 企业 ER 库编号对齐 | 规范编号是不可变主键，项目内 ID 与企业 ER ID 单向映射 | `numbering.proposal.idPattern: ER:<namespace>:<id>`（提案格式）；`enterpriseErId` 字段保持空，不预填虚构编号 | 企业 ER 库真实导出；按真实 ID 回填，不回头改 `PROC-IC-01`～`11` 历史锚点 |
+| Shadow 双跑基线 | 基线来自脱敏实测，统计量为 P50/P90，且样本充分性先于数值 | `minFullCycles: 2`、`minSamplesPerCategory: 200`（采集充分性提案值，**不是基线数值**）；`baselineStatus` 仍为 `NOT_DETERMINABLE` | 连续 4 周 Shadow 双跑、剔除 PII、无重大口径变更，口径 owner 批准回填 |
+| 阈值具体档位冻结 | 阈值即政策：版本化、owner 批准、PR 变更、回归评测、可事后复盘 | `proposedFreeze.values` 沿用历史示例 `50000 / 2000000 / 0.90 / 15 / 0.80`，标 `effective: false`；`exampleOnly/commitment` 不变 | owner 正式批准档位并走配置变更流程；批准前不得进 SLA / 门禁常量 |
+
+- 提案值只落在 `config/*.yaml` 与本附件，**不写进 `DECISION-REGISTER.md` 的验收结论**，不把 `Accepted` 冒充 `Landed`。
+- 本地守护只校验提案值保持 `effective: false` / `exampleOnly: true` / `baselineStatus: NOT_DETERMINABLE` 等 fail-closed 属性；真实值到位后应同步更新对应断言，不能靠删除守护“放行”。

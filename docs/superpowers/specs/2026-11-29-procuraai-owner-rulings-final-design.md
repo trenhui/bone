@@ -41,7 +41,7 @@ scope: doc/ai-product/procuraAI
 
 1. **仅文档裁决 + 本地守护**：只改 Markdown 台账/附件与一个轻量检查脚本。优点是改动最小；缺点是 5w/200w 等仍散落在正文，配置纪律不可机器验证，不满足“配置化落地”的诉求。
 2. **文档裁决 + 配置真源 + 本地守护（选定）**：在 1 基础上新增 `control-rule-registry.yaml`、`metric-governance-registry.yaml`、`threshold-policy.yaml`，把编号、owner、示例阈值与变更纪律集中为可版本化真源；本地脚本做 fail-closed 校验与注入反证；不改 CI 三入口。优点是裁决可追溯、配置可复核、风险可控；缺点是多三份配置文件和一个脚本，需要维护。
-3. **文档 + CI 门禁内建**：按 D-11 四入口一致流程修改 `FULL_GATE_KEYS`、`ci.yml`、`check.sh`、`check-procura-ci.sh`。优点是最强守护；缺点是违反当前“不在 CI 三入口判据集合内”的边界，必须另立项并做完整注入必红反证，本轮不采用。
+3. **文档 + CI 门禁内建**：按 D-11 四入口一致流程修改 `FULL_GATE_KEYS`、`ci.yml`、`check.sh`、`check-procura-ci.sh`。优点是最强守护；缺点是违反当前“不在 CI 三入口判据集合内”的边界，必须另立项并做完整注入必红反证，本轮不采用。（后续更新：用户已授权 L3 并按此路径落地，见 §5.5 状态更新与 D-27 `Landed`。）
 
 选择 2：用户已选择“配置真源 + 本地守护”，且它能在不碰 CI 红线的前提下实现全部五项可验证落地。
 
@@ -76,11 +76,14 @@ scope: doc/ai-product/procuraAI
 - 历史数字不从原报告正文删除——它们是历史材料证据；但在正文和新增 YAML 中统一标 `exampleOnly: true` / “历史示例值，非承诺”，并指向 `threshold-policy.yaml` 为真源。脚本校验的是**标注与指针**，不是删除历史证据。
 - `DECISION-REGISTER.md` 新增 D-26，状态 `Landed`（配置真源 + 本地守护已可验）；owner 为“采购域 TL（本轮用户授权；实名审批待补）”。
 
-### 5.5 D-27（新增登记）：CI 三入口判据集合（L3）
+### 5.5 D-27（新增登记 → 后续 L3 接入已落地）：CI 三入口判据集合
 
-- 裁决：本轮**不接入** CI 三入口判据集合；`FULL_GATE_KEYS`、A10.16 黑名单与三入口源码保持原样。
-- 但新增项目脚本 `scripts/check_owner_ruling_landing.py`，以 `monitor` 模式检查五项落地状态；含 `--self-test` 注入反证：删 D-21 勾选、删 D-24 编号、把 owner 改回未指派、把阈值标为冻结、把基线写成数值，均须转红。
-- `DECISION-REGISTER.md` 新增 D-27，状态 `Accepted + 外部依赖`（后续接入属新 L3 立项）。
+> **状态更新（2026-11-29，用户授权 L3 后落地）**：本节原始裁决为「不接入」，随后用户明确授权按 D-11 四入口一致流程接入，已实际落地。以 `DECISION-REGISTER.md` D-27 的 `Landed` 状态与 `D19-D24-Owner裁决材料化汇总附件.md` §5 为准；以下保留原始论证作为决策追溯，不作为当前态。
+
+- **原始裁决（已 superseded）**：本轮不接入；`FULL_GATE_KEYS`、A10.16 黑名单与三入口源码保持原样，新增脚本以 monitor 模式落地。
+- **最终落地**：`tools/check_procura_alignment.py` 的 `GATE_KEYS` 13→15、`FAST_GATE_KEYS` 7→8、`CI_PROCURA_STEP_MIN` 8→14（实际 CI ProcuraAI blocking step 12→14），新增 `ownerRulingGate` / `ownerRulingProbe` 并同步 `GATE_CMD_RE` / `_cmd_key`；`.github/workflows/ci.yml` +2 blocking step，`scripts/check.sh` G0 +1 快反馈，`check-procura-ci.sh` +2 命令；`--sync-manifest` 探针 160→163；主门禁补 3 条 A10.17 注入必红反证，本地守护 `--self-test` 7/7 命中。
+- **文案纪律**：改动文件不使用 A10.16 黑名单精确串；不在能力码 / G 卡层面引入新口径。
+- `DECISION-REGISTER.md` D-27 状态 `Landed`（实名会签仍为前四项外部依赖，不因此项落地而伪造）。
 
 ## 6 落地文件清单
 
@@ -100,8 +103,8 @@ scope: doc/ai-product/procuraAI
 
 1. `python3 doc/ai-product/procuraAI/scripts/check_owner_ruling_landing.py` 正常态 PASS。
 2. `python3 doc/ai-product/procuraAI/scripts/check_owner_ruling_landing.py --self-test` 注入反证全部 FAIL（脚本自身汇总为 0）。
-3. `python3 tools/check_procura_alignment.py` fresh 10/10 PASS，exit=0。
-4. `git diff` 核验：`FULL_GATE_KEYS`、A10.16 黑名单、CI 三入口源码零改动；不新增 `outputs/procuraAI-*.md`。
+3. `python3 tools/check_procura_alignment.py` fresh 10/10 PASS，exit=0；`--self-test` 163/163 注入负向探针全部转红。
+4. D-27 L3 接入后 `git diff` 核验：`FULL_GATE_KEYS` / `ci.yml` / `check.sh` / `check-procura-ci.sh` 四入口同步且无遗漏，A10.16 黑名单精确串 0 命中；不新增 `outputs/procuraAI-*.md`。三入口源码在原始裁决阶段为零改动，L3 授权后按 D-11 四入口一致流程统一变更。
 5. 本轮改动到的 Markdown 文件 frontmatter 补合法值：`status: Restricted`、`layer`（decision / governance / delivery）、`truth-for`、`updated-on: 2026-11-29`，避免新增 frontmatterGate 违规；仓库中既有的 54 条 frontmatter 问题属于历史基线，不在本轮修复范围，不伪造“全族已合规”。
 6. 提交、merge、push 后按 `git cat-file -e origin/dev:<path>` 逐文件核对远端存在性。
 
@@ -110,4 +113,5 @@ scope: doc/ai-product/procuraAI
 - D-02 四角色实名会签：未补签前 D-21 不得落库、不得写解析实现。
 - 企业 ER 库最终编号对齐：`PROC-IC-07`～`11` 是项目内编号，需单向映射。
 - 指标基线数值：必须 Shadow 双跑实测后由口径 owner 批准回填。
-- D-27 后续接入 CI 三入口：须另立 L3 项目，按 D-11 四入口一致流程补 `FULL_GATE_KEYS` 与注入必红反证。
+- D-27 接入本身已 `Landed`：2026-11-29 用户授权 L3 后按 D-11 四入口一致流程完成，主门禁 10/10 PASS、`--self-test` 163/163 反证、本地守护 7/7，已 push `origin/dev`。
+- 阈值具体档位冻结：`proposedFreeze` 仅提案值，`effective: false`；须真实批准人 + 档位后切生效。

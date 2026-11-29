@@ -19,6 +19,11 @@ numbering:
   namespace: project-local
   note: 项目内规范编号，不是企业 ER 库最终编号；不占用法规源 R01-R25
   mapping: 单向映射，企业 ER 库对齐后不得回头改历史锚点
+  proposal:
+    status: Proposal
+    effective: false
+    idPattern: "ER:<namespace>:<id>（提案格式，非生效编号）"
+    rule: 拿到企业 ER 库导出后按真实 ID 回填 enterpriseErId；回填前字段留空，不预填虚构编号
 
 rules:
   - id: PROC-IC-01
