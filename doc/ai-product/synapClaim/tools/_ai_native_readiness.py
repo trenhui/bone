@@ -707,44 +707,55 @@ def self_test(f: dict) -> bool:
         "promptTokens": 12, "completionTokens": 8, "requestId": "chatcmpl-9f2a7c1d",
     }
     rt_ok = dict(rt_forged, probeEvidence=good_evidence)
+    # 运行期判据探针的显式起点：有 E2E 产物但 provider 未配 ⇒ BLOCKED。
+    # 不锚定会随本机是否有 outputs/claims-e2e-result.json 在 RUNTIME_ONLY / BLOCKED
+    # 之间漂移，stay 探针误红（2026-11-28 实证：干净 HEAD 的 pre-commit 因此恒红）。
+    f_runtime_blocked = dict(f, e2e_runtime={
+        "nodesScanned": 1, "aiParticipated": 1, "participationRate": 0.01,
+        "probeVerdict": "NOT_CONFIGURED",
+    })
     # 只刷参与率而 provider 未配，不得让判据局部假绿（stay）。
     add("仅伪造运行期参与率而 provider 未配（防假绿）", "RUNTIME_MODEL_COVERAGE",
-        dict(f, e2e_runtime=rt), "stay")
+        dict(f, e2e_runtime=rt), "stay", f_runtime_blocked)
     # 四条件齐备，判据须翻转为 SATISFIED（防恒假）。
     add("provider 已配 + 探活 REACHABLE + 自洽证据束 + 参与率 0.5（合规可达）",
         "RUNTIME_MODEL_COVERAGE",
         dict(f, provider_env="http://localhost:8000/v1", e2e_runtime=rt_ok), "flip_to_satisfied")
     # §11.7「配了 ≠ 通了」：provider 已配、参与率非零，但探活非 REACHABLE，仍须 BLOCKED。
     add("provider 已配 + 参与率 0.5 但探活非 REACHABLE（防假绿）", "RUNTIME_MODEL_COVERAGE",
-        dict(f, provider_env="http://localhost:8000/v1", e2e_runtime=rt), "stay")
+        dict(f, provider_env="http://localhost:8000/v1", e2e_runtime=rt),
+        "stay", f_runtime_blocked)
     # 单独钉住探活条件：其余三条件齐备但判词非 REACHABLE 仍须 BLOCKED。
     # 否则证据束条件会遮蔽「probe_reachable 被从判据里摘除」这一退化，变异测试抓不到。
     add("证据束齐备但探活判词非 REACHABLE（钉住探活条件不可摘除）", "RUNTIME_MODEL_COVERAGE",
         dict(f, provider_env="http://localhost:8000/v1",
-             e2e_runtime=dict(rt_ok, probeVerdict="NOT_CONFIGURED")), "stay")
+             e2e_runtime=dict(rt_ok, probeVerdict="NOT_CONFIGURED")),
+        "stay", f_runtime_blocked)
     add("探活判词缺失（未测过）不得当成 REACHABLE（fail-closed）", "RUNTIME_MODEL_COVERAGE",
         dict(f, provider_env="http://localhost:8000/v1",
-             e2e_runtime={k: v for k, v in rt.items() if k != "probeVerdict"}), "stay")
+             e2e_runtime={k: v for k, v in rt.items() if k != "probeVerdict"}),
+        "stay", f_runtime_blocked)
     # 判词与参与率一起伪造、但 provider 未配，同样不得翻绿（钉住 provider 条件不可摘除）。
     add("provider 未配但把探活判词与参与率一起伪造（防假绿）", "RUNTIME_MODEL_COVERAGE",
-        dict(f, e2e_runtime=rt_ok), "stay")
+        dict(f, e2e_runtime=rt_ok), "stay", f_runtime_blocked)
 
     # 第 11 轮 GAP：伪造鲁棒性探针。provider / 裸判词 / 参与率三样都能手写，
     # 缺 probeEvidence 或证据束自相矛盾时必须仍 BLOCKED。
     add("三要素全伪造但无 probeEvidence（防假绿）", "RUNTIME_MODEL_COVERAGE",
-        dict(f, provider_env="http://localhost:8000/v1", e2e_runtime=rt_forged), "stay")
+        dict(f, provider_env="http://localhost:8000/v1", e2e_runtime=rt_forged),
+        "stay", f_runtime_blocked)
     add("probeEvidence 里 completionTokens=0（空返回不算跑过模型）", "RUNTIME_MODEL_COVERAGE",
         dict(f, provider_env="http://localhost:8000/v1",
              e2e_runtime=dict(rt_ok, probeEvidence=dict(good_evidence, completionTokens=0))),
-        "stay")
+        "stay", f_runtime_blocked)
     add("probeEvidence 里 provenance=STUB（替身响应不得计入）", "RUNTIME_MODEL_COVERAGE",
         dict(f, provider_env="http://localhost:8000/v1",
              e2e_runtime=dict(rt_ok, probeEvidence=dict(good_evidence, provenance="STUB"))),
-        "stay")
+        "stay", f_runtime_blocked)
     add("probeEvidence 里 requestId 为占位值（防假绿）", "RUNTIME_MODEL_COVERAGE",
         dict(f, provider_env="http://localhost:8000/v1",
              e2e_runtime=dict(rt_ok, probeEvidence=dict(good_evidence, requestId="unknown"))),
-        "stay")
+        "stay", f_runtime_blocked)
 
     # 证据类探针的「未采纳基线」：显式锚定起点，与真源当前采纳状态解耦。
     # 采纳合成基线后当前 f 已绿；若探针仍以 f 为起点，翻转探针会失效、保持

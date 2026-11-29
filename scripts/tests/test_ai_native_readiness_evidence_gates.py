@@ -148,7 +148,12 @@ class EvidenceDrivenGateTest(unittest.TestCase):
         gates = M.evaluate(self.f)
         self.assertFalse(all(g["status"] == M.SATISFIED for g in gates))
         expected_blocked = 5 if _adoption(self.f) is not None else 7
-        self.assertEqual(sum(g["status"] == M.BLOCKED for g in gates), expected_blocked)
+        # RUNTIME_ONLY 与 BLOCKED 一样阻止 L3（见 current_level）；本机是否跑过 E2E
+        # 只决定 RUNTIME_MODEL_COVERAGE 落 RUNTIME_ONLY 还是 BLOCKED，不改变未达标项数。
+        # 只数 BLOCKED 会让「没跑 E2E 的干净机器」恒红，属环境依赖假红。
+        not_satisfied = sum(g["status"] != M.SATISFIED for g in gates)
+        self.assertEqual(not_satisfied, expected_blocked)
+        self.assertNotEqual(_gate(self.f, "RUNTIME_MODEL_COVERAGE")["status"], M.SATISFIED)
         self.assertEqual(len(gates), 12)
 
     # ---- 2. 生效通道真源：不得被孤儿文件带偏 ----
