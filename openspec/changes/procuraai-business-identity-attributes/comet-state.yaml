@@ -1,0 +1,3023 @@
+# comet-execution: managed-run
+change_id: c991cbdf-9041-4c37-8c6a-6718218b22e5
+workflow: full
+language: zh-CN
+phase: verify
+context_compression: off
+build_mode: direct
+build_pause: null
+subagent_dispatch: null
+tdd_mode: direct
+review_mode: off
+isolation: worktree
+verify_mode: null
+auto_transition: true
+base_ref: b87db68da860bfeaffde526d539c0b58f8bc9ef3
+design_doc: openspec/changes/procuraai-business-identity-attributes/design.md
+plan: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+verify_result: pending
+verify_failures: 0
+verification_report: docs/superpowers/reports/2026-11-28-procuraai-business-identity-attributes.md
+branch_status: pending
+created_at: 2026-11-28
+verified_at: null
+archive_confirmation: null
+archived: false
+bound_branch: comet/procuraai-business-identity-attributes
+direct_override: true
+handoff_context: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+handoff_hash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+classic_profile: null
+classic_migration: null
+run_checkpoint:
+  schema: comet.workflow-run-checkpoint.v1
+  hash: 3f6c276f4d8b1bc55bcc21a5e305bebac6db1081c2277b944f2f9905787c07bb
+  run:
+    protocolVersion: 1
+    schemaVersion: 1
+    runId: procuraai-business-identity-attributes
+    revision: 1
+    workflow:
+      id: comet-classic-full
+      version: "1"
+      hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    definitionHashes:
+      '["comet-classic-full","1"]': ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    initialStateHash: 76bfa7f0c2293fb7becc3444fae5eb6eab6e57fc1a0df60db1256bf049954fcc
+    input:
+      change: procuraai-business-identity-attributes
+      changeDir: openspec/changes/procuraai-business-identity-attributes
+      workspaceBaseline:
+        ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+    state:
+      archiveConfirmation: null
+      archived: false
+      autoTransition: true
+      baseRef: b87db68da860bfeaffde526d539c0b58f8bc9ef3
+      boundBranch: comet/procuraai-business-identity-attributes
+      branchStatus: pending
+      buildMode: direct
+      buildPause: null
+      checkEpoch: 3
+      classicMigration: null
+      classicProfile: null
+      contextCompression: off
+      createdAt: 2026-11-28
+      designDoc: openspec/changes/procuraai-business-identity-attributes/design.md
+      directOverride: true
+      handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+      handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+      isolation: worktree
+      language: zh-CN
+      phase: verify
+      plan: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+      reviewMode: off
+      subagentDispatch: null
+      tddMode: direct
+      verificationReport: docs/superpowers/reports/2026-11-28-procuraai-business-identity-attributes.md
+      verifiedAt: null
+      verifyFailures: 0
+      verifyMode: null
+      verifyResult: pending
+      workflow: full
+    status: running
+    sequence: 18
+    actions:
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-27d9cba1114a37cbbf019f5d9f6bcf90973dd312f5474d9b617cbe80fc7d4347
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-attributes:1
+        input:
+          input:
+            change: procuraai-business-identity-attributes
+            changeDir: openspec/changes/procuraai-business-identity-attributes
+            workspaceBaseline:
+              ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+          outputs: {}
+        inputHash: 6e300fb53a1f74cbe056a3db035ba2900a3f67188c91c4bfaf355fbb855b8a51
+        outcome:
+          actionId: procuraai-business-identity-attributes:1
+          attempt: 1
+          claimToken: portable-27d9cba1114a37cbbf019f5d9f6bcf90973dd312f5474d9b617cbe80fc7d4347
+          inputHash: 6e300fb53a1f74cbe056a3db035ba2900a3f67188c91c4bfaf355fbb855b8a51
+          outcomeId: c4a3bf1f-ede5-419a-b35c-eb2b07002443
+          output:
+            event: open-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 2ede28c0fca4798aee38a1aa73d659c30c1c45f823a6278c1e6a05c21219367d
+            outcomeId: c4a3bf1f-ede5-419a-b35c-eb2b07002443
+        reconciliations: []
+        ref: comet-open
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-attributes
+        status: succeeded
+        stepId: full.open
+        type: invoke_skill
+      - attempt: 2
+        claim:
+          executorId: comet-classic-open-revalidate
+          token: portable-31a3f2d02fd658cf99613ef86b742483852e6c38a30013ab635c4a0153142af7
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-attributes:4
+        input:
+          input:
+            change: procuraai-business-identity-attributes
+            changeDir: openspec/changes/procuraai-business-identity-attributes
+            workspaceBaseline:
+              ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+            full.open.evidence:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+        inputHash: 92df3f05ccd4e6f73a009f2212b6319443ca808e7efda3295b8bf037de253394
+        outcome:
+          actionId: procuraai-business-identity-attributes:4
+          attempt: 2
+          claimToken: portable-31a3f2d02fd658cf99613ef86b742483852e6c38a30013ab635c4a0153142af7
+          inputHash: 92df3f05ccd4e6f73a009f2212b6319443ca808e7efda3295b8bf037de253394
+          outcomeId: procuraai-business-identity-attributes:4:2:executor-result
+          output:
+            contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 9c66bbfef32aa9ce613c7e4c0665bcaa40d20ed8017ce3ff25a7e983ddef0169
+            outcomeId: procuraai-business-identity-attributes:4:2:executor-result
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: 据实核对：guard open --apply 领取 full.open.revalidate claim 后返回
+                BLOCKED（Classic SDK has a running Action）；comet state check
+                --recover 显示
+                record.status=missing、receiptRef=null、command=null、evidence
+                目录无收据，且无原执行器留下的检查记录或进程输出，确认本次尝试完全未执行。
+            resolution: not-executed
+        ref: classic-open-revalidate
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-attributes
+        status: succeeded
+        stepId: full.open.revalidate
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-c90bc1e20d378cdd8fa7a481c5e3b203f58ba2574901c869354ea11d2cff6c85
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-attributes:5
+        input:
+          input:
+            change: procuraai-business-identity-attributes
+            changeDir: openspec/changes/procuraai-business-identity-attributes
+            workspaceBaseline:
+              ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+            full.open.evidence:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+            full.open.revalidate:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+        inputHash: 22d65994c48f9646f32c3e06f2eed5b8288f2a3d06a26a1782b3cc7e494e2f18
+        outcome:
+          actionId: procuraai-business-identity-attributes:5
+          attempt: 1
+          claimToken: portable-c90bc1e20d378cdd8fa7a481c5e3b203f58ba2574901c869354ea11d2cff6c85
+          inputHash: 22d65994c48f9646f32c3e06f2eed5b8288f2a3d06a26a1782b3cc7e494e2f18
+          outcomeId: f767e142-23b4-46d3-8e3c-e61aa45812bd
+          output:
+            handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+            handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+            proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+              4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+              产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+            requirementsEvidence:
+              contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+              ref: openspec/changes/procuraai-business-identity-attributes
+            sourceEvidence:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 590bd0b9f952445614785e1fdb9d5da8c8dda262862248f5b40534a11d77a3bf
+            outcomeId: f767e142-23b4-46d3-8e3c-e61aa45812bd
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-attributes
+        status: succeeded
+        stepId: full.design.handoff
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-0b2d968e3866ef38322d1c30cf5af8ee792b24110d27e3971728597ca3464902
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-attributes:7
+        input:
+          input:
+            change: procuraai-business-identity-attributes
+            changeDir: openspec/changes/procuraai-business-identity-attributes
+            workspaceBaseline:
+              ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+          outputs:
+            full.design.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+                    handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+                    proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                      4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                      产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+                    requirementsEvidence:
+                      contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                      ref: openspec/changes/procuraai-business-identity-attributes
+                    sourceEvidence:
+                      contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                      ref: openspec/changes/procuraai-business-identity-attributes
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+              handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+              proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+              requirementsEvidence:
+                contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                ref: openspec/changes/procuraai-business-identity-attributes
+              sourceEvidence:
+                contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                ref: openspec/changes/procuraai-business-identity-attributes
+            full.open:
+              event: open-complete
+            full.open.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+            full.open.evidence:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+            full.open.revalidate:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+        inputHash: 77d28ea75fb6e17c714886200935ab1bd978fd2eda19f5cf1b4e9dcd905b6366
+        outcome:
+          actionId: procuraai-business-identity-attributes:7
+          attempt: 1
+          claimToken: portable-0b2d968e3866ef38322d1c30cf5af8ee792b24110d27e3971728597ca3464902
+          inputHash: 77d28ea75fb6e17c714886200935ab1bd978fd2eda19f5cf1b4e9dcd905b6366
+          outcomeId: 58d07721-6718-4c28-9e04-4fbe258398bd
+          output:
+            designDoc: openspec/changes/procuraai-business-identity-attributes/design.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: a695c28a5635b6f02b07589b200c6227b2cfb5203bd29baa2f0436be165e8db0
+            outcomeId: 58d07721-6718-4c28-9e04-4fbe258398bd
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-attributes
+        status: succeeded
+        stepId: full.design.document
+        type: invoke_skill
+      - attempt: 2
+        claim:
+          executorId: comet-classic-state
+          token: portable-e560c837b97e13a9e99ee282319c63690e44d5881a4fa5f105a86b633775c9b6
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-attributes:9
+        input:
+          input:
+            change: procuraai-business-identity-attributes
+            changeDir: openspec/changes/procuraai-business-identity-attributes
+            workspaceBaseline:
+              ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+          outputs:
+            full.design.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+                    handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+                    proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                      4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                      产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+                    requirementsEvidence:
+                      contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                      ref: openspec/changes/procuraai-business-identity-attributes
+                    sourceEvidence:
+                      contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                      ref: openspec/changes/procuraai-business-identity-attributes
+            full.design.document:
+              designDoc: openspec/changes/procuraai-business-identity-attributes/design.md
+            full.design.evidence:
+              contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+              ref: openspec/changes/procuraai-business-identity-attributes/design.md
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+              handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+              proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+              requirementsEvidence:
+                contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                ref: openspec/changes/procuraai-business-identity-attributes
+              sourceEvidence:
+                contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                ref: openspec/changes/procuraai-business-identity-attributes
+            full.open:
+              event: open-complete
+            full.open.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+            full.open.evidence:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+            full.open.revalidate:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+        inputHash: 73819f1dd048f87c70f5edb9087b04912cfe415d7c756e867abad0a5cbd4095e
+        outcome:
+          actionId: procuraai-business-identity-attributes:9
+          attempt: 2
+          claimToken: portable-e560c837b97e13a9e99ee282319c63690e44d5881a4fa5f105a86b633775c9b6
+          inputHash: 73819f1dd048f87c70f5edb9087b04912cfe415d7c756e867abad0a5cbd4095e
+          outcomeId: 908eaede-ed32-438d-9966-3d644b25eb13
+          output:
+            boundBranch: comet/procuraai-business-identity-attributes
+            buildMode: direct
+            directOverride: true
+            isolation: worktree
+            reviewMode: off
+            subagentDispatch: null
+            tddMode: direct
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 871a453bfdcc81c6c91db8a10014dfcfdf2463d9fe10e761c563743762c3f9ab
+            outcomeId: 908eaede-ed32-438d-9966-3d644b25eb13
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: 据实核对：propose-build 提交 Build 配置时 full.build.configure 被 claim 并返回
+                unknown outcome；recovery 显示
+                record.status=missing、receiptRef=null、command=null、无收据与进程输出，确认原尝试完全未执行。Build
+                配置 JSON 已落
+                .comet/build-config-tmp.json（direct+direct+off+direct_override=true），与用户授权一致。
+            resolution: not-executed
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-attributes
+        status: succeeded
+        stepId: full.build.configure
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-48373f46d0c0abc75df11bdc8a0fbd8f806abba956db99360d1a05b05e278c47
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-attributes:11
+        input:
+          input:
+            change: procuraai-business-identity-attributes
+            changeDir: openspec/changes/procuraai-business-identity-attributes
+            workspaceBaseline:
+              ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+          outputs:
+            full.build.configure:
+              boundBranch: comet/procuraai-business-identity-attributes
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+            full.build.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.build.configure:
+                    boundBranch: comet/procuraai-business-identity-attributes
+                    buildMode: direct
+                    directOverride: true
+                    isolation: worktree
+                    reviewMode: off
+                    subagentDispatch: null
+                    tddMode: direct
+            full.design.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+                    handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+                    proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                      4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                      产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+                    requirementsEvidence:
+                      contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                      ref: openspec/changes/procuraai-business-identity-attributes
+                    sourceEvidence:
+                      contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                      ref: openspec/changes/procuraai-business-identity-attributes
+            full.design.document:
+              designDoc: openspec/changes/procuraai-business-identity-attributes/design.md
+            full.design.evidence:
+              contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+              ref: openspec/changes/procuraai-business-identity-attributes/design.md
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+              handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+              proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+              requirementsEvidence:
+                contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                ref: openspec/changes/procuraai-business-identity-attributes
+              sourceEvidence:
+                contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                ref: openspec/changes/procuraai-business-identity-attributes
+            full.open:
+              event: open-complete
+            full.open.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+            full.open.evidence:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+            full.open.revalidate:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+        inputHash: 69310107a0ed73995ab68634cbdb31221258b10ba0f65a6eef5716bfa8e00751
+        outcome:
+          actionId: procuraai-business-identity-attributes:11
+          attempt: 1
+          claimToken: portable-48373f46d0c0abc75df11bdc8a0fbd8f806abba956db99360d1a05b05e278c47
+          inputHash: 69310107a0ed73995ab68634cbdb31221258b10ba0f65a6eef5716bfa8e00751
+          outcomeId: f82ba436-0e86-4763-8242-5461b2ca583d
+          output:
+            designEvidence:
+              contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+              ref: openspec/changes/procuraai-business-identity-attributes/design.md
+            plan: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+            planEvidence:
+              contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+              ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+            taskRevision: 7405f7215966f46e3fc222e6d1699fdcbff64ff62ff7af4125201081d7d42d31
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 1fd0e1434fa2abba8ce205f0520a1bd7ea9de7e38d29c3296e58b9d51bef1763
+            outcomeId: f82ba436-0e86-4763-8242-5461b2ca583d
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-attributes
+        status: succeeded
+        stepId: full.build.plan
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          sessionId: classic-builder/procuraai-business-identity-attributes:13/1
+          token: portable-03e6ab2ce4b68a700a6c3d03614339acc5d280f8cf620b520321ba81c5429f83
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-attributes:13
+        input:
+          input:
+            change: procuraai-business-identity-attributes
+            changeDir: openspec/changes/procuraai-business-identity-attributes
+            workspaceBaseline:
+              ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+          outputs:
+            full.build.configure:
+              boundBranch: comet/procuraai-business-identity-attributes
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+            full.build.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.build.configure:
+                    boundBranch: comet/procuraai-business-identity-attributes
+                    buildMode: direct
+                    directOverride: true
+                    isolation: worktree
+                    reviewMode: off
+                    subagentDispatch: null
+                    tddMode: direct
+            full.build.plan:
+              designEvidence:
+                contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+                ref: openspec/changes/procuraai-business-identity-attributes/design.md
+              plan: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+              planEvidence:
+                contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+                ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+              taskRevision: 7405f7215966f46e3fc222e6d1699fdcbff64ff62ff7af4125201081d7d42d31
+            full.build.plan.evidence:
+              contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+              ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+            full.design.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+                    handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+                    proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                      4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                      产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+                    requirementsEvidence:
+                      contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                      ref: openspec/changes/procuraai-business-identity-attributes
+                    sourceEvidence:
+                      contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                      ref: openspec/changes/procuraai-business-identity-attributes
+            full.design.document:
+              designDoc: openspec/changes/procuraai-business-identity-attributes/design.md
+            full.design.evidence:
+              contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+              ref: openspec/changes/procuraai-business-identity-attributes/design.md
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+              handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+              proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+              requirementsEvidence:
+                contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                ref: openspec/changes/procuraai-business-identity-attributes
+              sourceEvidence:
+                contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                ref: openspec/changes/procuraai-business-identity-attributes
+            full.open:
+              event: open-complete
+            full.open.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+            full.open.evidence:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+            full.open.revalidate:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+        inputHash: 2159ed78b39efc29598454b95b263b18e5cdb1eb1066362bb23a7679e121bfb3
+        outcome:
+          actionId: procuraai-business-identity-attributes:13
+          attempt: 1
+          claimToken: portable-03e6ab2ce4b68a700a6c3d03614339acc5d280f8cf620b520321ba81c5429f83
+          inputHash: 2159ed78b39efc29598454b95b263b18e5cdb1eb1066362bb23a7679e121bfb3
+          outcomeId: 50888cdf-32bb-4b62-8c12-ef6a2b05bc67
+          output:
+            event: build-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 5f213f645ac5371cbb94780025b7a8096149a17afabdd0695f3b296154706b64
+            outcomeId: 50888cdf-32bb-4b62-8c12-ef6a2b05bc67
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-attributes
+        status: succeeded
+        stepId: full.build.execute
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-check
+          token: portable-651dcaca1dbf56207efd20d8d41adc6b7ed3e4e067b2c9b4aebb29ce66fc2fbf
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-attributes:14
+        input:
+          input:
+            change: procuraai-business-identity-attributes
+            changeDir: openspec/changes/procuraai-business-identity-attributes
+            workspaceBaseline:
+              ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+          outputs:
+            full.build.configure:
+              boundBranch: comet/procuraai-business-identity-attributes
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+            full.build.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.build.configure:
+                    boundBranch: comet/procuraai-business-identity-attributes
+                    buildMode: direct
+                    directOverride: true
+                    isolation: worktree
+                    reviewMode: off
+                    subagentDispatch: null
+                    tddMode: direct
+            full.build.execute:
+              event: build-complete
+            full.build.plan:
+              designEvidence:
+                contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+                ref: openspec/changes/procuraai-business-identity-attributes/design.md
+              plan: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+              planEvidence:
+                contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+                ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+              taskRevision: 7405f7215966f46e3fc222e6d1699fdcbff64ff62ff7af4125201081d7d42d31
+            full.build.plan.evidence:
+              contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+              ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+            full.design.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+                    handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+                    proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                      4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                      产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+                    requirementsEvidence:
+                      contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                      ref: openspec/changes/procuraai-business-identity-attributes
+                    sourceEvidence:
+                      contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                      ref: openspec/changes/procuraai-business-identity-attributes
+            full.design.document:
+              designDoc: openspec/changes/procuraai-business-identity-attributes/design.md
+            full.design.evidence:
+              contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+              ref: openspec/changes/procuraai-business-identity-attributes/design.md
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+              handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+              proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+              requirementsEvidence:
+                contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                ref: openspec/changes/procuraai-business-identity-attributes
+              sourceEvidence:
+                contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                ref: openspec/changes/procuraai-business-identity-attributes
+            full.open:
+              event: open-complete
+            full.open.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+            full.open.evidence:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+            full.open.revalidate:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+        inputHash: d5755079b485bfe6e965ec5e39248098a8100b3fdf60e5f3207b19ae620724f2
+        outcome:
+          actionId: procuraai-business-identity-attributes:14
+          attempt: 1
+          claimToken: portable-651dcaca1dbf56207efd20d8d41adc6b7ed3e4e067b2c9b4aebb29ce66fc2fbf
+          inputHash: d5755079b485bfe6e965ec5e39248098a8100b3fdf60e5f3207b19ae620724f2
+          outcomeId: fc9a099e-83a6-4e8f-a8d2-7ee20455da2d
+          output:
+            argv:
+              - python3
+              - tools/check_procura_alignment.py
+            changedDuringExecution: []
+            checkEpoch: 2
+            contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+            cwd: .
+            environment: 2c365a9d966d416c89a1e0db009286c0f557f014dd3da47d84f4a16116f6b7de
+            exitCode: 0
+            inputAfter: 36daedfa941446bb626a7be19cfca6fe24dcd817f77dea2b3b67a29a53d46423
+            inputBefore: 36daedfa941446bb626a7be19cfca6fe24dcd817f77dea2b3b67a29a53d46423
+            manifestHash: 268d9666af05e65c88a8f334c4e3c2127f8b78c98225a2a744a1f489253e7597
+            manifestRef: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/fec04145-fbf0-4897-b54f-c39e788c95cb.manifest
+            receiptRef: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/c06af497-5be4-42c2-ae5e-a798015d2d2b.log
+            reusable: true
+            reused: false
+            scope: build
+            tier: full
+            timeoutMs: 900000
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 9fb1c650942fc521069ff43cfe98c0c665df2fc4cab6bf962e97ec9fddc6d140
+            outcomeId: fc9a099e-83a6-4e8f-a8d2-7ee20455da2d
+        reconciliations: []
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-attributes
+        status: succeeded
+        stepId: full.build.check
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-48023b0d37a33ce7a09407ae176a93d2bd6bf77a591d2b8f62325037dc69567c
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-attributes:16
+        input:
+          input:
+            change: procuraai-business-identity-attributes
+            changeDir: openspec/changes/procuraai-business-identity-attributes
+            workspaceBaseline:
+              ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+          outputs:
+            full.build.check:
+              argv:
+                - python3
+                - tools/check_procura_alignment.py
+              changedDuringExecution: []
+              checkEpoch: 2
+              contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+              cwd: .
+              environment: 2c365a9d966d416c89a1e0db009286c0f557f014dd3da47d84f4a16116f6b7de
+              exitCode: 0
+              inputAfter: 36daedfa941446bb626a7be19cfca6fe24dcd817f77dea2b3b67a29a53d46423
+              inputBefore: 36daedfa941446bb626a7be19cfca6fe24dcd817f77dea2b3b67a29a53d46423
+              manifestHash: 268d9666af05e65c88a8f334c4e3c2127f8b78c98225a2a744a1f489253e7597
+              manifestRef: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/fec04145-fbf0-4897-b54f-c39e788c95cb.manifest
+              receiptRef: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/c06af497-5be4-42c2-ae5e-a798015d2d2b.log
+              reusable: true
+              reused: false
+              scope: build
+              tier: full
+              timeoutMs: 900000
+            full.build.check.evidence:
+              contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+              ref: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/c06af497-5be4-42c2-ae5e-a798015d2d2b.log
+            full.build.configure:
+              boundBranch: comet/procuraai-business-identity-attributes
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+            full.build.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.build.configure:
+                    boundBranch: comet/procuraai-business-identity-attributes
+                    buildMode: direct
+                    directOverride: true
+                    isolation: worktree
+                    reviewMode: off
+                    subagentDispatch: null
+                    tddMode: direct
+            full.build.execute:
+              event: build-complete
+            full.build.plan:
+              designEvidence:
+                contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+                ref: openspec/changes/procuraai-business-identity-attributes/design.md
+              plan: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+              planEvidence:
+                contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+                ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+              taskRevision: 7405f7215966f46e3fc222e6d1699fdcbff64ff62ff7af4125201081d7d42d31
+            full.build.plan.evidence:
+              contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+              ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+            full.design.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+                    handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+                    proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                      4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                      产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+                    requirementsEvidence:
+                      contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                      ref: openspec/changes/procuraai-business-identity-attributes
+                    sourceEvidence:
+                      contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                      ref: openspec/changes/procuraai-business-identity-attributes
+            full.design.document:
+              designDoc: openspec/changes/procuraai-business-identity-attributes/design.md
+            full.design.evidence:
+              contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+              ref: openspec/changes/procuraai-business-identity-attributes/design.md
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+              handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+              proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+              requirementsEvidence:
+                contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                ref: openspec/changes/procuraai-business-identity-attributes
+              sourceEvidence:
+                contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                ref: openspec/changes/procuraai-business-identity-attributes
+            full.open:
+              event: open-complete
+            full.open.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+            full.open.evidence:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+            full.open.revalidate:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+        inputHash: 76832a1b0d7b5f03a8f7f44400653f92da1118dd566ed2761ca40a1663c0707b
+        outcome:
+          actionId: procuraai-business-identity-attributes:16
+          attempt: 1
+          claimToken: portable-48023b0d37a33ce7a09407ae176a93d2bd6bf77a591d2b8f62325037dc69567c
+          inputHash: 76832a1b0d7b5f03a8f7f44400653f92da1118dd566ed2761ca40a1663c0707b
+          outcomeId: b0787f37-43ea-4486-bb6e-c03b6551871d
+          output:
+            event: verification-ready
+            verificationReport: docs/superpowers/reports/2026-11-28-procuraai-business-identity-attributes.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 16266a9e424e5384323d3d796b64ee769296cf9894c0384b0d4afcffbe93cf06
+            outcomeId: b0787f37-43ea-4486-bb6e-c03b6551871d
+        reconciliations: []
+        ref: comet-verify
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-attributes
+        status: succeeded
+        stepId: full.verify.run
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-check
+          token: portable-2c05baeaf4f77f23c92c75a300ea2250e2d48f2a92cc23696afd001ce6458b87
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-business-identity-attributes:18
+        input:
+          input:
+            change: procuraai-business-identity-attributes
+            changeDir: openspec/changes/procuraai-business-identity-attributes
+            workspaceBaseline:
+              ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+          outputs:
+            full.build.check:
+              argv:
+                - python3
+                - tools/check_procura_alignment.py
+              changedDuringExecution: []
+              checkEpoch: 2
+              contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+              cwd: .
+              environment: 2c365a9d966d416c89a1e0db009286c0f557f014dd3da47d84f4a16116f6b7de
+              exitCode: 0
+              inputAfter: 36daedfa941446bb626a7be19cfca6fe24dcd817f77dea2b3b67a29a53d46423
+              inputBefore: 36daedfa941446bb626a7be19cfca6fe24dcd817f77dea2b3b67a29a53d46423
+              manifestHash: 268d9666af05e65c88a8f334c4e3c2127f8b78c98225a2a744a1f489253e7597
+              manifestRef: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/fec04145-fbf0-4897-b54f-c39e788c95cb.manifest
+              receiptRef: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/c06af497-5be4-42c2-ae5e-a798015d2d2b.log
+              reusable: true
+              reused: false
+              scope: build
+              tier: full
+              timeoutMs: 900000
+            full.build.check.evidence:
+              contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+              ref: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/c06af497-5be4-42c2-ae5e-a798015d2d2b.log
+            full.build.configure:
+              boundBranch: comet/procuraai-business-identity-attributes
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+            full.build.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.build.configure:
+                    boundBranch: comet/procuraai-business-identity-attributes
+                    buildMode: direct
+                    directOverride: true
+                    isolation: worktree
+                    reviewMode: off
+                    subagentDispatch: null
+                    tddMode: direct
+            full.build.execute:
+              event: build-complete
+            full.build.plan:
+              designEvidence:
+                contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+                ref: openspec/changes/procuraai-business-identity-attributes/design.md
+              plan: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+              planEvidence:
+                contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+                ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+              taskRevision: 7405f7215966f46e3fc222e6d1699fdcbff64ff62ff7af4125201081d7d42d31
+            full.build.plan.evidence:
+              contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+              ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+            full.design.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+                    handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+                    proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                      4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                      产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+                    requirementsEvidence:
+                      contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                      ref: openspec/changes/procuraai-business-identity-attributes
+                    sourceEvidence:
+                      contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                      ref: openspec/changes/procuraai-business-identity-attributes
+            full.design.document:
+              designDoc: openspec/changes/procuraai-business-identity-attributes/design.md
+            full.design.evidence:
+              contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+              ref: openspec/changes/procuraai-business-identity-attributes/design.md
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+              handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+              proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+              requirementsEvidence:
+                contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                ref: openspec/changes/procuraai-business-identity-attributes
+              sourceEvidence:
+                contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                ref: openspec/changes/procuraai-business-identity-attributes
+            full.open:
+              event: open-complete
+            full.open.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+            full.open.evidence:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+            full.open.revalidate:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+            full.verify.report.evidence:
+              contentHash: 981e6637652cc3e08e256195b8ea52005113d1a73d8c68ca2ba21757bcbf1149
+              ref: docs/superpowers/reports/2026-11-28-procuraai-business-identity-attributes.md
+            full.verify.run:
+              event: verification-ready
+              verificationReport: docs/superpowers/reports/2026-11-28-procuraai-business-identity-attributes.md
+        inputHash: 153e48d1e12987b2fbe73085685fa38a6246198820f1b8b6779980e7c87bb114
+        protocolVersion: 1
+        reason: 原执行器中断，正在核对本次执行结果
+        receipts: []
+        reconciliations: []
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-business-identity-attributes
+        status: unknown
+        stepId: full.verify.check
+        type: call_tool
+    actionContexts:
+      procuraai-business-identity-attributes:1:
+        results: {}
+        sequence: 1
+      procuraai-business-identity-attributes:11:
+        results:
+          full.build.configure:
+            sequence: 9
+            value:
+              boundBranch: comet/procuraai-business-identity-attributes
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+          full.build.confirm:
+            sequence: 10
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.build.configure:
+                    boundBranch: comet/procuraai-business-identity-attributes
+                    buildMode: direct
+                    directOverride: true
+                    isolation: worktree
+                    reviewMode: off
+                    subagentDispatch: null
+                    tddMode: direct
+          full.design.confirm:
+            sequence: 6
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+                    handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+                    proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                      4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                      产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+                    requirementsEvidence:
+                      contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                      ref: openspec/changes/procuraai-business-identity-attributes
+                    sourceEvidence:
+                      contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                      ref: openspec/changes/procuraai-business-identity-attributes
+          full.design.document:
+            sequence: 7
+            value:
+              designDoc: openspec/changes/procuraai-business-identity-attributes/design.md
+          full.design.evidence:
+            sequence: 8
+            value:
+              contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+              ref: openspec/changes/procuraai-business-identity-attributes/design.md
+          full.design.handoff:
+            sequence: 5
+            value:
+              handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+              handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+              proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+              requirementsEvidence:
+                contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                ref: openspec/changes/procuraai-business-identity-attributes
+              sourceEvidence:
+                contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                ref: openspec/changes/procuraai-business-identity-attributes
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+        sequence: 11
+      procuraai-business-identity-attributes:13:
+        results:
+          full.build.configure:
+            sequence: 9
+            value:
+              boundBranch: comet/procuraai-business-identity-attributes
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+          full.build.confirm:
+            sequence: 10
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.build.configure:
+                    boundBranch: comet/procuraai-business-identity-attributes
+                    buildMode: direct
+                    directOverride: true
+                    isolation: worktree
+                    reviewMode: off
+                    subagentDispatch: null
+                    tddMode: direct
+          full.build.plan:
+            sequence: 11
+            value:
+              designEvidence:
+                contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+                ref: openspec/changes/procuraai-business-identity-attributes/design.md
+              plan: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+              planEvidence:
+                contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+                ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+              taskRevision: 7405f7215966f46e3fc222e6d1699fdcbff64ff62ff7af4125201081d7d42d31
+          full.build.plan.evidence:
+            sequence: 12
+            value:
+              contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+              ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+          full.design.confirm:
+            sequence: 6
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+                    handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+                    proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                      4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                      产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+                    requirementsEvidence:
+                      contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                      ref: openspec/changes/procuraai-business-identity-attributes
+                    sourceEvidence:
+                      contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                      ref: openspec/changes/procuraai-business-identity-attributes
+          full.design.document:
+            sequence: 7
+            value:
+              designDoc: openspec/changes/procuraai-business-identity-attributes/design.md
+          full.design.evidence:
+            sequence: 8
+            value:
+              contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+              ref: openspec/changes/procuraai-business-identity-attributes/design.md
+          full.design.handoff:
+            sequence: 5
+            value:
+              handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+              handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+              proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+              requirementsEvidence:
+                contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                ref: openspec/changes/procuraai-business-identity-attributes
+              sourceEvidence:
+                contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                ref: openspec/changes/procuraai-business-identity-attributes
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+        sequence: 13
+      procuraai-business-identity-attributes:14:
+        results:
+          full.build.configure:
+            sequence: 9
+            value:
+              boundBranch: comet/procuraai-business-identity-attributes
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+          full.build.confirm:
+            sequence: 10
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.build.configure:
+                    boundBranch: comet/procuraai-business-identity-attributes
+                    buildMode: direct
+                    directOverride: true
+                    isolation: worktree
+                    reviewMode: off
+                    subagentDispatch: null
+                    tddMode: direct
+          full.build.execute:
+            sequence: 13
+            value:
+              event: build-complete
+          full.build.plan:
+            sequence: 11
+            value:
+              designEvidence:
+                contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+                ref: openspec/changes/procuraai-business-identity-attributes/design.md
+              plan: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+              planEvidence:
+                contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+                ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+              taskRevision: 7405f7215966f46e3fc222e6d1699fdcbff64ff62ff7af4125201081d7d42d31
+          full.build.plan.evidence:
+            sequence: 12
+            value:
+              contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+              ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+          full.design.confirm:
+            sequence: 6
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+                    handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+                    proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                      4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                      产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+                    requirementsEvidence:
+                      contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                      ref: openspec/changes/procuraai-business-identity-attributes
+                    sourceEvidence:
+                      contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                      ref: openspec/changes/procuraai-business-identity-attributes
+          full.design.document:
+            sequence: 7
+            value:
+              designDoc: openspec/changes/procuraai-business-identity-attributes/design.md
+          full.design.evidence:
+            sequence: 8
+            value:
+              contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+              ref: openspec/changes/procuraai-business-identity-attributes/design.md
+          full.design.handoff:
+            sequence: 5
+            value:
+              handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+              handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+              proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+              requirementsEvidence:
+                contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                ref: openspec/changes/procuraai-business-identity-attributes
+              sourceEvidence:
+                contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                ref: openspec/changes/procuraai-business-identity-attributes
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+        sequence: 14
+      procuraai-business-identity-attributes:16:
+        results:
+          full.build.check:
+            sequence: 14
+            value:
+              argv:
+                - python3
+                - tools/check_procura_alignment.py
+              changedDuringExecution: []
+              checkEpoch: 2
+              contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+              cwd: .
+              environment: 2c365a9d966d416c89a1e0db009286c0f557f014dd3da47d84f4a16116f6b7de
+              exitCode: 0
+              inputAfter: 36daedfa941446bb626a7be19cfca6fe24dcd817f77dea2b3b67a29a53d46423
+              inputBefore: 36daedfa941446bb626a7be19cfca6fe24dcd817f77dea2b3b67a29a53d46423
+              manifestHash: 268d9666af05e65c88a8f334c4e3c2127f8b78c98225a2a744a1f489253e7597
+              manifestRef: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/fec04145-fbf0-4897-b54f-c39e788c95cb.manifest
+              receiptRef: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/c06af497-5be4-42c2-ae5e-a798015d2d2b.log
+              reusable: true
+              reused: false
+              scope: build
+              tier: full
+              timeoutMs: 900000
+          full.build.check.evidence:
+            sequence: 15
+            value:
+              contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+              ref: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/c06af497-5be4-42c2-ae5e-a798015d2d2b.log
+          full.build.configure:
+            sequence: 9
+            value:
+              boundBranch: comet/procuraai-business-identity-attributes
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+          full.build.confirm:
+            sequence: 10
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.build.configure:
+                    boundBranch: comet/procuraai-business-identity-attributes
+                    buildMode: direct
+                    directOverride: true
+                    isolation: worktree
+                    reviewMode: off
+                    subagentDispatch: null
+                    tddMode: direct
+          full.build.execute:
+            sequence: 13
+            value:
+              event: build-complete
+          full.build.plan:
+            sequence: 11
+            value:
+              designEvidence:
+                contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+                ref: openspec/changes/procuraai-business-identity-attributes/design.md
+              plan: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+              planEvidence:
+                contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+                ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+              taskRevision: 7405f7215966f46e3fc222e6d1699fdcbff64ff62ff7af4125201081d7d42d31
+          full.build.plan.evidence:
+            sequence: 12
+            value:
+              contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+              ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+          full.design.confirm:
+            sequence: 6
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+                    handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+                    proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                      4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                      产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+                    requirementsEvidence:
+                      contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                      ref: openspec/changes/procuraai-business-identity-attributes
+                    sourceEvidence:
+                      contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                      ref: openspec/changes/procuraai-business-identity-attributes
+          full.design.document:
+            sequence: 7
+            value:
+              designDoc: openspec/changes/procuraai-business-identity-attributes/design.md
+          full.design.evidence:
+            sequence: 8
+            value:
+              contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+              ref: openspec/changes/procuraai-business-identity-attributes/design.md
+          full.design.handoff:
+            sequence: 5
+            value:
+              handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+              handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+              proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+              requirementsEvidence:
+                contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                ref: openspec/changes/procuraai-business-identity-attributes
+              sourceEvidence:
+                contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                ref: openspec/changes/procuraai-business-identity-attributes
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+        sequence: 16
+      procuraai-business-identity-attributes:18:
+        results:
+          full.build.check:
+            sequence: 14
+            value:
+              argv:
+                - python3
+                - tools/check_procura_alignment.py
+              changedDuringExecution: []
+              checkEpoch: 2
+              contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+              cwd: .
+              environment: 2c365a9d966d416c89a1e0db009286c0f557f014dd3da47d84f4a16116f6b7de
+              exitCode: 0
+              inputAfter: 36daedfa941446bb626a7be19cfca6fe24dcd817f77dea2b3b67a29a53d46423
+              inputBefore: 36daedfa941446bb626a7be19cfca6fe24dcd817f77dea2b3b67a29a53d46423
+              manifestHash: 268d9666af05e65c88a8f334c4e3c2127f8b78c98225a2a744a1f489253e7597
+              manifestRef: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/fec04145-fbf0-4897-b54f-c39e788c95cb.manifest
+              receiptRef: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/c06af497-5be4-42c2-ae5e-a798015d2d2b.log
+              reusable: true
+              reused: false
+              scope: build
+              tier: full
+              timeoutMs: 900000
+          full.build.check.evidence:
+            sequence: 15
+            value:
+              contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+              ref: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/c06af497-5be4-42c2-ae5e-a798015d2d2b.log
+          full.build.configure:
+            sequence: 9
+            value:
+              boundBranch: comet/procuraai-business-identity-attributes
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+          full.build.confirm:
+            sequence: 10
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.build.configure:
+                    boundBranch: comet/procuraai-business-identity-attributes
+                    buildMode: direct
+                    directOverride: true
+                    isolation: worktree
+                    reviewMode: off
+                    subagentDispatch: null
+                    tddMode: direct
+          full.build.execute:
+            sequence: 13
+            value:
+              event: build-complete
+          full.build.plan:
+            sequence: 11
+            value:
+              designEvidence:
+                contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+                ref: openspec/changes/procuraai-business-identity-attributes/design.md
+              plan: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+              planEvidence:
+                contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+                ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+              taskRevision: 7405f7215966f46e3fc222e6d1699fdcbff64ff62ff7af4125201081d7d42d31
+          full.build.plan.evidence:
+            sequence: 12
+            value:
+              contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+              ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+          full.design.confirm:
+            sequence: 6
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+                    handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+                    proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                      4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                      产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+                    requirementsEvidence:
+                      contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                      ref: openspec/changes/procuraai-business-identity-attributes
+                    sourceEvidence:
+                      contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                      ref: openspec/changes/procuraai-business-identity-attributes
+          full.design.document:
+            sequence: 7
+            value:
+              designDoc: openspec/changes/procuraai-business-identity-attributes/design.md
+          full.design.evidence:
+            sequence: 8
+            value:
+              contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+              ref: openspec/changes/procuraai-business-identity-attributes/design.md
+          full.design.handoff:
+            sequence: 5
+            value:
+              handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+              handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+              proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+              requirementsEvidence:
+                contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                ref: openspec/changes/procuraai-business-identity-attributes
+              sourceEvidence:
+                contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                ref: openspec/changes/procuraai-business-identity-attributes
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+          full.verify.report.evidence:
+            sequence: 17
+            value:
+              contentHash: 981e6637652cc3e08e256195b8ea52005113d1a73d8c68ca2ba21757bcbf1149
+              ref: docs/superpowers/reports/2026-11-28-procuraai-business-identity-attributes.md
+          full.verify.run:
+            sequence: 16
+            value:
+              event: verification-ready
+              verificationReport: docs/superpowers/reports/2026-11-28-procuraai-business-identity-attributes.md
+        sequence: 18
+      procuraai-business-identity-attributes:4:
+        results:
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+        sequence: 4
+      procuraai-business-identity-attributes:5:
+        results:
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+        sequence: 5
+      procuraai-business-identity-attributes:7:
+        results:
+          full.design.confirm:
+            sequence: 6
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+                    handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+                    proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                      4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                      产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+                    requirementsEvidence:
+                      contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                      ref: openspec/changes/procuraai-business-identity-attributes
+                    sourceEvidence:
+                      contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                      ref: openspec/changes/procuraai-business-identity-attributes
+          full.design.handoff:
+            sequence: 5
+            value:
+              handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+              handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+              proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+              requirementsEvidence:
+                contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                ref: openspec/changes/procuraai-business-identity-attributes
+              sourceEvidence:
+                contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                ref: openspec/changes/procuraai-business-identity-attributes
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+        sequence: 7
+      procuraai-business-identity-attributes:9:
+        results:
+          full.design.confirm:
+            sequence: 6
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+                    handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+                    proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                      4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                      产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+                    requirementsEvidence:
+                      contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                      ref: openspec/changes/procuraai-business-identity-attributes
+                    sourceEvidence:
+                      contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                      ref: openspec/changes/procuraai-business-identity-attributes
+          full.design.document:
+            sequence: 7
+            value:
+              designDoc: openspec/changes/procuraai-business-identity-attributes/design.md
+          full.design.evidence:
+            sequence: 8
+            value:
+              contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+              ref: openspec/changes/procuraai-business-identity-attributes/design.md
+          full.design.handoff:
+            sequence: 5
+            value:
+              handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+              handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+              proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+              requirementsEvidence:
+                contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                ref: openspec/changes/procuraai-business-identity-attributes
+              sourceEvidence:
+                contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                ref: openspec/changes/procuraai-business-identity-attributes
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+        sequence: 9
+    waits:
+      - id: procuraai-business-identity-attributes:3
+        stepId: full.open.confirm
+        sequence: 3
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-business-identity-attributes
+            changeDir: openspec/changes/procuraai-business-identity-attributes
+            workspaceBaseline:
+              ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+        proposalHash: 23a7e5bc89e083b47b8b41b3ef527e25117c5729a0df004063bb29f9f5c7b788
+        choices:
+          - approved
+          - rejected
+        results:
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+        decision:
+          id: classic-open-66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+          choice: approved
+          proposalHash: 23a7e5bc89e083b47b8b41b3ef527e25117c5729a0df004063bb29f9f5c7b788
+      - id: procuraai-business-identity-attributes:6
+        stepId: full.design.confirm
+        sequence: 6
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-business-identity-attributes
+            changeDir: openspec/changes/procuraai-business-identity-attributes
+            workspaceBaseline:
+              ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+              handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+              proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+              requirementsEvidence:
+                contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                ref: openspec/changes/procuraai-business-identity-attributes
+              sourceEvidence:
+                contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                ref: openspec/changes/procuraai-business-identity-attributes
+        proposalHash: 3c599d09c8877256b08c755f10f7deda4512b76296a84ab3e616c04a492bba99
+        choices:
+          - approved
+          - rejected
+        results:
+          full.design.handoff:
+            sequence: 5
+            value:
+              handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+              handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+              proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+              requirementsEvidence:
+                contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                ref: openspec/changes/procuraai-business-identity-attributes
+              sourceEvidence:
+                contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                ref: openspec/changes/procuraai-business-identity-attributes
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+        decision:
+          id: classic-design-3c599d09c8877256b08c755f10f7deda4512b76296a84ab3e616c04a492bba99-approved
+          choice: approved
+          proposalHash: 3c599d09c8877256b08c755f10f7deda4512b76296a84ab3e616c04a492bba99
+      - id: procuraai-business-identity-attributes:10
+        stepId: full.build.confirm
+        sequence: 10
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-business-identity-attributes
+            changeDir: openspec/changes/procuraai-business-identity-attributes
+            workspaceBaseline:
+              ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+          outputs:
+            full.build.configure:
+              boundBranch: comet/procuraai-business-identity-attributes
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+        proposalHash: 38909e3fa931e65e143a3b317988593d34a0920f3ce9f25fd83ef56ba1375920
+        choices:
+          - approved
+          - rejected
+        results:
+          full.build.configure:
+            sequence: 9
+            value:
+              boundBranch: comet/procuraai-business-identity-attributes
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+          full.design.confirm:
+            sequence: 6
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+                    handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+                    proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                      4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                      产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+                    requirementsEvidence:
+                      contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                      ref: openspec/changes/procuraai-business-identity-attributes
+                    sourceEvidence:
+                      contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                      ref: openspec/changes/procuraai-business-identity-attributes
+          full.design.document:
+            sequence: 7
+            value:
+              designDoc: openspec/changes/procuraai-business-identity-attributes/design.md
+          full.design.evidence:
+            sequence: 8
+            value:
+              contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+              ref: openspec/changes/procuraai-business-identity-attributes/design.md
+          full.design.handoff:
+            sequence: 5
+            value:
+              handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+              handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+              proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+              requirementsEvidence:
+                contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                ref: openspec/changes/procuraai-business-identity-attributes
+              sourceEvidence:
+                contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                ref: openspec/changes/procuraai-business-identity-attributes
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+        decision:
+          id: 93e69a4d-1019-4890-83d8-64119cebca6a
+          choice: approved
+          proposalHash: 38909e3fa931e65e143a3b317988593d34a0920f3ce9f25fd83ef56ba1375920
+    evidenceWaits:
+      - id: procuraai-business-identity-attributes:2
+        stepId: full.open.evidence
+        sequence: 2
+        kind: classic-open-artifacts
+        status: resolved
+        results:
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+        receipt:
+          ref: openspec/changes/procuraai-business-identity-attributes
+          contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+          submissionId: 1e094470-1321-4542-909c-bb0a7385bcda
+      - id: procuraai-business-identity-attributes:8
+        stepId: full.design.evidence
+        sequence: 8
+        kind: classic-design-document
+        status: resolved
+        results:
+          full.design.confirm:
+            sequence: 6
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+                    handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+                    proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                      4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                      产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+                    requirementsEvidence:
+                      contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                      ref: openspec/changes/procuraai-business-identity-attributes
+                    sourceEvidence:
+                      contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                      ref: openspec/changes/procuraai-business-identity-attributes
+          full.design.document:
+            sequence: 7
+            value:
+              designDoc: openspec/changes/procuraai-business-identity-attributes/design.md
+          full.design.handoff:
+            sequence: 5
+            value:
+              handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+              handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+              proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+              requirementsEvidence:
+                contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                ref: openspec/changes/procuraai-business-identity-attributes
+              sourceEvidence:
+                contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                ref: openspec/changes/procuraai-business-identity-attributes
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+        receipt:
+          ref: openspec/changes/procuraai-business-identity-attributes/design.md
+          contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+          submissionId: 477fb563-154c-466a-89e4-5266c9912ebd
+      - id: procuraai-business-identity-attributes:12
+        stepId: full.build.plan.evidence
+        sequence: 12
+        kind: classic-build-plan
+        status: resolved
+        results:
+          full.build.configure:
+            sequence: 9
+            value:
+              boundBranch: comet/procuraai-business-identity-attributes
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+          full.build.confirm:
+            sequence: 10
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.build.configure:
+                    boundBranch: comet/procuraai-business-identity-attributes
+                    buildMode: direct
+                    directOverride: true
+                    isolation: worktree
+                    reviewMode: off
+                    subagentDispatch: null
+                    tddMode: direct
+          full.build.plan:
+            sequence: 11
+            value:
+              designEvidence:
+                contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+                ref: openspec/changes/procuraai-business-identity-attributes/design.md
+              plan: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+              planEvidence:
+                contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+                ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+              taskRevision: 7405f7215966f46e3fc222e6d1699fdcbff64ff62ff7af4125201081d7d42d31
+          full.design.confirm:
+            sequence: 6
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+                    handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+                    proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                      4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                      产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+                    requirementsEvidence:
+                      contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                      ref: openspec/changes/procuraai-business-identity-attributes
+                    sourceEvidence:
+                      contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                      ref: openspec/changes/procuraai-business-identity-attributes
+          full.design.document:
+            sequence: 7
+            value:
+              designDoc: openspec/changes/procuraai-business-identity-attributes/design.md
+          full.design.evidence:
+            sequence: 8
+            value:
+              contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+              ref: openspec/changes/procuraai-business-identity-attributes/design.md
+          full.design.handoff:
+            sequence: 5
+            value:
+              handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+              handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+              proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+              requirementsEvidence:
+                contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                ref: openspec/changes/procuraai-business-identity-attributes
+              sourceEvidence:
+                contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                ref: openspec/changes/procuraai-business-identity-attributes
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+        receipt:
+          ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+          contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+          submissionId: 08f1ce2f-0212-4b28-bc7f-1fece4db3659
+      - id: procuraai-business-identity-attributes:15
+        stepId: full.build.check.evidence
+        sequence: 15
+        kind: classic-build-check
+        status: resolved
+        results:
+          full.build.check:
+            sequence: 14
+            value:
+              argv:
+                - python3
+                - tools/check_procura_alignment.py
+              changedDuringExecution: []
+              checkEpoch: 2
+              contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+              cwd: .
+              environment: 2c365a9d966d416c89a1e0db009286c0f557f014dd3da47d84f4a16116f6b7de
+              exitCode: 0
+              inputAfter: 36daedfa941446bb626a7be19cfca6fe24dcd817f77dea2b3b67a29a53d46423
+              inputBefore: 36daedfa941446bb626a7be19cfca6fe24dcd817f77dea2b3b67a29a53d46423
+              manifestHash: 268d9666af05e65c88a8f334c4e3c2127f8b78c98225a2a744a1f489253e7597
+              manifestRef: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/fec04145-fbf0-4897-b54f-c39e788c95cb.manifest
+              receiptRef: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/c06af497-5be4-42c2-ae5e-a798015d2d2b.log
+              reusable: true
+              reused: false
+              scope: build
+              tier: full
+              timeoutMs: 900000
+          full.build.configure:
+            sequence: 9
+            value:
+              boundBranch: comet/procuraai-business-identity-attributes
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+          full.build.confirm:
+            sequence: 10
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.build.configure:
+                    boundBranch: comet/procuraai-business-identity-attributes
+                    buildMode: direct
+                    directOverride: true
+                    isolation: worktree
+                    reviewMode: off
+                    subagentDispatch: null
+                    tddMode: direct
+          full.build.execute:
+            sequence: 13
+            value:
+              event: build-complete
+          full.build.plan:
+            sequence: 11
+            value:
+              designEvidence:
+                contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+                ref: openspec/changes/procuraai-business-identity-attributes/design.md
+              plan: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+              planEvidence:
+                contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+                ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+              taskRevision: 7405f7215966f46e3fc222e6d1699fdcbff64ff62ff7af4125201081d7d42d31
+          full.build.plan.evidence:
+            sequence: 12
+            value:
+              contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+              ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+          full.design.confirm:
+            sequence: 6
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+                    handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+                    proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                      4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                      产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+                    requirementsEvidence:
+                      contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                      ref: openspec/changes/procuraai-business-identity-attributes
+                    sourceEvidence:
+                      contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                      ref: openspec/changes/procuraai-business-identity-attributes
+          full.design.document:
+            sequence: 7
+            value:
+              designDoc: openspec/changes/procuraai-business-identity-attributes/design.md
+          full.design.evidence:
+            sequence: 8
+            value:
+              contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+              ref: openspec/changes/procuraai-business-identity-attributes/design.md
+          full.design.handoff:
+            sequence: 5
+            value:
+              handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+              handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+              proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+              requirementsEvidence:
+                contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                ref: openspec/changes/procuraai-business-identity-attributes
+              sourceEvidence:
+                contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                ref: openspec/changes/procuraai-business-identity-attributes
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+        receipt:
+          ref: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/c06af497-5be4-42c2-ae5e-a798015d2d2b.log
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          submissionId: 036a1c76-699b-4451-8374-ead600ff0a66
+      - id: procuraai-business-identity-attributes:17
+        stepId: full.verify.report.evidence
+        sequence: 17
+        kind: classic-verification-report
+        status: resolved
+        results:
+          full.build.check:
+            sequence: 14
+            value:
+              argv:
+                - python3
+                - tools/check_procura_alignment.py
+              changedDuringExecution: []
+              checkEpoch: 2
+              contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+              cwd: .
+              environment: 2c365a9d966d416c89a1e0db009286c0f557f014dd3da47d84f4a16116f6b7de
+              exitCode: 0
+              inputAfter: 36daedfa941446bb626a7be19cfca6fe24dcd817f77dea2b3b67a29a53d46423
+              inputBefore: 36daedfa941446bb626a7be19cfca6fe24dcd817f77dea2b3b67a29a53d46423
+              manifestHash: 268d9666af05e65c88a8f334c4e3c2127f8b78c98225a2a744a1f489253e7597
+              manifestRef: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/fec04145-fbf0-4897-b54f-c39e788c95cb.manifest
+              receiptRef: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/c06af497-5be4-42c2-ae5e-a798015d2d2b.log
+              reusable: true
+              reused: false
+              scope: build
+              tier: full
+              timeoutMs: 900000
+          full.build.check.evidence:
+            sequence: 15
+            value:
+              contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+              ref: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/c06af497-5be4-42c2-ae5e-a798015d2d2b.log
+          full.build.configure:
+            sequence: 9
+            value:
+              boundBranch: comet/procuraai-business-identity-attributes
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+          full.build.confirm:
+            sequence: 10
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.build.configure:
+                    boundBranch: comet/procuraai-business-identity-attributes
+                    buildMode: direct
+                    directOverride: true
+                    isolation: worktree
+                    reviewMode: off
+                    subagentDispatch: null
+                    tddMode: direct
+          full.build.execute:
+            sequence: 13
+            value:
+              event: build-complete
+          full.build.plan:
+            sequence: 11
+            value:
+              designEvidence:
+                contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+                ref: openspec/changes/procuraai-business-identity-attributes/design.md
+              plan: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+              planEvidence:
+                contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+                ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+              taskRevision: 7405f7215966f46e3fc222e6d1699fdcbff64ff62ff7af4125201081d7d42d31
+          full.build.plan.evidence:
+            sequence: 12
+            value:
+              contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+              ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+          full.design.confirm:
+            sequence: 6
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+                    handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+                    proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                      4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                      产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+                    requirementsEvidence:
+                      contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                      ref: openspec/changes/procuraai-business-identity-attributes
+                    sourceEvidence:
+                      contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                      ref: openspec/changes/procuraai-business-identity-attributes
+          full.design.document:
+            sequence: 7
+            value:
+              designDoc: openspec/changes/procuraai-business-identity-attributes/design.md
+          full.design.evidence:
+            sequence: 8
+            value:
+              contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+              ref: openspec/changes/procuraai-business-identity-attributes/design.md
+          full.design.handoff:
+            sequence: 5
+            value:
+              handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+              handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+              proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+              requirementsEvidence:
+                contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                ref: openspec/changes/procuraai-business-identity-attributes
+              sourceEvidence:
+                contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                ref: openspec/changes/procuraai-business-identity-attributes
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: procuraai-business-identity-attributes
+                  changeDir: openspec/changes/procuraai-business-identity-attributes
+                  workspaceBaseline:
+                    ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                    ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+              ref: openspec/changes/procuraai-business-identity-attributes
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+          full.verify.run:
+            sequence: 16
+            value:
+              event: verification-ready
+              verificationReport: docs/superpowers/reports/2026-11-28-procuraai-business-identity-attributes.md
+        receipt:
+          ref: docs/superpowers/reports/2026-11-28-procuraai-business-identity-attributes.md
+          contentHash: 981e6637652cc3e08e256195b8ea52005113d1a73d8c68ca2ba21757bcbf1149
+          submissionId: 8b8352a9-1ec8-48a3-b287-f6df88f5f8bb
+    ready: []
+    joins: {}
+    outputs:
+      full.build.check:
+        sequence: 14
+        value:
+          argv:
+            - python3
+            - tools/check_procura_alignment.py
+          changedDuringExecution: []
+          checkEpoch: 2
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          cwd: .
+          environment: 2c365a9d966d416c89a1e0db009286c0f557f014dd3da47d84f4a16116f6b7de
+          exitCode: 0
+          inputAfter: 36daedfa941446bb626a7be19cfca6fe24dcd817f77dea2b3b67a29a53d46423
+          inputBefore: 36daedfa941446bb626a7be19cfca6fe24dcd817f77dea2b3b67a29a53d46423
+          manifestHash: 268d9666af05e65c88a8f334c4e3c2127f8b78c98225a2a744a1f489253e7597
+          manifestRef: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/fec04145-fbf0-4897-b54f-c39e788c95cb.manifest
+          receiptRef: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/c06af497-5be4-42c2-ae5e-a798015d2d2b.log
+          reusable: true
+          reused: false
+          scope: build
+          tier: full
+          timeoutMs: 900000
+      full.build.check.evidence:
+        sequence: 15
+        value:
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          ref: .comet/runtime/classic-sdk-checks/c27b27e492ce0583d0d8ab061db2259e0a638233ea177156b8cf67f6b6894358/c06af497-5be4-42c2-ae5e-a798015d2d2b.log
+      full.build.configure:
+        sequence: 9
+        value:
+          boundBranch: comet/procuraai-business-identity-attributes
+          buildMode: direct
+          directOverride: true
+          isolation: worktree
+          reviewMode: off
+          subagentDispatch: null
+          tddMode: direct
+      full.build.confirm:
+        sequence: 10
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-business-identity-attributes
+              changeDir: openspec/changes/procuraai-business-identity-attributes
+              workspaceBaseline:
+                ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+            outputs:
+              full.build.configure:
+                boundBranch: comet/procuraai-business-identity-attributes
+                buildMode: direct
+                directOverride: true
+                isolation: worktree
+                reviewMode: off
+                subagentDispatch: null
+                tddMode: direct
+      full.build.execute:
+        sequence: 13
+        value:
+          event: build-complete
+      full.build.plan:
+        sequence: 11
+        value:
+          designEvidence:
+            contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+            ref: openspec/changes/procuraai-business-identity-attributes/design.md
+          plan: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+          planEvidence:
+            contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+            ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+          taskRevision: 7405f7215966f46e3fc222e6d1699fdcbff64ff62ff7af4125201081d7d42d31
+      full.build.plan.evidence:
+        sequence: 12
+        value:
+          contentHash: 161c97e5619fdb627c508632b1140d0b7a5d6f2d7105b63a86e5ac02abbc6d87
+          ref: docs/superpowers/plans/2026-11-28-procuraai-business-identity-attributes.md
+      full.design.confirm:
+        sequence: 6
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-business-identity-attributes
+              changeDir: openspec/changes/procuraai-business-identity-attributes
+              workspaceBaseline:
+                ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+            outputs:
+              full.design.handoff:
+                handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+                handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+                proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+                  4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+                  产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+                requirementsEvidence:
+                  contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+                  ref: openspec/changes/procuraai-business-identity-attributes
+                sourceEvidence:
+                  contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                  ref: openspec/changes/procuraai-business-identity-attributes
+      full.design.document:
+        sequence: 7
+        value:
+          designDoc: openspec/changes/procuraai-business-identity-attributes/design.md
+      full.design.evidence:
+        sequence: 8
+        value:
+          contentHash: 61d9414e559abc21ffd0432c0e4dc5340b3bc44cb6e368b347d9f34fa9a25145
+          ref: openspec/changes/procuraai-business-identity-attributes/design.md
+      full.design.handoff:
+        sequence: 5
+        value:
+          handoffContext: openspec/changes/procuraai-business-identity-attributes/.comet/handoff/design-context.json
+          handoffHash: 814945d2885659eab17810060ca5e88a3198c71c9ffecec4ea84ddc55639caec
+          proposal: M/S/B/D 属性分类补落：候选①扩写既有 D-21 ADR §4 新增
+            4.1（单一真源、不改节号、不触发登记锚点，推荐并选中）；候选②新建独立附件（双源+额外登记，放弃）；候选③新增顶层节并顺延编号（破坏既有引用，放弃）。历史依据
+            产品大学培训…txt:104，只承配置不授权；已授权 direct+全论证+不越红线，owner 裁决栏留空。
+          requirementsEvidence:
+            contentHash: dc588ac9fae51da8973cd2e2d73103f6bed1bd55d9637b981250f3931fabb6f6
+            ref: openspec/changes/procuraai-business-identity-attributes
+          sourceEvidence:
+            contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+            ref: openspec/changes/procuraai-business-identity-attributes
+      full.open:
+        sequence: 1
+        value:
+          event: open-complete
+      full.open.confirm:
+        sequence: 3
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-business-identity-attributes
+              changeDir: openspec/changes/procuraai-business-identity-attributes
+              workspaceBaseline:
+                ref: 03a0ac19-474e-4dec-b1fc-9e2c3822a482
+            outputs:
+              full.open:
+                event: open-complete
+              full.open.evidence:
+                contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+                ref: openspec/changes/procuraai-business-identity-attributes
+      full.open.evidence:
+        sequence: 2
+        value:
+          contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+          ref: openspec/changes/procuraai-business-identity-attributes
+      full.open.revalidate:
+        sequence: 4
+        value:
+          contentHash: 66d23b770826e3162c24ba218bed1b40c211c1ff0587e16cba67bcf03d0aabf7
+      full.verify.report.evidence:
+        sequence: 17
+        value:
+          contentHash: 981e6637652cc3e08e256195b8ea52005113d1a73d8c68ca2ba21757bcbf1149
+          ref: docs/superpowers/reports/2026-11-28-procuraai-business-identity-attributes.md
+      full.verify.run:
+        sequence: 16
+        value:
+          event: verification-ready
+          verificationReport: docs/superpowers/reports/2026-11-28-procuraai-business-identity-attributes.md
+    children: []
+    lineage: []
+  sourceRevision: 36
+  sourceHash: 328e4f432faac3532a88ddb97992a9b445f3c48132400b9f389ff4180a52f788
+check_epoch: 3
