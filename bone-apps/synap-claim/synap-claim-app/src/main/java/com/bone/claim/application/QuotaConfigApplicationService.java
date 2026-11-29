@@ -592,7 +592,7 @@ public class QuotaConfigApplicationService {
           String.valueOf(c.getId()),
           String.valueOf(c.getQuotaAccountId()),
           c.getPolicyNo(),
-          c.getInsuredIdHash(),
+          DisplayMask.idNo(c.getInsuredIdHash()),
           c.getChangeType(),
           c.getBeforeInitial(),
           c.getAfterInitial(),
