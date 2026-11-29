@@ -1,0 +1,133 @@
+version: "1.0"
+status: Restricted
+layer: governance
+truthFor: procuraAI 内控规则项目内规范编号与业务身份配置挂载真源
+updatedOn: 2026-11-29
+name: 内控规则与业务身份配置真源
+
+businessIdentity:
+  semantics: hrOrgForeignKey
+  configOnly: true
+  visibilityGrant: none
+  twoState: [isolated, shared]
+  missPolicy: TenantDefault
+  dataVisibilityMatrixChange: false
+  msdAttributes: [M, S, B, D]
+  evidence: decisions/business-identity-mounting-adr-draft.md
+
+numbering:
+  namespace: project-local
+  note: 项目内规范编号，不是企业 ER 库最终编号；不占用法规源 R01-R25
+  mapping: 单向映射，企业 ER 库对齐后不得回头改历史锚点
+
+rules:
+  - id: PROC-IC-01
+    anchor: IC-1
+    name: 拆分规避审批
+    namespace: project-local
+    m2Candidate: false
+    terminalStateEffect: none
+    aiInference: forbidden
+    condition: 同一供应商 + 同一标的 + 时间窗内多笔金额各低于阈值、合计超阈值
+    humanClue: 标记疑似拆单线索 → 转内控人工复核
+    evidence: detailed-design/03-合同风险绩效与AI模块详细设计.md:343
+  - id: PROC-IC-02
+    anchor: IC-2
+    name: 合同倒签
+    namespace: project-local
+    m2Candidate: false
+    terminalStateEffect: none
+    aiInference: forbidden
+    condition: 合同签署日期晚于生效日期或首次履约日期
+    humanClue: 标记倒签线索 → 人工补证与追认
+    evidence: detailed-design/03-合同风险绩效与AI模块详细设计.md:344
+  - id: PROC-IC-03
+    anchor: IC-3
+    name: 未签合同先履约
+    namespace: project-local
+    m2Candidate: false
+    terminalStateEffect: none
+    aiInference: forbidden
+    condition: 存在收货或服务确认但无 EFFECTIVE 合同关联
+    humanClue: 标记先履约线索 → 人工核补合同
+    evidence: detailed-design/03-合同风险绩效与AI模块详细设计.md:345
+  - id: PROC-IC-04
+    anchor: IC-4
+    name: 超长未接收
+    namespace: project-local
+    m2Candidate: false
+    terminalStateEffect: none
+    aiInference: forbidden
+    condition: 收货单或服务确认超过约定接收窗口仍未 RECEIVED 且无异常说明
+    humanClue: 转人工跟进清单 + 日终巡检告警
+    evidence: detailed-design/03-合同风险绩效与AI模块详细设计.md:346
+  - id: PROC-IC-05
+    anchor: IC-5
+    name: 超长未付款
+    namespace: project-local
+    m2Candidate: false
+    terminalStateEffect: none
+    aiInference: forbidden
+    condition: 已匹配发票超过账期未付款且无挂起原因或审批延期记录
+    humanClue: 转人工跟进清单（财务域），采购域不裁决付款
+    evidence: detailed-design/03-合同风险绩效与AI模块详细设计.md:347
+  - id: PROC-IC-06
+    anchor: IC-6
+    name: 未归档
+    namespace: project-local
+    m2Candidate: false
+    terminalStateEffect: none
+    aiInference: forbidden
+    condition: 合同终态后超过归档时限无归档凭证或关键附件缺失
+    humanClue: 转人工补档清单，不自动改变合同终态
+    evidence: detailed-design/03-合同风险绩效与AI模块详细设计.md:348
+  - id: PROC-IC-07
+    anchor: QH-FD-1
+    name: 业财解耦 · 类目选错致账实不符
+    namespace: project-local
+    m2Candidate: true
+    terminalStateEffect: none
+    aiInference: forbidden
+    condition: PO 或收货行采购类目与科目基线不一致且无书面例外审批
+    humanClue: 提示核对分类口径，转人工复核
+    evidence: D24内控体检候选规则扩展附件-业财解耦与职责分离.md:26
+  - id: PROC-IC-08
+    anchor: QH-FD-2
+    name: 业财解耦 · 已审批仍选错
+    namespace: project-local
+    m2Candidate: true
+    terminalStateEffect: none
+    aiInference: forbidden
+    condition: 审批完成后后续单据类目或成本中心与审批快照不一致
+    humanClue: 提示审批后字段偏离快照，转人工补证
+    evidence: D24内控体检候选规则扩展附件-业财解耦与职责分离.md:27
+  - id: PROC-IC-09
+    anchor: QH-FD-3
+    name: 业财解耦 · 等待成本中心
+    namespace: project-local
+    m2Candidate: true
+    terminalStateEffect: none
+    aiInference: forbidden
+    condition: 单据因成本中心缺失或待确认而挂起超过 owner 可配置示例时长
+    humanClue: 提示成本中心待确认，转人工跟进
+    evidence: D24内控体检候选规则扩展附件-业财解耦与职责分离.md:28
+  - id: PROC-IC-10
+    anchor: QH-FD-4
+    name: 职责分离 · 需求方≠采购员
+    namespace: project-local
+    m2Candidate: true
+    terminalStateEffect: none
+    aiInference: forbidden
+    condition: 同一单据需求方标识与采购员标识相同，或同一人同时持有两个不相容角色
+    humanClue: 提示岗位分离风险，转内控人工复核
+    evidence: D24内控体检候选规则扩展附件-业财解耦与职责分离.md:29
+  - id: PROC-IC-11
+    anchor: QH-FD-5
+    name: 职责分离 · 金额分级寻源
+    namespace: project-local
+    m2Candidate: true
+    terminalStateEffect: none
+    aiInference: forbidden
+    condition: 采购金额落在 owner 可配置示例分级区间，档位与阈值待 owner 冻结
+    humanClue: 提示核对寻源方式，转人工复核
+    evidence: D24内控体检候选规则扩展附件-业财解耦与职责分离.md:30

@@ -1,0 +1,53 @@
+version: "1.0"
+status: Restricted
+layer: governance
+truthFor: procuraAI 指标字典真源、口径 owner 与基线冻结纪律
+updatedOn: 2026-11-29
+name: 指标治理真源
+
+dictionaryTruthSource: config/metric-governance-registry.yaml
+sourceAnchor: 采购AI原生能力蓝图.md:127
+
+baselinePolicy:
+  shadowWeeks: 4
+  piiExcluded: true
+  majorChangeFree: true
+  approveRequired: true
+  statistic: P50 与 P90
+  emptyValue: NOT_DETERMINABLE
+
+categories:
+  - id: efficiencyQuality
+    ownerRole: 采购域 TL
+    ownerRoleSource: user-authorization-2026-11-29
+    baselineStatus: NOT_DETERMINABLE
+    baselineRule: 连续 4 周 Shadow 双跑、剔除 PII、无重大口径变更后由口径 owner 批准回填 P50/P90
+    sourceRef: 采购AI原生能力蓝图.md:127
+  - id: valueCost
+    ownerRole: 财务域负责人
+    ownerRoleSource: user-authorization-2026-11-29
+    baselineStatus: NOT_DETERMINABLE
+    baselineRule: 连续 4 周 Shadow 双跑、剔除 PII、无重大口径变更后由口径 owner 批准回填 P50/P90
+    sourceRef: 采购AI原生能力蓝图.md:127
+  - id: hitlExperience
+    ownerRole: 算法 owner
+    ownerRoleSource: user-authorization-2026-11-29
+    baselineStatus: NOT_DETERMINABLE
+    baselineRule: 连续 4 周 Shadow 双跑、剔除 PII、无重大口径变更后由口径 owner 批准回填 P50/P90
+    sourceRef: 采购AI原生能力蓝图.md:127
+  - id: resilience
+    ownerRole: 供应链韧性负责人
+    ownerRoleSource: user-authorization-2026-11-29
+    baselineStatus: NOT_DETERMINABLE
+    baselineRule: 连续 4 周 Shadow 双跑、剔除 PII、无重大口径变更后由口径 owner 批准回填 P50/P90
+    sourceRef: S4韧性指标补充-断供交付及时率平均交付周期.md
+
+changeFlow:
+  proposal: 提案态，不自动生效
+  freeze: 口径 owner 书面冻结定义、公式、来源、粒度
+  baselineEmpty: 基线留空并标注当前不可判定
+  shadow: Shadow 双跑实测，剔除 PII
+  backfill: 实测证据 + owner 批准后回填
+  review: 周期复盘，不进门禁常量
+
+ciScope: 不在 CI 三入口判据集合内
