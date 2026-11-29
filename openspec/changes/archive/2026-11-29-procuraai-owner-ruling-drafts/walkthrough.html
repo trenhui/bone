@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>变更说明 · 把采购建议报告遗留的 5 项 owner 裁决从空白栏整理成可逐项会签的推荐草案，原勾选栏与 Proposed 状态保持不变。</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #fafbfc;
+  --ink: #202a35;
+  --muted: #566575;
+  --line: #dbe2e8;
+  --accent: #245b85;
+  --highlight: #edf3f7;
+  --hover: #e9eef3;
+  --code-bg: #edf0f4;
+  --code-ink: #263443;
+  --success: #236d4f;
+  --failure: #a83131;
+  --text: 15px;
+  --small: 13px;
+  --label: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #181d23;
+    --ink: #e4eaf0;
+    --muted: #a4b1be;
+    --line: #35404b;
+    --accent: #94c6ec;
+    --highlight: #222e39;
+    --hover: #27323d;
+    --code-bg: #10161d;
+    --code-ink: #e0e8f0;
+    --success: #8ed8b5;
+    --failure: #ffb0a8;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: var(--text)/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 1040px; margin: auto; padding: 32px 32px 48px; }
+.eyebrow { color: var(--accent); font-size: var(--label); font-weight: 500; letter-spacing: .08em; }
+h1 { margin: 8px 0 12px; max-width: 32em; font-size: 28px; font-weight: 500; line-height: 1.4; letter-spacing: -.02em; overflow-wrap: anywhere; }
+h2 { margin: 0; font-size: 18px; font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
+h3 { margin: 0 0 4px; color: var(--muted); font-size: var(--label); font-weight: 500; }
+p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+strong { font-weight: 500; }
+.meta { margin-bottom: 24px; color: var(--muted); font-size: var(--small); overflow-wrap: anywhere; }
+.meta p + p { margin-top: 2px; }
+article { padding: 20px 0 12px; border-top: 1px solid var(--line); }
+article header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.number { color: var(--muted); font: var(--label)/1.5 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.comparison { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.comparison section { min-width: 0; padding: 12px; }
+.after { background: var(--highlight); border-radius: 4px; }
+.after h3 { color: var(--accent); }
+.reason { margin-top: 12px; font-size: var(--small); color: var(--muted); }
+.reason strong { margin-right: 8px; color: var(--ink); }
+summary { min-height: 44px; padding: 10px 4px; cursor: pointer; font-size: var(--small); font-weight: 500; border-radius: 4px; }
+summary:hover { background: var(--hover); }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.count, .tag { color: var(--muted); font-size: var(--label); font-weight: 400; }
+.count { margin-left: 4px; font-variant-numeric: tabular-nums; }
+.file { min-width: 0; padding: 0 0 16px; scroll-margin-top: 20px; }
+.file:target { outline: 2px solid var(--accent); outline-offset: 4px; }
+.file-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.file-heading code { min-width: 0; font-size: var(--small); overflow-wrap: anywhere; }
+.tag { white-space: nowrap; }
+pre { margin: 8px 0 0; padding: 12px 16px; overflow: auto; background: var(--code-bg); color: var(--code-ink); border-radius: 4px; font: var(--small)/1.65 ui-monospace, Consolas, monospace; tab-size: 2; }
+footer { margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--line); }
+footer h2 { margin-bottom: 8px; }
+.check { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.status { padding-top: 2px; font-size: var(--label); font-weight: 500; }
+.passed { color: var(--success); }
+.failed { color: var(--failure); }
+.not-run, .unknown { color: var(--muted); }
+.check p { margin-top: 2px; color: var(--muted); font-size: var(--small); }
+.more { border-top: 1px solid var(--line); }
+.more > summary { padding-block: 12px; }
+.diagram { margin: 0; padding: 20px 0; border-top: 1px solid var(--line); }
+.diagram figcaption { margin-bottom: 12px; font-size: 18px; font-weight: 500; overflow-wrap: anywhere; }
+.diagram-svg { display: block; max-width: 100%; height: auto; margin: auto; overflow: visible; font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; }
+.diagram-svg text { fill: var(--ink); }
+.diagram-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.diagram-svg marker path { fill: var(--muted); }
+.diagram-edge-label { fill: var(--page); }
+.diagram-svg .diagram-edge-text { fill: var(--muted); font-size: 12px; }
+.diagram-node rect { fill: var(--page); stroke: var(--line); stroke-width: 1.5; }
+.diagram-node.modified rect { fill: var(--highlight); stroke: var(--accent); }
+.diagram-node.added rect { stroke: var(--success); }
+.diagram-node.deleted rect { stroke: var(--failure); stroke-dasharray: 4 3; }
+.diagram-svg .diagram-kind { fill: var(--muted); font-size: 11px; }
+.diagram-node[href] { cursor: pointer; }
+.diagram-node[href]:hover rect, .diagram-node[href]:focus-visible rect { stroke: var(--accent); stroke-width: 2.5; }
+.diagram-node[href]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.diagram-hint { margin-top: 12px; color: var(--muted); font-size: var(--small); text-align: center; }
+.diagram-comparison { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 16px; }
+.diagram-comparison > section { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 4px; }
+.diagram-comparison > section > h3 { margin-bottom: 12px; }
+.diagram-compact { display: none; }
+@media (max-width: 999px) {
+  .diagram-wide { display: none; }
+  .diagram-compact { display: block; }
+}
+@media (max-width: 640px) {
+  main { padding: 24px 16px 32px; }
+  h1 { font-size: 24px; }
+  .meta { margin-bottom: 20px; }
+  article { padding-top: 16px; }
+  article header { gap: 8px; }
+  .comparison { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .check { grid-template-columns: 60px minmax(0, 1fr); gap: 8px; }
+  pre { padding: 12px; }
+  .diagram-comparison { grid-template-columns: minmax(0,1fr); }
+  .diagram-comparison > section { padding: 12px 0; border: 0; }
+}
+</style></head><body><main><div class="eyebrow">COMET / 变更说明</div><h1>把采购建议报告遗留的 5 项 owner 裁决从空白栏整理成可逐项会签的推荐草案，原勾选栏与 Proposed 状态保持不变。</h1><div class="meta"><p>比较范围 · 已知比较范围为 change 基线 04e644acc 与 worktree 当前工作区差异；原报告位于仓库外，原地更新但不纳入 git。</p><p>生成时间 · 2026-11-29T01:13:54.464Z</p></div><article><header><span class="number">01</span><h2>新增 D19-D24 裁决汇总附件</h2></header><div class="comparison"><section><h3>原来</h3><p>5 项 owner 裁决散落在报告 §7/§8.3 与三份提案附件中，裁决栏为空。</p></section><section class="after"><h3>现在</h3><p>一份附件逐项给出状态、owner、推荐裁决、未闭合风险、真源锚点、待裁决动作、会签栏七字段。</p></section></div><p class="reason"><strong>原因</strong> 让 owner 可以逐项会签或驳回，同时不伪造签署与状态。</p><details><summary>查看文件和关键代码 <span class="count">1</span></summary><div class="file" id="walkthrough-file-0-0"><div class="file-heading"><span class="tag">新增</span><code>doc/ai-product/procuraAI/D19-D24-Owner裁决材料化汇总附件.md:1</code></div><pre><code>五项各七字段；状态统一 Draft / 待 owner 批准，owner 未指派</code></pre></div></details></article><article><header><span class="number">02</span><h2>既有草案增加非签署指针</h2></header><div class="comparison"><section><h3>原来</h3><p>D-21 ADR、D-24 候选附件、指标治理附件只有证据与空白裁决栏。</p></section><section class="after"><h3>现在</h3><p>三份附件各追加“推荐裁决草案（未签署不生效）”指针，指向汇总附件对应章节。</p></section></div><p class="reason"><strong>原因</strong> 让读者从原证据处找到推荐结论，同时保持原勾选栏、基线与 Proposed 状态逐字不变。</p><details><summary>查看文件和关键代码 <span class="count">3</span></summary><div class="file" id="walkthrough-file-1-0"><div class="file-heading"><span class="tag">修改</span><code>doc/ai-product/procuraAI/decisions/business-identity-mounting-adr-draft.md:108</code></div><pre><code>§7 前插入指针段；原四个勾选栏未改</code></pre></div><div class="file" id="walkthrough-file-1-1"><div class="file-heading"><span class="tag">修改</span><code>doc/ai-product/procuraAI/D24内控体检候选规则扩展附件-业财解耦与职责分离.md:56</code></div><pre><code>§6 前插入指针段；QH-FD 表与负向探针未改</code></pre></div><div class="file" id="walkthrough-file-1-2"><div class="file-heading"><span class="tag">修改</span><code>doc/ai-product/procuraAI/指标字典治理规则附件-口径Owner与字典真源.md:74</code></div><pre><code>§8 前插入指针段；§4 owner/基线留空与 §6 S4 互引未改</code></pre></div></details></article><article><header><span class="number">03</span><h2>原报告原地更新</h2></header><div class="comparison"><section><h3>原来</h3><p>报告 §7 只写“留给 owner”，没有推荐草案入口。</p></section><section class="after"><h3>现在</h3><p>frontmatter 更新 landing_status；§7 补指针；新增 §9 汇总五项推荐与纪律说明。</p></section></div><p class="reason"><strong>原因</strong> 让读者从原报告直接找到裁决材料与落地边界。</p><details><summary>查看文件和关键代码 <span class="count">1</span></summary><div class="file" id="walkthrough-file-2-0"><div class="file-heading"><span class="tag">修改</span><code>/Users/renhui.trh/梅山工作/采购产品方案提炼与procuraAI完善建议-2026-11-28.md:7</code></div><pre><code>landing_status 追加第 11 个 change；§0～§8 历史章节保留</code></pre></div></details></article><details class="more"><summary>其余变化 (1)</summary><div><article><header><span class="number">04</span><h2>OpenSpec 与实施计划</h2></header><div class="comparison"><section><h3>原来</h3><p>本次裁决材料化没有独立需求、规格与计划。</p></section><section class="after"><h3>现在</h3><p>新增 proposal、spec、design、tasks 与 plans/2026-11-29-procuraai-owner-ruling-drafts.md。</p></section></div><p class="reason"><strong>原因</strong> 按 Comet Classic 流程留下可追溯的需求、任务与验收证据。</p><details><summary>查看文件和关键代码 <span class="count">3</span></summary><div class="file" id="walkthrough-file-3-0"><div class="file-heading"><span class="tag">新增</span><code>openspec/changes/procuraai-owner-ruling-drafts/proposal.md:1</code></div><pre><code>Why/What/Capabilities/Impact</code></pre></div><div class="file" id="walkthrough-file-3-1"><div class="file-heading"><span class="tag">新增</span><code>openspec/changes/procuraai-owner-ruling-drafts/specs/procurement/owner-ruling-drafts/spec.md:1</code></div><pre><code>新能力规格：七字段、fail-closed、阈值化、门禁不变、报告同步</code></pre></div><div class="file" id="walkthrough-file-3-2"><div class="file-heading"><span class="tag">新增</span><code>docs/superpowers/plans/2026-11-29-procuraai-owner-ruling-drafts.md:1</code></div><pre><code>9 项任务映射，无第二套 checkbox</code></pre></div></details></article></div></details><footer><h2>实际验证</h2><div class="check"><span class="status passed">通过</span><div><strong>Builder 自检</strong><p>fresh 门禁 10/10 PASS exit=0；5 项×7 字段复核 PASS；删项与写冻结值注入反证均转红；受保护路径 diff 为空。</p></div></div><div class="check"><span class="status passed">通过</span><div><strong>Runtime 检查</strong><p>Build guard ALL CHECKS PASSED — phase=verify；OpenSpec status 四类产物 done、tasks 9/9。</p></div></div><div class="check"><span class="status passed">通过</span><div><strong>规格验证</strong><p>6 条 ADDED 要求与 12 个场景均有本地证据；验证报告 docs/superpowers/reports/2026-11-29-procuraai-owner-ruling-drafts.md。</p></div></div><div class="check"><span class="status not-run">未执行</span><div><strong>独立验收</strong><p>review_mode=off 由用户在入口决策点明确选择；非本次验证维度。</p></div></div></footer></main><template id="walkthrough-data">eyJzdW1tYXJ5Ijoi5oqK6YeH6LSt5bu66K6u5oql5ZGK6YGX55WZ55qEIDUg6aG5IG93bmVyIOijgeWGs+S7juepuueZveagj+aVtOeQhuaIkOWPr+mAkOmhueS8muetvueahOaOqOiNkOiNieahiO+8jOWOn+WLvumAieagj+S4jiBQcm9wb3NlZCDnirbmgIHkv53mjIHkuI3lj5jjgIIiLCJzY29wZSI6IuW3suefpeavlOi+g+iMg+WbtOS4uiBjaGFuZ2Ug5Z+657q/IDA0ZTY0NGFjYyDkuI4gd29ya3RyZWUg5b2T5YmN5bel5L2c5Yy65beu5byC77yb5Y6f5oql5ZGK5L2N5LqO5LuT5bqT5aSW77yM5Y6f5Zyw5pu05paw5L2G5LiN57qz5YWlIGdpdOOAgiIsImNoYW5nZXMiOlt7InRpdGxlIjoi5paw5aKeIEQxOS1EMjQg6KOB5Yaz5rGH5oC76ZmE5Lu2IiwiYmVmb3JlIjoiNSDpobkgb3duZXIg6KOB5Yaz5pWj6JC95Zyo5oql5ZGKIMKnNy/CpzguMyDkuI7kuInku73mj5DmoYjpmYTku7bkuK3vvIzoo4HlhrPmoI/kuLrnqbrjgIIiLCJhZnRlciI6IuS4gOS7vemZhOS7tumAkOmhuee7meWHuueKtuaAgeOAgW93bmVy44CB5o6o6I2Q6KOB5Yaz44CB5pyq6Zet5ZCI6aOO6Zmp44CB55yf5rqQ6ZSa54K544CB5b6F6KOB5Yaz5Yqo5L2c44CB5Lya562+5qCP5LiD5a2X5q6144CCIiwicmVhc29uIjoi6K6pIG93bmVyIOWPr+S7pemAkOmhueS8muetvuaIlumps+Wbnu+8jOWQjOaXtuS4jeS8qumAoOetvue9suS4jueKtuaAgeOAgiIsImZpbGVzIjpbeyJwYXRoIjoiZG9jL2FpLXByb2R1Y3QvcHJvY3VyYUFJL0QxOS1EMjQtT3duZXLoo4HlhrPmnZDmlpnljJbmsYfmgLvpmYTku7YubWQ6MSIsImtpbmQiOiJhZGRlZCIsImNvZGUiOiLkupTpobnlkITkuIPlrZfmrrXvvJvnirbmgIHnu5/kuIAgRHJhZnQgLyDlvoUgb3duZXIg5om55YeG77yMb3duZXIg5pyq5oyH5rS+In1dfSx7InRpdGxlIjoi5pei5pyJ6I2J5qGI5aKe5Yqg6Z2e562+572y5oyH6ZKIIiwiYmVmb3JlIjoiRC0yMSBBRFLjgIFELTI0IOWAmemAiemZhOS7tuOAgeaMh+agh+ayu+eQhumZhOS7tuWPquacieivgeaNruS4juepuueZveijgeWGs+agj+OAgiIsImFmdGVyIjoi5LiJ5Lu96ZmE5Lu25ZCE6L+95Yqg4oCc5o6o6I2Q6KOB5Yaz6I2J5qGI77yI5pyq562+572y5LiN55Sf5pWI77yJ4oCd5oyH6ZKI77yM5oyH5ZCR5rGH5oC76ZmE5Lu25a+55bqU56ug6IqC44CCIiwicmVhc29uIjoi6K6p6K+76ICF5LuO5Y6f6K+B5o2u5aSE5om+5Yiw5o6o6I2Q57uT6K6677yM5ZCM5pe25L+d5oyB5Y6f5Yu+6YCJ5qCP44CB5Z+657q/5LiOIFByb3Bvc2VkIOeKtuaAgemAkOWtl+S4jeWPmOOAgiIsImZpbGVzIjpbeyJwYXRoIjoiZG9jL2FpLXByb2R1Y3QvcHJvY3VyYUFJL2RlY2lzaW9ucy9idXNpbmVzcy1pZGVudGl0eS1tb3VudGluZy1hZHItZHJhZnQubWQ6MTA4Iiwia2luZCI6Im1vZGlmaWVkIiwiY29kZSI6IsKnNyDliY3mj5LlhaXmjIfpkojmrrXvvJvljp/lm5vkuKrli77pgInmoI/mnKrmlLkifSx7InBhdGgiOiJkb2MvYWktcHJvZHVjdC9wcm9jdXJhQUkvRDI05YaF5o6n5L2T5qOA5YCZ6YCJ6KeE5YiZ5omp5bGV6ZmE5Lu2LeS4mui0ouino+iApuS4juiBjOi0o+WIhuemuy5tZDo1NiIsImtpbmQiOiJtb2RpZmllZCIsImNvZGUiOiLCpzYg5YmN5o+S5YWl5oyH6ZKI5q6177ybUUgtRkQg6KGo5LiO6LSf5ZCR5o6i6ZKI5pyq5pS5In0seyJwYXRoIjoiZG9jL2FpLXByb2R1Y3QvcHJvY3VyYUFJL+aMh+agh+Wtl+WFuOayu+eQhuinhOWImemZhOS7ti3lj6PlvoRPd25lcuS4juWtl+WFuOecn+a6kC5tZDo3NCIsImtpbmQiOiJtb2RpZmllZCIsImNvZGUiOiLCpzgg5YmN5o+S5YWl5oyH6ZKI5q6177ybwqc0IG93bmVyL+Wfuue6v+eVmeepuuS4jiDCpzYgUzQg5LqS5byV5pyq5pS5In1dfSx7InRpdGxlIjoi5Y6f5oql5ZGK5Y6f5Zyw5pu05pawIiwiYmVmb3JlIjoi5oql5ZGKIMKnNyDlj6rlhpnigJznlZnnu5kgb3duZXLigJ3vvIzmsqHmnInmjqjojZDojYnmoYjlhaXlj6PjgIIiLCJhZnRlciI6ImZyb250bWF0dGVyIOabtOaWsCBsYW5kaW5nX3N0YXR1c++8m8KnNyDooaXmjIfpkojvvJvmlrDlop4gwqc5IOaxh+aAu+S6lOmhueaOqOiNkOS4jue6quW+i+ivtOaYjuOAgiIsInJlYXNvbiI6Iuiuqeivu+iAheS7juWOn+aKpeWRiuebtOaOpeaJvuWIsOijgeWGs+adkOaWmeS4juiQveWcsOi+ueeVjOOAgiIsImZpbGVzIjpbeyJwYXRoIjoiL1VzZXJzL3Jlbmh1aS50cmgv5qKF5bGx5bel5L2cL+mHh+i0reS6p+WTgeaWueahiOaPkOeCvOS4jnByb2N1cmFBSeWujOWWhOW7uuiuri0yMDI2LTExLTI4Lm1kOjciLCJraW5kIjoibW9kaWZpZWQiLCJjb2RlIjoibGFuZGluZ19zdGF0dXMg6L+95Yqg56ysIDExIOS4qiBjaGFuZ2XvvJvCpzDvvZ7Cpzgg5Y6G5Y+y56ug6IqC5L+d55WZIn1dfSx7InRpdGxlIjoiT3BlblNwZWMg5LiO5a6e5pa96K6h5YiSIiwiYmVmb3JlIjoi5pys5qyh6KOB5Yaz5p2Q5paZ5YyW5rKh5pyJ54us56uL6ZyA5rGC44CB6KeE5qC85LiO6K6h5YiS44CCIiwiYWZ0ZXIiOiLmlrDlop4gcHJvcG9zYWzjgIFzcGVj44CBZGVzaWdu44CBdGFza3Mg5LiOIHBsYW5zLzIwMjYtMTEtMjktcHJvY3VyYWFpLW93bmVyLXJ1bGluZy1kcmFmdHMubWTjgIIiLCJyZWFzb24iOiLmjIkgQ29tZXQgQ2xhc3NpYyDmtYHnqIvnlZnkuIvlj6/ov73muq/nmoTpnIDmsYLjgIHku7vliqHkuI7pqozmlLbor4Hmja7jgIIiLCJmaWxlcyI6W3sicGF0aCI6Im9wZW5zcGVjL2NoYW5nZXMvcHJvY3VyYWFpLW93bmVyLXJ1bGluZy1kcmFmdHMvcHJvcG9zYWwubWQ6MSIsImtpbmQiOiJhZGRlZCIsImNvZGUiOiJXaHkvV2hhdC9DYXBhYmlsaXRpZXMvSW1wYWN0In0seyJwYXRoIjoib3BlbnNwZWMvY2hhbmdlcy9wcm9jdXJhYWktb3duZXItcnVsaW5nLWRyYWZ0cy9zcGVjcy9wcm9jdXJlbWVudC9vd25lci1ydWxpbmctZHJhZnRzL3NwZWMubWQ6MSIsImtpbmQiOiJhZGRlZCIsImNvZGUiOiLmlrDog73lipvop4TmoLzvvJrkuIPlrZfmrrXjgIFmYWlsLWNsb3NlZOOAgemYiOWAvOWMluOAgemXqOemgeS4jeWPmOOAgeaKpeWRiuWQjOatpSJ9LHsicGF0aCI6ImRvY3Mvc3VwZXJwb3dlcnMvcGxhbnMvMjAyNi0xMS0yOS1wcm9jdXJhYWktb3duZXItcnVsaW5nLWRyYWZ0cy5tZDoxIiwia2luZCI6ImFkZGVkIiwiY29kZSI6Ijkg6aG55Lu75Yqh5pig5bCE77yM5peg56ys5LqM5aWXIGNoZWNrYm94In1dfV0sInZlcmlmaWNhdGlvbiI6W3sibGFiZWwiOiJCdWlsZGVyIOiHquajgCIsInN0YXR1cyI6InBhc3NlZCIsImRldGFpbCI6ImZyZXNoIOmXqOemgSAxMC8xMCBQQVNTIGV4aXQ9MO+8mzUg6aG5w5c3IOWtl+auteWkjeaguCBQQVNT77yb5Yig6aG55LiO5YaZ5Ya757uT5YC85rOo5YWl5Y+N6K+B5Z2H6L2s57qi77yb5Y+X5L+d5oqk6Lev5b6EIGRpZmYg5Li656m644CCIn0seyJsYWJlbCI6IlJ1bnRpbWUg5qOA5p+lIiwic3RhdHVzIjoicGFzc2VkIiwiZGV0YWlsIjoiQnVpbGQgZ3VhcmQgQUxMIENIRUNLUyBQQVNTRUQg4oCUIHBoYXNlPXZlcmlmee+8m09wZW5TcGVjIHN0YXR1cyDlm5vnsbvkuqfniakgZG9uZeOAgXRhc2tzIDkvOeOAgiJ9LHsibGFiZWwiOiLop4TmoLzpqozor4EiLCJzdGF0dXMiOiJwYXNzZWQiLCJkZXRhaWwiOiI2IOadoSBBRERFRCDopoHmsYLkuI4gMTIg5Liq5Zy65pmv5Z2H5pyJ5pys5Zyw6K+B5o2u77yb6aqM6K+B5oql5ZGKIGRvY3Mvc3VwZXJwb3dlcnMvcmVwb3J0cy8yMDI2LTExLTI5LXByb2N1cmFhaS1vd25lci1ydWxpbmctZHJhZnRzLm1k44CCIn0seyJsYWJlbCI6IueLrOeri+mqjOaUtiIsInN0YXR1cyI6Im5vdC1ydW4iLCJkZXRhaWwiOiJyZXZpZXdfbW9kZT1vZmYg55Sx55So5oi35Zyo5YWl5Y+j5Yaz562W54K55piO56Gu6YCJ5oup77yb6Z2e5pys5qyh6aqM6K+B57u05bqm44CCIn1dfQ==</template></body></html>

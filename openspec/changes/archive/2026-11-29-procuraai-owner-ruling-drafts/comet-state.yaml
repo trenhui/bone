@@ -1,0 +1,2539 @@
+# comet-execution: managed-run
+change_id: 74192a51-ea0a-4382-9493-4fc1630ab943
+workflow: full
+language: zh-CN
+phase: archive
+context_compression: off
+build_mode: direct
+build_pause: null
+subagent_dispatch: null
+tdd_mode: direct
+review_mode: off
+isolation: worktree
+verify_mode: null
+auto_transition: true
+base_ref: 04e644acca78b36bcfbd85ec8816bc417fccfdbd
+design_doc: openspec/changes/procuraai-owner-ruling-drafts/design.md
+plan: docs/superpowers/plans/2026-11-29-procuraai-owner-ruling-drafts.md
+verify_result: pass
+verify_failures: 0
+verification_report: docs/superpowers/reports/2026-11-29-procuraai-owner-ruling-drafts.md
+branch_status: pending
+created_at: 2026-11-29
+verified_at: 2026-11-29
+archive_confirmation: confirmed
+archived: false
+bound_branch: comet/procuraai-owner-ruling-drafts
+direct_override: true
+handoff_context: openspec/changes/procuraai-owner-ruling-drafts/.comet/handoff/design-context.json
+handoff_hash: 53b86bc2093c76b92715e2eaf36fe89110b36ef26eadc2402bf4650af83b751c
+classic_profile: null
+classic_migration: null
+run_checkpoint:
+  schema: comet.workflow-run-checkpoint.v2
+  hash: c5ba643790569912195c346f576370a937814cc3ea6954842d97984c0e52186c
+  run:
+    protocolVersion: 1
+    schemaVersion: 1
+    runId: procuraai-owner-ruling-drafts
+    revision: 1
+    workflow:
+      id: comet-classic-full
+      version: "1"
+      hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    definitionHashes:
+      '["comet-classic-full","1"]': ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    initialStateHash: 2e0143ae50da507271c360eaf520c97efcf85c6285780f6b109772ced3c5680b
+    input:
+      change: procuraai-owner-ruling-drafts
+      changeDir: openspec/changes/procuraai-owner-ruling-drafts
+      workspaceBaseline:
+        ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+    state:
+      archiveConfirmation: confirmed
+      archived: false
+      autoTransition: true
+      baseRef: 04e644acca78b36bcfbd85ec8816bc417fccfdbd
+      boundBranch: comet/procuraai-owner-ruling-drafts
+      branchStatus: pending
+      buildMode: direct
+      buildPause: null
+      checkEpoch: 5
+      classicMigration: null
+      classicProfile: null
+      contextCompression: off
+      createdAt: 2026-11-29
+      designDoc: openspec/changes/procuraai-owner-ruling-drafts/design.md
+      directOverride: true
+      handoffContext: openspec/changes/procuraai-owner-ruling-drafts/.comet/handoff/design-context.json
+      handoffHash: 53b86bc2093c76b92715e2eaf36fe89110b36ef26eadc2402bf4650af83b751c
+      isolation: worktree
+      language: zh-CN
+      phase: archive
+      plan: docs/superpowers/plans/2026-11-29-procuraai-owner-ruling-drafts.md
+      reviewMode: off
+      subagentDispatch: null
+      tddMode: direct
+      verificationReport: docs/superpowers/reports/2026-11-29-procuraai-owner-ruling-drafts.md
+      verifiedAt: 2026-11-29
+      verifyFailures: 0
+      verifyMode: null
+      verifyResult: pass
+      workflow: full
+    status: running
+    sequence: 23
+    actions:
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-c1b11da2b9be5c596d80193188c903147e83d261ce280e188f56a92e8933bec6
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-owner-ruling-drafts:1
+        input:
+          input:
+            change: procuraai-owner-ruling-drafts
+            changeDir: openspec/changes/procuraai-owner-ruling-drafts
+            workspaceBaseline:
+              ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+          outputs: {}
+        inputHash: a341dbed9d6c3e0d00b5a6841e2733d091438a6affc2a37ddb5dc07f164d30a8
+        outcome:
+          actionId: procuraai-owner-ruling-drafts:1
+          attempt: 1
+          claimToken: portable-c1b11da2b9be5c596d80193188c903147e83d261ce280e188f56a92e8933bec6
+          inputHash: a341dbed9d6c3e0d00b5a6841e2733d091438a6affc2a37ddb5dc07f164d30a8
+          outcomeId: e2a76bcc-a0ec-4d2a-b0aa-e9ec172cc9cd
+          output:
+            event: open-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 452b8c6fb138442d2750a2adde7baea83a6728f332a414005df025bba2cd679a
+            outcomeId: e2a76bcc-a0ec-4d2a-b0aa-e9ec172cc9cd
+        reconciliations: []
+        ref: comet-open
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-owner-ruling-drafts
+        status: succeeded
+        stepId: full.open
+        type: invoke_skill
+      - attempt: 2
+        claim:
+          executorId: comet-classic-open-revalidate
+          token: portable-55d8c501b46af0a2e7deca2d3d4dbb2c31128b4f0c1c7552a9f1b7b83cfb1747
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-owner-ruling-drafts:4
+        input:
+          input:
+            change: procuraai-owner-ruling-drafts
+            changeDir: openspec/changes/procuraai-owner-ruling-drafts
+            workspaceBaseline:
+              ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+          outputs: {}
+        inputHash: 06b5848c22dc443cc4c12991b817db1d0def7cf4152a85f5317a86de13786c75
+        outcome:
+          actionId: procuraai-owner-ruling-drafts:4
+          attempt: 2
+          claimToken: portable-55d8c501b46af0a2e7deca2d3d4dbb2c31128b4f0c1c7552a9f1b7b83cfb1747
+          inputHash: 06b5848c22dc443cc4c12991b817db1d0def7cf4152a85f5317a86de13786c75
+          outcomeId: procuraai-owner-ruling-drafts:4:2:executor-result
+          output:
+            contentHash: e3c39627c8ca3aa89124ad092d5240bcd55d4df60c243763b9c6cae4281e450c
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: ad259df1e934d23613dedfe282377d2fa8414edec0b686568ee537b0463fe27f
+            outcomeId: procuraai-owner-ruling-drafts:4:2:executor-result
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: guard --apply 为同步命令并已返回 BLOCKED；revalidate 是同一命令派生的内部
+                Action，本会话未创建后台任务或独立执行器。恢复检查显示
+                receiptRef=null、manifestRef=null、record.status=missing，evidence
+                目录内无完成记录。据此核实该次 revalidate 未实际执行，按 not-executed 重试；文件内容与
+                contentHash
+                e3c39627c8ca3aa89124ad092d5240bcd55d4df60c243763b9c6cae4281e450c
+                一致，未伪造通过结果。
+            resolution: not-executed
+        ref: classic-open-revalidate
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-owner-ruling-drafts
+        status: succeeded
+        stepId: full.open.revalidate
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-c186e3cbf4d083f9edf5ab0bfed93cfd586ecf7b826216d80ea8aa6f5ef7a6ff
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-owner-ruling-drafts:5
+        input:
+          input:
+            change: procuraai-owner-ruling-drafts
+            changeDir: openspec/changes/procuraai-owner-ruling-drafts
+            workspaceBaseline:
+              ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+          outputs: {}
+        inputHash: 0583d6fa37d3935338e270c67bf8ee2185f8c83bff2f4dd91edf09ccbfa14fb3
+        outcome:
+          actionId: procuraai-owner-ruling-drafts:5
+          attempt: 1
+          claimToken: portable-c186e3cbf4d083f9edf5ab0bfed93cfd586ecf7b826216d80ea8aa6f5ef7a6ff
+          inputHash: 0583d6fa37d3935338e270c67bf8ee2185f8c83bff2f4dd91edf09ccbfa14fb3
+          outcomeId: 9360f426-247a-4d33-8ddd-bbd97bb6d2df
+          output:
+            handoffContext: openspec/changes/procuraai-owner-ruling-drafts/.comet/handoff/design-context.json
+            handoffHash: 53b86bc2093c76b92715e2eaf36fe89110b36ef26eadc2402bf4650af83b751c
+            proposal: 方案：新增 D19-D24 owner
+              裁决材料化汇总附件，逐项给出状态/owner/推荐裁决/未闭合风险/真源锚点/待裁决动作/会签栏七字段；在 D21 ADR、D24
+              候选附件、指标治理附件追加非签署推荐指针，原勾选栏与 Proposed 状态逐字不变；原地更新原报告
+              frontmatter/落地章节/未决项。取舍：不直接改写 DECISION-REGISTER
+              或预勾选（伪造签署），不拆多份附件（重复冲突）。风险：owner 不认可推荐时整段驳回；报告在仓库外不纳入
+              git；并行推送用共同祖先 merge 收敛不 force；A10.16
+              精确黑名单串避开；用临时副本做注入反证，不新增工具脚本。Spec Patch：无，OpenSpec
+              proposal/spec/design/tasks 已稳定，不修改现有
+              procurement/owner-freeze-package 能力（仍 D01-D18）。验收：五项七字段齐全、状态
+              Draft、owner 未指派、无具体人名/编号/冻结值；历史数字均标 owner 可配置示例值/非承诺；fresh 门禁
+              10/10 PASS exit=0。
+            requirementsEvidence:
+              contentHash: 8997f2b11d055ee35a8b83174061f5dd347ea2f81bb04fb4d92160ae16f33838
+              ref: openspec/changes/procuraai-owner-ruling-drafts
+            sourceEvidence:
+              contentHash: ac95999977c73549e33c9efc3267a1584a140f7de70a2f811f0996132231b307
+              ref: openspec/changes/procuraai-owner-ruling-drafts
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 263c921acbc666c52c984dfd91e996b4acaccff52939368c252774bd43b90205
+            outcomeId: 9360f426-247a-4d33-8ddd-bbd97bb6d2df
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-owner-ruling-drafts
+        status: succeeded
+        stepId: full.design.handoff
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-5f0a0e3dd6715a84d9660dea6ed6116975d3770ab148c7eeff48191693e8cc1f
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-owner-ruling-drafts:7
+        input:
+          input:
+            change: procuraai-owner-ruling-drafts
+            changeDir: openspec/changes/procuraai-owner-ruling-drafts
+            workspaceBaseline:
+              ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+          outputs: {}
+        inputHash: c209fed213c198333f6928d0620e90943748387a8e155f70f2c624fd68f1b1f6
+        outcome:
+          actionId: procuraai-owner-ruling-drafts:7
+          attempt: 1
+          claimToken: portable-5f0a0e3dd6715a84d9660dea6ed6116975d3770ab148c7eeff48191693e8cc1f
+          inputHash: c209fed213c198333f6928d0620e90943748387a8e155f70f2c624fd68f1b1f6
+          outcomeId: 1672804e-27df-447b-9ae6-de3a86476849
+          output:
+            designDoc: openspec/changes/procuraai-owner-ruling-drafts/design.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: fedc79f8fb8f52322c5455ca30d3054cfdf1b94730f24cd527c6c14b77259bd0
+            outcomeId: 1672804e-27df-447b-9ae6-de3a86476849
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-owner-ruling-drafts
+        status: succeeded
+        stepId: full.design.document
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-594d4d5da12e6789ead694d2f059348ab6568a7724d4419c7028fb20e63efdde
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-owner-ruling-drafts:9
+        input:
+          input:
+            change: procuraai-owner-ruling-drafts
+            changeDir: openspec/changes/procuraai-owner-ruling-drafts
+            workspaceBaseline:
+              ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+          outputs: {}
+        inputHash: 4039006df77b53e61d4f616a2f7a41276a7a60e0ad2781a5ca1850b89aae57e7
+        outcome:
+          actionId: procuraai-owner-ruling-drafts:9
+          attempt: 1
+          claimToken: portable-594d4d5da12e6789ead694d2f059348ab6568a7724d4419c7028fb20e63efdde
+          inputHash: 4039006df77b53e61d4f616a2f7a41276a7a60e0ad2781a5ca1850b89aae57e7
+          outcomeId: f2804e27-8a9f-4a3d-9e24-cec50d744e8b
+          output:
+            boundBranch: comet/procuraai-owner-ruling-drafts
+            buildMode: direct
+            directOverride: true
+            isolation: worktree
+            reviewMode: off
+            subagentDispatch: null
+            tddMode: direct
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 8ae01fdc5dd740f49e1b2c010b2e3bafcbfabfe81f6266b2cabecf0840d2039c
+            outcomeId: f2804e27-8a9f-4a3d-9e24-cec50d744e8b
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-owner-ruling-drafts
+        status: succeeded
+        stepId: full.build.configure
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-7ab1d530e7e1bb7b5f62cc1c66b0eb2e40b9dcaca8e9a8813ed66285918c8bf9
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-owner-ruling-drafts:11
+        input:
+          input:
+            change: procuraai-owner-ruling-drafts
+            changeDir: openspec/changes/procuraai-owner-ruling-drafts
+            workspaceBaseline:
+              ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+          outputs: {}
+        inputHash: e74ba8e4795a45f397497d7da23c4c0703113485446d4048abca2b2c7edb5081
+        outcome:
+          actionId: procuraai-owner-ruling-drafts:11
+          attempt: 1
+          claimToken: portable-7ab1d530e7e1bb7b5f62cc1c66b0eb2e40b9dcaca8e9a8813ed66285918c8bf9
+          inputHash: e74ba8e4795a45f397497d7da23c4c0703113485446d4048abca2b2c7edb5081
+          outcomeId: 60f94fd7-1746-4040-9f4b-ad49b7e3851c
+          output:
+            designEvidence:
+              contentHash: c91efc301f1277f9de9980ddf19971dcaf3441e950b6c667689b73b130717e3e
+              ref: openspec/changes/procuraai-owner-ruling-drafts/design.md
+            plan: docs/superpowers/plans/2026-11-29-procuraai-owner-ruling-drafts.md
+            planEvidence:
+              contentHash: c67764876c013faca22093278596a9408439055553ebd23d986831af41cceac6
+              ref: docs/superpowers/plans/2026-11-29-procuraai-owner-ruling-drafts.md
+            taskRevision: 7b4aef0628de25a3dc886d3054a91cf905c8a9e96e3c736b60467930acd1f16b
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 978d37d09b9c91aab7480e4a55d0ad7ee3679e4e955918e6d91f2576b4c3e789
+            outcomeId: 60f94fd7-1746-4040-9f4b-ad49b7e3851c
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-owner-ruling-drafts
+        status: succeeded
+        stepId: full.build.plan
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          sessionId: classic-builder/procuraai-owner-ruling-drafts:13/1
+          token: portable-3b2f8e5a6cedcfd948e9cd56d271462ce1df3d95b305e0087d03dc7cc0ab05b6
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-owner-ruling-drafts:13
+        input:
+          input:
+            change: procuraai-owner-ruling-drafts
+            changeDir: openspec/changes/procuraai-owner-ruling-drafts
+            workspaceBaseline:
+              ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+          outputs: {}
+        inputHash: f5f455826aa28bb61446841c1e949234aba3c35cd894a2953932aa2a4e094807
+        outcome:
+          actionId: procuraai-owner-ruling-drafts:13
+          attempt: 1
+          claimToken: portable-3b2f8e5a6cedcfd948e9cd56d271462ce1df3d95b305e0087d03dc7cc0ab05b6
+          inputHash: f5f455826aa28bb61446841c1e949234aba3c35cd894a2953932aa2a4e094807
+          outcomeId: 9dfdef65-4a9e-4282-9a7a-f8a4829e988a
+          output:
+            event: build-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 289802d95917dedf32e19815dcbe23f7ddcc417a4f6390668032632d22ff3c5a
+            outcomeId: 9dfdef65-4a9e-4282-9a7a-f8a4829e988a
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-owner-ruling-drafts
+        status: succeeded
+        stepId: full.build.execute
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-check
+          token: portable-f496da9756310d88ef6a6103a940c1086f83e023f8ebcf0ad38caba98e515596
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-owner-ruling-drafts:14
+        input:
+          input:
+            change: procuraai-owner-ruling-drafts
+            changeDir: openspec/changes/procuraai-owner-ruling-drafts
+            workspaceBaseline:
+              ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+          outputs: {}
+        inputHash: 0d05ff02e33a3bca199b02b5fcced6fcb4be1f1fab2843d2f37439c1928c964a
+        outcome:
+          actionId: procuraai-owner-ruling-drafts:14
+          attempt: 1
+          claimToken: portable-f496da9756310d88ef6a6103a940c1086f83e023f8ebcf0ad38caba98e515596
+          inputHash: 0d05ff02e33a3bca199b02b5fcced6fcb4be1f1fab2843d2f37439c1928c964a
+          outcomeId: 3e42caf4-1143-4e7f-a888-b4ff2cf37d0a
+          output:
+            argv:
+              - python3
+              - tools/check_procura_alignment.py
+            changedDuringExecution: []
+            checkEpoch: 2
+            contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+            cwd: .
+            environment: 28584fee6f3c7eafb4956a71dc4a65de749b77496422e80a13259dd12c040be4
+            exitCode: 0
+            inputAfter: c1dab3385b0977b46de854144661d2f8bc4e4a9cc8a0a49d48f669f03cf70580
+            inputBefore: c1dab3385b0977b46de854144661d2f8bc4e4a9cc8a0a49d48f669f03cf70580
+            manifestHash: 600536340d0a80013b9b5c3da1f1883135785d141e6e8d304ae383e976e5cf1c
+            manifestRef: .comet/runtime/classic-sdk-checks/49a1acbe6cf3374697c023d93e9f43cea419b5ffdd3ea2f3e781e82f4acb721e/2689e6d4-9e0e-451d-ba5b-e822b51d2e19.manifest
+            receiptRef: .comet/runtime/classic-sdk-checks/49a1acbe6cf3374697c023d93e9f43cea419b5ffdd3ea2f3e781e82f4acb721e/507e1867-977c-4b26-8769-8f3d3f183e00.log
+            reusable: false
+            reused: false
+            scope: build
+            tier: full
+            timeoutMs: 900000
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 69c76ef6c679072acac708360141bd2adf88c8c1a57bd35484995fad3307135d
+            outcomeId: 3e42caf4-1143-4e7f-a888-b4ff2cf37d0a
+        reconciliations: []
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-owner-ruling-drafts
+        status: succeeded
+        stepId: full.build.check
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-593d8367a8cb9e227a611966ff63d28987191812b773358c079199571914188f
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-owner-ruling-drafts:16
+        input:
+          input:
+            change: procuraai-owner-ruling-drafts
+            changeDir: openspec/changes/procuraai-owner-ruling-drafts
+            workspaceBaseline:
+              ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+          outputs: {}
+        inputHash: 1ed3a5acdbc3ae490ee54bf0c2a4f8d7b6534c23f9bfbfac686a9a0fbbef85af
+        outcome:
+          actionId: procuraai-owner-ruling-drafts:16
+          attempt: 1
+          claimToken: portable-593d8367a8cb9e227a611966ff63d28987191812b773358c079199571914188f
+          inputHash: 1ed3a5acdbc3ae490ee54bf0c2a4f8d7b6534c23f9bfbfac686a9a0fbbef85af
+          outcomeId: 0f838b29-a584-4ebd-97ec-c438250aaf36
+          output:
+            event: verification-ready
+            verificationReport: docs/superpowers/reports/2026-11-29-procuraai-owner-ruling-drafts.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: fd73909e52980f2f062ac5e75735e0fee12177ead454bbf7f02be562b21f8b26
+            outcomeId: 0f838b29-a584-4ebd-97ec-c438250aaf36
+        reconciliations: []
+        ref: comet-verify
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-owner-ruling-drafts
+        status: succeeded
+        stepId: full.verify.run
+        type: invoke_skill
+      - attempt: 2
+        claim:
+          executorId: comet-classic-check
+          token: portable-94823c0ff9c786a424edfd9d2f24e5e69fe90529643193b9f61094ae6c128fc7
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-owner-ruling-drafts:18
+        input:
+          input:
+            change: procuraai-owner-ruling-drafts
+            changeDir: openspec/changes/procuraai-owner-ruling-drafts
+            workspaceBaseline:
+              ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+          outputs: {}
+        inputHash: eab517d4857da27f316b74a9e4b6339d65d2250342d562b2567ed87d90ba81c4
+        outcome:
+          actionId: procuraai-owner-ruling-drafts:18
+          attempt: 2
+          claimToken: portable-94823c0ff9c786a424edfd9d2f24e5e69fe90529643193b9f61094ae6c128fc7
+          inputHash: eab517d4857da27f316b74a9e4b6339d65d2250342d562b2567ed87d90ba81c4
+          outcomeId: 4b7028fd-1e57-42f5-bac0-cc5fe15ad104
+          output:
+            argv:
+              - python3
+              - tools/check_procura_alignment.py
+            changedDuringExecution: []
+            checkEpoch: 3
+            contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+            cwd: .
+            deliveryInputs:
+              doc/ai-product/procuraAI/D19-D24-Owner裁决材料化汇总附件.md: git:7cc0063e80778935b0dc773dbe477463ce730a1f
+              doc/ai-product/procuraAI/D24内控体检候选规则扩展附件-业财解耦与职责分离.md: git:7f719e760c8ce4c82fe1956f4f735dae6a5b69b1
+              doc/ai-product/procuraAI/decisions/business-identity-mounting-adr-draft.md: git:f4ad7c252b21aa17bd55a434806f2bad1efde2f5
+              doc/ai-product/procuraAI/指标字典治理规则附件-口径Owner与字典真源.md: git:5b1542906047c57bbec5af6392ed5ee39e9441f0
+            environment: 28584fee6f3c7eafb4956a71dc4a65de749b77496422e80a13259dd12c040be4
+            exitCode: 0
+            inputAfter: c1dab3385b0977b46de854144661d2f8bc4e4a9cc8a0a49d48f669f03cf70580
+            inputBefore: c1dab3385b0977b46de854144661d2f8bc4e4a9cc8a0a49d48f669f03cf70580
+            manifestHash: 600536340d0a80013b9b5c3da1f1883135785d141e6e8d304ae383e976e5cf1c
+            manifestRef: .comet/runtime/classic-sdk-checks/49a1acbe6cf3374697c023d93e9f43cea419b5ffdd3ea2f3e781e82f4acb721e/7eec0ed2-69ea-4ee1-b421-cf68303676e7.manifest
+            receiptRef: .comet/runtime/classic-sdk-checks/49a1acbe6cf3374697c023d93e9f43cea419b5ffdd3ea2f3e781e82f4acb721e/63668175-7b9a-4946-ba13-5e84eba9c846.log
+            reusable: false
+            reused: false
+            scope: verify
+            tier: full
+            timeoutMs: 900000
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 120367dbec32dd05a3e02759230817d2cdb0e6b88b3c8b879c13308dc4b03792
+            outcomeId: 4b7028fd-1e57-42f5-bac0-cc5fe15ad104
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: verify guard --apply 同步命令已返回 BLOCKED；check Action
+                由该命令派生，本会话未创建后台任务或独立执行器。恢复检查显示结果未知、无完成收据，未见任何成功或失败记录；据此核实该次尝试未实际执行，按
+                not-executed 重试。命令与报告输入未变，未伪造通过结果。
+            resolution: not-executed
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-owner-ruling-drafts
+        status: succeeded
+        stepId: full.verify.check
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-679ebcfdb104c2e3c0909e8d977b0905f73b7bbd3adc6c9bbdf3c84f92398a4a
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-owner-ruling-drafts:20
+        input:
+          input:
+            change: procuraai-owner-ruling-drafts
+            changeDir: openspec/changes/procuraai-owner-ruling-drafts
+            workspaceBaseline:
+              ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+          outputs: {}
+        inputHash: c3af2573220e427e3da1934774ab11c12065c78110f0e93202b25c5bfb7b3002
+        outcome:
+          actionId: procuraai-owner-ruling-drafts:20
+          attempt: 1
+          claimToken: portable-679ebcfdb104c2e3c0909e8d977b0905f73b7bbd3adc6c9bbdf3c84f92398a4a
+          inputHash: c3af2573220e427e3da1934774ab11c12065c78110f0e93202b25c5bfb7b3002
+          outcomeId: 471b057f-5b15-4c24-909b-4cb863f23802
+          output:
+            remote: origin
+            summary: 归档 procuraai-owner-ruling-drafts：新增 D19-D24 owner
+              裁决汇总附件，三份既有草案加非签署指针，原报告原地更新；门禁 10/10、9/9 任务完成、Verify 通过；交付 push
+              origin/dev。
+            targetBranch: comet/procuraai-owner-ruling-drafts
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 4c368c83e310e02c68d6619d96cf38782b1a4e52d336b1c20c1441472eb5b01c
+            outcomeId: 471b057f-5b15-4c24-909b-4cb863f23802
+        reconciliations: []
+        ref: comet-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-owner-ruling-drafts
+        status: succeeded
+        stepId: full.archive.prepare
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-archive-preflight
+          token: portable-44c6682595c6c87e90c2fc8f780b0556283573c17451425e877040a42d3f6212
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-owner-ruling-drafts:22
+        input:
+          input:
+            change: procuraai-owner-ruling-drafts
+            changeDir: openspec/changes/procuraai-owner-ruling-drafts
+            workspaceBaseline:
+              ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+          outputs: {}
+        inputHash: 8a233876a267945c649df2c54c02d44f1f50e6797cac68e06f9148735d9fe0de
+        outcome:
+          actionId: procuraai-owner-ruling-drafts:22
+          attempt: 1
+          claimToken: portable-44c6682595c6c87e90c2fc8f780b0556283573c17451425e877040a42d3f6212
+          inputHash: 8a233876a267945c649df2c54c02d44f1f50e6797cac68e06f9148735d9fe0de
+          outcomeId: 22e3c6a1-79aa-4fd1-bab3-257634cb4bbd
+          output:
+            baseCommit: 04e644acca78b36bcfbd85ec8816bc417fccfdbd
+            deliveryAction: push
+            remote: origin
+            remoteIdentity: 89d0b3e237b940fdfadda68c1caf8025fdf8340162c1d76960f6e3e67397c1b9
+            targetBranch: comet/procuraai-owner-ruling-drafts
+            verifiedBranch: comet/procuraai-owner-ruling-drafts
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 758f54998324282457ac33b28f983b8fb25ab6a4f6c4bf9c00c10d816322f8dd
+            outcomeId: 22e3c6a1-79aa-4fd1-bab3-257634cb4bbd
+        reconciliations: []
+        ref: classic-archive-preflight
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-owner-ruling-drafts
+        status: succeeded
+        stepId: full.archive.preflight
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-archive
+          token: portable-b02cf546d2f0ef61edceccd386c0d2e44413257b83c3332a840f7beb2f735eee
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-owner-ruling-drafts:23
+        input:
+          input:
+            change: procuraai-owner-ruling-drafts
+            changeDir: openspec/changes/procuraai-owner-ruling-drafts
+            workspaceBaseline:
+              ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+          outputs: {}
+        inputHash: 50283250e4238676449d610a0b77e164d4f6badd3be8bcae6be0d65bce14b867
+        protocolVersion: 1
+        reason: archive guard --apply 同步命令已返回，本会话未创建后台任务；恢复检查显示
+          record.status=missing。文件系统核对显示 OpenSpec 归档目录与主规格同步已实际发生，但收据未知，故先据实标记
+          unknown 再按 repair-archive 核对真实结果。
+        receipts: []
+        reconciliations: []
+        ref: classic-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-owner-ruling-drafts
+        status: unknown
+        stepId: full.archive.execute
+        type: call_tool
+    actionContexts:
+      procuraai-owner-ruling-drafts:1:
+        results: {}
+        sequence: 1
+      procuraai-owner-ruling-drafts:11:
+        results: {}
+        sequence: 11
+      procuraai-owner-ruling-drafts:13:
+        results: {}
+        sequence: 13
+      procuraai-owner-ruling-drafts:14:
+        results: {}
+        sequence: 14
+      procuraai-owner-ruling-drafts:16:
+        results: {}
+        sequence: 16
+      procuraai-owner-ruling-drafts:18:
+        results: {}
+        sequence: 18
+      procuraai-owner-ruling-drafts:20:
+        results: {}
+        sequence: 20
+      procuraai-owner-ruling-drafts:22:
+        results: {}
+        sequence: 22
+      procuraai-owner-ruling-drafts:23:
+        results: {}
+        sequence: 23
+      procuraai-owner-ruling-drafts:4:
+        results: {}
+        sequence: 4
+      procuraai-owner-ruling-drafts:5:
+        results: {}
+        sequence: 5
+      procuraai-owner-ruling-drafts:7:
+        results: {}
+        sequence: 7
+      procuraai-owner-ruling-drafts:9:
+        results: {}
+        sequence: 9
+    waits:
+      - id: procuraai-owner-ruling-drafts:3
+        stepId: full.open.confirm
+        sequence: 3
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-owner-ruling-drafts
+            changeDir: openspec/changes/procuraai-owner-ruling-drafts
+            workspaceBaseline:
+              ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: e3c39627c8ca3aa89124ad092d5240bcd55d4df60c243763b9c6cae4281e450c
+              ref: openspec/changes/procuraai-owner-ruling-drafts
+        proposalHash: 62a90a7729bd6f4449e8b795ac40ce4879ed3fbf2edbe4f3c8da258e50afffea
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-open-e3c39627c8ca3aa89124ad092d5240bcd55d4df60c243763b9c6cae4281e450c
+          choice: approved
+          proposalHash: 62a90a7729bd6f4449e8b795ac40ce4879ed3fbf2edbe4f3c8da258e50afffea
+      - id: procuraai-owner-ruling-drafts:6
+        stepId: full.design.confirm
+        sequence: 6
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-owner-ruling-drafts
+            changeDir: openspec/changes/procuraai-owner-ruling-drafts
+            workspaceBaseline:
+              ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-owner-ruling-drafts/.comet/handoff/design-context.json
+              handoffHash: 53b86bc2093c76b92715e2eaf36fe89110b36ef26eadc2402bf4650af83b751c
+              proposal: 方案：新增 D19-D24 owner
+                裁决材料化汇总附件，逐项给出状态/owner/推荐裁决/未闭合风险/真源锚点/待裁决动作/会签栏七字段；在 D21
+                ADR、D24 候选附件、指标治理附件追加非签署推荐指针，原勾选栏与 Proposed 状态逐字不变；原地更新原报告
+                frontmatter/落地章节/未决项。取舍：不直接改写 DECISION-REGISTER
+                或预勾选（伪造签署），不拆多份附件（重复冲突）。风险：owner 不认可推荐时整段驳回；报告在仓库外不纳入
+                git；并行推送用共同祖先 merge 收敛不 force；A10.16
+                精确黑名单串避开；用临时副本做注入反证，不新增工具脚本。Spec Patch：无，OpenSpec
+                proposal/spec/design/tasks 已稳定，不修改现有
+                procurement/owner-freeze-package 能力（仍 D01-D18）。验收：五项七字段齐全、状态
+                Draft、owner 未指派、无具体人名/编号/冻结值；历史数字均标 owner 可配置示例值/非承诺；fresh 门禁
+                10/10 PASS exit=0。
+              requirementsEvidence:
+                contentHash: 8997f2b11d055ee35a8b83174061f5dd347ea2f81bb04fb4d92160ae16f33838
+                ref: openspec/changes/procuraai-owner-ruling-drafts
+              sourceEvidence:
+                contentHash: ac95999977c73549e33c9efc3267a1584a140f7de70a2f811f0996132231b307
+                ref: openspec/changes/procuraai-owner-ruling-drafts
+        proposalHash: 62b707226ecdff587a03767c6c40875b9ec5f14f4363bc247fd92d9b2effbad3
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-design-62b707226ecdff587a03767c6c40875b9ec5f14f4363bc247fd92d9b2effbad3-approved
+          choice: approved
+          proposalHash: 62b707226ecdff587a03767c6c40875b9ec5f14f4363bc247fd92d9b2effbad3
+      - id: procuraai-owner-ruling-drafts:10
+        stepId: full.build.confirm
+        sequence: 10
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-owner-ruling-drafts
+            changeDir: openspec/changes/procuraai-owner-ruling-drafts
+            workspaceBaseline:
+              ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+          outputs:
+            full.build.configure:
+              boundBranch: comet/procuraai-owner-ruling-drafts
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+        proposalHash: 94b320f988a37f2a3e80cfccc2fe0a9534ef444716e0a51c19bddcc263d494bb
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: 40004d38-980c-4824-9663-d7096f3aa745
+          choice: approved
+          proposalHash: 94b320f988a37f2a3e80cfccc2fe0a9534ef444716e0a51c19bddcc263d494bb
+      - id: procuraai-owner-ruling-drafts:21
+        stepId: full.archive.confirm
+        sequence: 21
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-owner-ruling-drafts
+            changeDir: openspec/changes/procuraai-owner-ruling-drafts
+            workspaceBaseline:
+              ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+          outputs:
+            full.archive.prepare:
+              remote: origin
+              summary: 归档 procuraai-owner-ruling-drafts：新增 D19-D24 owner
+                裁决汇总附件，三份既有草案加非签署指针，原报告原地更新；门禁 10/10、9/9 任务完成、Verify 通过；交付 push
+                origin/dev。
+              targetBranch: comet/procuraai-owner-ruling-drafts
+        proposalHash: 7f52017672610587b689ea5d31f7fd7555f1c507014798efb6a639c7ebc10089
+        choices:
+          - local
+          - push
+          - pr
+          - reverify
+          - later
+        results: {}
+        decision:
+          id: classic-archive-7f52017672610587b689ea5d31f7fd7555f1c507014798efb6a639c7ebc10089-push
+          choice: push
+          proposalHash: 7f52017672610587b689ea5d31f7fd7555f1c507014798efb6a639c7ebc10089
+    evidenceWaits:
+      - id: procuraai-owner-ruling-drafts:2
+        stepId: full.open.evidence
+        sequence: 2
+        kind: classic-open-artifacts
+        status: resolved
+        results: {}
+        receipt:
+          ref: openspec/changes/procuraai-owner-ruling-drafts
+          contentHash: e3c39627c8ca3aa89124ad092d5240bcd55d4df60c243763b9c6cae4281e450c
+          submissionId: 25aadf75-2d73-403e-8569-aaa4797ae41b
+      - id: procuraai-owner-ruling-drafts:8
+        stepId: full.design.evidence
+        sequence: 8
+        kind: classic-design-document
+        status: resolved
+        results: {}
+        receipt:
+          ref: openspec/changes/procuraai-owner-ruling-drafts/design.md
+          contentHash: c91efc301f1277f9de9980ddf19971dcaf3441e950b6c667689b73b130717e3e
+          submissionId: aa222692-21ca-49f8-b270-acc9e8409c0c
+      - id: procuraai-owner-ruling-drafts:12
+        stepId: full.build.plan.evidence
+        sequence: 12
+        kind: classic-build-plan
+        status: resolved
+        results: {}
+        receipt:
+          ref: docs/superpowers/plans/2026-11-29-procuraai-owner-ruling-drafts.md
+          contentHash: c67764876c013faca22093278596a9408439055553ebd23d986831af41cceac6
+          submissionId: fa1f1817-577b-40b4-8f8c-86a53621d0ae
+      - id: procuraai-owner-ruling-drafts:15
+        stepId: full.build.check.evidence
+        sequence: 15
+        kind: classic-build-check
+        status: resolved
+        results: {}
+        receipt:
+          ref: .comet/runtime/classic-sdk-checks/49a1acbe6cf3374697c023d93e9f43cea419b5ffdd3ea2f3e781e82f4acb721e/507e1867-977c-4b26-8769-8f3d3f183e00.log
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          submissionId: d65c11bd-b91b-405f-bf12-60456079241d
+      - id: procuraai-owner-ruling-drafts:17
+        stepId: full.verify.report.evidence
+        sequence: 17
+        kind: classic-verification-report
+        status: resolved
+        results: {}
+        receipt:
+          ref: docs/superpowers/reports/2026-11-29-procuraai-owner-ruling-drafts.md
+          contentHash: 7ff93c7baa708eec4b3b222df7b280f27b96b7410d1255729acdd7a1ea003a26
+          submissionId: 55a67ac8-dec9-4de0-b2b0-badcf386d171
+      - id: procuraai-owner-ruling-drafts:19
+        stepId: full.verify.check.evidence
+        sequence: 19
+        kind: classic-verify-check
+        status: resolved
+        results: {}
+        receipt:
+          ref: .comet/runtime/classic-sdk-checks/49a1acbe6cf3374697c023d93e9f43cea419b5ffdd3ea2f3e781e82f4acb721e/63668175-7b9a-4946-ba13-5e84eba9c846.log
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          submissionId: d3ef2277-41a5-4076-9594-8c5dc416bfe8
+    ready: []
+    joins: {}
+    outputs: {}
+    children: []
+    lineage: []
+  sourceRevision: 43
+  sourceHash: 64788cbe7935586b6aca66ab576fad532628a0df342bab353c1ff895bc3902ec
+  pool:
+    version: 3
+    values:
+      - event: open-complete
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-owner-ruling-drafts
+            changeDir: openspec/changes/procuraai-owner-ruling-drafts
+            workspaceBaseline:
+              ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: e3c39627c8ca3aa89124ad092d5240bcd55d4df60c243763b9c6cae4281e450c
+              ref: openspec/changes/procuraai-owner-ruling-drafts
+      - contentHash: e3c39627c8ca3aa89124ad092d5240bcd55d4df60c243763b9c6cae4281e450c
+        ref: openspec/changes/procuraai-owner-ruling-drafts
+      - contentHash: e3c39627c8ca3aa89124ad092d5240bcd55d4df60c243763b9c6cae4281e450c
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-owner-ruling-drafts
+            changeDir: openspec/changes/procuraai-owner-ruling-drafts
+            workspaceBaseline:
+              ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-owner-ruling-drafts/.comet/handoff/design-context.json
+              handoffHash: 53b86bc2093c76b92715e2eaf36fe89110b36ef26eadc2402bf4650af83b751c
+              proposal: 方案：新增 D19-D24 owner
+                裁决材料化汇总附件，逐项给出状态/owner/推荐裁决/未闭合风险/真源锚点/待裁决动作/会签栏七字段；在 D21
+                ADR、D24 候选附件、指标治理附件追加非签署推荐指针，原勾选栏与 Proposed 状态逐字不变；原地更新原报告
+                frontmatter/落地章节/未决项。取舍：不直接改写 DECISION-REGISTER
+                或预勾选（伪造签署），不拆多份附件（重复冲突）。风险：owner 不认可推荐时整段驳回；报告在仓库外不纳入
+                git；并行推送用共同祖先 merge 收敛不 force；A10.16
+                精确黑名单串避开；用临时副本做注入反证，不新增工具脚本。Spec Patch：无，OpenSpec
+                proposal/spec/design/tasks 已稳定，不修改现有
+                procurement/owner-freeze-package 能力（仍 D01-D18）。验收：五项七字段齐全、状态
+                Draft、owner 未指派、无具体人名/编号/冻结值；历史数字均标 owner 可配置示例值/非承诺；fresh 门禁
+                10/10 PASS exit=0。
+              requirementsEvidence:
+                contentHash: 8997f2b11d055ee35a8b83174061f5dd347ea2f81bb04fb4d92160ae16f33838
+                ref: openspec/changes/procuraai-owner-ruling-drafts
+              sourceEvidence:
+                contentHash: ac95999977c73549e33c9efc3267a1584a140f7de70a2f811f0996132231b307
+                ref: openspec/changes/procuraai-owner-ruling-drafts
+      - handoffContext: openspec/changes/procuraai-owner-ruling-drafts/.comet/handoff/design-context.json
+        handoffHash: 53b86bc2093c76b92715e2eaf36fe89110b36ef26eadc2402bf4650af83b751c
+        proposal: 方案：新增 D19-D24 owner
+          裁决材料化汇总附件，逐项给出状态/owner/推荐裁决/未闭合风险/真源锚点/待裁决动作/会签栏七字段；在 D21 ADR、D24
+          候选附件、指标治理附件追加非签署推荐指针，原勾选栏与 Proposed 状态逐字不变；原地更新原报告
+          frontmatter/落地章节/未决项。取舍：不直接改写 DECISION-REGISTER
+          或预勾选（伪造签署），不拆多份附件（重复冲突）。风险：owner 不认可推荐时整段驳回；报告在仓库外不纳入 git；并行推送用共同祖先
+          merge 收敛不 force；A10.16 精确黑名单串避开；用临时副本做注入反证，不新增工具脚本。Spec
+          Patch：无，OpenSpec proposal/spec/design/tasks 已稳定，不修改现有
+          procurement/owner-freeze-package 能力（仍 D01-D18）。验收：五项七字段齐全、状态
+          Draft、owner 未指派、无具体人名/编号/冻结值；历史数字均标 owner 可配置示例值/非承诺；fresh 门禁 10/10
+          PASS exit=0。
+        requirementsEvidence:
+          contentHash: 8997f2b11d055ee35a8b83174061f5dd347ea2f81bb04fb4d92160ae16f33838
+          ref: openspec/changes/procuraai-owner-ruling-drafts
+        sourceEvidence:
+          contentHash: ac95999977c73549e33c9efc3267a1584a140f7de70a2f811f0996132231b307
+          ref: openspec/changes/procuraai-owner-ruling-drafts
+      - designDoc: openspec/changes/procuraai-owner-ruling-drafts/design.md
+      - contentHash: c91efc301f1277f9de9980ddf19971dcaf3441e950b6c667689b73b130717e3e
+        ref: openspec/changes/procuraai-owner-ruling-drafts/design.md
+      - boundBranch: comet/procuraai-owner-ruling-drafts
+        buildMode: direct
+        directOverride: true
+        isolation: worktree
+        reviewMode: off
+        subagentDispatch: null
+        tddMode: direct
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-owner-ruling-drafts
+            changeDir: openspec/changes/procuraai-owner-ruling-drafts
+            workspaceBaseline:
+              ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+          outputs:
+            full.build.configure:
+              boundBranch: comet/procuraai-owner-ruling-drafts
+              buildMode: direct
+              directOverride: true
+              isolation: worktree
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+      - designEvidence:
+          contentHash: c91efc301f1277f9de9980ddf19971dcaf3441e950b6c667689b73b130717e3e
+          ref: openspec/changes/procuraai-owner-ruling-drafts/design.md
+        plan: docs/superpowers/plans/2026-11-29-procuraai-owner-ruling-drafts.md
+        planEvidence:
+          contentHash: c67764876c013faca22093278596a9408439055553ebd23d986831af41cceac6
+          ref: docs/superpowers/plans/2026-11-29-procuraai-owner-ruling-drafts.md
+        taskRevision: 7b4aef0628de25a3dc886d3054a91cf905c8a9e96e3c736b60467930acd1f16b
+      - contentHash: c67764876c013faca22093278596a9408439055553ebd23d986831af41cceac6
+        ref: docs/superpowers/plans/2026-11-29-procuraai-owner-ruling-drafts.md
+      - event: build-complete
+      - argv:
+          - python3
+          - tools/check_procura_alignment.py
+        changedDuringExecution: []
+        checkEpoch: 2
+        contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        cwd: .
+        environment: 28584fee6f3c7eafb4956a71dc4a65de749b77496422e80a13259dd12c040be4
+        exitCode: 0
+        inputAfter: c1dab3385b0977b46de854144661d2f8bc4e4a9cc8a0a49d48f669f03cf70580
+        inputBefore: c1dab3385b0977b46de854144661d2f8bc4e4a9cc8a0a49d48f669f03cf70580
+        manifestHash: 600536340d0a80013b9b5c3da1f1883135785d141e6e8d304ae383e976e5cf1c
+        manifestRef: .comet/runtime/classic-sdk-checks/49a1acbe6cf3374697c023d93e9f43cea419b5ffdd3ea2f3e781e82f4acb721e/2689e6d4-9e0e-451d-ba5b-e822b51d2e19.manifest
+        receiptRef: .comet/runtime/classic-sdk-checks/49a1acbe6cf3374697c023d93e9f43cea419b5ffdd3ea2f3e781e82f4acb721e/507e1867-977c-4b26-8769-8f3d3f183e00.log
+        reusable: false
+        reused: false
+        scope: build
+        tier: full
+        timeoutMs: 900000
+      - contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        ref: .comet/runtime/classic-sdk-checks/49a1acbe6cf3374697c023d93e9f43cea419b5ffdd3ea2f3e781e82f4acb721e/507e1867-977c-4b26-8769-8f3d3f183e00.log
+      - contentHash: 7ff93c7baa708eec4b3b222df7b280f27b96b7410d1255729acdd7a1ea003a26
+        ref: docs/superpowers/reports/2026-11-29-procuraai-owner-ruling-drafts.md
+      - event: verification-ready
+        verificationReport: docs/superpowers/reports/2026-11-29-procuraai-owner-ruling-drafts.md
+      - argv:
+          - python3
+          - tools/check_procura_alignment.py
+        changedDuringExecution: []
+        checkEpoch: 3
+        contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        cwd: .
+        deliveryInputs:
+          doc/ai-product/procuraAI/D19-D24-Owner裁决材料化汇总附件.md: git:7cc0063e80778935b0dc773dbe477463ce730a1f
+          doc/ai-product/procuraAI/D24内控体检候选规则扩展附件-业财解耦与职责分离.md: git:7f719e760c8ce4c82fe1956f4f735dae6a5b69b1
+          doc/ai-product/procuraAI/decisions/business-identity-mounting-adr-draft.md: git:f4ad7c252b21aa17bd55a434806f2bad1efde2f5
+          doc/ai-product/procuraAI/指标字典治理规则附件-口径Owner与字典真源.md: git:5b1542906047c57bbec5af6392ed5ee39e9441f0
+        environment: 28584fee6f3c7eafb4956a71dc4a65de749b77496422e80a13259dd12c040be4
+        exitCode: 0
+        inputAfter: c1dab3385b0977b46de854144661d2f8bc4e4a9cc8a0a49d48f669f03cf70580
+        inputBefore: c1dab3385b0977b46de854144661d2f8bc4e4a9cc8a0a49d48f669f03cf70580
+        manifestHash: 600536340d0a80013b9b5c3da1f1883135785d141e6e8d304ae383e976e5cf1c
+        manifestRef: .comet/runtime/classic-sdk-checks/49a1acbe6cf3374697c023d93e9f43cea419b5ffdd3ea2f3e781e82f4acb721e/7eec0ed2-69ea-4ee1-b421-cf68303676e7.manifest
+        receiptRef: .comet/runtime/classic-sdk-checks/49a1acbe6cf3374697c023d93e9f43cea419b5ffdd3ea2f3e781e82f4acb721e/63668175-7b9a-4946-ba13-5e84eba9c846.log
+        reusable: false
+        reused: false
+        scope: verify
+        tier: full
+        timeoutMs: 900000
+      - contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+        ref: .comet/runtime/classic-sdk-checks/49a1acbe6cf3374697c023d93e9f43cea419b5ffdd3ea2f3e781e82f4acb721e/63668175-7b9a-4946-ba13-5e84eba9c846.log
+      - choice: push
+        proposal:
+          input:
+            change: procuraai-owner-ruling-drafts
+            changeDir: openspec/changes/procuraai-owner-ruling-drafts
+            workspaceBaseline:
+              ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+          outputs:
+            full.archive.prepare:
+              remote: origin
+              summary: 归档 procuraai-owner-ruling-drafts：新增 D19-D24 owner
+                裁决汇总附件，三份既有草案加非签署指针，原报告原地更新；门禁 10/10、9/9 任务完成、Verify 通过；交付 push
+                origin/dev。
+              targetBranch: comet/procuraai-owner-ruling-drafts
+      - remote: origin
+        summary: 归档 procuraai-owner-ruling-drafts：新增 D19-D24 owner
+          裁决汇总附件，三份既有草案加非签署指针，原报告原地更新；门禁 10/10、9/9 任务完成、Verify 通过；交付 push
+          origin/dev。
+        targetBranch: comet/procuraai-owner-ruling-drafts
+      - baseCommit: 04e644acca78b36bcfbd85ec8816bc417fccfdbd
+        deliveryAction: push
+        remote: origin
+        remoteIdentity: 89d0b3e237b940fdfadda68c1caf8025fdf8340162c1d76960f6e3e67397c1b9
+        targetBranch: comet/procuraai-owner-ruling-drafts
+        verifiedBranch: comet/procuraai-owner-ruling-drafts
+      - sequence: 9
+        value:
+          boundBranch: comet/procuraai-owner-ruling-drafts
+          buildMode: direct
+          directOverride: true
+          isolation: worktree
+          reviewMode: off
+          subagentDispatch: null
+          tddMode: direct
+      - sequence: 10
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-owner-ruling-drafts
+              changeDir: openspec/changes/procuraai-owner-ruling-drafts
+              workspaceBaseline:
+                ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+            outputs:
+              full.build.configure:
+                boundBranch: comet/procuraai-owner-ruling-drafts
+                buildMode: direct
+                directOverride: true
+                isolation: worktree
+                reviewMode: off
+                subagentDispatch: null
+                tddMode: direct
+      - sequence: 6
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-owner-ruling-drafts
+              changeDir: openspec/changes/procuraai-owner-ruling-drafts
+              workspaceBaseline:
+                ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+            outputs:
+              full.design.handoff:
+                handoffContext: openspec/changes/procuraai-owner-ruling-drafts/.comet/handoff/design-context.json
+                handoffHash: 53b86bc2093c76b92715e2eaf36fe89110b36ef26eadc2402bf4650af83b751c
+                proposal: 方案：新增 D19-D24 owner
+                  裁决材料化汇总附件，逐项给出状态/owner/推荐裁决/未闭合风险/真源锚点/待裁决动作/会签栏七字段；在 D21
+                  ADR、D24 候选附件、指标治理附件追加非签署推荐指针，原勾选栏与 Proposed 状态逐字不变；原地更新原报告
+                  frontmatter/落地章节/未决项。取舍：不直接改写 DECISION-REGISTER
+                  或预勾选（伪造签署），不拆多份附件（重复冲突）。风险：owner 不认可推荐时整段驳回；报告在仓库外不纳入
+                  git；并行推送用共同祖先 merge 收敛不 force；A10.16
+                  精确黑名单串避开；用临时副本做注入反证，不新增工具脚本。Spec Patch：无，OpenSpec
+                  proposal/spec/design/tasks 已稳定，不修改现有
+                  procurement/owner-freeze-package 能力（仍 D01-D18）。验收：五项七字段齐全、状态
+                  Draft、owner 未指派、无具体人名/编号/冻结值；历史数字均标 owner 可配置示例值/非承诺；fresh 门禁
+                  10/10 PASS exit=0。
+                requirementsEvidence:
+                  contentHash: 8997f2b11d055ee35a8b83174061f5dd347ea2f81bb04fb4d92160ae16f33838
+                  ref: openspec/changes/procuraai-owner-ruling-drafts
+                sourceEvidence:
+                  contentHash: ac95999977c73549e33c9efc3267a1584a140f7de70a2f811f0996132231b307
+                  ref: openspec/changes/procuraai-owner-ruling-drafts
+      - sequence: 7
+        value:
+          designDoc: openspec/changes/procuraai-owner-ruling-drafts/design.md
+      - sequence: 8
+        value:
+          contentHash: c91efc301f1277f9de9980ddf19971dcaf3441e950b6c667689b73b130717e3e
+          ref: openspec/changes/procuraai-owner-ruling-drafts/design.md
+      - sequence: 5
+        value:
+          handoffContext: openspec/changes/procuraai-owner-ruling-drafts/.comet/handoff/design-context.json
+          handoffHash: 53b86bc2093c76b92715e2eaf36fe89110b36ef26eadc2402bf4650af83b751c
+          proposal: 方案：新增 D19-D24 owner
+            裁决材料化汇总附件，逐项给出状态/owner/推荐裁决/未闭合风险/真源锚点/待裁决动作/会签栏七字段；在 D21 ADR、D24
+            候选附件、指标治理附件追加非签署推荐指针，原勾选栏与 Proposed 状态逐字不变；原地更新原报告
+            frontmatter/落地章节/未决项。取舍：不直接改写 DECISION-REGISTER
+            或预勾选（伪造签署），不拆多份附件（重复冲突）。风险：owner 不认可推荐时整段驳回；报告在仓库外不纳入 git；并行推送用共同祖先
+            merge 收敛不 force；A10.16 精确黑名单串避开；用临时副本做注入反证，不新增工具脚本。Spec
+            Patch：无，OpenSpec proposal/spec/design/tasks 已稳定，不修改现有
+            procurement/owner-freeze-package 能力（仍 D01-D18）。验收：五项七字段齐全、状态
+            Draft、owner 未指派、无具体人名/编号/冻结值；历史数字均标 owner 可配置示例值/非承诺；fresh 门禁 10/10
+            PASS exit=0。
+          requirementsEvidence:
+            contentHash: 8997f2b11d055ee35a8b83174061f5dd347ea2f81bb04fb4d92160ae16f33838
+            ref: openspec/changes/procuraai-owner-ruling-drafts
+          sourceEvidence:
+            contentHash: ac95999977c73549e33c9efc3267a1584a140f7de70a2f811f0996132231b307
+            ref: openspec/changes/procuraai-owner-ruling-drafts
+      - sequence: 1
+        value:
+          event: open-complete
+      - sequence: 3
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-owner-ruling-drafts
+              changeDir: openspec/changes/procuraai-owner-ruling-drafts
+              workspaceBaseline:
+                ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+            outputs:
+              full.open:
+                event: open-complete
+              full.open.evidence:
+                contentHash: e3c39627c8ca3aa89124ad092d5240bcd55d4df60c243763b9c6cae4281e450c
+                ref: openspec/changes/procuraai-owner-ruling-drafts
+      - sequence: 2
+        value:
+          contentHash: e3c39627c8ca3aa89124ad092d5240bcd55d4df60c243763b9c6cae4281e450c
+          ref: openspec/changes/procuraai-owner-ruling-drafts
+      - sequence: 4
+        value:
+          contentHash: e3c39627c8ca3aa89124ad092d5240bcd55d4df60c243763b9c6cae4281e450c
+      - sequence: 11
+        value:
+          designEvidence:
+            contentHash: c91efc301f1277f9de9980ddf19971dcaf3441e950b6c667689b73b130717e3e
+            ref: openspec/changes/procuraai-owner-ruling-drafts/design.md
+          plan: docs/superpowers/plans/2026-11-29-procuraai-owner-ruling-drafts.md
+          planEvidence:
+            contentHash: c67764876c013faca22093278596a9408439055553ebd23d986831af41cceac6
+            ref: docs/superpowers/plans/2026-11-29-procuraai-owner-ruling-drafts.md
+          taskRevision: 7b4aef0628de25a3dc886d3054a91cf905c8a9e96e3c736b60467930acd1f16b
+      - sequence: 12
+        value:
+          contentHash: c67764876c013faca22093278596a9408439055553ebd23d986831af41cceac6
+          ref: docs/superpowers/plans/2026-11-29-procuraai-owner-ruling-drafts.md
+      - sequence: 13
+        value:
+          event: build-complete
+      - sequence: 14
+        value:
+          argv:
+            - python3
+            - tools/check_procura_alignment.py
+          changedDuringExecution: []
+          checkEpoch: 2
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          cwd: .
+          environment: 28584fee6f3c7eafb4956a71dc4a65de749b77496422e80a13259dd12c040be4
+          exitCode: 0
+          inputAfter: c1dab3385b0977b46de854144661d2f8bc4e4a9cc8a0a49d48f669f03cf70580
+          inputBefore: c1dab3385b0977b46de854144661d2f8bc4e4a9cc8a0a49d48f669f03cf70580
+          manifestHash: 600536340d0a80013b9b5c3da1f1883135785d141e6e8d304ae383e976e5cf1c
+          manifestRef: .comet/runtime/classic-sdk-checks/49a1acbe6cf3374697c023d93e9f43cea419b5ffdd3ea2f3e781e82f4acb721e/2689e6d4-9e0e-451d-ba5b-e822b51d2e19.manifest
+          receiptRef: .comet/runtime/classic-sdk-checks/49a1acbe6cf3374697c023d93e9f43cea419b5ffdd3ea2f3e781e82f4acb721e/507e1867-977c-4b26-8769-8f3d3f183e00.log
+          reusable: false
+          reused: false
+          scope: build
+          tier: full
+          timeoutMs: 900000
+      - sequence: 15
+        value:
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          ref: .comet/runtime/classic-sdk-checks/49a1acbe6cf3374697c023d93e9f43cea419b5ffdd3ea2f3e781e82f4acb721e/507e1867-977c-4b26-8769-8f3d3f183e00.log
+      - sequence: 17
+        value:
+          contentHash: 7ff93c7baa708eec4b3b222df7b280f27b96b7410d1255729acdd7a1ea003a26
+          ref: docs/superpowers/reports/2026-11-29-procuraai-owner-ruling-drafts.md
+      - sequence: 16
+        value:
+          event: verification-ready
+          verificationReport: docs/superpowers/reports/2026-11-29-procuraai-owner-ruling-drafts.md
+      - sequence: 18
+        value:
+          argv:
+            - python3
+            - tools/check_procura_alignment.py
+          changedDuringExecution: []
+          checkEpoch: 3
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          cwd: .
+          deliveryInputs:
+            doc/ai-product/procuraAI/D19-D24-Owner裁决材料化汇总附件.md: git:7cc0063e80778935b0dc773dbe477463ce730a1f
+            doc/ai-product/procuraAI/D24内控体检候选规则扩展附件-业财解耦与职责分离.md: git:7f719e760c8ce4c82fe1956f4f735dae6a5b69b1
+            doc/ai-product/procuraAI/decisions/business-identity-mounting-adr-draft.md: git:f4ad7c252b21aa17bd55a434806f2bad1efde2f5
+            doc/ai-product/procuraAI/指标字典治理规则附件-口径Owner与字典真源.md: git:5b1542906047c57bbec5af6392ed5ee39e9441f0
+          environment: 28584fee6f3c7eafb4956a71dc4a65de749b77496422e80a13259dd12c040be4
+          exitCode: 0
+          inputAfter: c1dab3385b0977b46de854144661d2f8bc4e4a9cc8a0a49d48f669f03cf70580
+          inputBefore: c1dab3385b0977b46de854144661d2f8bc4e4a9cc8a0a49d48f669f03cf70580
+          manifestHash: 600536340d0a80013b9b5c3da1f1883135785d141e6e8d304ae383e976e5cf1c
+          manifestRef: .comet/runtime/classic-sdk-checks/49a1acbe6cf3374697c023d93e9f43cea419b5ffdd3ea2f3e781e82f4acb721e/7eec0ed2-69ea-4ee1-b421-cf68303676e7.manifest
+          receiptRef: .comet/runtime/classic-sdk-checks/49a1acbe6cf3374697c023d93e9f43cea419b5ffdd3ea2f3e781e82f4acb721e/63668175-7b9a-4946-ba13-5e84eba9c846.log
+          reusable: false
+          reused: false
+          scope: verify
+          tier: full
+          timeoutMs: 900000
+      - sequence: 19
+        value:
+          contentHash: b3f63a58e111d367b6c8338c45157fd0d29fa165744fe0b0128d396589291033
+          ref: .comet/runtime/classic-sdk-checks/49a1acbe6cf3374697c023d93e9f43cea419b5ffdd3ea2f3e781e82f4acb721e/63668175-7b9a-4946-ba13-5e84eba9c846.log
+      - sequence: 21
+        value:
+          choice: push
+          proposal:
+            input:
+              change: procuraai-owner-ruling-drafts
+              changeDir: openspec/changes/procuraai-owner-ruling-drafts
+              workspaceBaseline:
+                ref: 7938a267-260a-4148-8aff-b82f3fd5975e
+            outputs:
+              full.archive.prepare:
+                remote: origin
+                summary: 归档 procuraai-owner-ruling-drafts：新增 D19-D24 owner
+                  裁决汇总附件，三份既有草案加非签署指针，原报告原地更新；门禁 10/10、9/9 任务完成、Verify 通过；交付
+                  push origin/dev。
+                targetBranch: comet/procuraai-owner-ruling-drafts
+      - sequence: 20
+        value:
+          remote: origin
+          summary: 归档 procuraai-owner-ruling-drafts：新增 D19-D24 owner
+            裁决汇总附件，三份既有草案加非签署指针，原报告原地更新；门禁 10/10、9/9 任务完成、Verify 通过；交付 push
+            origin/dev。
+          targetBranch: comet/procuraai-owner-ruling-drafts
+      - sequence: 22
+        value:
+          baseCommit: 04e644acca78b36bcfbd85ec8816bc417fccfdbd
+          deliveryAction: push
+          remote: origin
+          remoteIdentity: 89d0b3e237b940fdfadda68c1caf8025fdf8340162c1d76960f6e3e67397c1b9
+          targetBranch: comet/procuraai-owner-ruling-drafts
+          verifiedBranch: comet/procuraai-owner-ruling-drafts
+    nodes:
+      - key: full.open
+        value: 0
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 1
+        left: 0
+        right: 1
+        height: 2
+      - key: full.open.revalidate
+        value: 3
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: 3
+        height: 2
+      - key: full.open.confirm
+        value: 1
+        left: 0
+        right: 4
+        height: 3
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 0
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 5
+        left: 6
+        right: 7
+        height: 2
+      - key: full.open.confirm
+        value: 1
+        left: 8
+        right: 4
+        height: 3
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 7
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 6
+        left: 10
+        right: 11
+        height: 2
+      - key: full.design.handoff
+        value: 5
+        left: 12
+        right: 7
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 13
+        right: 4
+        height: 4
+      - key: full.build.configure
+        value: 8
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 16
+        height: 2
+      - key: full.design.handoff
+        value: 5
+        left: 11
+        right: 7
+        height: 2
+      - key: full.design.document
+        value: 6
+        left: 17
+        right: 18
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 19
+        right: 4
+        height: 4
+      - key: full.build.plan
+        value: 10
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 11
+        left: 21
+        right: 22
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 23
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 4
+        height: 3
+      - key: full.design.document
+        value: 6
+        left: 24
+        right: 25
+        height: 4
+      - key: full.build.execute
+        value: 12
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 27
+        height: 2
+      - key: full.build.plan.evidence
+        value: 11
+        left: null
+        right: 22
+        height: 2
+      - key: full.build.plan
+        value: 10
+        left: 28
+        right: 29
+        height: 3
+      - key: full.design.document
+        value: 6
+        left: 30
+        right: 25
+        height: 4
+      - key: full.build.check
+        value: 13
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 8
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 14
+        left: 32
+        right: 33
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 34
+        right: 27
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 35
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 25
+        height: 5
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 16
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 15
+        left: null
+        right: 39
+        height: 2
+      - key: full.open.revalidate
+        value: 3
+        left: 38
+        right: 40
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 41
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 42
+        height: 5
+      - key: full.open.revalidate
+        value: 3
+        left: 38
+        right: null
+        height: 2
+      - key: full.verify.check.evidence
+        value: 18
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 15
+        left: 45
+        right: 39
+        height: 2
+      - key: full.verify.check
+        value: 17
+        left: 44
+        right: 46
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 47
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 36
+        right: 48
+        height: 5
+      - key: full.archive.confirm
+        value: 19
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 13
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.prepare
+        value: 20
+        left: 50
+        right: 51
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 33
+        right: 27
+        height: 2
+      - key: full.build.check.evidence
+        value: 14
+        left: 52
+        right: 53
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 54
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 55
+        right: 48
+        height: 5
+      - key: full.archive.preflight
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.confirm
+        value: 19
+        left: null
+        right: 57
+        height: 2
+      - key: full.archive.prepare
+        value: 20
+        left: 58
+        right: 51
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 53
+        right: 29
+        height: 3
+      - key: full.build.check.evidence
+        value: 14
+        left: 59
+        right: 60
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 61
+        right: 48
+        height: 5
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 23
+        left: 63
+        right: 64
+        height: 2
+      - key: full.design.evidence
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: 66
+        right: 67
+        height: 2
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: 69
+        height: 2
+      - key: full.open.confirm
+        value: 29
+        left: 68
+        right: 70
+        height: 3
+      - key: full.design.document
+        value: 25
+        left: 65
+        right: 71
+        height: 4
+      - key: full.build.plan
+        value: 32
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 33
+        left: 73
+        right: 74
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 63
+        right: 75
+        height: 3
+      - key: full.design.document
+        value: 25
+        left: 76
+        right: 71
+        height: 4
+      - key: full.build.execute
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 23
+        left: 63
+        right: 78
+        height: 2
+      - key: full.build.plan.evidence
+        value: 33
+        left: null
+        right: 74
+        height: 2
+      - key: full.build.plan
+        value: 32
+        left: 79
+        right: 80
+        height: 3
+      - key: full.design.document
+        value: 25
+        left: 81
+        right: 71
+        height: 4
+      - key: full.build.check
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 36
+        left: 83
+        right: 84
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 85
+        right: 78
+        height: 3
+      - key: full.build.plan
+        value: 32
+        left: 86
+        right: 80
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 87
+        right: 71
+        height: 5
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 38
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 37
+        left: null
+        right: 90
+        height: 2
+      - key: full.open.revalidate
+        value: 31
+        left: 89
+        right: 91
+        height: 3
+      - key: full.open.confirm
+        value: 29
+        left: 68
+        right: 92
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 87
+        right: 93
+        height: 5
+      - key: full.open.revalidate
+        value: 31
+        left: 89
+        right: null
+        height: 2
+      - key: full.verify.check.evidence
+        value: 40
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 37
+        left: 96
+        right: 90
+        height: 2
+      - key: full.verify.check
+        value: 39
+        left: 95
+        right: 97
+        height: 3
+      - key: full.open.confirm
+        value: 29
+        left: 68
+        right: 98
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 87
+        right: 99
+        height: 5
+      - key: full.archive.confirm
+        value: 41
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.prepare
+        value: 42
+        left: 101
+        right: 102
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 84
+        right: 78
+        height: 2
+      - key: full.build.check.evidence
+        value: 36
+        left: 103
+        right: 104
+        height: 3
+      - key: full.build.plan
+        value: 32
+        left: 105
+        right: 80
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 106
+        right: 99
+        height: 5
+      - key: full.archive.preflight
+        value: 43
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.confirm
+        value: 41
+        left: null
+        right: 108
+        height: 2
+      - key: full.archive.prepare
+        value: 42
+        left: 109
+        right: 102
+        height: 3
+      - key: full.build.plan
+        value: 32
+        left: 104
+        right: 80
+        height: 3
+      - key: full.build.check.evidence
+        value: 36
+        left: 110
+        right: 111
+        height: 4
+      - key: full.design.document
+        value: 25
+        left: 112
+        right: 99
+        height: 5
+      - key: full.open
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 29
+        left: 114
+        right: 115
+        height: 2
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: 117
+        height: 2
+      - key: full.open.confirm
+        value: 29
+        left: 114
+        right: 118
+        height: 3
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: 120
+        right: 121
+        height: 2
+      - key: full.open.confirm
+        value: 29
+        left: 122
+        right: 118
+        height: 3
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 25
+        left: 124
+        right: 125
+        height: 2
+      - key: full.design.handoff
+        value: 27
+        left: 126
+        right: 121
+        height: 3
+      - key: full.open.confirm
+        value: 29
+        left: 127
+        right: 118
+        height: 4
+      - key: full.open.evidence
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 28
+        left: null
+        right: 129
+        height: 2
+      - key: full.design.handoff
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: 132
+        right: 133
+        height: 2
+      - key: full.open
+        value: 28
+        left: 131
+        right: 134
+        height: 3
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 26
+        left: 137
+        right: 138
+        height: 2
+      - key: full.design.confirm
+        value: 24
+        left: 136
+        right: 139
+        height: 3
+      - key: full.open
+        value: 28
+        left: 140
+        right: 134
+        height: 4
+      - key: full.archive.prepare
+        value: 42
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 36
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check
+        value: 35
+        left: 142
+        right: 143
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 32
+        left: null
+        right: 146
+        height: 2
+      - key: full.build.execute
+        value: 34
+        left: 145
+        right: 147
+        height: 3
+      - key: full.build.configure
+        value: 22
+        left: 144
+        right: 148
+        height: 4
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: 132
+        right: 150
+        height: 2
+      - key: full.verify.check.evidence
+        value: 40
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 38
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 37
+        left: 152
+        right: 153
+        height: 2
+      - key: full.verify.check
+        value: 39
+        left: 151
+        right: 154
+        height: 3
+      - key: full.open
+        value: 28
+        left: 139
+        right: 155
+        height: 4
+      - key: full.design.confirm
+        value: 24
+        left: 149
+        right: 156
+        height: 5
+      - key: full.open
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 25
+        left: 159
+        right: 160
+        height: 2
+      - key: full.open.confirm
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: 162
+        right: 163
+        height: 2
+      - key: full.open
+        value: 28
+        left: 161
+        right: 164
+        height: 3
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 32
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 23
+        left: 166
+        right: 167
+        height: 2
+      - key: full.design.document
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 26
+        left: 169
+        right: 170
+        height: 2
+      - key: full.design.confirm
+        value: 24
+        left: 168
+        right: 171
+        height: 3
+      - key: full.open
+        value: 28
+        left: 172
+        right: 164
+        height: 4
+      - key: full.build.check
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 22
+        left: 174
+        right: null
+        height: 2
+      - key: full.build.execute
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 32
+        left: 176
+        right: 177
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 175
+        right: 178
+        height: 3
+      - key: full.open
+        value: 28
+        left: 171
+        right: 164
+        height: 3
+      - key: full.design.confirm
+        value: 24
+        left: 179
+        right: 180
+        height: 4
+      - key: full.build.check
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 36
+        left: 182
+        right: 183
+        height: 2
+      - key: full.build.confirm
+        value: 23
+        left: 184
+        right: 178
+        height: 3
+      - key: full.verify.run
+        value: 38
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: 186
+        height: 2
+      - key: full.open.evidence
+        value: 30
+        left: 162
+        right: 187
+        height: 3
+      - key: full.open
+        value: 28
+        left: 171
+        right: 188
+        height: 4
+      - key: full.design.confirm
+        value: 24
+        left: 185
+        right: 189
+        height: 5
+      - key: full.open.revalidate
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 30
+        left: 162
+        right: 191
+        height: 2
+      - key: full.verify.report.evidence
+        value: 37
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 38
+        left: 193
+        right: null
+        height: 2
+      - key: full.verify.check
+        value: 39
+        left: 192
+        right: 194
+        height: 3
+      - key: full.open
+        value: 28
+        left: 171
+        right: 195
+        height: 4
+      - key: full.design.confirm
+        value: 24
+        left: 185
+        right: 196
+        height: 5
+    maps:
+      - null
+      - 2
+      - 5
+      - 9
+      - 14
+      - 20
+      - 26
+      - 31
+      - 37
+      - 43
+      - 49
+      - 56
+      - 62
+      - 72
+      - 77
+      - 82
+      - 88
+      - 94
+      - 100
+      - 107
+      - 113
+      - 116
+      - 119
+      - 123
+      - 128
+      - 130
+      - 135
+      - 141
+      - 157
+      - 158
+      - 165
+      - 173
+      - 181
+      - 190
+      - 197
+    bindings:
+      - path:
+          - actions
+          - "0"
+          - input
+          - outputs
+        map: 0
+      - path:
+          - actions
+          - "1"
+          - input
+          - outputs
+        map: 1
+      - path:
+          - actions
+          - "2"
+          - input
+          - outputs
+        map: 2
+      - path:
+          - actions
+          - "3"
+          - input
+          - outputs
+        map: 3
+      - path:
+          - actions
+          - "4"
+          - input
+          - outputs
+        map: 4
+      - path:
+          - actions
+          - "5"
+          - input
+          - outputs
+        map: 5
+      - path:
+          - actions
+          - "6"
+          - input
+          - outputs
+        map: 6
+      - path:
+          - actions
+          - "7"
+          - input
+          - outputs
+        map: 7
+      - path:
+          - actions
+          - "8"
+          - input
+          - outputs
+        map: 8
+      - path:
+          - actions
+          - "9"
+          - input
+          - outputs
+        map: 9
+      - path:
+          - actions
+          - "10"
+          - input
+          - outputs
+        map: 10
+      - path:
+          - actions
+          - "11"
+          - input
+          - outputs
+        map: 11
+      - path:
+          - actions
+          - "12"
+          - input
+          - outputs
+        map: 12
+      - path:
+          - actionContexts
+          - procuraai-owner-ruling-drafts:1
+          - results
+        map: 0
+      - path:
+          - actionContexts
+          - procuraai-owner-ruling-drafts:11
+          - results
+        map: 13
+      - path:
+          - actionContexts
+          - procuraai-owner-ruling-drafts:13
+          - results
+        map: 14
+      - path:
+          - actionContexts
+          - procuraai-owner-ruling-drafts:14
+          - results
+        map: 15
+      - path:
+          - actionContexts
+          - procuraai-owner-ruling-drafts:16
+          - results
+        map: 16
+      - path:
+          - actionContexts
+          - procuraai-owner-ruling-drafts:18
+          - results
+        map: 17
+      - path:
+          - actionContexts
+          - procuraai-owner-ruling-drafts:20
+          - results
+        map: 18
+      - path:
+          - actionContexts
+          - procuraai-owner-ruling-drafts:22
+          - results
+        map: 19
+      - path:
+          - actionContexts
+          - procuraai-owner-ruling-drafts:23
+          - results
+        map: 20
+      - path:
+          - actionContexts
+          - procuraai-owner-ruling-drafts:4
+          - results
+        map: 21
+      - path:
+          - actionContexts
+          - procuraai-owner-ruling-drafts:5
+          - results
+        map: 22
+      - path:
+          - actionContexts
+          - procuraai-owner-ruling-drafts:7
+          - results
+        map: 23
+      - path:
+          - actionContexts
+          - procuraai-owner-ruling-drafts:9
+          - results
+        map: 24
+      - path:
+          - outputs
+        map: 20
+      - path:
+          - waits
+          - "0"
+          - results
+        map: 25
+      - path:
+          - waits
+          - "1"
+          - results
+        map: 26
+      - path:
+          - waits
+          - "2"
+          - results
+        map: 27
+      - path:
+          - waits
+          - "3"
+          - results
+        map: 28
+      - path:
+          - evidenceWaits
+          - "0"
+          - results
+        map: 29
+      - path:
+          - evidenceWaits
+          - "1"
+          - results
+        map: 30
+      - path:
+          - evidenceWaits
+          - "2"
+          - results
+        map: 31
+      - path:
+          - evidenceWaits
+          - "3"
+          - results
+        map: 32
+      - path:
+          - evidenceWaits
+          - "4"
+          - results
+        map: 33
+      - path:
+          - evidenceWaits
+          - "5"
+          - results
+        map: 34
+  storageHash: 81c03c78748cf6d11ba3ce75ab6664034f05d1745c603cc6a3b3b06fac26b285
+check_epoch: 5
