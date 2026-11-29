@@ -281,30 +281,34 @@ CI_STATE_ANCHORS = (
     ("texts", "卷06", "D6 已裁决"),
 )
 # A10.17：三入口判据集合（Docs-as-Code 单一真源纪律）。
-# CI 与本地一键入口 = 全集（7 判据）；check.sh G0 = 快反馈子集（4 判据，不含 --self-test）。
+# CI 与本地一键入口 = 全集；check.sh G0 = 快反馈子集（不含 --self-test）。
 # D-11（2026-11-20，L3 授权）：frontmatter 语义守护由本地补充判据接入三入口，
 # 新增 frontmatterGate（主判据）/ frontmatterProbe（--self-test 注入反证）两 key。
 # A10.29（2026-11-20，生产化加固）：新增 persistenceGate / persistenceProbe 两 key。
+# D-27（2026-11-29，L3 授权）：owner 裁决落地守护由本地 monitor 接入三入口，
+# 新增 ownerRulingGate（主判据）/ ownerRulingProbe（--self-test 注入反证）两 key。
 ENTRY_FILES = {
     "ci.yml": ROOT / ".github" / "workflows" / "ci.yml",
     "check.sh": ROOT / "scripts" / "check.sh",
     "check-procura-ci.sh": BASE / "scripts" / "check-procura-ci.sh",
 }
-# 本轮（ContractReviewed 事件闭环）按 D-11 四入口一致流程在末尾追加 eventChainGate / eventChainProbe，
-# 不改动既有 9 个 key 的语义；check.sh 快反馈子集只纳入主判据 eventChainGate。
+# ContractReviewed 事件闭环追加 eventChainGate / eventChainProbe；
+# D-27（2026-11-29）按 D-11 四入口一致流程在末尾追加 ownerRulingGate / ownerRulingProbe，
+# 不改动既有 key 的语义；check.sh 快反馈子集只纳入主判据 ownerRulingGate。
 GATE_KEYS = ("docGate", "docProbe", "evalGate", "evalProbe", "asyncapiCheck",
              "frontmatterGate", "frontmatterProbe", "persistenceGate", "persistenceProbe",
-             "eventChainGate", "eventChainProbe", "businessAggregateGate", "businessAggregateProbe")
+             "eventChainGate", "eventChainProbe", "businessAggregateGate", "businessAggregateProbe",
+             "ownerRulingGate", "ownerRulingProbe")
 FULL_GATE_KEYS = frozenset(GATE_KEYS)
-FAST_GATE_KEYS = frozenset(("docGate", "evalGate", "asyncapiCheck", "frontmatterGate", "persistenceGate", "eventChainGate", "businessAggregateGate"))
-CI_PROCURA_STEP_MIN = 8
+FAST_GATE_KEYS = frozenset(("docGate", "evalGate", "asyncapiCheck", "frontmatterGate", "persistenceGate", "eventChainGate", "businessAggregateGate", "ownerRulingGate"))
+CI_PROCURA_STEP_MIN = 14
 CI_STEP_HEAD_RE = re.compile(r"^\s*-\s+name:\s*ProcuraAI[^\n]*\(blocking\)\s*$")
 # A10.17 第十三轮加固（2026-11-12）：判据「可执行」不能只看命令集合，还要看 run 正文的
 # **shell 语义**。实测：run: | 多行块内 `set +e` + `exit 0` 在 GHA 默认 shell
 # `bash -e -o pipefail` 下把真实转红的主门禁压成 rc=0，而判据集合仍完整 ⇒ 假绿；
 # 原有四类拦截（continue-on-error / if: / 注释 run / 子串冒充）全在 YAML 键层，够不到。
 GATE_CMD_RE = re.compile(
-    r"check_procura_alignment\.py|check_procura_evalset\.py|generate_asyncapi\.py|check_procura_frontmatter\.py|check_procura_persistence\.py|check_procura_event_chain\.py|check_procura_business_aggregates\.py")
+    r"check_procura_alignment\.py|check_procura_evalset\.py|generate_asyncapi\.py|check_procura_frontmatter\.py|check_procura_persistence\.py|check_procura_event_chain\.py|check_procura_business_aggregates\.py|check_owner_ruling_landing\.py")
 SHELL_SWALLOW_RULES = (
     (re.compile(r"\bset\s+\+(?:e|eo|eu|euo)\b"), "set +e 关闭 errexit"),
     (re.compile(r"\bset\s+\+o\s+(?:errexit|pipefail)\b"), "set +o 关闭 errexit/pipefail"),
@@ -433,6 +437,8 @@ def _cmd_key(path: str, flags: frozenset[str]) -> str | None:
         return "eventChainProbe" if "--self-test" in flags else ("eventChainGate" if not flags else None)
     if path.endswith("check_procura_business_aggregates.py"):
         return ("businessAggregateProbe" if "--self-test" in flags else "businessAggregateGate") if not (flags - {"--self-test"}) else None
+    if path.endswith("check_owner_ruling_landing.py"):
+        return "ownerRulingProbe" if "--self-test" in flags else ("ownerRulingGate" if not flags else None)
     return None
 
 
@@ -3282,6 +3288,24 @@ def self_test() -> int:
             "check_procura_business_aggregates.py", "check_procura_business_aggregates_X.py", 1)
         return _mutate(c, entries=en)
 
+    def m_ci_drop_owner_ruling(c: Ctx) -> Ctx:
+        en = dict(c.entries)
+        en["ci.yml"] = en["ci.yml"].replace(
+            "check_owner_ruling_landing.py", "check_owner_ruling_landing_X.py", 1)
+        return _mutate(c, entries=en)
+
+    def m_local_drop_owner_ruling(c: Ctx) -> Ctx:
+        en = dict(c.entries)
+        en["check-procura-ci.sh"] = en["check-procura-ci.sh"].replace(
+            "check_owner_ruling_landing.py", "check_owner_ruling_landing_X.py", 1)
+        return _mutate(c, entries=en)
+
+    def m_checksh_drop_owner_ruling(c: Ctx) -> Ctx:
+        en = dict(c.entries)
+        en["check.sh"] = en["check.sh"].replace(
+            "check_owner_ruling_landing.py", "check_owner_ruling_landing_X.py", 1)
+        return _mutate(c, entries=en)
+
     def m_compliance_empty_action(c: Ctx) -> Ctx:
         e = dict(c.extra)
         e["D3v2"] = e["D3v2"].replace(
@@ -3731,6 +3755,9 @@ def self_test() -> int:
         ("A10", "ci.yml 删掉 businessAggregateGate 判据（业务聚合接入被回退）", m_ci_drop_business_aggregates, "A10.17"),
         ("A10", "本地一键入口删掉业务聚合判据（业务聚合接入被回退）", m_local_drop_business_aggregates, "A10.17"),
         ("A10", "check.sh G0 删掉 businessAggregateGate 判据（快反馈业务聚合被回退）", m_checksh_drop_business_aggregates, "A10.17"),
+        ("A10", "ci.yml 删掉 ownerRulingGate 判据（D-27 接入被回退）", m_ci_drop_owner_ruling, "A10.17"),
+        ("A10", "本地一键入口删掉 owner 裁决判据（D-27 接入被回退）", m_local_drop_owner_ruling, "A10.17"),
+        ("A10", "check.sh G0 删掉 ownerRulingGate 判据（D-27 快反馈被回退）", m_checksh_drop_owner_ruling, "A10.17"),
         ("A10", "C-4 可验收动作清空（合规清单退化成条款）", m_compliance_empty_action, "A10.18"),
         ("A10", "F1 Owner 列清空（地基层缺责任人）", m_foundation_empty_owner, "A10.18"),
         ("A10", "F1 验收判据列删掉（表格结构退化）", m_foundation_drop_column, "A10.18"),

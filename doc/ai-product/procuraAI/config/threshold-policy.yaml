@@ -75,4 +75,17 @@ changeControl:
   ownerApproval: true
   noSlaWithoutOwnerFreeze: true
 
-ciScope: 不在 CI 三入口判据集合内
+proposedFreeze:
+  status: Proposal
+  effective: false
+  approvalRequired: true
+  source: historicalExamples
+  note: 业界建议的初始档位提案值；owner 批准并走配置变更流程前，historicalExamples 的 exampleOnly/commitment 不变
+  values:
+    amountTierLow: 50000
+    amountTierHigh: 2000000
+    standardInterfaceCoverage: 0.90
+    onboardingCycleDays: 15
+    serviceOrchestrationRate: 0.80
+
+ciScope: 已纳入 CI 三入口判据集合（ownerRulingGate / ownerRulingProbe），仅守文档族与配置真源一致性

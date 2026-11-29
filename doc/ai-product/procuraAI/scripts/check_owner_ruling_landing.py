@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""procuraAI 五项 owner 裁决落地本地守护（monitor 模式）。
+"""procuraAI 五项 owner 裁决落地守护（D-27 L3 接入三入口判据集合）。
 
-不在 CI 三入口判据集合内；只做文档族与配置真源的一致性检查，并自带注入反证。
+以 ownerRulingGate（主判据）/ ownerRulingProbe（--self-test 注入反证）两 key
+接入 ci.yml / check.sh G0 / check-procura-ci.sh；只做文档族与配置真源的一致性检查。
 """
 
 from __future__ import annotations
@@ -35,13 +36,16 @@ STALE_PHRASES = (
     "owner 未指派",
     "本轮未改 CI",
     "未接 CI",
+    "不在 CI 三入口判据集合内",
 )
 
 GATE_KEYS_LITERAL = (
     'GATE_KEYS = ("docGate", "docProbe", "evalGate", "evalProbe", "asyncapiCheck",\n'
     '             "frontmatterGate", "frontmatterProbe", "persistenceGate", "persistenceProbe",\n'
-    '             "eventChainGate", "eventChainProbe", "businessAggregateGate", "businessAggregateProbe")'
+    '             "eventChainGate", "eventChainProbe", "businessAggregateGate", "businessAggregateProbe",\n'
+    '             "ownerRulingGate", "ownerRulingProbe")'
 )
+GATE_KEYS_TAMPERED = GATE_KEYS_LITERAL.replace('"ownerRulingProbe")', '"ownerRulingProbeX")')
 
 
 def parse_scalar(value: str):
@@ -218,6 +222,17 @@ def check(data: dict) -> list[str]:
     if get(threshold, "exceptionPolicy.postReview") is not True:
         errors.append("exceptionPolicy.postReview 非 true")
 
+    for label, path in (
+        ("ER 编号提案", "numbering.proposal"),
+        ("指标基线提案", "proposalBaselinePolicy"),
+        ("阈值冻结提案", "proposedFreeze"),
+    ):
+        proposal = get(control if label == "ER 编号提案" else metric if label == "指标基线提案" else threshold, path) or {}
+        if proposal.get("status") != "Proposal":
+            errors.append(f"{label} status 非 Proposal")
+        if proposal.get("effective") is not False:
+            errors.append(f"{label} effective 非 false（提案值不得生效）")
+
     summary = data["summary"]
     section_bodies = []
     for idx, heading in enumerate(SECTIONS):
@@ -250,6 +265,8 @@ def self_test() -> int:
         "指标 owner 回退未指派": ("metric", "ownerRole: 采购域 TL", "ownerRole: 未指派"),
         "阈值示例伪装为承诺": ("threshold", "exampleOnly: true", "exampleOnly: false"),
         "裁决状态回退 Draft": ("summary", "- **状态**：Accepted", "- **状态**：Draft / 待 owner 批准"),
+        "判据集合字面量被改动": ("gate", GATE_KEYS_LITERAL, GATE_KEYS_TAMPERED),
+        "提案阈值伪装生效": ("threshold", "effective: false\n  approvalRequired: true", "effective: true\n  approvalRequired: true"),
     }
     failures = 0
     for name, (key, old, new) in mutations.items():
