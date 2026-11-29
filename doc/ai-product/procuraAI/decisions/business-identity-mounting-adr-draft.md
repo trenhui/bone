@@ -1,5 +1,5 @@
 ---
-title: D-21 业务身份配置挂载方案选型 ADR（已裁决，实名会签待补）
+title: D-21 业务身份配置挂载方案选型 ADR（已裁决并 Landed）
 status: Restricted
 layer: decision
 truth-for: D-21 business_identity_id 语义正式裁决（方案①外键引用 HR 组织节点 ID）
@@ -10,7 +10,7 @@ date: 2026-11-28
 
 # D-21 业务身份配置挂载方案选型 ADR（草案）
 
-> **裁决声明**：2026-11-29 用户明确授权采纳方案①，D-21 状态在 `DECISION-REGISTER.md:66` 为 `Accepted + 外部依赖`。本裁决只确定配置挂载语义，**不代表已落库或已实现解析代码**；D-02 四角色实名会签未补前不得落 `business_identity_id` 字段、不得写解析代码、不得变更 `采购总体架构方案.md §9.1` 的 Frozen-Draft v0.1 四维可见性矩阵。
+> **裁决声明**：2026-11-29 用户明确授权采纳方案①，D-21 状态在 `DECISION-REGISTER.md:66` 为 `Landed`。同日用户裁决**不设四角色实名会签门槛**，姓名 / 日期 / 证据来源一律不需要。本裁决只确定配置挂载语义，**不代表已落库或已实现解析代码**；仍不得变更 `采购总体架构方案.md §9.1` 的 Frozen-Draft v0.1 四维可见性矩阵。
 
 > **文档族归属**：本文件是 `decisions/` 下的独立决策草案，与 `法源射程分层与自治边界-ADR.md`、`DECISION-REGISTER.md` 同属决策论证层；不修改任何真源契约、`README.md` 锚点或门禁常量。实测新增本文件后 `python3 tools/check_procura_alignment.py` 为 10/10 PASS（exit=0），未触发 A1/A10 登记要求，故不做 README/资产登记的冗余改动以规避锚点风险。
 
@@ -84,7 +84,7 @@ date: 2026-11-28
 - 不返回、不放宽、不收窄任何数据可见性范围；`business_identity` 缺失时仍按 §4 fail-closed 走租户级默认配置；
 - 历史材料中"业务身份同时承载角色的数据范围"的部分（`UC_007…txt:233`）已在本 ADR §4「裁剪历史」中排除，M/S/B/D 不得作为其复活通道。
 
-> **边界复核**：本节不新增隔离维度、不改 Frozen-Draft v0.1 四维可见性矩阵、不落库、不新增能力码/G 卡、不在 CI 三入口判据集合内；§7 已按 2026-11-29 用户授权勾选方案①，D-21 在 `DECISION-REGISTER.md:66` 为 `Accepted + 外部依赖`，实名会签仍待补。
+> **边界复核**：本节不新增隔离维度、不改 Frozen-Draft v0.1 四维可见性矩阵、不落库、不新增能力码/G 卡；§7 已按 2026-11-29 用户授权勾选方案①，D-21 在 `DECISION-REGISTER.md:66` 为 `Landed`，四角色实名会签已按用户裁决取消。
 ## 5 解析 API 草图（仅签名与语义，不含实现）
 
 ```text
@@ -108,9 +108,9 @@ resolveBusinessIdentity(
 
 **推荐方案①**（外键引用 HR 组织节点 ID）：唯一同时满足"与历史裁决一致""保留继承/隔离两态""无需大规模改造""不越数据可见性"的方案。方案②需先推翻历史裁决，方案③不满足 D-21 验收语义。
 
-## 7 Owner 裁决栏（已裁决，实名会签待补）
+## 7 Owner 裁决栏（已裁决并 Landed）
 
-> **正式裁决**：2026-11-29 用户明确授权采纳方案①。裁决内容见 [`D19-D24-Owner裁决材料化汇总附件.md`](../D19-D24-Owner裁决材料化汇总附件.md) §1；配置真源见 [`config/control-rule-registry.yaml`](../config/control-rule-registry.yaml) 的 `businessIdentity` 段；本地守护 `scripts/check_owner_ruling_landing.py` 对语义、fail-closed 与可见性边界做断言。以下实名会签栏保留待补签，不伪造姓名。
+> **正式裁决**：2026-11-29 用户明确授权采纳方案①。裁决内容见 [`D19-D24-Owner裁决材料化汇总附件.md`](../D19-D24-Owner裁决材料化汇总附件.md) §1；配置真源见 [`config/control-rule-registry.yaml`](../config/control-rule-registry.yaml) 的 `businessIdentity` 段；本地守护 `scripts/check_owner_ruling_landing.py` 对语义、fail-closed 与可见性边界做断言。四角色实名会签已按同日用户裁决取消，不设会签栏。
 
 - [x] 方案①：外键引用 HR 组织节点 ID（2026-11-29 用户授权裁决）
 - [ ] 方案②：独立业务身份实体（未采纳；须附推翻 UC_007 历史裁决的书面理由才可重开）
@@ -121,8 +121,8 @@ resolveBusinessIdentity(
 
 裁决依据：用户 2026-11-29 明确授权“D-21 business_identity_id 语义正式签署并全部落地实现”。
 
-会签（RA-2 / D-02 四角色）：CISO（实名待补签） / 财务负责人（实名待补签） / 采购负责人（实名待补签） / 数据保护官（实名待补签）
+签署：用户 2026-11-29 授权裁决；不设四角色实名会签栏（同日用户裁决取消，姓名 / 日期 / 证据来源均不需要）。
 
-裁决日期：2026-11-29（授权日）；实名会签日期：待补
+裁决日期：2026-11-29（授权日）
 
-> 外部依赖：D-02 四角色实名会签未补前，`business_identity_id` 不得落库，解析代码不得实现，可见性矩阵不得变更。
+> 边界：四角色实名会签已取消；`business_identity_id` 落库与解析实现仍须遵守 §4 裁剪，可见性矩阵不得变更。

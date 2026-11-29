@@ -222,16 +222,37 @@ def check(data: dict) -> list[str]:
     if get(threshold, "exceptionPolicy.postReview") is not True:
         errors.append("exceptionPolicy.postReview 非 true")
 
-    for label, path in (
-        ("ER 编号提案", "numbering.proposal"),
-        ("指标基线提案", "proposalBaselinePolicy"),
-        ("阈值冻结提案", "proposedFreeze"),
+    for label, source, path in (
+        ("ER 编号", control, "numbering"),
+        ("Shadow 采集策略", metric, "shadowCollectionPolicy"),
+        ("阈值冻结档位", threshold, "frozenThresholds"),
     ):
-        proposal = get(control if label == "ER 编号提案" else metric if label == "指标基线提案" else threshold, path) or {}
-        if proposal.get("status") != "Proposal":
-            errors.append(f"{label} status 非 Proposal")
-        if proposal.get("effective") is not False:
-            errors.append(f"{label} effective 非 false（提案值不得生效）")
+        cfg = get(source, path) or {}
+        if cfg.get("status") != "Landed":
+            errors.append(f"{label} status 非 Landed：{cfg.get('status')!r}")
+        if cfg.get("effective") is not True:
+            errors.append(f"{label} effective 非 true（正式配置应生效）")
+        if cfg.get("approval") != "user-authorization-2026-11-29":
+            errors.append(f"{label} 缺授权锚点 approval")
+
+    frozen = get(threshold, "frozenThresholds.values") or {}
+    expected_frozen = {
+        "amountTierLow": 50000,
+        "amountTierHigh": 2000000,
+        "standardInterfaceCoverage": 0.90,
+        "onboardingCycleDays": 15,
+        "serviceOrchestrationRate": 0.80,
+    }
+    if frozen != expected_frozen:
+        errors.append(f"阈值冻结档位被改动：{frozen!r}")
+
+    shadow_policy = get(metric, "shadowCollectionPolicy") or {}
+    if any(cat.get("baselineValue") is not None for cat in categories if isinstance(cat, dict)):
+        errors.append("出现 baselineValue：基线数值必须由运行期 Shadow 实测产出，不得预置")
+    if shadow_policy.get("minFullCycles") != 2:
+        errors.append("shadowCollectionPolicy.minFullCycles != 2")
+    if shadow_policy.get("minSamplesPerCategory") != 200:
+        errors.append("shadowCollectionPolicy.minSamplesPerCategory != 200")
 
     summary = data["summary"]
     section_bodies = []
@@ -264,9 +285,12 @@ def self_test() -> int:
         "删 D-24 规范编号": ("control", "id: PROC-IC-07", "id: PROC-IC-XX"),
         "指标 owner 回退未指派": ("metric", "ownerRole: 采购域 TL", "ownerRole: 未指派"),
         "阈值示例伪装为承诺": ("threshold", "exampleOnly: true", "exampleOnly: false"),
-        "裁决状态回退 Draft": ("summary", "- **状态**：Accepted", "- **状态**：Draft / 待 owner 批准"),
+        "裁决状态回退 Draft": ("summary", "- **状态**：Landed", "- **状态**：Draft / 待 owner 批准"),
         "判据集合字面量被改动": ("gate", GATE_KEYS_LITERAL, GATE_KEYS_TAMPERED),
-        "提案阈值伪装生效": ("threshold", "effective: false\n  approvalRequired: true", "effective: true\n  approvalRequired: true"),
+        "ER 编号回退未生效": ("control", "status: Landed", "status: Proposal"),
+        "Shadow 策略缺失生效锚点": ("metric", "status: Landed", "status: Proposal"),
+        "阈值档位被篡改": ("threshold", "amountTierLow: 50000", "amountTierLow: 1"),
+        "基线数值被预置": ("metric", "baselineStatus: NOT_DETERMINABLE", "baselineStatus: NOT_DETERMINABLE\n    baselineValue: 0.9"),
     }
     failures = 0
     for name, (key, old, new) in mutations.items():

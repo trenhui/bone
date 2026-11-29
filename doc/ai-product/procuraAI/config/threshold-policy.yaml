@@ -75,12 +75,12 @@ changeControl:
   ownerApproval: true
   noSlaWithoutOwnerFreeze: true
 
-proposedFreeze:
-  status: Proposal
-  effective: false
-  approvalRequired: true
+frozenThresholds:
+  status: Landed
+  effective: true
+  approval: user-authorization-2026-11-29
   source: historicalExamples
-  note: 业界建议的初始档位提案值；owner 批准并走配置变更流程前，historicalExamples 的 exampleOnly/commitment 不变
+  note: 用户授权冻结的初始档位，作为内控规则命中输入；非对客 SLA / 非验收门禁常量；historicalExamples 的 exampleOnly/commitment 仍保持历史证据语义不变
   values:
     amountTierLow: 50000
     amountTierHigh: 2000000
