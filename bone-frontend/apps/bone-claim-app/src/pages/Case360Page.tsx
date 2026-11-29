@@ -169,13 +169,11 @@ export function Case360Page(): ReactElement {
   const head = rows[0];
 
   /**
-   * 同被保人历史案件：只用后端已假名化的 insuredIdHash 检索。
-   * 后端检索规则要求关键词 2..64 字符，故长度不合法时保持空态而不是发必然 400 的请求。
-   * 不展示证件/姓名原值；matchedKey 是后端受控分类码，不是 PII。
+   * 同被保人历史案件：服务端按案件 ID 关联，证件号不出后端、前端也不持有。
+   * matchedKey 是后端受控分类码，不是 PII。
    */
   useEffect(() => {
-    const hash = head?.insuredIdHash?.trim();
-    if (!hash || hash.length < 2 || hash.length > 64) {
+    if (!claimId) {
       setHistoryHits([]);
       setHistoryLoading(false);
       setHistoryError(null);
@@ -184,7 +182,7 @@ export function Case360Page(): ReactElement {
     let alive = true;
     setHistoryLoading(true);
     setHistoryError(null);
-    claimSearchApi.search(hash, 20)
+    claimSearchApi.relatedCases(claimId)
       .then((res) => {
         if (!alive) return;
         if (res?.code !== 200) {
@@ -201,7 +199,7 @@ export function Case360Page(): ReactElement {
       })
       .finally(() => { if (alive) setHistoryLoading(false); });
     return () => { alive = false; };
-  }, [head?.insuredIdHash, claimId, historyReload]);
+  }, [claimId, historyReload]);
 
 
   /**
@@ -404,9 +402,9 @@ export function Case360Page(): ReactElement {
                 </Descriptions>
               </Card>
             ) : null}
-            <Card size="small" title="关联历史案件（同被保人假名化 ID）">
+            <Card size="small" title="关联历史案件（同被保人）">
               <Typography.Text type="secondary" style={{ display: 'block', marginBottom: 8 }}>
-                仅列示服务端按假名化 ID 命中的案件，不展示证件/姓名原值；风险判定以后端规则引擎为准，未命中不等于无风险。
+                仅列示服务端按同一被保人命中的案件，不展示证件/姓名原值；风险判定以后端规则引擎为准，未命中不等于无风险。
               </Typography.Text>
               <AsyncBoundary
                 loading={historyLoading}

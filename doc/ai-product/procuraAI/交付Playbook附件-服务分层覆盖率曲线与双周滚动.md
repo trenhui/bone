@@ -1,8 +1,11 @@
 ---
 title: 交付 Playbook 附件 · 服务分层 / 覆盖率曲线 / 双周滚动
-status: Draft — 执行层 playbook / 阈值与节奏待 owner 冻结
+status: Restricted
 change: procuraai-delivery-playbook
 date: 2026-11-28
+layer: delivery
+truth-for: 采购AI-项目计划与排期.md
+updated-on: 2026-11-28
 ---
 
 # 交付 Playbook 附件 · 服务分层 / 覆盖率曲线 / 双周滚动

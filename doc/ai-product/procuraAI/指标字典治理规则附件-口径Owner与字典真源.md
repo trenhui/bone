@@ -1,8 +1,11 @@
 ---
 title: 指标字典治理规则附件 · 口径 owner / 字典真源 / 变更流程
-status: Draft — 提案态 / 口径 owner 与基线留空待 owner 指派与冻结
+status: Restricted
 change: procuraai-metric-dictionary-governance
 date: 2026-11-28
+layer: governance
+truth-for: S4韧性指标补充-断供交付及时率平均交付周期.md
+updated-on: 2026-11-28
 ---
 
 # 指标字典治理规则附件 · 口径 owner / 字典真源 / 变更流程

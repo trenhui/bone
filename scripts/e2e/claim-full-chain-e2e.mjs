@@ -37,7 +37,7 @@ const REVIEWER2_USER = 'claim_reviewer2';
 const REVIEWER2_PASS = 'Claim2@2026';
 const REVIEWER2_ROLE_CODE = 'CLAIM_REVIEWER';
 /** 种子引用数据（保单/被保人/责任/额度），真源 scripts/migration/0073_seed_claim_reference_data.sql */
-const POLICY = { policyNo: 'E2E-POLICY-0001', planId: '9001', insuredIdHash: 'e2e-insured-hash-0001' };
+const POLICY = { policyNo: 'E2E-POLICY-0001', planId: '9001', insuredIdHash: '110101199001011234' };
 
 // ---------- 生产化数据（README §3：每个值只生成一次存变量，创建与断言共用） ----------
 const ds = dataset(STAMP);
@@ -538,7 +538,7 @@ async function main() {
 
   // ---------- 保单详情聚合（policy-detail-view / PolicyDetailApplicationService） ----------
   // 与本次 domain/model 变更同批同步的 E2E 用例：守住只读聚合的既有契约（summary / plans / 责任树），
-  // 防止新增聚合块时把旧结构改坏。本次新增的 insuredRoster（假名名单）与 quotaAccounts（额度池三值）
+  // 防止新增聚合块时把旧结构改坏。本次新增的 insuredRoster（掩码证件号名单）与 quotaAccounts（额度池三值）
   // 由 PolicyDetailViewTest 的 6 个单测钉死；运行中的 claim fat-jar 重载后，再由配置面用例补端到端断言——
   // 这里不伪造「新字段已上线」的证据。
   console.log('\n--- 保单详情聚合（policy-detail-view） ---');
@@ -551,7 +551,7 @@ async function main() {
     check('保单详情: plans 为数组且每个计划的责任树完整',
       Array.isArray(d?.plans) && d.plans.every((p) => Array.isArray(p.liabilities)),
       JSON.stringify(d?.plans ?? null).slice(0, 160));
-    check('保单详情: 响应不含明文证件号（假名化契约）',
+    check('保单详情: 证件号响应已加星（明文不出后端）',
       r.status === 200 && !/[1-9]\d{5}(18|19|20)\d{2}(0[1-9]|1[0-2])\d{2}\d{3}[\dXx]/.test(JSON.stringify(d ?? {})),
       JSON.stringify(d ?? null).slice(0, 160));
   }

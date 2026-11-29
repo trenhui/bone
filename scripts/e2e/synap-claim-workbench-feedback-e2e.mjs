@@ -26,7 +26,7 @@ const { check, report } = makeChecker();
 let CLAIM_ID = '776102367333449728';
 let CLAIM_NO = 'CL20261112776102367333449728';
 const POLICY_NO = 'E2E-POLICY-0001';
-const INSURED = 'e2e-insured-hash-0001';
+const INSURED = '110101199001011234';
 const ST = Date.now().toString(36); // 运行内唯一事件后缀
 
 const ev = (suffix) => `e2e-${suffix}-${ST}`;

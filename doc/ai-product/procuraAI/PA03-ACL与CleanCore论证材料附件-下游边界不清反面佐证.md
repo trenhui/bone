@@ -1,8 +1,11 @@
 ---
 title: PA-03 ACL 与 Clean Core 论证材料附件 · 下游边界不清反面佐证
-status: Draft — 提案态 / 仅作论证材料，不新增架构决策、不改变现有边界
+status: Restricted
 change: procuraai-pa03-acl-evidence
 date: 2026-11-28
+layer: architecture
+truth-for: 采购总体架构方案.md
+updated-on: 2026-11-28
 ---
 
 # PA-03 ACL 与 Clean Core 论证材料附件 · 下游边界不清反面佐证

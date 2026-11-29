@@ -12,6 +12,7 @@ import com.bone.claim.application.AutoApprovalApplicationService.AutoApprovalOut
 import com.bone.claim.application.ClaimCaseApplicationService;
 import com.bone.claim.application.ClaimCaseApplicationService.SubmitClaim;
 import com.bone.claim.domain.model.claim.projection.ClaimHeadProjection;
+import com.bone.claim.domain.model.claim.projection.ClaimSearchHit;
 import com.bone.claim.domain.model.claim.projection.ClaimWithItemsProjection;
 import com.bone.claim.domain.model.claim.valueobject.ClaimStatus;
 import com.bone.claim.domain.model.claim.valueobject.HangUpType;
@@ -203,6 +204,14 @@ public class ClaimCaseController {
   public ApiResponse<List<ClaimWithItemsProjection>> detail(
       @Parameter(description = "案件ID") @PathVariable long id) {
     return ApiResponse.success(claimCaseApplicationService.getClaimWithItems(id));
+  }
+
+  @Operation(summary = "同被保人历史案件", description = "按案件ID在服务端关联，响应不含证件号/姓名明文")
+  @PreAuthorize("hasAuthority('claim:claims:read')")
+  @GetMapping("/{id}/related-cases")
+  public ApiResponse<List<ClaimSearchHit>> relatedCases(
+      @Parameter(description = "案件ID") @PathVariable long id) {
+    return ApiResponse.success(claimCaseApplicationService.relatedCases(id));
   }
 
   @Operation(summary = "分配初审", description = "材料完整 → 分配初审（7→10）")

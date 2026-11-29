@@ -32,7 +32,7 @@ import { uiLogin, shot } from '../e2e_lib/ui.cjs';
 const { chromium } = loadPlaywright();
 const { check, report } = makeChecker();
 
-const POLICY = { policyNo: 'E2E-POLICY-0001', planId: '9001', insuredIdHash: 'e2e-insured-hash-0001' };
+const POLICY = { policyNo: 'E2E-POLICY-0001', planId: '9001', insuredIdHash: '110101199001011234' };
 
 const isNoise = (e) =>
   /favicon|Failed to load resource:|\[antd[^\]]*\]|deprecated|ResizeObserver loop|Warning: |single-spa minified message #31/i.test(

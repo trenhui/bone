@@ -125,7 +125,7 @@ def ensure_claimable_task(tok):
         return tid, cid, "库内入池任务"
     scn = {
         "policyNo": "E2E-POLICY-0001", "planId": 9001,
-        "insuredIdHash": "e2e-insured-hash-0001",
+        "insuredIdHash": "110101199001011234",
         "hospitalCode": "HOSP_BJ_001", "diagnosisCode": "J18.9",
         "invoiceCode": "011001900", "invoiceNo": "T" + str(int(S.time.time()))[-6:],
         "invoiceDate": "2026-10-20", "batchNo": "BATCH-TASK",

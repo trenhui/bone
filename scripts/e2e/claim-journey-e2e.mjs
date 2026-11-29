@@ -28,7 +28,7 @@ const sha256 = async (s) =>
     .map((b) => b.toString(16).padStart(2, '0')).join('');
 
 // 种子引用数据（真源 0073）：报案/理算依赖其责任配置与额度账户。
-const SEED = { policyNo: 'E2E-POLICY-0001', planId: '9001', insuredIdHash: 'e2e-insured-hash-0001' };
+const SEED = { policyNo: 'E2E-POLICY-0001', planId: '9001', insuredIdHash: '110101199001011234' };
 const NEW_POLICY_NO = `JNY-POLICY-${STAMP}`;
 const OUT_INSURE = `${ds.days_ago(9)}T09:00:00Z`;
 const TOTAL = ds.amount(180, 860); // 小额（<1万）单案，规避双人复核/大额资金链多身份依赖

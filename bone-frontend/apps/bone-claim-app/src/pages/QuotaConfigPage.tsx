@@ -406,7 +406,7 @@ export function QuotaConfigPage(): ReactElement {
           <ClaimQueryBar
             keyword={keyword}
             onKeyword={setKeyword}
-            placeholder={quotaTab === 'personal' ? '被保人假名化 ID' : '被保人假名化 ID / 责任 UUID'}
+            placeholder={quotaTab === 'personal' ? '被保人证件号' : '被保人证件号 / 责任 UUID'}
             onRefresh={() => void loadAccounts()}
             views={savedViews.views}
             onApplyView={(view) => applyQueryString(view.queryString)}
@@ -574,7 +574,7 @@ export function QuotaConfigPage(): ReactElement {
           }}
           columns={[
             {
-              title: '被保人（假名化 ID）',
+              title: '被保人（证件号，已加星）',
               dataIndex: 'insuredIdHash',
               width: 240,
               ellipsis: true,
@@ -726,11 +726,11 @@ export function QuotaConfigPage(): ReactElement {
         >
           <Form.Item
             name="insuredIdHash"
-            label="被保人假名化 ID"
+            label="被保人证件号"
             rules={[{ required: true, message: '被保人标识不能为空' }]}
             extra="与保单被保人清单中的 ID 同一口径；库里不落明文证件"
           >
-            <Input placeholder="如 e2e-insured-hash-0001" />
+            <Input placeholder="如 110101199001011234" />
           </Form.Item>
           <Form.Item
             name="planId"

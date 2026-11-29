@@ -90,7 +90,7 @@ class PolicyDetailViewTest {
   @InjectMocks PolicyDetailApplicationService service;
 
   private ClaimPolicy policy(String biz) {
-    return policyWithSnapshot(biz, "[\"h1\"]");
+    return policyWithSnapshot(biz, "[\"110101199001011234\"]");
   }
 
   private ClaimPolicy policyWithSnapshot(String biz, String insuredSnapshot) {
@@ -244,44 +244,44 @@ class PolicyDetailViewTest {
   }
 
   @Test
-  void detail_includesPseudonymizedRosterAndQuotaAccounts() {
+  void detail_includesMaskedRosterAndQuotaAccounts() {
     stubHealthBase();
     when(claimPolicyRepository.findByPolicyNo(POLICY_NO)).thenReturn(policy(BIZ));
     when(claimPlanRepository.findByPolicyNo(POLICY_NO)).thenReturn(List.of());
     when(quotaAccountRepository.findAccountsByPolicyNo(POLICY_NO))
-        .thenReturn(List.of(account(101L, "h1", "1000")));
+        .thenReturn(List.of(account(101L, "110101199001011234", "1000")));
 
     PolicyDetail detail = service.detail(POLICY_NO);
 
     assertThat(detail.insuredRoster())
         .extracting(InsuredRosterRow::insuredIdHash)
-        .containsExactly("h1");
+        .containsExactly("110101********1234");
     assertThat(detail.insuredRoster().get(0).accountCount()).isEqualTo(1);
     assertThat(detail.insuredRoster().get(0).quotaInitial()).isEqualByComparingTo("1000.00");
     assertThat(detail.insuredRoster().get(0).available()).isEqualByComparingTo("1000.00");
     assertThat(detail.quotaAccounts()).hasSize(1);
-    assertThat(detail.quotaAccounts().get(0).insuredIdHash()).isEqualTo("h1");
+    assertThat(detail.quotaAccounts().get(0).insuredIdHash()).isEqualTo("110101********1234");
     assertThat(detail.quotaAccounts().get(0).quotaInitial()).isEqualByComparingTo("1000.00");
     assertThat(detail.quotaAccounts().get(0).available()).isEqualByComparingTo("1000.00");
   }
 
-  /** 判别钉子：名单必须来自保单快照，不能拿额度账户反推，否则孤儿 hash 会混进承保名单。 */
+  /** 判别钉子：名单必须来自保单快照，不能拿额度账户反推，否则孤儿账户会混进承保名单。 */
   @Test
   void detail_rosterAuthoritativeFromSnapshot_notDerivedFromQuotaAccounts() {
     stubHealthBase();
     when(claimPolicyRepository.findByPolicyNo(POLICY_NO)).thenReturn(policy(BIZ));
     when(claimPlanRepository.findByPolicyNo(POLICY_NO)).thenReturn(List.of());
     when(quotaAccountRepository.findAccountsByPolicyNo(POLICY_NO))
-        .thenReturn(List.of(account(102L, "orphan-hash", "100")));
+        .thenReturn(List.of(account(102L, "110101199001019999", "100")));
 
     PolicyDetail detail = service.detail(POLICY_NO);
 
     assertThat(detail.insuredRoster())
         .extracting(InsuredRosterRow::insuredIdHash)
-        .containsExactly("h1");
+        .containsExactly("110101********1234");
     assertThat(detail.insuredRoster().get(0).accountCount()).isZero();
     assertThat(detail.quotaAccounts()).hasSize(1);
-    assertThat(detail.quotaAccounts().get(0).insuredIdHash()).isEqualTo("orphan-hash");
+    assertThat(detail.quotaAccounts().get(0).insuredIdHash()).isEqualTo("110101********9999");
   }
 
   /** 坏快照不能兜底成「没承保任何人」——那样所有报案会被 403 拒收却查不出原因。 */

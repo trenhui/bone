@@ -21,6 +21,7 @@ import {
   BellOutlined, ApartmentOutlined, MenuOutlined, ClockCircleOutlined,
   ShoppingOutlined, TransactionOutlined, DownOutlined,
   DeploymentUnitOutlined, CloudUploadOutlined, InboxOutlined, CarOutlined, TagsOutlined,
+  SearchOutlined,
 } from '@ant-design/icons';
 import {
   applyTheme,
@@ -361,6 +362,7 @@ const MENU_ICON_MAP: Record<string, JSX.Element> = {
   HistoryOutlined: <HistoryOutlined />,
   CloudOutlined: <CloudOutlined />,
   ClockCircleOutlined: <ClockCircleOutlined />,
+  SearchOutlined: <SearchOutlined />,
 };
 
 /** 默认图标：后端没配 icon（大量历史菜单为 NULL）时的占位，避免侧边栏出现空白。 */

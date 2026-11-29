@@ -28,10 +28,8 @@ public record SubmitClaimReq(
     @Schema(description = "计划ID", requiredMode = Schema.RequiredMode.REQUIRED)
         @NotNull(message = "计划ID不能为空")
         Long planId,
-    @Schema(
-            description = "被保人假名化ID（服务端按 OIDC 主体计算，客户端不传明文）",
-            requiredMode = Schema.RequiredMode.REQUIRED)
-        @NotBlank(message = "被保人假名化ID不能为空")
+    @Schema(description = "被保人证件号（真实值，响应展示时加星）", requiredMode = Schema.RequiredMode.REQUIRED)
+        @NotBlank(message = "被保人证件号不能为空")
         String insuredIdHash,
     @Schema(
             description =

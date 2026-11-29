@@ -343,7 +343,7 @@ export function ClaimSubmitPage(): ReactElement {
                 <Form.Item
                   name="insuredIdHash"
                   label="被保人标识"
-                  tooltip="服务端按登录主体计算，演示环境填写假名化ID"
+                  tooltip="填写被保人真实证件号（存储真实值，展示时自动加星）"
                   rules={[{ required: true, message: '请输入被保人标识' }]}
                 >
                   <Input placeholder="hash-abc" style={{ width: 220 }} />

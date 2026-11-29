@@ -184,7 +184,7 @@ export function WorkbenchPage(): ReactElement {
           {panel === 'search' ? (
             <Space direction="vertical">
               <Typography.Text>在 shell 顶栏按 ⌘K / Ctrl+K / 「/」唤起全局命令面板，可按菜单名检索、按案件 ID 直达案件 360。</Typography.Text>
-              <Typography.Text type="secondary">命令面板只使用 IAM 已下发的可见菜单，不构造越权入口；顶栏检索框已接入后端跨键检索（/api/v1/claims/search，网关已白名单），支持报案号/保单号/发票号/被保人假名化 ID + 干系人遮蔽姓名/手机，结果按租户隔离且不含 PII 原值。</Typography.Text>
+              <Typography.Text type="secondary">命令面板只使用 IAM 已下发的可见菜单，不构造越权入口；顶栏检索框已接入后端跨键检索（/api/v1/claims/search，网关已白名单），支持报案号/保单号/发票号/被保人证件号 + 干系人姓名/手机，结果按租户隔离且不含 PII 原值。</Typography.Text>
             </Space>
           ) : null}
           {panel === 'views' ? (

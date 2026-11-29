@@ -47,7 +47,7 @@ const CLAIM_API = (process.env.BONE_E2E_CLAIM_BASE || 'http://127.0.0.1:18091/ap
 const LOGIN_BASE = `${IAM_BASE}/api/v1`;
 
 /** 种子引用数据（真源 scripts/migration/0073_seed_claim_reference_data.sql） */
-const POLICY = { policyNo: 'E2E-POLICY-0001', planId: 9001, insuredIdHash: 'e2e-insured-hash-0001' };
+const POLICY = { policyNo: 'E2E-POLICY-0001', planId: 9001, insuredIdHash: '110101199001011234' };
 /** 种子责任统一比例：90%（t_adj_liability.pay_percent），用作「规则未生效」的对照基线 */
 const LIABILITY_PERCENT = 90;
 

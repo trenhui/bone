@@ -1,8 +1,11 @@
 ---
 title: D-21 业务身份配置挂载方案选型 ADR（草案）
-status: Draft — 待 owner 裁决
+status: Restricted
 change: procuraai-business-identity-adr
 date: 2026-11-28
+layer: decision
+truth-for: decisions/DECISION-REGISTER.md
+updated-on: 2026-11-28
 ---
 
 # D-21 业务身份配置挂载方案选型 ADR（草案）

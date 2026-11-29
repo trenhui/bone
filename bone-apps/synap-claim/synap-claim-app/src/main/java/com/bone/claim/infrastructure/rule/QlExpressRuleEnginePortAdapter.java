@@ -287,7 +287,7 @@ public class QlExpressRuleEnginePortAdapter implements RuleEnginePort {
   /**
    * 跨案历史维度富化（R-FRAUD-22 跨案重复索赔 / R-ANOM-03 近 90 天高频报案）。
    *
-   * <p>按被保人假名化 ID 取同租户全部赔案，剔除本案自身（{@code ctx.claimId()}）后计数：
+   * <p>按被保人证件号取同租户全部赔案，剔除本案自身（{@code ctx.claimId()}）后计数：
    *
    * <ul>
    *   <li>{@code priorClaimCount}：历史案件总数（排除本案），≥1 即触发 R-FRAUD-22；

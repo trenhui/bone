@@ -43,7 +43,7 @@ public class ClaimReport extends TenantAggregateRoot<Long> {
   @Column(name = "plan_id", nullable = false)
   private Long planId;
 
-  /** 假名化被保人（服务端 HMAC 计算，明文不落库）。 */
+  /** 被保人证件号（真实值，响应展示时加星）。 */
   @Column(name = "insured_id_hash", nullable = false)
   private String insuredIdHash;
 
@@ -93,7 +93,7 @@ public class ClaimReport extends TenantAggregateRoot<Long> {
    * @param tenantId 租户（与名下赔案必须一致）
    * @param policyNo 平台保单号（调用方已解析，不得传保司侧号）
    * @param planId 计划 id
-   * @param insuredIdHash 假名化被保人
+   * @param insuredIdHash 被保人证件号
    * @param claimType 险种（空则按门诊快赔兜底，与赔案 draft 同口径）
    * @param outInsureTime 出险时间（必填；事故时间是继承源，不允许缺省）
    * @param sourceChannel 渠道（可空）
@@ -115,7 +115,7 @@ public class ClaimReport extends TenantAggregateRoot<Long> {
       throw new DomainException("报案必须带计划ID（赔案从报案继承计划，不接受各案各写一份）");
     }
     if (insuredIdHash == null || insuredIdHash.isBlank()) {
-      throw new DomainException("被保人假名化ID不能为空（服务端计算，客户端不传明文）");
+      throw new DomainException("被保人证件号不能为空");
     }
     if (outInsureTime == null) {
       throw new DomainException("出险时间不能为空（它是赔案继承的事故事实，不允许缺省）");

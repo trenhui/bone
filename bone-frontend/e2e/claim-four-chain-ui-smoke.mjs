@@ -117,7 +117,7 @@ await context.route('**/api/v1/**', async (route) => {
   // 案件 360：详情带假名化 ID，历史检索端点返回一条同人历史案（无证件/姓名原值）。
   if (path === '/api/v1/claims/1' && method === 'GET') {
     return json([{
-      id: '1', claimNo: 'CL-E2E-0001', insuredIdHash: 'e2e-insured-hash-0001',
+      id: '1', claimNo: 'CL-E2E-0001', insuredIdHash: '110101199001011234',
       status: 'ADJUSTING', stage: 'REVIEW', claimAmount: 6000, approvedAmount: null,
       createdAt: '2026-11-21 10:00:00',
     }]);
@@ -328,7 +328,7 @@ try {
   await page.waitForSelector('[data-testid="history-case-2"]', { timeout: 12000 });
   const searchCall = calls.find((c) => c.path === '/api/v1/claims/search');
   check('[历史] 用假名化 ID 检索（不回传证件原值）',
-    searchCall?.query?.keyword === 'e2e-insured-hash-0001',
+    searchCall?.query?.keyword === '110101199001011234',
     JSON.stringify(searchCall?.query ?? {}));
   check('[历史] 关联案件可下钻且当前案已排除',
     (await page.locator('[data-testid="history-case-2"]').count()) === 1 &&

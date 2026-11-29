@@ -6,6 +6,7 @@ import com.bone.claim.adapter.web.dto.response.SignCaseItemResp;
 import com.bone.claim.adapter.web.dto.response.SignCaseSummaryResp;
 import com.bone.claim.adapter.web.dto.response.SignTrackResp;
 import com.bone.claim.application.ClaimSignCaseSummary;
+import com.bone.claim.common.DisplayMask;
 import com.bone.claim.domain.model.sign.ClaimSignBatch;
 import com.bone.claim.domain.model.sign.SignBatchItem;
 import com.bone.claim.domain.model.sign.SignTrackLog;
@@ -65,8 +66,8 @@ public interface ClaimSignAssembler {
                     str(item.getId()),
                     item.getClaimNo(),
                     item.getPolicyNo(),
-                    item.getInsuredName(),
-                    item.getInsuredIdNo(),
+                    DisplayMask.name(item.getInsuredName()),
+                    DisplayMask.idNo(item.getInsuredIdNo()),
                     item.getIdentityType(),
                     item.isImageReady(),
                     item.getCountingResult(),

@@ -12,6 +12,7 @@ import com.bone.claim.domain.model.claim.ClaimItem;
 import com.bone.claim.domain.model.claim.ClaimReport;
 import com.bone.claim.domain.model.claim.event.ClaimStatusChangedEvent;
 import com.bone.claim.domain.model.claim.projection.ClaimHeadProjection;
+import com.bone.claim.domain.model.claim.projection.ClaimSearchHit;
 import com.bone.claim.domain.model.claim.projection.ClaimWithItemsProjection;
 import com.bone.claim.domain.model.claim.valueobject.ClaimStatus;
 import com.bone.claim.domain.model.claim.valueobject.Decision;
@@ -613,6 +614,34 @@ public class ClaimCaseApplicationService {
 
   // ===================== 读操作 =====================
 
+  /**
+   * 同被保人历史案件：后端按案件 ID 取真实证件号做关联，响应只回最小字段。
+   *
+   * <p>案件详情的 insuredIdHash 出响应时已加星，前端不能也不应把它回传当检索词；关联查询因此收在服务端， 真证件号不出后端。
+   */
+  @Transactional(readOnly = true)
+  public List<ClaimSearchHit> relatedCases(long claimId) {
+    ClaimCase self = claimCaseRepository.findById(claimId);
+    if (self == null || self.getInsuredIdHash() == null || self.getInsuredIdHash().isBlank()) {
+      return List.of();
+    }
+    return claimCaseRepository
+        .findByInsuredIdHash(self.getTenantId(), self.getInsuredIdHash())
+        .stream()
+        .filter(peer -> !peer.getId().equals(claimId))
+        .map(
+            peer ->
+                new ClaimSearchHit(
+                    peer.getId(),
+                    peer.getClaimNo(),
+                    peer.getPolicyNo(),
+                    peer.getStatus(),
+                    peer.getStage(),
+                    "INSURED_ID",
+                    peer.getCreatedAt()))
+        .toList();
+  }
+
   /** 赔案详情（头 + 明细扁平投影，按明细行组装）。 */
   @Transactional(readOnly = true)
   public ClaimWithItemsProjection detail(long claimId) {
@@ -1022,7 +1051,7 @@ public class ClaimCaseApplicationService {
           items);
     }
 
-    /** 测试/域内辅助：替换被保人假名化 ID（record wither）。 */
+    /** 测试/域内辅助：替换被保人证件号（record wither）。 */
     public SubmitClaim withInsuredIdHash(String insuredIdHash) {
       return new SubmitClaim(
           idempotencyKey,

@@ -266,7 +266,7 @@ class ClaimCaseTest {
   }
 
   @Test
-  @DisplayName("报案不变量：至少一个明细项、被保人假名化必填、出险时间必填（逐条单违）")
+  @DisplayName("报案不变量：至少一个明细项、被保人证件号必填、出险时间必填（逐条单违）")
   void draftInvariants() {
     List<ClaimItem> oneItem =
         List.of(
@@ -300,7 +300,7 @@ class ClaimCaseTest {
                     List.of()))
         .isInstanceOf(DomainException.class)
         .hasMessageContaining("明细");
-    // 违反对：被保人假名化 ID 为空
+    // 违反对：被保人证件号为空
     assertThatThrownBy(
             () ->
                 ClaimCase.draft(
@@ -319,7 +319,7 @@ class ClaimCaseTest {
                     "v1",
                     oneItem))
         .isInstanceOf(DomainException.class)
-        .hasMessageContaining("假名化");
+        .hasMessageContaining("证件号");
     // 违反对：出险时间为空
     assertThatThrownBy(
             () ->

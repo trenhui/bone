@@ -28,7 +28,7 @@ import org.springframework.test.context.TestPropertySource;
  *
  * <p>覆盖：建案 → 登记发票材料 → 主动解析（数电票文本层）→ 验真/验重 → 锁定 → 决策图执行 → 轨迹回放。 鉴权用 dev 共享密钥自签 JWT（与 {@code
  * JwtAuthenticationFilter} 同密钥验签）。 种子数据：租户 0 / 保单 {@code E2E-POLICY-0001} / 计划 9001 / 被保人 {@code
- * e2e-insured-hash-0001}。
+ * 110101199001011234}。
  *
  * <p>本测试会向本地 {@code bone} 库写入真实理赔数据，<b>仅在本地联调环境运行</b>：需显式开启 （{@code -De2e.local=true} 或环境变量 {@code
  * E2E_LOCAL=on/1}）且本地 MySQL （{@code 127.0.0.1:3306}）可达，否则由 {@link LocalE2EEnvironment}
@@ -125,7 +125,7 @@ class ClaimLifecycleE2ETest {
             java.util.Map.of(
                 "policyNo", "E2E-POLICY-0001",
                 "planId", 9001,
-                "insuredIdHash", "e2e-insured-hash-0001",
+                "insuredIdHash", "110101199001011234",
                 "outInsureTime", "2026-11-01T00:00:00Z",
                 "claimType", "OUTPATIENT",
                 "items", List.of(java.util.Map.of("itemName", "诊查费", "amount", 100.00))));
@@ -238,7 +238,7 @@ class ClaimLifecycleE2ETest {
                 "planId",
                 9001,
                 "insuredIdHash",
-                "e2e-insured-hash-0001",
+                "110101199001011234",
                 "outInsureTime",
                 "2026-11-01T00:00:00Z",
                 "claimType",
@@ -335,7 +335,7 @@ class ClaimLifecycleE2ETest {
             java.util.Map.of(
                 "policyNo", "E2E-POLICY-0001",
                 "planId", 9001,
-                "insuredIdHash", "e2e-insured-hash-0001",
+                "insuredIdHash", "110101199001011234",
                 "outInsureTime", "2026-11-01T00:00:00Z",
                 "claimType", "OUTPATIENT",
                 "items", List.of(java.util.Map.of("itemName", "诊查费", "amount", 100.00))));

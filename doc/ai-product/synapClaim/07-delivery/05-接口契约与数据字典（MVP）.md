@@ -38,12 +38,12 @@ currency: current
 **请求体**
 ```json
 {
-  "policyNo": "EG20260001",          // 平台保单号（A类，假名化前校验）；与 insurerPolicyNo 二者至少填一个
+  "policyNo": "EG20260001",          // 平台保单号（A类，业务主键校验）；与 insurerPolicyNo 二者至少填一个
   // "insurerPolicyNo": "INS-2026-0001",  // 保司侧保单号（选填，§16-2）：渠道只拿得到保司自己的号时填这里。
   //                                      // 有 policyNo 时以平台号为准、本字段作交叉校验（不一致拒绝）；只填本字段时
   //                                      // 系统按"此刻可用"保单解析，命中多张且无法按被保人收敛则 422 要求改传平台号。
   //                                      // 落库的赔案 policy_no 恒为平台号。
-  // "insuredIdHash" 为 readOnly：由服务端按 HMAC-SHA256+盐计算（盐存 KMS/HSM 双人分片托管），客户端/上游不传该字段，仅传业务主键，明文不上送不落地
+  // "insuredIdHash" 为被保人真实证件号：仅服务端关联使用，入库存真实值；响应展示时加星，明文不出后端
   "claimType": "OUTPATIENT",          // 枚举：OUTPATIENT/INPATIENT/...
   "hospitalLevel": "SECONDARY",       // 枚举：PRIMARY/SECONDARY/TERTIARY
   "items": [
@@ -81,7 +81,7 @@ currency: current
 ```
 
 **约束**：大额（金额 ≥10000）须 secondReviewerId（双人复核，与 reviewerId 互异，工程落地版 §11.7 不变量 5）；拒赔必答结构化五要素（事实认定+条款依据+证据位置+申诉渠道+法定时限，R-MAN-03；“≥3 条理由”口径已废止）；操作全量入审计日志。数据字典须含同意留痕字段：`consent_record_id`（单独同意记录号）与 `consent_withdrawn_flag`（撤回标记，撤回即触发删除/停用流程，PIPL 第 29 条）。
-> **数据字典补录（同意留痕与假名化职责，PIPL 29 条，随 claim 主表）**：`consent_record_id` VARCHAR(64)（单独同意记录号，FK→同意流水）；`consent_withdrawn_flag` TINYINT(1) DEFAULT 0（撤回标记，置 1 即触发删除/停用流程）；`insured_id_hash` CHAR(64)（**服务端计算**，HMAC-SHA256+盐、盐存 KMS/HSM 双人分片托管 + 定期轮换（工程落地版 §11.3，回写 §10.6 偏离#3），端侧与上游仅传业务主键）。
+> **数据字典补录（同意留痕与实名存储职责，PIPL 29 条，随 claim 主表）**：`consent_record_id` VARCHAR(64)（单独同意记录号，FK→同意流水）；`consent_withdrawn_flag` TINYINT(1) DEFAULT 0（撤回标记，置 1 即触发删除/停用流程）；`insured_id_hash` CHAR(64)（**真实证件号**，明文入库用于同人关联；响应展示前 6 后 4 加星，明文不出后端）。
 
 ## 三、接口通用约定（强制项）
 
@@ -101,7 +101,7 @@ currency: current
 |---|---|---|---|
 |claim_id|CHAR(36)|案件ID|系统|
 |policy_no|VARCHAR(32)|保单号|客户|
-|insured_id_hash|CHAR(64)|员工假名化ID|服务端计算（HMAC-SHA256+盐，盐存 KMS/HSM 双人分片托管；端侧仅传业务主键，明文不上送）|
+|insured_id_hash|CHAR(64)|被保人真实证件号|入库存真实值；响应展示前 6 后 4 加星，明文不出后端|
 |claim_type|ENUM|OUTPATIENT 等|客户端|
 |status|ENUM|PENDING_EVIDENCE/REVIEWING（对外两值投影；内部细粒度状态码不对外暴露）|系统|
 |claim_amount|DECIMAL(10,2)|理算金额（MVP 示意；权威 DECIMAL(12,2)，工程落地版 §9/§10.6 偏离#4）|理算引擎|

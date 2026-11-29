@@ -4,6 +4,7 @@ import com.bone.claim.application.CodeMappingApplicationService.MappingHealthVie
 import com.bone.claim.application.port.out.TenantPort;
 import com.bone.claim.common.ClaimErrorCodes;
 import com.bone.claim.common.ClaimErrors;
+import com.bone.claim.common.DisplayMask;
 import com.bone.claim.domain.model.liability.AdjLiability;
 import com.bone.claim.domain.model.liability.ClaimCoverageOverride;
 import com.bone.claim.domain.model.mapping.MasterDataDomain;
@@ -37,7 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>保单概要（主体/保司/状态/版本）；
  *   <li>主体映射健康度（四域覆盖率与未命中，{@code bizIdentityCode} 为空时缺省——存量保单尚未对齐主体）；
  *   <li>计划→责任树：ACTIVE 责任版本 + 费用规则 + 覆盖差异（本保单主体的覆盖行，含未发布）；
- *   <li>适用被保人名单（{@code insured_snapshot} 的假名化 ID，绝不出现明文证件）；
+ *   <li>适用被保人名单（{@code insured_snapshot} 的证件号，响应展示时加星）；
  *   <li>额度池账户状态（复用 {@code QuotaAccountRepository#findAccountsByPolicyNo}，三值口径）。
  * </ul>
  *
@@ -105,7 +106,7 @@ public class PolicyDetailApplicationService {
   public record PlanDetailView(
       Long planId, String planCode, String planName, List<LiabilityNode> liabilities) {}
 
-  /** 适用被保人名单行：假名化 ID + 该人名下额度账户的汇总（三值口径，不出现明文证件）。 */
+  /** 适用被保人名单行：掩码证件号 + 该人名下额度账户的汇总（三值口径）。 */
   public record InsuredRosterRow(
       String insuredIdHash,
       int accountCount,
@@ -204,7 +205,7 @@ public class PolicyDetailApplicationService {
             .map(
                 a ->
                     new QuotaAccountRow(
-                        a.getInsuredIdHash(),
+                        DisplayMask.idNo(a.getInsuredIdHash()),
                         a.getPlanId(),
                         a.getQuotaYear(),
                         a.getQuotaType(),
@@ -224,7 +225,7 @@ public class PolicyDetailApplicationService {
       List<QuotaAccount> own = byInsured.getOrDefault(hash, List.of());
       roster.add(
           new InsuredRosterRow(
-              hash,
+              DisplayMask.idNo(hash),
               own.size(),
               sum(own, QuotaAccount::getQuotaInitial),
               sum(own, QuotaAccount::getQuotaClaimed),

@@ -1,8 +1,11 @@
 ---
 title: D19-D24 Owner 裁决材料化汇总附件
-status: Draft / 待 owner 批准
+status: Restricted
 change: procuraai-owner-ruling-drafts
 date: 2026-11-29
+layer: decision
+truth-for: decisions/DECISION-REGISTER.md
+updated-on: 2026-11-29
 ---
 
 # D19-D24 Owner 裁决材料化汇总附件

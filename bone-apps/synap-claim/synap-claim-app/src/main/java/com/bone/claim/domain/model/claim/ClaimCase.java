@@ -269,7 +269,7 @@ public class ClaimCase extends TenantAggregateRoot<Long> {
       throw new DomainException("计划ID不能为空");
     }
     if (insuredIdHash == null || insuredIdHash.isBlank()) {
-      throw new DomainException("被保人假名化ID不能为空（服务端计算，客户端不传明文）");
+      throw new DomainException("被保人证件号不能为空");
     }
     if (outInsureTime == null) {
       throw new DomainException("出险时间不能为空");
@@ -422,7 +422,7 @@ public class ClaimCase extends TenantAggregateRoot<Long> {
     transition(ClaimStatus.ACCEPTED, "SIGN");
     // TODO(claim 干系人富化): 受理命令携带报案人/申请人/领款人后，给 ClaimSubmittedEvent 增补 stakeholder 列表字段，
     //   并在消费者 ClaimStakeholderRecorder.onClaimSubmitted 由「只落 INSURED」改为循环落全部角色
-    //   （ClaimStakeholder.create 入参已对齐，零新依赖）。当前仅落被保人（PIPL 假名化锚点，明文不落库）。
+    //   （ClaimStakeholder.create 入参已对齐，零新依赖）。当前仅落被保人（实名关联锚点，响应展示时加星）。
     addDomainEvent(new ClaimSubmittedEvent(getId(), getTenantId(), claimNo, Instant.now()));
     return true;
   }

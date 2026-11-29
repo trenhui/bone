@@ -43,12 +43,12 @@ public class QuotaConfigController {
 
   private final QuotaConfigApplicationService quotaConfigApplicationService;
 
-  @Operation(summary = "额度账户列表", description = "分页查该保单下的额度账户；支持被保人假名化ID关键字、额度维度、减人状态筛选")
+  @Operation(summary = "额度账户列表", description = "分页查该保单下的额度账户；支持被保人证件号关键字、额度维度、减人状态筛选")
   @PreAuthorize("hasAuthority('claim:quota:read')")
   @GetMapping
   public ApiResponse<PageResult<QuotaAccountView>> accounts(
       @Parameter(description = "保单号") @ModelAttribute("policyNo") String policyNo,
-      @Parameter(description = "被保人假名化ID关键字（模糊匹配）") String keyword,
+      @Parameter(description = "被保人证件号关键字（模糊匹配）") String keyword,
       @Parameter(description = "额度维度：PERSONAL/LIABILITY_CAP/LIABILITY_PERSONAL") String quotaType,
       @Parameter(description = "减人状态：true=已减人 false=正常，缺省不过滤") Boolean removed,
       @Parameter(description = "页码（缺省 1）") Integer page,
@@ -65,7 +65,7 @@ public class QuotaConfigController {
   @GetMapping(value = "/export", produces = "text/csv;charset=UTF-8")
   public ResponseEntity<byte[]> export(
       @Parameter(description = "保单号") @ModelAttribute("policyNo") String policyNo,
-      @Parameter(description = "被保人假名化ID关键字（模糊匹配）") String keyword,
+      @Parameter(description = "被保人证件号关键字（模糊匹配）") String keyword,
       @Parameter(description = "额度维度") String quotaType,
       @Parameter(description = "减人状态：true=已减人 false=正常，缺省不过滤") Boolean removed) {
     List<QuotaAccountView> records =
@@ -95,8 +95,8 @@ public class QuotaConfigController {
     return CsvExport.response(
         "quota-accounts",
         new String[] {
-          "额度账户ID", "被保人假名ID", "保单号", "计划ID", "额度年度", "额度维度", "责任UUID", "初始额度", "已扣减", "已冻结",
-          "可用额度", "年免赔已用", "封顶已用", "状态", "更新时间"
+          "额度账户ID", "被保人证件号", "保单号", "计划ID", "额度年度", "额度维度", "责任UUID", "初始额度", "已扣减", "已冻结", "可用额度",
+          "年免赔已用", "封顶已用", "状态", "更新时间"
         },
         rows);
   }
@@ -106,12 +106,12 @@ public class QuotaConfigController {
     return value == null ? "0.00" : value.toPlainString();
   }
 
-  @Operation(summary = "某被保人的额度账户", description = "按保单号 + 被保人假名化ID查")
+  @Operation(summary = "某被保人的额度账户", description = "按保单号 + 被保人证件号查")
   @PreAuthorize("hasAuthority('claim:quota:read')")
   @GetMapping("/by-insured")
   public ApiResponse<List<QuotaAccountView>> accountsByInsured(
       @Parameter(description = "保单号") @ModelAttribute("policyNo") String policyNo,
-      @Parameter(description = "被保人假名化ID") @ModelAttribute("insuredIdHash") String insuredIdHash) {
+      @Parameter(description = "被保人证件号") @ModelAttribute("insuredIdHash") String insuredIdHash) {
     return ApiResponse.success(
         HttpStatus.OK.value(),
         quotaConfigApplicationService.listByPolicyAndInsured(policyNo, insuredIdHash));
