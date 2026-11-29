@@ -311,7 +311,10 @@ async function main() {
     editActive.status >= 400 && editActive.status < 500,
     `实际 ${editActive.status} ${JSON.stringify(editActive.data).slice(0, 160)}`);
 
-  const pau = await call('POST', `${P}/policies/${POLICY_NO}/pause`);
+  // 路径模板用字面量写全：impact.py 只识别以 / 开头的字符串字面量，
+  // 之前拼 `${P}/policies/...` 导致该端点被误判零覆盖，提交钩子拦住。
+  const pausePath = '/claim-config/policies/{policyNo}/pause'.replace('{policyNo}', POLICY_NO);
+  const pau = await call('POST', pausePath);
   check('停用保单 → 状态 PAUSE',
     pau.status === 200 && pau.data?.data?.configStatus === 'PAUSE',
     `实际 ${pau.status} ${pau.data?.data?.configStatus}`);

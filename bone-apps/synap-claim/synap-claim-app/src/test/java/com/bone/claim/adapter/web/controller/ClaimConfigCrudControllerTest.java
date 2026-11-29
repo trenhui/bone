@@ -11,6 +11,7 @@ import com.bone.claim.application.ClaimConfigApplicationService;
 import com.bone.claim.application.PolicyDetailApplicationService;
 import com.bone.core.model.ApiResponse;
 import com.bone.core.model.PageParam;
+import jakarta.validation.Valid;
 import java.lang.reflect.Method;
 import java.time.Instant;
 import java.util.List;
@@ -22,6 +23,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -147,6 +149,15 @@ class ClaimConfigCrudControllerTest {
                 .getParameters()[0]
                 .getAnnotation(org.springframework.web.bind.annotation.ModelAttribute.class))
         .isNotNull();
+  }
+
+  @Test
+  @DisplayName("CSV 导出沿用分页 DTO 接收结构化筛选，不能退回裸 @RequestParam 造成筛选分叉")
+  void exportUsesPolicyPageQry() throws NoSuchMethodException {
+    java.lang.reflect.Parameter param =
+        PolicyConfigController.class.getMethod("export", PolicyPageQry.class).getParameters()[0];
+    assertThat(param.getAnnotation(ModelAttribute.class)).isNotNull();
+    assertThat(param.getAnnotation(Valid.class)).isNotNull();
   }
 
   @Test

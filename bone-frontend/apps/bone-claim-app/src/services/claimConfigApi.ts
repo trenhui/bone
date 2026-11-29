@@ -739,14 +739,25 @@ export function parseInsuredSnapshot(snapshot?: string): string[] {
   }
 }
 
+/** 保单列表/导出共用筛选参数：结构化字段与 keyword 可叠加，日期统一 ISO-8601 Instant。 */
+export interface PolicyListParams {
+  keyword?: string;
+  configStatus?: PolicyConfigStatus;
+  policyNo?: string;
+  insurerPolicyNo?: string;
+  insuranceName?: string;
+  insureName?: string;
+  effectiveStartFrom?: string;
+  effectiveStartTo?: string;
+  effectiveEndFrom?: string;
+  effectiveEndTo?: string;
+  page?: number;
+  size?: number;
+}
+
 export const claimConfigApi = {
-  /** 保单列表（分页；keyword 匹配保单号/名称，configStatus 过滤规则开关）。 */
-  listPolicies(params: {
-    keyword?: string;
-    configStatus?: PolicyConfigStatus;
-    page?: number;
-    size?: number;
-  }): Promise<ApiResponse<PageResult<PolicyView>>> {
+  /** 保单列表（分页；支持 keyword、结构化筛选与规则开关）。 */
+  listPolicies(params: PolicyListParams): Promise<ApiResponse<PageResult<PolicyView>>> {
     return client.get<never, ApiResponse<PageResult<PolicyView>>>('/policies', { params });
   },
 
@@ -774,7 +785,7 @@ export const claimConfigApi = {
    * 返回的 `response.data` 就是 Blob 本体（非 ApiResponse 信封），下载逻辑在
    * `downloadBlob` 里统一处理。
    */
-  exportPolicies(params: { keyword?: string; configStatus?: PolicyConfigStatus }): Promise<Blob> {
+  exportPolicies(params: PolicyListParams): Promise<Blob> {
     return client.get<never, Blob>('/policies/export', { params, responseType: 'blob' });
   },
 

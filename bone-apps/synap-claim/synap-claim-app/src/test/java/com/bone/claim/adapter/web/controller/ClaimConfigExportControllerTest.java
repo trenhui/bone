@@ -1,10 +1,12 @@
 package com.bone.claim.adapter.web.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.bone.claim.adapter.web.dto.request.PolicyPageQry;
 import com.bone.claim.application.ClaimConfigApplicationService;
 import com.bone.claim.application.PolicyDetailApplicationService;
 import java.lang.reflect.Method;
@@ -14,6 +16,7 @@ import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -36,7 +39,7 @@ class ClaimConfigExportControllerTest {
   @Test
   @DisplayName("两个导出端点锁死路径 / produces / 只读权限 / 文件流返回类型")
   void locksExportContract() throws NoSuchMethodException {
-    assertExport(PolicyConfigController.class.getMethod("export", String.class, String.class));
+    assertExport(PolicyConfigController.class.getMethod("export", PolicyPageQry.class));
     assertExport(PlanConfigController.class.getMethod("export", String.class));
   }
 
@@ -83,8 +86,10 @@ class ClaimConfigExportControllerTest {
                     NOW,
                     1L)));
 
-    ResponseEntity<byte[]> response =
-        new PolicyConfigController(service, detail).export("KW", "ACTIVE");
+    PolicyPageQry qry = new PolicyPageQry();
+    qry.setKeyword("KW");
+    qry.setConfigStatus("ACTIVE");
+    ResponseEntity<byte[]> response = new PolicyConfigController(service, detail).export(qry);
 
     verify(service).exportPolicies("KW", "ACTIVE");
     assertThat(
@@ -101,6 +106,28 @@ class ClaimConfigExportControllerTest {
     String body = bodyOf(response);
     assertThat(body.split("\r\n", -1)[0].split(",", -1)).hasSize(21);
     assertThat(body).contains("\"名称,含逗号\"").contains("P-1").doesNotContain("null");
+  }
+
+  @Test
+  @DisplayName("结构化筛选存在时，导出改走与列表同一 toFilter 口径的值对象")
+  void exportPoliciesUsesStructuredQuery() {
+    ClaimConfigApplicationService service = mock(ClaimConfigApplicationService.class);
+    when(service.exportPolicies(any(ClaimConfigApplicationService.PolicyListQuery.class)))
+        .thenReturn(List.of());
+    PolicyPageQry qry = new PolicyPageQry();
+    qry.setPolicyNo("P-STRUCT");
+    qry.setInsuranceName("保险公司");
+    qry.setEffectiveStartFrom("2026-01-01T00:00:00Z");
+
+    new PolicyConfigController(service, mock(PolicyDetailApplicationService.class)).export(qry);
+
+    ArgumentCaptor<ClaimConfigApplicationService.PolicyListQuery> captor =
+        ArgumentCaptor.forClass(ClaimConfigApplicationService.PolicyListQuery.class);
+    verify(service).exportPolicies(captor.capture());
+    assertThat(captor.getValue().policyNo()).isEqualTo("P-STRUCT");
+    assertThat(captor.getValue().insuranceName()).isEqualTo("保险公司");
+    assertThat(captor.getValue().effectiveStartFrom()).isEqualTo("2026-01-01T00:00:00Z");
+    assertThat(captor.getValue().hasStructuredFilters()).isTrue();
   }
 
   @Test
