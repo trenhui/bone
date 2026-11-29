@@ -27,7 +27,7 @@ import pymysql
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "outputs" / "tpa-claim-crawl" / "verify_adjustment_correctness_result.json"
-BASE = "http://127.0.0.1:18888"
+BASE = "http://127.0.0.1:8888"
 # 签收 API 的 claimAmount 是 Long（整数元），故边界值取整数分界点。
 AMOUNTS = ["1", "100", "1888", "9999", "100000"]
 TWO = Decimal("0.01")

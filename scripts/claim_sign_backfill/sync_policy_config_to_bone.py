@@ -9,7 +9,8 @@
 映射纪律：
   · 保单号/名称/保司/生效区间取源站原值；源站没有的字段留空，不伪造；
   · 计划 planLimit=-1（源站表示不限）映射为 0（Bone 语义同「不限」），在结果中留痕；
-  · 人员配置证件号只算 SHA-256 假名化 ID，明文绝不落库；quotaYear 取源站记录创建年；
+  · 人员配置证件号按真实证件号落 insured_id_hash（2026-11-29 实名口径：存储真实、
+    展示由后端 DisplayMask 加星，不再做 pk_tpa SHA-256 假名化）；quotaYear 取源站记录创建年；
   · 已存在对象一律跳过，不覆盖本地数据；案件只核对不新建（建案走既有签收链路）。
 """
 
@@ -80,9 +81,9 @@ def instant(value: str | None) -> str | None:
     return dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
-def pseudonym(cert_no: str) -> str:
-    """沿用既有 TPA 导入口径 sha256("pk_tpa:"+标识)；明文不进 Bone。"""
-    return hashlib.sha256(("pk_tpa:" + cert_no).encode("utf-8")).hexdigest()
+def insured_key(cert_no: str) -> str:
+    """实名口径（2026-11-29）：insured_id_hash 存真实证件号；展示侧由 DisplayMask 加星。"""
+    return cert_no.strip()
 
 
 class Syncer:
@@ -186,13 +187,13 @@ class Syncer:
             return policy_no, f"CREATED|{code} planId={pid} {note}".strip()
         return policy_no, f"FAILED|{status} {payload.get('message') or payload}"
 
-    def quota_exists(self, policy_no: str, hashed: str) -> bool:
+    def quota_exists(self, policy_no: str, insured_id: str) -> bool:
         code, payload = call(
             "GET",
             "/api/v1/claim-config/quota-accounts/by-insured?policyNo="
             + urllib.parse.quote(policy_no, safe="")
             + "&insuredIdHash="
-            + hashed,
+            + urllib.parse.quote(insured_id, safe=""),
             self.token,
         )
         return code == 200 and bool(unwrap(payload))
@@ -201,8 +202,8 @@ class Syncer:
         cert = str(item.get("insuredCertificateNumber") or "")
         if not cert:
             return policy_no, "SKIPPED|源站证件号为空"
-        hashed = pseudonym(cert)
-        if self.quota_exists(policy_no, hashed):
+        insured_id = insured_key(cert)
+        if self.quota_exists(policy_no, insured_id):
             return policy_no, "SKIPPED|额度账户已存在"
         plan_id = self.plan_ids.get(policy_no)
         if not plan_id:
@@ -219,20 +220,20 @@ class Syncer:
         created = str(item.get("createTime") or "")
         year = int(created[:4]) if created[:4].isdigit() else datetime.now(CN_TZ).year
         body = {
-            "insuredIdHash": hashed,
+            "insuredIdHash": insured_id,
             "policyNo": policy_no,
             "planId": plan_id,
             "quotaYear": year,
             "quotaType": "PERSONAL",
             "liabilityUuid": "",
             "quotaInitial": str(item.get("quotaInitial") or 0),
-            "remark": "TPA 人员配置同步；证件号 SHA-256 假名化，未落明文",
+            "remark": "TPA 人员配置同步；实名口径存真实证件号，展示由 DisplayMask 加星",
         }
         if not self.apply:
-            return policy_no, f"CREATED|dry-run {hashed[:12]}"
+            return policy_no, f"CREATED|dry-run {insured_id}"
         status, payload = call("POST", "/api/v1/claim-config/quota-accounts", self.token, body)
         if status in (200, 201):
-            return policy_no, f"CREATED|{hashed[:12]} year={year}"
+            return policy_no, f"CREATED|{insured_id} year={year}"
         return policy_no, f"FAILED|{status} {payload.get('message') or payload}"
 
     def handle(self, kind: str, key: str, result: str) -> None:
