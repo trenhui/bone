@@ -3,6 +3,7 @@ package com.bone.claim.adapter.web.controller;
 import com.bone.claim.adapter.web.assembler.EvidenceAssembler;
 import com.bone.claim.adapter.web.dto.response.EvidenceResp;
 import com.bone.claim.application.EvidenceApplicationService;
+import com.bone.claim.application.EvidenceWorkbenchApplicationService;
 import com.bone.claim.domain.model.evidence.valueobject.DocType;
 import com.bone.claim.domain.model.evidence.valueobject.DocTypeClassifier;
 import com.bone.claim.domain.model.evidence.valueobject.ImageClarity;
@@ -15,9 +16,11 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -41,6 +44,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class EvidenceController {
 
   private final EvidenceApplicationService evidenceApplicationService;
+  private final EvidenceWorkbenchApplicationService evidenceWorkbenchApplicationService;
 
   /**
    * 影像版式信号（前端 canvas 在 160×120 灰度缩略图上提取，字段缺省时退化为纯文件名分类）。
@@ -95,6 +99,30 @@ public class EvidenceController {
     public record Item(
         @NotNull(message = "证据ID不能为空") Long evidenceId,
         @NotNull(message = "清晰度不能为空") ImageClarity clearType) {}
+  }
+
+  /** 增量 diff：只提交变化字段，expectedVersion 取材料列表的 version。 */
+  public record SaveDiffReq(
+      @NotNull(message = "版本号不能为空") Long expectedVersion,
+      @NotBlank(message = "原因码不能为空") String reasonCode,
+      @NotEmpty(message = "变更字段不能为空") Map<String, String> changes) {}
+
+  /** 发票绑定：票号由服务端从目标发票的解析结果读取，不接受客户端声明。 */
+  public record BindInvoiceReq(
+      @NotNull(message = "版本号不能为空") Long expectedVersion,
+      @NotNull(message = "发票材料ID不能为空") Long invoiceEvidenceId,
+      @NotBlank(message = "原因码不能为空") String reasonCode) {}
+
+  /** 批量材料操作：确认弹窗逐项展示后提交，服务端整批校验。 */
+  public record BatchEvidenceReq(
+      @NotEmpty(message = "材料列表不能为空") List<Long> evidenceIds,
+      @NotBlank(message = "原因码不能为空") String reasonCode) {}
+
+  /** 批量 OCR：rawText 为空走图像通道，非空走文本层；不做本地推测。 */
+  public record BatchOcrReq(
+      @NotEmpty(message = "明细不能为空") List<@Valid OcrItem> items,
+      @NotBlank(message = "原因码不能为空") String reasonCode) {
+    public record OcrItem(@NotNull(message = "证据ID不能为空") Long evidenceId, String rawText) {}
   }
 
   @Operation(summary = "登记材料", description = "登记已上传至附件服务的材料；同内容哈希重复登记返回 409")
@@ -241,6 +269,99 @@ public class EvidenceController {
   public ApiResponse<Integer> lock(@Parameter(description = "案件ID") @PathVariable long claimId) {
     return ApiResponse.success(
         evidenceApplicationService.lockAll(claimId, CurrentOperator.requireId()));
+  }
+
+  @Operation(summary = "增量保存解析字段", description = "只提交变化字段；版本过期返回 409，锁定材料拒绝写入；原因码落作业台审计轨迹")
+  @PreAuthorize("hasAuthority('claim:claims:write')")
+  @PostMapping("/{evidenceId}/diff")
+  public ApiResponse<EvidenceResp> saveDiff(
+      @Parameter(description = "案件ID") @PathVariable long claimId,
+      @Parameter(description = "材料ID") @PathVariable long evidenceId,
+      @Valid @RequestBody SaveDiffReq request) {
+    var saved =
+        evidenceWorkbenchApplicationService.saveDiff(
+            new EvidenceWorkbenchApplicationService.SaveDiff(
+                claimId,
+                evidenceId,
+                request.expectedVersion(),
+                request.reasonCode(),
+                CurrentOperator.requireId(),
+                request.changes()));
+    return ApiResponse.success(
+        EvidenceResp.of(
+            saved,
+            com.bone.claim.application.EvidenceWorkbenchJson.view(saved.getExtractedJson())));
+  }
+
+  @Operation(summary = "绑定同案发票", description = "票号从目标发票解析结果读取；跨案件、非发票类型或版本过期均拒绝")
+  @PreAuthorize("hasAuthority('claim:claims:write')")
+  @PostMapping("/{evidenceId}/invoice-binding")
+  public ApiResponse<EvidenceResp> bindInvoice(
+      @Parameter(description = "案件ID") @PathVariable long claimId,
+      @Parameter(description = "材料ID") @PathVariable long evidenceId,
+      @Valid @RequestBody BindInvoiceReq request) {
+    var saved =
+        evidenceWorkbenchApplicationService.bindInvoice(
+            new EvidenceWorkbenchApplicationService.BindInvoice(
+                claimId,
+                evidenceId,
+                request.expectedVersion(),
+                request.invoiceEvidenceId(),
+                request.reasonCode(),
+                CurrentOperator.requireId()));
+    return ApiResponse.success(
+        EvidenceResp.of(
+            saved,
+            com.bone.claim.application.EvidenceWorkbenchJson.view(saved.getExtractedJson())));
+  }
+
+  @Operation(summary = "批量删除材料", description = "整批校验后软删未锁定材料；已锁定材料返回 422 且不产生半批删除")
+  @PreAuthorize("hasAuthority('claim:claims:write')")
+  @PostMapping("/batch/delete")
+  public ApiResponse<EvidenceWorkbenchApplicationService.BatchSummary> batchDelete(
+      @Parameter(description = "案件ID") @PathVariable long claimId,
+      @Valid @RequestBody BatchEvidenceReq request) {
+    return ApiResponse.success(
+        evidenceWorkbenchApplicationService.batchDelete(
+            new EvidenceWorkbenchApplicationService.BatchCommand(
+                claimId,
+                request.evidenceIds(),
+                request.reasonCode(),
+                CurrentOperator.requireId())));
+  }
+
+  @Operation(summary = "批量推送材料", description = "仅已锁定且清晰的影像可推；每条写发件箱事件，由既有中继投递，不假报外部成功")
+  @PreAuthorize("hasAuthority('claim:claims:write')")
+  @PostMapping("/batch/push")
+  public ApiResponse<EvidenceWorkbenchApplicationService.BatchSummary> batchPush(
+      @Parameter(description = "案件ID") @PathVariable long claimId,
+      @Valid @RequestBody BatchEvidenceReq request) {
+    return ApiResponse.success(
+        evidenceWorkbenchApplicationService.batchPush(
+            new EvidenceWorkbenchApplicationService.BatchCommand(
+                claimId,
+                request.evidenceIds(),
+                request.reasonCode(),
+                CurrentOperator.requireId())));
+  }
+
+  @Operation(summary = "批量 OCR", description = "逐条走既有文本层/图像解析通道，失败项按受控原因逐条回执，绝不吞错成成功")
+  @PreAuthorize("hasAuthority('claim:claims:write')")
+  @PostMapping("/batch/ocr")
+  public ApiResponse<EvidenceWorkbenchApplicationService.OcrBatchResult> batchOcr(
+      @Parameter(description = "案件ID") @PathVariable long claimId,
+      @Valid @RequestBody BatchOcrReq request) {
+    List<EvidenceWorkbenchApplicationService.OcrItem> items =
+        request.items().stream()
+            .map(
+                item ->
+                    new EvidenceWorkbenchApplicationService.OcrItem(
+                        item.evidenceId(), item.rawText()))
+            .toList();
+    return ApiResponse.success(
+        evidenceWorkbenchApplicationService.batchOcr(
+            new EvidenceWorkbenchApplicationService.OcrCommand(
+                claimId, items, request.reasonCode(), CurrentOperator.requireId())));
   }
 
   @Operation(summary = "材料列表", description = "案件下已登记材料（含解析状态与置信度）")

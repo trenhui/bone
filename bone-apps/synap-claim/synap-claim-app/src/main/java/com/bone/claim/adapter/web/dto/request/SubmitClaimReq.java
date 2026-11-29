@@ -28,8 +28,10 @@ public record SubmitClaimReq(
     @Schema(description = "计划ID", requiredMode = Schema.RequiredMode.REQUIRED)
         @NotNull(message = "计划ID不能为空")
         Long planId,
-    @Schema(description = "被保人证件号（真实值，响应展示时加星）", requiredMode = Schema.RequiredMode.REQUIRED)
-        @NotBlank(message = "被保人证件号不能为空")
+    @Schema(
+            description =
+                "旧渠道兼容字段：服务端派生开关关闭时作为被保人标识传入；开启后退化为一致性校验位，"
+                    + "权威值由 ServerDerivedInsuredIdHash 按已验签登录主体查绑定表得到，客户端不得声明归属。")
         String insuredIdHash,
     @Schema(
             description =

@@ -161,9 +161,9 @@ export function PreExamWorkbenchPage(): ReactElement {
     try {
       const resp = hasQuery
         ? await claimApi.query({
-            ...queryParamsFromState(query),
-            statuses: statusFilter?.length ? statusFilter : undefined,
-          })
+          ...queryParamsFromState(query),
+          statuses: statusFilter?.length ? statusFilter : undefined,
+        })
         : await claimApi.page({ statuses: effectiveStatuses, page, size });
       setRows(resp?.data?.records ?? []);
       setTotal(normalizeTotal(resp?.data?.total));
@@ -336,26 +336,26 @@ export function PreExamWorkbenchPage(): ReactElement {
   /** 决策图只允许初审段执行；按钮与后端 requireDecisionSegment 同源，别在核赔段上显示。 */
   const decisionAsyncButton = (row: ClaimHeadProjection) =>
     !DECISION_EXECUTABLE_STATUSES.includes(row.status) ? null : (
-    <Auth code={PERMISSIONS.DECISION_WRITE}>
-      <Popconfirm
-        title="异步执行决策图"
-        description="提交后立即返回 jobId，后台按确定性规则路由；自动通过仍受开关与额度约束。"
-        okText="执行"
-        cancelText="取消"
-        onConfirm={() => void onExecuteAsync(row)}
-      >
-        <Button
-          type="link"
-          size="small"
-          icon={<ThunderboltOutlined />}
-          data-testid={`pre-exam-decision-async-${row.claimId}`}
-          loading={asyncState?.claimId === row.claimId && asyncState.status === 'RUNNING'}
+      <Auth code={PERMISSIONS.DECISION_WRITE}>
+        <Popconfirm
+          title="异步执行决策图"
+          description="提交后立即返回 jobId，后台按确定性规则路由；自动通过仍受开关与额度约束。"
+          okText="执行"
+          cancelText="取消"
+          onConfirm={() => void onExecuteAsync(row)}
         >
+          <Button
+            type="link"
+            size="small"
+            icon={<ThunderboltOutlined />}
+            data-testid={`pre-exam-decision-async-${row.claimId}`}
+            loading={asyncState?.claimId === row.claimId && asyncState.status === 'RUNNING'}
+          >
           执行决策图
-        </Button>
-      </Popconfirm>
-    </Auth>
-  );
+          </Button>
+        </Popconfirm>
+      </Auth>
+    );
 
   return (
     <div style={{ padding: 24 }}>

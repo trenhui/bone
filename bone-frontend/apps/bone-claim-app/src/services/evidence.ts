@@ -7,11 +7,17 @@
 import { createApiClient } from '@bone/shared-services';
 import type { ApiResponse } from '@bone/shared-types';
 import type {
+  BatchEvidenceReq,
+  BatchOcrReq,
+  BindInvoiceReq,
+  EvidenceBatchSummary,
+  EvidenceOcrBatchResult,
   EvidenceParseOutcome,
   EvidenceResp,
   FileObjectResp,
   InvoiceVerificationResult,
   RegisterEvidenceReq,
+  SaveEvidenceDiffReq,
 } from './types';
 import { newIdempotencyKey } from './claim';
 
@@ -99,6 +105,58 @@ export const evidenceApi = {
   ): Promise<ApiResponse<EvidenceParseOutcome>> {
     return client.post<never, ApiResponse<EvidenceParseOutcome>>(
       `/${claimId}/evidences/${evidenceId}/parse-image`,
+    );
+  },
+  /** 增量保存解析字段：只提交变化字段，版本过期由服务端返回 409。 */
+  saveDiff(
+    claimId: string,
+    evidenceId: string,
+    req: SaveEvidenceDiffReq,
+  ): Promise<ApiResponse<EvidenceResp>> {
+    return client.post<SaveEvidenceDiffReq, ApiResponse<EvidenceResp>>(
+      `/${claimId}/evidences/${evidenceId}/diff`,
+      req,
+    );
+  },
+  /** 绑定同案发票：票号由服务端从目标发票解析结果读取。 */
+  bindInvoice(
+    claimId: string,
+    evidenceId: string,
+    req: BindInvoiceReq,
+  ): Promise<ApiResponse<EvidenceResp>> {
+    return client.post<BindInvoiceReq, ApiResponse<EvidenceResp>>(
+      `/${claimId}/evidences/${evidenceId}/invoice-binding`,
+      req,
+    );
+  },
+  /** 批量删除：服务端整批校验后软删，已锁定材料不会部分删除。 */
+  batchDelete(
+    claimId: string,
+    req: BatchEvidenceReq,
+  ): Promise<ApiResponse<EvidenceBatchSummary>> {
+    return client.post<BatchEvidenceReq, ApiResponse<EvidenceBatchSummary>>(
+      `/${claimId}/evidences/batch/delete`,
+      req,
+    );
+  },
+  /** 批量推送：写发件箱事件，由既有中继投递；返回值不等于外部投递成功。 */
+  batchPush(
+    claimId: string,
+    req: BatchEvidenceReq,
+  ): Promise<ApiResponse<EvidenceBatchSummary>> {
+    return client.post<BatchEvidenceReq, ApiResponse<EvidenceBatchSummary>>(
+      `/${claimId}/evidences/batch/push`,
+      req,
+    );
+  },
+  /** 批量 OCR：逐条回执真实解析状态，失败项带受控原因码。 */
+  batchOcr(
+    claimId: string,
+    req: BatchOcrReq,
+  ): Promise<ApiResponse<EvidenceOcrBatchResult>> {
+    return client.post<BatchOcrReq, ApiResponse<EvidenceOcrBatchResult>>(
+      `/${claimId}/evidences/batch/ocr`,
+      req,
     );
   },
   /** 发票验真；UNVERIFIABLE 表示无法判定，前端不得当作通过。 */

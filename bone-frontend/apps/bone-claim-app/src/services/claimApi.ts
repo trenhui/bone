@@ -33,6 +33,8 @@ export { quotaApi } from './quota';
 export { appealApi } from './appeal';
 export { inspectionApi, inspectionHandoffApi } from './inspection';
 export { reviewTaskApi } from './reviewTask';
+export { claimTaskApi } from './taskTransfer';
+export type { ClaimTaskRow, TaskTransferResp } from './taskTransfer';
 
 // ===== 向后兼容：组装统一 claimApi 命名空间 =====
 //
@@ -47,6 +49,7 @@ import { quotaApi } from './quota';
 import { appealApi } from './appeal';
 import { inspectionApi } from './inspection';
 import { reviewTaskApi } from './reviewTask';
+import { claimTaskApi } from './taskTransfer';
 
 export const claimApi = {
   ..._claimApi,
@@ -59,4 +62,5 @@ export const claimApi = {
   appealApi,
   inspectionApi,
   reviewTaskApi,
+  claimTaskApi,
 };

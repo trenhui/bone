@@ -78,6 +78,14 @@ describe('a11y · 案件 360 与加载态', () => {
     }
   });
 
+  it('案件 360 补 24×24 点击区、加载/错误 live region 与视图切换可访问名', () => {
+    const src = readPage('Case360Page.tsx');
+    expect(src).toContain('const A11Y_CLICK_TARGET: CSSProperties =');
+    expect(src).toContain('minWidth: 24, minHeight: 24');
+    expect(src).toContain('role="status" aria-live="polite"');
+    expect(src).toContain('<Tabs aria-label="案件 360 视图"');
+  });
+
   it('Spin 不再使用 antd v5 会产生运行时告警的 tip 属性', () => {
     const files: [string, string][] = [
       ['Case360Page.tsx', './Case360Page.tsx'],

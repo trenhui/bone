@@ -4,8 +4,10 @@ import {
   Button,
   Card,
   Descriptions,
+  Empty,
   Form,
   Input,
+  Modal,
   Segmented,
   Select,
   Space,
@@ -24,6 +26,7 @@ import {
   type InspectionView,
   type SamplingConfig,
 } from '../services/claimApi';
+import { claimTaskApi, type ClaimTaskRow } from '../services/taskTransfer';
 import { PageHeader } from '../components/PageHeader';
 import { CaseIdBar, CaseNotSelected } from '../components/CaseIdBar';
 import { useClaimIdParam } from '../hooks/useClaimIdParam';
@@ -114,6 +117,14 @@ export function InspectionWorkbenchPage({ embeddedClaimId }: CasePageProps = {})
   const [sampling, setSampling] = useState<SamplingConfig | null>(null);
   const [loading, setLoading] = useState(false);
   const [acting, setActing] = useState(false);
+  /** 任务转交：只列可转交任务，终态任务由前端过滤，服务端再兜底拒绝。 */
+  const [transferOpen, setTransferOpen] = useState(false);
+  const [transferTasks, setTransferTasks] = useState<ClaimTaskRow[]>([]);
+  const [transferTaskId, setTransferTaskId] = useState<string | undefined>(undefined);
+  const [transferAssignee, setTransferAssignee] = useState('');
+  const [transferReason, setTransferReason] = useState('');
+  const [transferLoading, setTransferLoading] = useState(false);
+  const [transferring, setTransferring] = useState(false);
   const [form] = Form.useForm<ConcludeFormValues>();
   const result = Form.useWatch('result', form) as InspectionResult | undefined;
 
@@ -204,6 +215,62 @@ export function InspectionWorkbenchPage({ embeddedClaimId }: CasePageProps = {})
     );
   };
 
+  const activeTransferTasks = transferTasks.filter((task) =>
+    ['PENDING_CLAIM', 'ASSIGNED', 'PROCESSING'].includes(task.status),
+  );
+
+  /** 打开转交弹窗时现取案件任务：终态不进候选，避免点了必被后端 409。 */
+  const openTransfer = async () => {
+    if (!claimId) return;
+    setTransferLoading(true);
+    setTransferTaskId(undefined);
+    try {
+      const resp = await claimTaskApi.tasksOfClaim(claimId);
+      const tasks = resp?.data ?? [];
+      setTransferTasks(tasks);
+      const firstActive = tasks.find((task) =>
+        ['PENDING_CLAIM', 'ASSIGNED', 'PROCESSING'].includes(task.status),
+      );
+      setTransferTaskId(firstActive?.taskId);
+      setTransferOpen(true);
+    } catch (err) {
+      message.error(resolveErrorMessage(err, '案件任务加载失败'));
+    } finally {
+      setTransferLoading(false);
+    }
+  };
+
+  const submitTransfer = async () => {
+    if (!transferTaskId) {
+      message.error('请选择要转交的任务');
+      return;
+    }
+    const toAssigneeId = transferAssignee.trim();
+    const reason = transferReason.trim();
+    if (!toAssigneeId || !reason) {
+      message.error('转入人与转交原因均为必填（转交留痕的一部分）');
+      return;
+    }
+    setTransferring(true);
+    try {
+      await claimTaskApi.transferTask(transferTaskId, toAssigneeId, reason);
+      message.success('任务已转交，原处理人与原因已留痕');
+      setTransferOpen(false);
+      await load();
+    } catch (err) {
+      const code = resolveErrorCode(err);
+      message.error(
+        code === 'SC_CLAIM_TASK_NOT_FOUND'
+          ? '任务不存在或不可见，请刷新后重试'
+          : code === 'SC_CLAIM_TASK_CONFLICT'
+            ? '任务状态已变化或已是终态，请刷新后重试'
+            : resolveErrorMessage(err, '转交失败'),
+      );
+    } finally {
+      setTransferring(false);
+    }
+  };
+
   const diffDetailText = useMemo(() => {
     if (!inspection?.diffDetail) return '';
     try {
@@ -245,6 +312,15 @@ export function InspectionWorkbenchPage({ embeddedClaimId }: CasePageProps = {})
             >
               刷新
             </Button>
+            <AuthButton
+              code={PERMISSIONS.REVIEW_WRITE}
+              data-testid="inspection-task-transfer"
+              loading={transferLoading}
+              disabled={!claimId}
+              onClick={() => void openTransfer()}
+            >
+              任务转交
+            </AuthButton>
           </Space>
         }
       >
@@ -502,6 +578,74 @@ export function InspectionWorkbenchPage({ embeddedClaimId }: CasePageProps = {})
           )}
         </Space>
       </Card>
+
+      <Modal
+        title="任务转交"
+        open={transferOpen}
+        okText="确认转交"
+        cancelText="取消"
+        maskClosable={!transferring}
+        closable={!transferring}
+        onCancel={() => setTransferOpen(false)}
+        footer={[
+          <Button key="cancel" disabled={transferring} onClick={() => setTransferOpen(false)}>
+            取消
+          </Button>,
+          <AuthButton
+            key="ok"
+            code={PERMISSIONS.REVIEW_WRITE}
+            type="primary"
+            data-testid="task-transfer-confirm"
+            loading={transferring}
+            disabled={transferring || activeTransferTasks.length === 0}
+            onClick={() => void submitTransfer()}
+          >
+            确认转交
+          </AuthButton>,
+        ]}
+      >
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginBottom: 16 }}
+          message="转出人取当前登录账号，原因随转交一并留痕；提交后任务状态不变，领取时间重新起算。"
+        />
+        {activeTransferTasks.length === 0 ? (
+          <Empty description="该案没有可转交任务（终态任务不可转交）" />
+        ) : (
+          <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+            <Form.Item label="转交任务" required style={{ marginBottom: 0 }}>
+              <Select<string>
+                value={transferTaskId}
+                onChange={setTransferTaskId}
+                style={{ width: '100%' }}
+                data-testid="task-transfer-select"
+                options={activeTransferTasks.map((task) => ({
+                  value: task.taskId,
+                  label: `${task.taskNo} · ${task.taskType} · ${task.status}`,
+                }))}
+              />
+            </Form.Item>
+            <Form.Item label="转入人 ID" required style={{ marginBottom: 0 }}>
+              <Input
+                value={transferAssignee}
+                onChange={(e) => setTransferAssignee(e.target.value)}
+                placeholder="请输入转入人 ID"
+                data-testid="task-transfer-assignee"
+              />
+            </Form.Item>
+            <Form.Item label="转交原因" required style={{ marginBottom: 0 }}>
+              <Input.TextArea
+                rows={3}
+                value={transferReason}
+                onChange={(e) => setTransferReason(e.target.value)}
+                placeholder="如 夜班交接 / 跨区协办"
+                data-testid="task-transfer-reason"
+              />
+            </Form.Item>
+          </Space>
+        )}
+      </Modal>
     </div>
   );
 }

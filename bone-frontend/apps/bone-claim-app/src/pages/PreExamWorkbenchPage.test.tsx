@@ -69,7 +69,7 @@ vi.mock('../hooks/useDualReviewThreshold', () => ({
 
 vi.mock('@bone/ui', () => ({
   Auth: ({ children }: { children: React.ReactNode }) => children,
-  AuthButton: ({ children, code, ...rest }: { children: React.ReactNode; code: string }) =>
+  AuthButton: ({ children, code: _code, ...rest }: { children: React.ReactNode; code: string }) =>
     createElement('button', rest, children),
 }));
 

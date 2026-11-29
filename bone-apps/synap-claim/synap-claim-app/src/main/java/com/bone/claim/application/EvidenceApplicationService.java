@@ -193,7 +193,10 @@ public class EvidenceApplicationService {
       confidence = document.minConfidence();
     }
 
-    evidence.markParsed(status, confidence, document.extractedJson(), null);
+    String mergedJson =
+        EvidenceWorkbenchJson.preserveWorkbench(
+            evidence.getExtractedJson(), document.extractedJson());
+    evidence.markParsed(status, confidence, mergedJson, null);
     evidenceRepository.save(evidence);
     domainEventPublisher.publishFrom(evidence);
     return new ParseOutcome(
@@ -231,7 +234,10 @@ public class EvidenceApplicationService {
       confidence = document.minConfidence();
     }
 
-    evidence.markParsed(status, confidence, document.extractedJson(), null);
+    String mergedJson =
+        EvidenceWorkbenchJson.preserveWorkbench(
+            evidence.getExtractedJson(), document.extractedJson());
+    evidence.markParsed(status, confidence, mergedJson, null);
     evidenceRepository.save(evidence);
     domainEventPublisher.publishFrom(evidence);
     return new ParseOutcome(
@@ -252,7 +258,9 @@ public class EvidenceApplicationService {
       String extractedJson,
       String verifyValid) {
     Evidence evidence = load(evidenceId);
-    evidence.markParsed(status, confidence, extractedJson, verifyValid);
+    String mergedJson =
+        EvidenceWorkbenchJson.preserveWorkbench(evidence.getExtractedJson(), extractedJson);
+    evidence.markParsed(status, confidence, mergedJson, verifyValid);
     evidenceRepository.save(evidence);
     domainEventPublisher.publishFrom(evidence);
   }

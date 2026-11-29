@@ -24,6 +24,25 @@ vi.mock('../services/claimApi', () => ({
   },
   inspectionHandoffApi: { samplingConfig: vi.fn(() => ok(null)) },
 }));
+// EvidenceUploadPage 的取数已下沉到 useEvidenceWorkbench，直连 services/evidence；
+// 这里必须替换同一网络出口，否则断言的是 barrel 里无人调用的旧 spy。
+vi.mock('../services/evidence', () => ({
+  evidenceApi: {
+    list: vi.fn(() => Promise.resolve({ code: 200, message: 'ok', data: [] })),
+    register: vi.fn(),
+    updateClearType: vi.fn(),
+    lock: vi.fn(),
+    markParsed: vi.fn(),
+    parse: vi.fn(),
+    parseImage: vi.fn(),
+    verify: vi.fn(),
+    saveDiff: vi.fn(),
+    bindInvoice: vi.fn(),
+    batchDelete: vi.fn(),
+    batchPush: vi.fn(),
+    batchOcr: vi.fn(),
+  },
+}));
 vi.mock('@bone/ui', () => ({
   // 让授权按钮在测试里全部可见，负向断言才有判别力（隐藏不等于不存在）。
   AuthButton: ({
@@ -42,13 +61,14 @@ vi.mock('@bone/ui-schema', () => ({
 }));
 
 import * as claimApi from '../services/claimApi';
+import { evidenceApi } from '../services/evidence';
 import { CASE_SECTIONS, EMBEDDED_CASE_TABS, isEmbeddedCaseTab } from './caseSections';
 import { EvidenceUploadPage } from '../pages/EvidenceUploadPage';
 
 const LONG_ID = '776102367333449728';
 
 const apiSpyForTab = {
-  material: () => claimApi.evidenceApi.list,
+  material: () => evidenceApi.list,
   adjust: () => claimApi.adjustApi.latest,
   fund: () => claimApi.settlementApi.latest,
   appeal: () => claimApi.appealApi.latest,

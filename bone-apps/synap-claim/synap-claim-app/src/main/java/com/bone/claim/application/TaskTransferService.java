@@ -7,10 +7,12 @@ import com.bone.claim.domain.model.inspection.ClaimTaskTransfer;
 import com.bone.claim.domain.model.task.ClaimTask;
 import com.bone.claim.domain.repository.ClaimTaskRepository;
 import com.bone.claim.domain.repository.ClaimTaskTransferRepository;
+import com.bone.core.exception.DomainException;
 import com.bone.core.util.DistributedIdGenerator;
 import java.time.Instant;
 import java.util.Date;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,8 +45,17 @@ public class TaskTransferService {
     }
     String fromAssignee = task.getAssigneeId();
     Instant now = Instant.now();
-    task.transferTo(toAssigneeId, reason, now);
-    taskRepository.update(task);
+    try {
+      task.transferTo(toAssigneeId, reason, now);
+    } catch (DomainException e) {
+      // 领域层只表达"不许"；协议码在应用层给（空转入人/终态任务都属业务冲突，不是 500）。
+      throw ClaimErrors.of(ClaimErrorCodes.SC_CLAIM_TASK_CONFLICT, e.getMessage());
+    }
+    try {
+      taskRepository.update(task);
+    } catch (OptimisticLockingFailureException e) {
+      throw ClaimErrors.of(ClaimErrorCodes.SC_CLAIM_TASK_CONFLICT, taskId, e);
+    }
 
     long tenantId = tenantPort.currentTenantId();
     ClaimTaskTransfer trace =

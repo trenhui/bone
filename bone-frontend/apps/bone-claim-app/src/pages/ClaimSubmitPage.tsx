@@ -53,10 +53,28 @@ export const DECISION_LATENCY_NOTICE =
  * 报案表单值类型：出险日期为 dayjs（DatePicker），提交时转 ISO 字符串；
  * 明细走 Form.List， items 为行数组。
  */
-type SubmitFormValues = Omit<SubmitClaimReq, 'outInsureTime'> & {
+export type SubmitFormValues = Omit<SubmitClaimReq, 'outInsureTime'> & {
   outInsureTime: dayjs.Dayjs;
   items: ClaimItemReq[];
 };
+
+/**
+ * 报案请求体唯一构造点：显式剔除 insuredIdHash。
+ *
+ * <p>表单曾让客户端手填被保人标识，后端注释却写"服务端按登录主体计算"——归属键可被声明即越权面。
+ * 即使旧渠道/URL 往表单值里注入该字段，也在这里丢掉，服务端再按已验签主体查绑定表二次把关。
+ */
+export function toSubmitReq(values: SubmitFormValues): SubmitClaimReq {
+  const { insuredIdHash: _clientSuppliedHash, ...safeValues } = values as SubmitFormValues & {
+    insuredIdHash?: string;
+  };
+  void _clientSuppliedHash;
+  return {
+    ...safeValues,
+    outInsureTime: values.outInsureTime.toISOString(),
+    items: values.items ?? [],
+  };
+}
 
 export function ClaimSubmitPage(): ReactElement {
   const navigate = useNavigate();
@@ -187,11 +205,7 @@ export function ClaimSubmitPage(): ReactElement {
     }
     setSubmitting(true);
     try {
-      const req: SubmitClaimReq = {
-        ...values,
-        outInsureTime: values.outInsureTime.toISOString(),
-        items: values.items ?? [],
-      };
+      const req: SubmitClaimReq = toSubmitReq(values);
       const resp = await claimApi.submit(req);
       // 共享拦截器以 success:false 为业务失败真源；这里再守一道，避免非标准信封
       // （无 success 字段）被误当成功渲染。缺赔案号时禁止弹"已受理"，并提示勿重复提交。
@@ -340,13 +354,10 @@ export function ClaimSubmitPage(): ReactElement {
                 >
                   <InputNumber placeholder="7" stringMode style={{ width: 160 }} />
                 </Form.Item>
-                <Form.Item
-                  name="insuredIdHash"
-                  label="被保人标识"
-                  tooltip="填写被保人真实证件号（存储真实值，展示时自动加星）"
-                  rules={[{ required: true, message: '请输入被保人标识' }]}
-                >
-                  <Input placeholder="hash-abc" style={{ width: 220 }} />
+                <Form.Item label="被保人标识">
+                  <Typography.Text type="secondary">
+                    由服务端按已验签登录主体派生，客户端不声明归属；此处只读，不接受手填。
+                  </Typography.Text>
                 </Form.Item>
                 <Form.Item
                   name="outInsureTime"

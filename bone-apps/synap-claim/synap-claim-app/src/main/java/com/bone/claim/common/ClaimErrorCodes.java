@@ -116,6 +116,16 @@ public final class ClaimErrorCodes {
   /** 证据已锁定（锁定后禁止回填/补录，§4.3 不变量）。 */
   public static final String CLAIM_EVIDENCE_LOCKED = "SC_CLAIM_EVIDENCE_LOCKED";
 
+  /** 影像作业台增量 diff 入参非法（空变更 / 保留键 / 非法字段码）。 */
+  public static final String CLAIM_EVIDENCE_DIFF_INVALID = "SC_CLAIM_EVIDENCE_DIFF_INVALID";
+
+  /** 影像作业台保存时版本过期：客户端看到的行已被他人改动，必须刷新后重试。 */
+  public static final String CLAIM_EVIDENCE_VERSION_CONFLICT = "SC_CLAIM_EVIDENCE_VERSION_CONFLICT";
+
+  /** 影像作业台批量前置不成立（空批次、跨案件、未锁定推送、锁定后删除等）。 */
+  public static final String CLAIM_EVIDENCE_WORKFLOW_REJECTED =
+      "SC_CLAIM_EVIDENCE_WORKFLOW_REJECTED";
+
   // ===== A4/A6 责任与理算 =====
 
   /** 未找到有效责任配置（计划未配置或已失效，理算无法进行）。 */

@@ -13,6 +13,20 @@ export interface ErrorReport {
 /** 可注入的上报函数；返回 void，上报失败不得影响兜底 UI 的展示。 */
 export type ErrorReporter = (report: ErrorReport) => void;
 
+/** 宿主（shell / APM）可通过该全局钩子接管上报；未接管时发 DOM 事件，便于统一采集。 */
+export const FRONTEND_ERROR_EVENT = 'bone:frontend-error';
+
+export const frontendErrorReporter: ErrorReporter = (report) => {
+  const host = (
+    window as Window & { __BONE_ERROR_REPORTER__?: ErrorReporter }
+  ).__BONE_ERROR_REPORTER__;
+  if (host) {
+    host(report);
+    return;
+  }
+  window.dispatchEvent(new CustomEvent(FRONTEND_ERROR_EVENT, { detail: report }));
+};
+
 interface ErrorBoundaryProps {
   children: ReactNode;
   /** 生产环境由入口注入真实监控上报；未注入时仅 console.error（不伪造"已上报"）。 */

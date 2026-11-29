@@ -1,3 +1,9 @@
+---
+doc_id: record.synapclaim.impl-evaluation
+role: record
+currency: historical
+---
+
 # synapClaim 智能理赔系统 · 实现度与联调评估报告
 
 > 评估日期：2026-11-20 · 分支 `dev` · HEAD `5b6b81ae3` · 工作树干净

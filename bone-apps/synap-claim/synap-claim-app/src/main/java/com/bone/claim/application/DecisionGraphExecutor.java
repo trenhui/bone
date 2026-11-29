@@ -25,6 +25,8 @@ import com.bone.claim.domain.model.decision.DecisionTriage;
 import com.bone.claim.domain.model.decision.TriageLimits;
 import com.bone.claim.domain.model.rule.event.ClaimRulesEvaluatedEvent;
 import com.bone.core.util.DistributedIdGenerator;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -75,6 +77,9 @@ public class DecisionGraphExecutor {
 
   /** 流程配置显式跳过 AI 评估时的分诊原因码（triage_reason VARCHAR(32)，21 字符）。 */
   private static final String REASON_FLOW_CONFIG_AI_SKIPPED = "FLOW_CONFIG_AI_SKIPPED";
+
+  /** 轨迹输出序列化：嵌套对象必须是真 JSON，不能用 Java toString（读侧按 JSON.parse 取 bbox/分步）。 */
+  private static final ObjectMapper TRACE_MAPPER = new ObjectMapper();
 
   /** 测试基座 / 无阶段机装配：保持既有降级行为逐位不变。 */
   public DecisionGraphExecutor(
@@ -602,6 +607,15 @@ public class DecisionGraphExecutor {
         sb.append("null");
       } else if (v instanceof Number || v instanceof Boolean) {
         sb.append(v);
+      } else if (v instanceof java.util.Map || v instanceof java.util.Collection) {
+        // 证据定位、理算分步等嵌套结构必须保持 JSON 类型；此前 String.valueOf 产出
+        // "[{pageNo=1,...}]"，前端 JSON.parse 后得到字符串，bbox/六归因全部丢失。
+        try {
+          sb.append(TRACE_MAPPER.writeValueAsString(v));
+        } catch (JsonProcessingException ex) {
+          // 解释性字段序列化失败不能打断决策链；降级为字符串并保留原始内容。
+          sb.append('"').append(escape(String.valueOf(v))).append('"');
+        }
       } else {
         sb.append('"').append(escape(String.valueOf(v))).append('"');
       }

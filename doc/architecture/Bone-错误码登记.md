@@ -617,6 +617,9 @@ throw BlueprintErrors.of(BlueprintErrorCodes.ORDER_NOT_FOUND, orderId);
 | `SC_CLAIM_EVIDENCE_DUPLICATED` | 409 | 重复材料（同案件同内容哈希） |
 | `SC_CLAIM_EVIDENCE_LIMIT_EXCEEDED` | 400 | 材料份数超限（单案件 ≤20 份） |
 | `SC_CLAIM_EVIDENCE_LOCKED` | 409 | 证据已锁定（锁定后禁止回填/补录） |
+| `SC_CLAIM_EVIDENCE_DIFF_INVALID` | 400 | 影像作业台增量 diff 入参非法（空变更 / 保留键 / 非法字段码或值） |
+| `SC_CLAIM_EVIDENCE_VERSION_CONFLICT` | 409 | 影像作业台版本过期（材料已被他人修改，请刷新后重试） |
+| `SC_CLAIM_EVIDENCE_WORKFLOW_REJECTED` | 422 | 影像作业台批量前置不成立（空批次 / 跨案件 / 未锁定推送 / 锁定后删除等） |
 | `SC_CLAIM_LIABILITY_NOT_FOUND` | 400 | 未找到有效责任配置（计划未配置或已失效） |
 | `SC_CLAIM_LIABILITY_INVALID_ARGUMENT` | 400 | 责任配置数值非法（比例/免赔/额度等不可解析，已中断写入） |
 | `SC_CLAIM_FLOW_CONFIG_INVALID` | 400 | 决策图流程配置非法（跳过节点不在白名单 / 配置 JSON 无法序列化），写入期拒绝 |

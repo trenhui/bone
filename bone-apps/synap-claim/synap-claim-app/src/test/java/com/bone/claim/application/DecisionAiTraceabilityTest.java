@@ -105,6 +105,22 @@ class DecisionAiTraceabilityTest {
   }
 
   @Test
+  @DisplayName("轨迹 JSON 保留 bbox 与理算分步（append-only 只扩键，不加列）")
+  void traceKeepsBboxAndAdjustmentBreakdown() {
+    executor(handlers("model-1", "prompt-1", true)).execute(CLAIM_ID, versions("", ""));
+
+    DecisionExecution execution = capturePersisted();
+    String aiOutput = outputOf(execution, DecisionGraph.AI_ASSESS);
+    assertThat(aiOutput).contains("evidenceLocators").contains("bbox").contains("[10,20,30,40]");
+    String adjustOutput = outputOf(execution, DecisionGraph.ADJUST);
+    assertThat(adjustOutput)
+        .contains("adjustmentBreakdown")
+        .contains("deductibleApplied")
+        .contains("100.00")
+        .contains("formulaHash");
+  }
+
+  @Test
   @DisplayName("执行终结后拒绝回填版本（版本快照属执行期事实，不可追溯改写）")
   void backfillRejectedAfterCompletion() {
     DecisionExecution execution =
@@ -141,6 +157,19 @@ class DecisionAiTraceabilityTest {
 
   /** 五节点全成功链；AI 节点按需自报模型 / 提示词版本（null = 不自报）。 */
   private static List<DecisionNodeHandler> handlers(String aiModel, String aiPromptVersion) {
+    return handlers(aiModel, aiPromptVersion, false);
+  }
+
+  private static String outputOf(DecisionExecution execution, String nodeName) {
+    return execution.traces().stream()
+        .filter(trace -> nodeName.equals(trace.getNodeName()))
+        .findFirst()
+        .orElseThrow()
+        .getOutput();
+  }
+
+  private static List<DecisionNodeHandler> handlers(
+      String aiModel, String aiPromptVersion, boolean withExplanations) {
     Map<String, Object> aiOutput = new HashMap<>();
     aiOutput.put("rejectSuggested", false);
     if (aiModel != null) {
@@ -148,6 +177,33 @@ class DecisionAiTraceabilityTest {
     }
     if (aiPromptVersion != null) {
       aiOutput.put("aiPromptVersion", aiPromptVersion);
+    }
+    Map<String, Object> adjustOutput = new HashMap<>();
+    adjustOutput.put("amount", new BigDecimal("300.00"));
+    if (withExplanations) {
+      aiOutput.put(
+          "evidenceLocators",
+          List.of(
+              Map.of(
+                  "evidenceRef",
+                  "EV-001",
+                  "pageNo",
+                  1,
+                  "lineNo",
+                  2,
+                  "bbox",
+                  List.of(10, 20, 30, 40))));
+      adjustOutput.put(
+          "adjustmentBreakdown",
+          Map.of(
+              "totalAmount",
+              new BigDecimal("300.00"),
+              "deductibleApplied",
+              new BigDecimal("100.00"),
+              "formulaHash",
+              "hash-1",
+              "lines",
+              List.of(Map.of("lineType", "OUTPUT", "feePayout", new BigDecimal("300.00")))));
     }
 
     return List.of(
@@ -180,11 +236,7 @@ class DecisionAiTraceabilityTest {
             DecisionNodeStatus.SUCCEEDED,
             aiOutput,
             new BigDecimal("0.93")),
-        node(
-            DecisionGraph.ADJUST,
-            DecisionNodeStatus.SUCCEEDED,
-            Map.of("amount", new BigDecimal("300.00")),
-            null),
+        node(DecisionGraph.ADJUST, DecisionNodeStatus.SUCCEEDED, adjustOutput, null),
         node(DecisionGraph.ARBITRATE, DecisionNodeStatus.SUCCEEDED, Map.of(), null));
   }
 

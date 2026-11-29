@@ -980,6 +980,26 @@
       "shortNames": [
         "抽检打回闭环设计"
       ]
+    },
+    {
+      "id": "record.synapclaim.impl-evaluation",
+      "path": "09-records/synapClaim-实现度与联调评估报告.md",
+      "layer": "L9",
+      "diataxis": "explanation",
+      "status": "active",
+      "summary": "2026-11-20 在当前 HEAD 上重取的实现度与联调评估报告：区分已闭环主链路与 fail-closed/未开工目标态，供诊断结论回溯",
+      "role": "record",
+      "currency": "historical"
+    },
+    {
+      "id": "review.tripartite-diagnosis",
+      "path": "智能理赔-三方诊断与优化建议.md",
+      "layer": "L0",
+      "diataxis": "explanation",
+      "status": "active",
+      "summary": "交付包 / DEMO / 当前实现 / 原理赔四方诊断与优化建议（V2.1）：按复核结论筛选仍成立的增量建议，不承担当前口径",
+      "role": "record",
+      "currency": "historical"
     }
   ],
   "aiRouting": [

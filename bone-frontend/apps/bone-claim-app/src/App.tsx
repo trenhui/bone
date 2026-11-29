@@ -3,7 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from
 import { App as AntdApp, Button, Layout, Menu, Result, Spin, Tag, Typography } from 'antd';
 import { Auth } from '@bone/ui';
 import { CLAIM_DEFAULT_PATH, CLAIM_ROUTES } from './routes';
-import { ErrorBoundary } from './components/ErrorBoundary';
+import { ErrorBoundary, frontendErrorReporter } from './components/ErrorBoundary';
 import { CommandPalette } from './components/CommandPalette';
 import { GlobalCaseFinder } from './components/GlobalCaseFinder';
 import { PERMISSIONS } from './constants/permissions';
@@ -39,6 +39,8 @@ const HIDDEN_ROUTE_REQUIRED: Record<string, string> = {
   // 案件查询：2026-11-29 提升为正式菜单；/claims/query 后端读码同为 claim:claims:read，
   // 直输 /sclaim/claim/case-query 绕过侧栏时仍按读码 fail-closed。
   '/case-query': PERMISSIONS.CLAIMS_READ,
+  // 审计时间线聚合决策/AI/推送等只读端点，后端读码同为 claim:claims:read；hidden 路由直输也要 fail-closed。
+  '/audit': PERMISSIONS.CLAIMS_READ,
 };
 
 function RouteDenied(): JSX.Element {
@@ -154,7 +156,7 @@ export const App: React.FC<AppProps> = ({ embedded = false }) => {
     return (
       <AntdApp>
         <BrowserRouter>
-          <ErrorBoundary>
+          <ErrorBoundary reporter={frontendErrorReporter}>
             <Routes>
               <Route path={STANDALONE_PATHS.CLAIM_DETAIL} element={<Case360Page />} />
               <Route path={STANDALONE_PATHS.POLICY_DETAIL} element={<PolicyManagementPage />} />

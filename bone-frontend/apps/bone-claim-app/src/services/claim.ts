@@ -100,7 +100,8 @@ export function stableClaimActionKey(
     | 'review-decide'
     | 'sign-ack'
     | 'sign-confirm'
-    | 'decision-execute-async',
+    | 'decision-execute-async'
+    | 'task-transfer',
   status?: string,
 ): string {
   const parts = [claimId, action, status].filter((v): v is string => Boolean(v && v.trim()));

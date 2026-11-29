@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactElement } from 'react';
 import {
   Alert, Button, Card, Descriptions, Empty, Input, Space, Spin, Table, Tabs, Tag, Typography, message,
 } from 'antd';
@@ -26,6 +26,9 @@ import { isEmbeddedCaseTab, renderCaseSection } from '../cases/caseSections';
 import { pushRecentCase } from '../workbench/recentCases';
 
 /** 费用类别中英文对照（与后端 ItemCategory 枚举对齐；未知值原样展示，不猜）。 */
+/** WCAG 2.2 目标尺寸：链接型按钮视觉是小号，点击区仍不得小于 24×24。 */
+const A11Y_CLICK_TARGET: CSSProperties = { minWidth: 24, minHeight: 24 };
+
 const ITEM_CATEGORY_LABEL: Record<ItemCategory, string> = {
   DRUG: '药品',
   SERVICE: '诊疗服务',
@@ -295,17 +298,19 @@ export function Case360Page(): ReactElement {
         label: meta.label,
         children: (
           <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-            {loading ? <Spin aria-label="读取案件事实" /> : null}
-            {error ? (
-              <Alert
-                type={notFound ? 'warning' : 'error'}
-                showIcon
-                message={notFound ? '查无此案' : error}
-                description={notFound
-                  ? '该案件 ID 没有对应记录（或当前数据权限不可见）。请核对 ID、确认租户与数据权限，或从待办队列进入。'
-                  : '案件详情服务返回异常，请稍后重试；AI 结论卡仍会按 fail-closed 口径独立展示。'}
-              />
-            ) : null}
+            <div role="status" aria-live="polite">
+              {loading ? <Spin aria-label="读取案件事实" /> : null}
+              {error ? (
+                <Alert
+                  type={notFound ? 'warning' : 'error'}
+                  showIcon
+                  message={notFound ? '查无此案' : error}
+                  description={notFound
+                    ? '该案件 ID 没有对应记录（或当前数据权限不可见）。请核对 ID、确认租户与数据权限，或从待办队列进入。'
+                    : '案件详情服务返回异常，请稍后重试；AI 结论卡仍会按 fail-closed 口径独立展示。'}
+                />
+              ) : null}
+            </div>
             {attention.length > 0 ? (
               <Alert
                 type={attention.some((a) => a.tone === 'error') ? 'error' : 'warning'}
@@ -343,6 +348,7 @@ export function Case360Page(): ReactElement {
                         <AuthButton
                           code={PERMISSIONS.CLAIMS_WRITE}
                           size="small"
+                          style={A11Y_CLICK_TARGET}
                           danger
                           onClick={handleRevokeConsent}
                           data-testid="revoke-consent-btn"
@@ -426,6 +432,7 @@ export function Case360Page(): ReactElement {
                         <Button
                           type="link"
                           size="small"
+                          style={A11Y_CLICK_TARGET}
                           data-testid={`history-case-${h.claimId}`}
                           onClick={() => {
                             const link = buildCaseDeepLink(String(h.claimId));
@@ -675,7 +682,7 @@ export function Case360Page(): ReactElement {
             >
               带着案件上下文前往「{meta.label}」
             </Button>
-            <Button type="link" size="small" onClick={() => navigate('/workbench')}>返回我的工作台</Button>
+            <Button type="link" size="small" style={A11Y_CLICK_TARGET} onClick={() => navigate('/workbench')}>返回我的工作台</Button>
           </Space>
         </Card>
       ),
@@ -690,6 +697,7 @@ export function Case360Page(): ReactElement {
         extra={
           <Space wrap>
             <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/workbench')}>我的工作台</Button>
+            <Button onClick={() => navigate(`/audit?claimId=${encodeURIComponent(claimId)}`)}>审计时间线</Button>
             <Button icon={<LinkOutlined />} onClick={copyLink}>复制深链</Button>
           </Space>
         }
@@ -697,7 +705,7 @@ export function Case360Page(): ReactElement {
       {tabRecovered ? (
         <Alert type="warning" showIcon message="链接中的 tab 未登记，已回退到「概览」" description="不使用未知值跳转，避免落到非预期页面。" style={{ marginBottom: 12 }} />
       ) : null}
-      <Tabs activeKey={tab} onChange={changeTab} items={tabItems} />
+      <Tabs aria-label="案件 360 视图" activeKey={tab} onChange={changeTab} items={tabItems} />
     </div>
   );
 }

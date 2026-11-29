@@ -97,9 +97,10 @@ LANDING_PORT_PENDING = "端口待接:"
 # 且必须显式登记才能过；这条基线现在是一条"必须为空"的硬约束。
 NO_LANDING_BASELINE = set()
 
-# 「端口待接」基线（ratchet）：现实是 1 个（ItemCatalogPort）。消除=有人接了线，
-# 必须改基线（并改文档）；新增=又有一条落点退化成 fail-closed，同样必须显式登记。
-PORT_PENDING_BASELINE = {"ItemCatalogPort"}
+# 「端口待接」基线（ratchet）：2026-11-08 曾是 {ItemCatalogPort}；2026-11-29 复核
+# ItemCatalogPortAdapter 已实现且 Rulebook §11.1 改回「端口:ItemCatalogPort」，基线同步清空。
+# 清空不等于判据失效：任何落点退化为「端口待接」仍必须显式登记基线并改文档。
+PORT_PENDING_BASELINE = set()
 
 # 落点声明的载体必须在源码树里真实存在（声明了不存在的类 = 与「配了不生效」同族）。
 JAVA_ROOT = os.path.abspath(os.path.join(

@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { ErrorBoundary, type ErrorReport } from './ErrorBoundary';
+import {
+  ErrorBoundary,
+  FRONTEND_ERROR_EVENT,
+  frontendErrorReporter,
+  type ErrorReport,
+} from './ErrorBoundary';
 
 /** 故意在渲染期抛错的组件，用于触发 ErrorBoundary。 */
 function Boom(): never {
@@ -37,6 +42,25 @@ describe('ErrorBoundary 可注入错误上报', () => {
     expect(screen.getByText('页面渲染出错')).toBeDefined();
     expect(spy).toHaveBeenCalled();
     spy.mockRestore();
+  });
+
+  it('入口注入的默认 reporter 发统一事件，宿主钩子优先接管', () => {
+    const received: ErrorReport[] = [];
+    const listener = (event: Event) =>
+      received.push((event as CustomEvent<ErrorReport>).detail);
+    window.addEventListener(FRONTEND_ERROR_EVENT, listener);
+    const report: ErrorReport = { message: 'x', at: new Date().toISOString() };
+    frontendErrorReporter(report);
+    expect(received).toEqual([report]);
+
+    const host = vi.fn();
+    (window as Window & { __BONE_ERROR_REPORTER__?: typeof host }).__BONE_ERROR_REPORTER__ = host;
+    frontendErrorReporter(report);
+    expect(host).toHaveBeenCalledWith(report);
+    expect(received).toHaveLength(1);
+
+    delete (window as Window & { __BONE_ERROR_REPORTER__?: typeof host }).__BONE_ERROR_REPORTER__;
+    window.removeEventListener(FRONTEND_ERROR_EVENT, listener);
   });
 
   it('未注入 reporter 时不报错（保持既有降级行为）', () => {

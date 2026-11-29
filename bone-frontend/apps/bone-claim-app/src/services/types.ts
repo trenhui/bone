@@ -335,6 +335,40 @@ export interface AdjustmentResult {
 export type DocType = string;
 export type OcrStatus = string;
 
+/** 影像作业台元数据：只来自后端 workbench 键，坏 JSON 时服务端返回空对象。 */
+export interface EvidenceWorkbenchView {
+  lastDiff?: {
+    fields: string[];
+    reasonCode: string;
+    operatorId: string;
+    at: string;
+  };
+  invoiceBinding?: {
+    evidenceId: string;
+    invoiceCode: string;
+    invoiceNo: string;
+    reasonCode: string;
+    operatorId: string;
+    at: string;
+  };
+  push?: {
+    batchId: string;
+    status: string;
+    reasonCode: string;
+    operatorId: string;
+    at: string;
+  };
+  ocrBatch?: {
+    batchId: string;
+    status: string;
+    reason: string;
+    reasonCode: string;
+    operatorId: string;
+    at: string;
+  };
+  history?: Array<{ op: string; reasonCode: string; operatorId: string; at: string }>;
+}
+
 export interface EvidenceResp {
   id: string;
   claimId: string;
@@ -347,6 +381,53 @@ export interface EvidenceResp {
   locked?: boolean;
   /** 影像清晰度三态（后端 ImageClarity）；缺省视为未标注，锁定 fail-closed 时按非 CLEAR 处理。 */
   clearType?: 'CLEAR' | 'UNCLEAR' | 'INCOMPLETE';
+  /** 解析结果原文；增量 diff 只改其中 fields，不整份覆盖。 */
+  extractedJson?: string;
+  /** 乐观锁版本：diff / 绑定提交时原样回传，过期由后端返回 409。 */
+  version?: string;
+  workbench?: EvidenceWorkbenchView;
+}
+
+/** 增量保存：只提交变化字段，字段码与值都受服务端校验。 */
+export interface SaveEvidenceDiffReq {
+  expectedVersion: string;
+  reasonCode: string;
+  changes: Record<string, string>;
+}
+
+export interface BindInvoiceReq {
+  expectedVersion: string;
+  invoiceEvidenceId: string;
+  reasonCode: string;
+}
+
+export interface BatchEvidenceReq {
+  evidenceIds: string[];
+  reasonCode: string;
+}
+
+export interface BatchOcrReq {
+  items: Array<{ evidenceId: string; rawText?: string }>;
+  reasonCode: string;
+}
+
+export interface EvidenceBatchSummary {
+  batchId: string;
+  count: number;
+  evidenceIds: string[];
+}
+
+export interface EvidenceOcrBatchResult {
+  batchId: string;
+  total: number;
+  succeeded: number;
+  items: Array<{
+    evidenceId: string;
+    success: boolean;
+    status: string;
+    available: boolean;
+    reason: string;
+  }>;
 }
 
 /** 上传时 canvas 提取的影像版式信号（后端 DocTypeClassifier 的内容证据）。 */

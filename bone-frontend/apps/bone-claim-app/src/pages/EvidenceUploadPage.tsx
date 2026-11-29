@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import {
   Button,
   Card,
@@ -42,6 +42,15 @@ import { AuthButton } from '@bone/ui';
 import { PERMISSIONS } from '../constants/permissions';
 import { FILE_NAME_INVALID_HINT, isSafeFileName } from '../utils/fileName';
 import { EvidenceImage } from '../components/EvidenceImage';
+import { EvidenceBatchActions } from '../components/EvidenceBatchActions';
+import { useEvidenceWorkbench } from '../hooks/useEvidenceWorkbench';
+import {
+  EVIDENCE_REASONS,
+  REASON_LABEL,
+  REASON_OPTIONS,
+  parseEvidenceFields,
+  type EvidenceReasonCode,
+} from '../services/evidenceWorkbench';
 import { DOC_TYPES, DOC_TYPE_UPLOAD_OPTIONS, docTypeLabel } from '../services/docTypes';
 import { extractDocTypeSignals } from '../services/docTypeSignals';
 
@@ -206,14 +215,27 @@ export function EvidenceUploadPage({ embeddedClaimId }: CasePageProps = {}): Rea
   const claimId = embeddedClaimId ?? urlClaimId;
   /** AUTO 是前端伪类型：上传时转成 autoClassify=true，由后端按原始文件名归类。 */
   const [docType, setDocType] = useState('AUTO');
-  /** 表格勾选的影像（批量标注清晰度；单张即长度为 1 的 items）。 */
-  const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
+  /** 服务端清单、勾选集与写操作统一由 composable 管理，两个薄壳共享同一份真源。 */
+  const {
+    rows,
+    loading,
+    loadError,
+    load,
+    selectedIds,
+    setSelectedIds,
+    busy,
+    saveDiff,
+    bindInvoice,
+    batchDelete,
+    batchPush,
+    batchOcr,
+  } = useEvidenceWorkbench(claimId);
+  /** 既有表格/清晰度控件沿用原变量形状，避免把无关交互一起重构。 */
+  const selectedRowKeys = selectedIds;
+  const setSelectedRowKeys = setSelectedIds;
   /** 操作区待应用的清晰度值。 */
   const [clearTypeDraft, setClearTypeDraft] = useState('CLEAR');
   const [applyingClear, setApplyingClear] = useState(false);
-  const [rows, setRows] = useState<EvidenceResp[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
   /** 锁定是单向动作：确认弹窗必须逐张列出将纳入的材料，不能只说「确认锁定」。 */
   const [lockOpen, setLockOpen] = useState(false);
   const [locking, setLocking] = useState(false);
@@ -233,6 +255,12 @@ export function EvidenceUploadPage({ embeddedClaimId }: CasePageProps = {}): Rea
   const [parseTarget, setParseTarget] = useState<EvidenceResp | null>(null);
   const [parseRawText, setParseRawText] = useState('');
   const [parsing, setParsing] = useState(false);
+  /** 增量 diff / 发票绑定弹窗：字段值只来自服务端解析结果，不预填猜测值。 */
+  const [diffOpen, setDiffOpen] = useState(false);
+  const [diffDraft, setDiffDraft] = useState<Record<string, string>>({});
+  const [diffReason, setDiffReason] = useState<EvidenceReasonCode>(EVIDENCE_REASONS.DIFF_CORRECTION);
+  const [invoiceTarget, setInvoiceTarget] = useState<EvidenceResp | null>(null);
+  const [bindReason, setBindReason] = useState<EvidenceReasonCode>(EVIDENCE_REASONS.INVOICE_BIND);
   const previewRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -241,29 +269,6 @@ export function EvidenceUploadPage({ embeddedClaimId }: CasePageProps = {}): Rea
       mounted.current = false;
     };
   }, []);
-
-  const load = useCallback(async () => {
-    if (!claimId) {
-      setRows([]);
-      return;
-    }
-    setLoading(true);
-    setLoadError(null);
-    try {
-      const resp = await evidenceApi.list(claimId);
-      if (mounted.current) setRows(resp?.data ?? []);
-    } catch (err) {
-      // 查无此案是服务端答复，与「没选案件」区分开；其余错误按码表出文案
-      // 持久错误 + 重试按钮：只弹 toast 会被用户划掉，随后空表看起来像"没有材料"。
-      if (mounted.current) setLoadError(resolveErrorMessage(err, '材料列表加载失败'));
-    } finally {
-      if (mounted.current) setLoading(false);
-    }
-  }, [claimId]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
 
   const patchJob = (key: string, patch: Partial<UploadJob>) =>
     setJobs((prev) => (prev[key] ? { ...prev, [key]: { ...prev[key], ...patch } } : prev));
@@ -382,6 +387,50 @@ export function EvidenceUploadPage({ embeddedClaimId }: CasePageProps = {}): Rea
   const filteredRows = activeDocType === 'ALL' ? rows : rows.filter((r) => r.docType === activeDocType);
   const selected = filteredRows.find((r) => r.id === selectedId) ?? filteredRows[0] ?? null;
   const invoiceRows = rows.filter((r) => r.docType === 'INVOICE');
+  const diffFields = parseEvidenceFields(selected?.extractedJson);
+
+  const openDiff = () => {
+    if (!selected) return;
+    setDiffDraft(Object.fromEntries(diffFields.map((field) => [field.code, field.value])));
+    setDiffReason(EVIDENCE_REASONS.DIFF_CORRECTION);
+    setDiffOpen(true);
+  };
+
+  const onSaveDiff = async () => {
+    if (!selected?.version) {
+      message.warning('材料版本缺失，请先刷新列表再保存');
+      return;
+    }
+    const changes = Object.fromEntries(
+      Object.entries(diffDraft).filter(([code, value]) => {
+        const original = diffFields.find((field) => field.code === code);
+        return original && original.value !== value;
+      }),
+    );
+    if (Object.keys(changes).length === 0) {
+      message.warning('没有需要保存的变化字段');
+      return;
+    }
+    const saved = await saveDiff(selected.id, {
+      expectedVersion: selected.version,
+      reasonCode: diffReason,
+      changes,
+    });
+    if (saved) setDiffOpen(false);
+  };
+
+  const onBindInvoice = async () => {
+    if (!selected?.version || !invoiceTarget) {
+      message.warning('请先选择材料版本与同案发票');
+      return;
+    }
+    const saved = await bindInvoice(selected.id, {
+      expectedVersion: selected.version,
+      invoiceEvidenceId: invoiceTarget.id,
+      reasonCode: bindReason,
+    });
+    if (saved) setInvoiceTarget(null);
+  };
 
   useEffect(() => {
     if (filteredRows.length > 0 && !filteredRows.some((r) => r.id === selectedId)) {
@@ -581,6 +630,16 @@ export function EvidenceUploadPage({ embeddedClaimId }: CasePageProps = {}): Rea
                 不清晰/不完整影像会阻断证据集锁定，请补传或改标为清晰。
               </Typography.Text>
             </Space>
+            <EvidenceBatchActions
+              rows={rows}
+              selectedIds={selectedRowKeys}
+              busy={{ delete: busy.delete, push: busy.push, ocr: busy.ocr }}
+              onDelete={(reasonCode) => batchDelete({ evidenceIds: selectedRowKeys, reasonCode })}
+              onPush={(reasonCode) => batchPush({ evidenceIds: selectedRowKeys, reasonCode })}
+              onOcr={(reasonCode) =>
+                batchOcr({ items: selectedRowKeys.map((evidenceId) => ({ evidenceId })), reasonCode })
+              }
+            />
 
             <Card
               type="inner"
@@ -712,6 +771,27 @@ export function EvidenceUploadPage({ embeddedClaimId }: CasePageProps = {}): Rea
                       >
                         人工补录解析结果
                       </Button>
+                      <Button
+                        size="small"
+                        data-testid="evidence-diff-open"
+                        disabled={Boolean(selected.locked) || diffFields.length === 0 || !selected.version}
+                        onClick={openDiff}
+                      >
+                        增量保存字段
+                      </Button>
+                      <Button
+                        size="small"
+                        data-testid="evidence-invoice-bind-open"
+                        disabled={
+                          Boolean(selected.locked) || invoiceRows.length === 0 || !selected.version
+                        }
+                        onClick={() => {
+                          setInvoiceTarget(invoiceRows.find((r) => r.id !== selected.id) ?? null);
+                          setBindReason(EVIDENCE_REASONS.INVOICE_BIND);
+                        }}
+                      >
+                        绑定发票
+                      </Button>
                     </Space>
                   )}
                 </div>
@@ -746,6 +826,20 @@ export function EvidenceUploadPage({ embeddedClaimId }: CasePageProps = {}): Rea
                         </button>
                       ))
                     )}
+                  </div>
+                  <div style={{ marginTop: 12, borderTop: '1px solid #f5f5f5', paddingTop: 8 }}>
+                    <Typography.Text strong>作业台留痕</Typography.Text>
+                    <Space direction="vertical" size={0} style={{ marginTop: 4 }}>
+                      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                        最近保存：{REASON_LABEL(selected?.workbench?.lastDiff?.reasonCode) || '无'}
+                      </Typography.Text>
+                      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                        发票绑定：{selected?.workbench?.invoiceBinding?.invoiceNo || '未绑定'}
+                      </Typography.Text>
+                      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                        推送状态：{selected?.workbench?.push?.status || '未推送'}
+                      </Typography.Text>
+                    </Space>
                   </div>
                 </div>
               </div>
@@ -901,6 +995,82 @@ export function EvidenceUploadPage({ embeddedClaimId }: CasePageProps = {}): Rea
             maxLength={20000}
             showCount
             placeholder="粘贴单证原文（PDF 文本层）"
+          />
+        </Space>
+      </Modal>
+      <Modal
+        title={`增量保存解析字段 · ${selected?.fileRef ?? ''}`}
+        open={diffOpen}
+        okText="保存变化"
+        confirmLoading={busy.diff}
+        onCancel={() => setDiffOpen(false)}
+        onOk={() => void onSaveDiff()}
+        width={620}
+        destroyOnHidden
+      >
+        <Space direction="vertical" style={{ width: '100%' }}>
+          <Typography.Text type="secondary">
+            只提交与服务端不同的字段；未改动字段不会被覆盖，版本过期会自动刷新列表。
+          </Typography.Text>
+          {diffFields.length === 0 ? (
+            <Typography.Text type="warning">该材料还没有可编辑的解析字段，请先解析或人工补录。</Typography.Text>
+          ) : (
+            diffFields.map((field) => (
+              <Space key={field.code} style={{ width: '100%' }} align="start">
+                <Typography.Text code style={{ width: 160 }}>{field.code}</Typography.Text>
+                <Input
+                  data-testid={`evidence-diff-field-${field.code}`}
+                  value={diffDraft[field.code] ?? ''}
+                  onChange={(e) =>
+                    setDiffDraft((prev) => ({ ...prev, [field.code]: e.target.value }))
+                  }
+                  style={{ width: 360 }}
+                />
+                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                  {field.evidenceRef || '无原文坐标'}
+                </Typography.Text>
+              </Space>
+            ))
+          )}
+          <Select
+            aria-label="保存原因码"
+            data-testid="evidence-diff-reason"
+            value={diffReason}
+            onChange={setDiffReason}
+            options={[EVIDENCE_REASONS.DIFF_CORRECTION, EVIDENCE_REASONS.DIFF_SUPPLEMENT].map(
+              (code) => REASON_OPTIONS.find((option) => option.value === code)!,
+            )}
+            style={{ width: 260 }}
+          />
+        </Space>
+      </Modal>
+      <Modal
+        title={`绑定同案发票 · ${selected?.fileRef ?? ''}`}
+        open={invoiceTarget !== null}
+        okText="确认绑定"
+        confirmLoading={busy.bind}
+        onCancel={() => setInvoiceTarget(null)}
+        onOk={() => void onBindInvoice()}
+        destroyOnHidden
+      >
+        <Space direction="vertical" style={{ width: '100%' }}>
+          <Typography.Text type="secondary">
+            票号由服务端从目标发票的解析结果读取，前端不代填；绑定只改当前材料。
+          </Typography.Text>
+          <Select
+            aria-label="目标发票"
+            data-testid="evidence-bind-invoice-select"
+            value={invoiceTarget?.id}
+            onChange={(id) => setInvoiceTarget(invoiceRows.find((r) => r.id === id) ?? null)}
+            options={invoiceRows.map((r) => ({ value: r.id, label: r.fileRef ?? r.id }))}
+            style={{ width: '100%' }}
+          />
+          <Select
+            aria-label="绑定原因码"
+            value={bindReason}
+            onChange={setBindReason}
+            options={REASON_OPTIONS.filter((o) => o.value === EVIDENCE_REASONS.INVOICE_BIND)}
+            style={{ width: 260 }}
           />
         </Space>
       </Modal>

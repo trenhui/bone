@@ -9,17 +9,25 @@ import com.bone.claim.application.UserAgentService;
 import com.bone.claim.application.UserAgentService.AgentView;
 import com.bone.claim.application.port.out.TenantPort;
 import com.bone.claim.domain.model.inspection.InspectionConfig;
+import com.bone.core.idempotency.IdempotencyService;
 import com.bone.core.model.ApiResponse;
 import com.bone.core.security.auth.CurrentOperator;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import java.util.Date;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -41,6 +49,8 @@ public class InspectionHandoffController {
   private final TaskTransferService taskTransferService;
   private final FeatureTenantToggleService featureTenantToggleService;
   private final TenantPort tenantPort;
+  private final IdempotencyService idempotencyService;
+  private final ClaimIdempotencyProperties idempotencyProperties;
 
   /** 抽检比例上屏视图：当前生效比例 + 未生效配置说明（配了不生效要可见，不能页面上显示默认值骗人）。 */
   public record SamplingConfigView(
@@ -65,8 +75,10 @@ public class InspectionHandoffController {
       @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date validTo,
       String reason) {}
 
-  /** 转交请求。 */
-  public record TransferReq(String toAssigneeId, String reason) {}
+  /** 转交请求：转入人与原因都是责任证据，不允许客户端空声明。 */
+  public record TransferReq(
+      @NotBlank(message = "转入人不能为空") String toAssigneeId,
+      @NotBlank(message = "转交原因不能为空") String reason) {}
 
   /** 当前租户生效的抽检比例（4.1：页面值与配置读回值同源，不再硬编码 5%）。 */
   @GetMapping("/sampling-config")
@@ -119,16 +131,49 @@ public class InspectionHandoffController {
     return ApiResponse.success(new AgentEffectiveView(agentId));
   }
 
+  @Operation(
+      summary = "任务转交",
+      description = "转出人取认证主体，不接受请求体声明；同 Idempotency-Key 重放首次结果，防「转交已生效但响应丢失」重试追加多条留痕。")
   @PostMapping("/tasks/{taskId}/transfer")
   @PreAuthorize("hasAuthority('claim:review:write')")
   public ApiResponse<TransferView> transferTask(
-      @PathVariable("taskId") String taskId, @RequestBody TransferReq request) {
-    return ApiResponse.success(
+      @PathVariable("taskId") String taskId,
+      @RequestHeader(value = IdempotencyService.IDEMPOTENCY_KEY_HEADER, required = false)
+          String idempotencyKey,
+      @Valid @RequestBody TransferReq request,
+      HttpServletRequest http) {
+    long parsedTaskId = parseId(taskId, "任务ID");
+    String operatorId = CurrentOperator.requireId();
+    TransferPayload payload =
+        new TransferPayload(parsedTaskId, request.toAssigneeId(), request.reason(), operatorId);
+    Optional<IdempotencyService.ReplayedResponse> replayed =
+        idempotencyService.replay(
+            idempotencyKey, operatorId, http.getMethod(), http.getRequestURI(), payload);
+    if (replayed.isPresent()) {
+      return replayedBody(replayed.get());
+    }
+    TransferView view =
         taskTransferService.transfer(
-            parseId(taskId, "任务ID"),
-            request.toAssigneeId(),
-            request.reason(),
-            CurrentOperator.requireId()));
+            payload.taskId(), payload.toAssigneeId(), payload.reason(), payload.operatorId());
+    ApiResponse<TransferView> body = ApiResponse.success(view);
+    idempotencyService.remember(
+        idempotencyKey,
+        operatorId,
+        http.getMethod(),
+        http.getRequestURI(),
+        payload,
+        new IdempotencyService.ReplayedResponse(HttpStatus.OK.value(), null, body),
+        idempotencyProperties.getTtl());
+    return body;
+  }
+
+  /** 转交幂等载荷：任务 + 转入人 + 原因 + 操作人共同参与指纹，防同键换内容重放。 */
+  private record TransferPayload(
+      long taskId, String toAssigneeId, String reason, String operatorId) {}
+
+  @SuppressWarnings("unchecked")
+  private static <T> ApiResponse<T> replayedBody(IdempotencyService.ReplayedResponse snapshot) {
+    return (ApiResponse<T>) snapshot.body();
   }
 
   /** 雪花 ID 一律按 String 接收，非法值给 404 语义而非 500/400。 */

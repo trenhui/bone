@@ -250,4 +250,25 @@ describe('explainNode · Adjust 理算分步', () => {
     expect(facts).toHaveLength(1);
     expect(facts[0].label).toBe('理算金额（节点信号）');
   });
+
+  /**
+   * 真实后端 trace JSON 形状：DecisionGraphExecutor#toJson 对 Map/Collection 写原生 JSON，
+   * 而不是 Java toString。此前后端字符串化嵌套值，本测试会在这里红——联调缺口的正向钉子。
+   */
+  it('后端原生 JSON 嵌套 bbox / 分步 → 前端按类型解析，不退回字符串', () => {
+    const anchors = evidenceLocatorsOf(
+      '{"evidenceLocators":[{"evidenceRef":"EV-001","pageNo":1,"lineNo":2,"bbox":[10,20,30,40]}]}',
+    );
+    expect(anchors).toHaveLength(1);
+    expect(anchors[0].bbox).toEqual([10, 20, 30, 40]);
+
+    const facts = explainNode({
+      nodeName: 'Adjust',
+      output:
+        '{"amount":450,"adjustmentBreakdown":{"totalAmount":450,"deductibleApplied":300,'
+        + '"formulaHash":"formula-1","lines":[{"lineType":"OUTPUT","feePayout":450,"ratioPayout":0.9}]}}',
+    });
+    expect(facts.find((f) => f.label === '年度免赔消抵')!.value).toContain('300');
+    expect(facts.find((f) => f.label === '公式指纹')!.value).toBe('formula-1');
+  });
 });

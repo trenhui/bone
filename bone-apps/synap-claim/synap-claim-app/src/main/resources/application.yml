@@ -51,6 +51,13 @@ bone:
       # 过期同键在保留期内重放一律 409，不重新执行。
       enabled: ${BONE_CLAIM_IDEMPOTENCY_ENABLED:true}
       ttl: ${BONE_CLAIM_IDEMPOTENCY_TTL:30d}
+    # 报案被保人标识服务端派生（P0 #2 越权面）：默认关闭以兼容尚未完成实名口径迁移的渠道；
+    # 开启后请求体里的 insuredIdHash 只作为一致性校验位，权威值来自已验签登录主体的绑定表。
+    # bindings 由可信配置源（配置中心 / 环境变量映射）维护；未登记主体 fail-closed。
+    insured-id-hash:
+      enabled: ${BONE_CLAIM_INSURED_ID_HASH_ENABLED:false}
+      # 外部配置按 bone.claim.insured-id-hash.bindings.<userId> 逐主体注入；此处空表 = 开启后全部 fail-closed。
+      bindings: {}
     schedule:
       # 调度单写者（P1-2，2026-11-12 落地）：多副本仅一个实例执行定时任务。
       # instance-id 未配置时按进程生成 UUID；K8s 可注入 pod 名以便排障（同 bone.claim.schedule.instance-id）。

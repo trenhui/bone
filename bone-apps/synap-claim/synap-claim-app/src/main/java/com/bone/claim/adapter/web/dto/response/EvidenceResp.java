@@ -4,6 +4,7 @@ import com.bone.claim.domain.model.evidence.Evidence;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Map;
 
 /**
  * 证据材料列表项（只读响应契约）。
@@ -26,9 +27,12 @@ public record EvidenceResp(
     @Schema(description = "是否锁定") Integer locked,
     @Schema(description = "锁定时间") Instant lockedAt,
     @Schema(description = "创建时间") Instant createdAt,
-    @Schema(description = "更新时间") Instant updatedAt) {
+    @Schema(description = "更新时间") Instant updatedAt,
+    @Schema(description = "乐观锁版本：增量 diff / 绑定提交时原样回传，过期返回 409") Long version,
+    @Schema(description = "影像作业台元数据（lastDiff/invoiceBinding/push/ocrBatch/history）")
+        Map<String, Object> workbench) {
 
-  public static EvidenceResp of(Evidence evidence) {
+  public static EvidenceResp of(Evidence evidence, Map<String, Object> workbench) {
     return new EvidenceResp(
         ((Number) evidence.getId()).longValue(),
         evidence.getClaimId(),
@@ -43,6 +47,12 @@ public record EvidenceResp(
         evidence.getLocked(),
         evidence.getLockedAt(),
         evidence.getCreatedAt(),
-        evidence.getUpdatedAt());
+        evidence.getUpdatedAt(),
+        evidence.getVersion(),
+        workbench);
+  }
+
+  public static EvidenceResp of(Evidence evidence) {
+    return of(evidence, Map.of());
   }
 }

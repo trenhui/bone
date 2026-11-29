@@ -4454,6 +4454,51 @@
    ]
   },
   {
+   "http": "POST",
+   "path": "/api/v1/claims/{claimId}/evidences/{evidenceId}/diff",
+   "controller": "EvidenceController",
+   "file": "bone-apps/synap-claim/synap-claim-app/src/main/java/com/bone/claim/adapter/web/controller/EvidenceController.java",
+   "cases": [
+    "api-v1-claims-claimid-evidences-evidenceid-diff.py"
+   ]
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/claims/{claimId}/evidences/{evidenceId}/invoice-binding",
+   "controller": "EvidenceController",
+   "file": "bone-apps/synap-claim/synap-claim-app/src/main/java/com/bone/claim/adapter/web/controller/EvidenceController.java",
+   "cases": [
+    "api-v1-claims-claimid-evidences-evidenceid-invoice-binding.py"
+   ]
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/claims/{claimId}/evidences/batch/delete",
+   "controller": "EvidenceController",
+   "file": "bone-apps/synap-claim/synap-claim-app/src/main/java/com/bone/claim/adapter/web/controller/EvidenceController.java",
+   "cases": [
+    "api-v1-claims-claimid-evidences-batch-delete.py"
+   ]
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/claims/{claimId}/evidences/batch/push",
+   "controller": "EvidenceController",
+   "file": "bone-apps/synap-claim/synap-claim-app/src/main/java/com/bone/claim/adapter/web/controller/EvidenceController.java",
+   "cases": [
+    "api-v1-claims-claimid-evidences-batch-push.py"
+   ]
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/claims/{claimId}/evidences/batch/ocr",
+   "controller": "EvidenceController",
+   "file": "bone-apps/synap-claim/synap-claim-app/src/main/java/com/bone/claim/adapter/web/controller/EvidenceController.java",
+   "cases": [
+    "api-v1-claims-claimid-evidences-batch-ocr.py"
+   ]
+  },
+  {
    "http": "GET",
    "path": "/api/v1/claim-ops/ai-rollout",
    "controller": "AiRolloutController",
@@ -5378,8 +5423,8 @@
   }
  ],
  "summary": {
-  "endpoints": 648,
-  "covered": 264,
+  "endpoints": 653,
+  "covered": 269,
   "uncovered": 384
  }
 }

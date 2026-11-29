@@ -11,6 +11,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
+import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 class ServerDerivedInsuredIdHashTest {
@@ -28,6 +30,25 @@ class ServerDerivedInsuredIdHashTest {
   void tearDown() {
     MDC.clear();
     SecurityContextHolder.clearContext();
+  }
+
+  @Test
+  @DisplayName("配置键可绑定：application.yml 声明的开关与 bindings.<userId> 真实生效")
+  void bindsFromConfigurationKeys() {
+    Map<String, Object> props =
+        Map.of(
+            "bone.claim.insured-id-hash.enabled",
+            "true",
+            "bone.claim.insured-id-hash.bindings.user-1",
+            "trusted-hash");
+    ServerDerivedInsuredIdHash bound =
+        new Binder(new MapConfigurationPropertySource(props))
+            .bind("bone.claim.insured-id-hash", ServerDerivedInsuredIdHash.class)
+            .get();
+    MDC.put("userId", "user-1");
+
+    assertThat(bound.isEnabled()).isTrue();
+    assertThat(bound.resolve(null)).isEqualTo("trusted-hash");
   }
 
   @Test

@@ -57,6 +57,7 @@ const Case360Page = lazy(() => import('./pages/Case360Page').then((m) => ({ defa
 const DecisionGraphDesignerPage = lazy(() => import('./pages/DecisionGraphDesignerPage').then((m) => ({ default: m.DecisionGraphDesignerPage })));
 const CaseQueryPage = lazy(() => import('./pages/CaseQueryPage').then((m) => ({ default: m.CaseQueryPage })));
 const CaseSignPage = lazy(() => import('./pages/CaseSignPage').then((m) => ({ default: m.CaseSignPage })));
+const AuditTimelinePage = lazy(() => import('./pages/AuditTimelinePage').then((m) => ({ default: m.AuditTimelinePage })));
 
 /**
  * 智能理赔 · 路由与页面名的**唯一真源**（单导航架构的前端侧锚点）。
@@ -174,6 +175,8 @@ export const CLAIM_ROUTES: ClaimRoute[] = [
   // 决策图编排：hidden 配置页，无 IAM 菜单（不新增菜单迁移脚本）；从保单管理「决策图编排」下钻进入。
   // 单导航探针对 hidden 路由豁免「功能不可达」断言，visibleRoutes 顺序与条数不受影响。
   { path: '/decision-graph', name: '决策图编排', icon: <SettingOutlined />, element: <DecisionGraphDesignerPage />, hidden: true },
+  // 统一审计时间线：hidden 案件级下钻页，从案件 360 进入；只读聚合既有留痕，不占 IAM 菜单。
+  { path: '/audit', name: '审计时间线', icon: <HistoryOutlined />, element: <AuditTimelinePage />, hidden: true },
 ];
 
 /** shell（qiankun activeRule）侧的路由前缀；菜单 path 形如 `/sclaim/claim/<hash>`（无 hash）。 */

@@ -4,6 +4,7 @@ import com.bone.claim.domain.model.evidence.event.EvidenceLockedEvent;
 import com.bone.claim.domain.model.evidence.valueobject.DocType;
 import com.bone.claim.domain.model.evidence.valueobject.ImageClarity;
 import com.bone.claim.domain.model.evidence.valueobject.OcrStatus;
+import com.bone.core.annotation.Deleted;
 import com.bone.core.domain.TenantAggregateRoot;
 import com.bone.core.exception.DomainException;
 import com.bone.metadata.sdk.domain.annotation.Column;
@@ -83,6 +84,13 @@ public class Evidence extends TenantAggregateRoot<Long> {
 
   @Column(name = "updated_at", nullable = false)
   private Instant updatedAt;
+
+  /**
+   * 软删标记：DDL 已有 deleted 列，但聚合此前未声明，Repository#deleteById 会走物理删除。
+   *
+   * <p>影像作业台的批量删除必须可审计、可恢复，因此显式声明该字段让 SDK 走 {@code UPDATE deleted=1}。
+   */
+  @Deleted private Boolean deleted = false;
 
   @Version
   @Column(name = "version")
@@ -250,6 +258,33 @@ public class Evidence extends TenantAggregateRoot<Long> {
     }
     this.clearType = clarity.name();
     this.updatedAt = now;
+  }
+
+  /**
+   * 写入影像作业台元数据（增量 diff / 发票绑定）：锁定后证据集不可改，故这里是 fail-closed 的。
+   *
+   * <p>元数据只追加在 {@code extracted_json} 的 workbench 键内，不新增列、不覆盖解析字段以外的业务事实。
+   */
+  public void applyWorkbench(String workbenchJson, String operatorId) {
+    requireUnlocked("证据已锁定，禁止修改影像作业信息");
+    replaceWorkbenchJson(workbenchJson, operatorId);
+  }
+
+  /**
+   * 追加投递状态等只读审计元数据：允许锁定后写入，因为推送本身发生在锁定之后。
+   *
+   * <p>只改作业台元数据与 updated_at，不改字段事实、类型、验真与清晰度。
+   */
+  public void annotateWorkbench(String workbenchJson, String operatorId) {
+    replaceWorkbenchJson(workbenchJson, operatorId);
+  }
+
+  private void replaceWorkbenchJson(String workbenchJson, String operatorId) {
+    if (operatorId == null || operatorId.isBlank()) {
+      throw new DomainException("操作人不能为空");
+    }
+    this.extractedJson = workbenchJson == null ? "" : workbenchJson;
+    this.updatedAt = Instant.now();
   }
 
   /** 验真是否可用于快赔（PASS 方可，其余转人工，R-FRAUD-06 从严）。 */

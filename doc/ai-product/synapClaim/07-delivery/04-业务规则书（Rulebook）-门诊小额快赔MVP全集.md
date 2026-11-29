@@ -161,7 +161,7 @@ currency: current
 | `R-ANOM-01` | 批量渠道大额异常 | `BATCH_LARGE_ANOMALY` | `False` | 一致 | `执行项:R-ANOM-01` |
 | `R-ANOM-02` | 批量渠道无票据 | `BATCH_NO_INVOICE` | `False` | 一致 | `执行项:R-ANOM-02` |
 | `R-ANOM-03` | 近 90 天高频报案 | `FREQUENCY_ANOMALY` | `False` | 一致 | `执行项:R-ANOM-03` |
-| `R-DIR-01` | 药品目录范围 | `DIAGNOSIS_UNMAPPED` | `False` | **同名不同义** | `端口待接:ItemCatalogPort` |
+| `R-DIR-01` | 药品目录范围 | `DIAGNOSIS_UNMAPPED` | `False` | **同名不同义** | `端口:ItemCatalogPort` |
 | `R-FRAUD-02` | 金额异常检测 | `NO_EVIDENCE` | `True` | **同名不同义** | `执行项:R-AMOUNT-07+R-AMOUNT-08` |
 | `R-FRAUD-03` | 时间轴矛盾 | `POLICY_MISSING` | `True` | **同名不同义** | `执行项:R-TIMELINE-01+R-TIMELINE-02+R-TIMELINE-03` |
 | `R-FRAUD-04` | 材料一致性 | `INSURED_MISSING` | `True` | **同名不同义** | `端口:InvoiceVerificationPort` |
@@ -181,13 +181,13 @@ currency: current
 >
 > **落点列怎么读**：`执行项:R-X` = 由资产里**该 ID** 的执行项承载，**必须指名**（`+` 连接多个；2026-11-08 起裸写 `执行项` 作废——它只能表达"同名的那个"，而条款常由别的 ID 承载）；`端口:X` = 由该出站端口的适配器承载，**本仓有实现者**（含一期本地桩——桩必须返回 `available=false` 走 fail-closed 转人工，不得假装"已核验无风险"）；`端口待接:X` = 端口与调用点都在，但**本仓没有实现者**，一期调用即 fail-closed（由接入方实现后闭环）；`无落点` = 全仓找不到承载该条款语义的代码。**「同名不同义」不等于「没实现」——10 条里 8 条的真实落点在端口或别的执行项，这是逐条取证后才看清的**（2026-11-08，证据见下）。
 >
-> **一期真实产出（必须对客户说清）**：18 条**全部**有指名落点（10 条执行项 + 7 条端口 + 1 条端口待接），但其中 **6 条一期不产生判定结论**——5 条是一期桩（`GraphFraudPort`×4 → `available=false` 一律转人工；`VisualForensicsPort`×1 同理）、1 条端口无实现者（`R-DIR-01` 目录准入，`ItemCatalogGateway` 兜底 `UNKNOWN` ⇒ `CATALOG_UNRESOLVED` 退补件）。其余 12 条（10 条执行项 + `R-FRAUD-04` 明细差额 + `R-FRAUD-07` 发票去重）是真的在判定。
+> **一期真实产出（必须对客户说清）**：18 条**全部**有指名落点（10 条执行项 + 8 条端口，无「端口待接」），但其中 **5 条一期不产生判定结论**——均为一期桩（`GraphFraudPort`×4 → `available=false` 一律转人工；`VisualForensicsPort`×1 同理）。`R-DIR-01` 的 `ItemCatalogPort` 已有 `ItemCatalogPortAdapter` 实现：`ItemCatalogGateway` 逐票取 `在目录/不在目录/UNKNOWN` 三态，`UNKNOWN` 仍落 `CATALOG_UNRESOLVED` 退补件，但「有实现者」与「待接」已经是两件事。其余 13 条（10 条执行项 + `R-FRAUD-04` 明细差额 + `R-FRAUD-07` 发票去重 + `R-DIR-01` 目录准入）是真的在判定。
 
 **落点取证（2026-11-08 逐条，可复核）**
 
 | 条款 | 承载点与证据 |
 |---|---|
-| `R-DIR-01` 药品目录范围 | 链路 `ItemCatalogGateway` → `ItemCatalogPort` → 引擎 `CatalogAdmission` 三态（`在目录/不在目录/UNKNOWN`），`UNKNOWN` 落 `CATALOG_UNRESOLVED` 退补件，不替客户下拒赔结论。**但本仓无实现者**（2026-11-08 实测 `implements ItemCatalogPort` 零命中）：`ItemCatalogGateway` 用 `ObjectProvider` 在调用时解析，无实现 ⇒ **一期全部明细 `UNKNOWN`**，配了 `MANDATORY` 的责任算不出金额、一律退补件。属**已知缺口**而非缺陷（`AdjustmentSemanticGapInventoryTest` 缺口① 明示「本仓库不持有目录副本，避免第二真源」，接入方实现后该维度闭环）——故落点标 `端口待接` |
+| `R-DIR-01` 药品目录范围 | 链路 `ItemCatalogGateway` → `ItemCatalogPort` → 引擎 `CatalogAdmission` 三态（`在目录/不在目录/UNKNOWN`），`UNKNOWN` 落 `CATALOG_UNRESOLVED` 退补件，不替客户下拒赔结论。**本仓已有实现者** `ItemCatalogPortAdapter`（2026-11-29 复核 `implements ItemCatalogPort` 命中）：它从 `CatalogDataPort` 取目录快照，未配置数据源时仍按 fail-closed 返回 `UNKNOWN`，不会把「查不到」说成「不在目录」。落点由 `端口待接` 改为 `端口`；`UNKNOWN` 退补件的兜底语义不变 |
 | `R-FRAUD-04` 材料一致性 | `ControlledInvoiceVerificationPortAdapter`：`INVOICE_ITEM_AMOUNT_MISMATCH`（发票额 vs 明细合计差额 `> ONE_YUAN`），与条款「差额 >1 元」逐字一致 |
 | `R-FRAUD-07` 发票唯一性 | 同上适配器 `duplicateAcrossClaims` → `DUPLICATE_INVOICE`；库侧 `UNIQUE KEY uk_tenant_invoice (tenant_id, invoice_code, invoice_no, deleted)`（`deleted NOT NULL DEFAULT 0`，约束真实生效；**含 `deleted` 是刻意放宽**——软删案件释放发票键，与条款写的三列不完全一致） |
 | `R-FRAUD-05/09/10/11` 图谱四类 | `GraphFraudPort` 由 `RuleCheckNodeHandler` 消费；一期 `LocalGraphFraudPortAdapter` 返 `hit=false, available=false`，决策图 fail-closed 升级人工（"不可用 ≠ 无团伙"）；端口 javadoc 明示承载 R-FRAUD-09/10/11 |
@@ -273,7 +273,7 @@ currency: current
 >
 > **A8 是同一轮顺着「A7 只校类存在、不校接线」再往下钻的一层**：变量级比类级更细——类可能被接线了，但规则引用的变量没人给，执行项照样静默失效。实测结论是**这一层没有缺陷**：2026-11-08 补齐 7 条执行项后，40 条执行项共引用 **31 个变量**、事实提供方 **37 个**，无提供方 0。之所以固化成判据：这类缺陷**不报错**，只靠人工 grep 不可能长期守住。
 >
-> **A9 是再下一层，抓的是「端口在、但没人实现它」**：A7 只问「类名存不存在」，而 `端口:X` 这个措辞会被读成"这条在判"。2026-11-08 实测：4 个端口里 `ItemCatalogPort` 全仓 `implements` 零命中（`ItemCatalogGateway` 用 `ObjectProvider` 调用时解析，无实现即全 `UNKNOWN`），于是 `R-DIR-01` 写成 `端口:X` 属**过度声明**——一期它不判定，只退补件。修正为 `端口待接:X` 并锁基线。**同一轮还固化了「端口必须有调用方」**：`GraphFraudPort`/`VisualForensicsPort`/`ItemCatalogPort` 各有 3 个调用方，一旦哪天只剩实现者、没有调用方（本项目出现过"类在、零调用方"），A9 立刻判红。
+> **A9 是再下一层，抓的是「端口在、但没人实现它」**：A7 只问「类名存不存在」，而 `端口:X` 这个措辞会被读成"这条在判"。2026-11-08 曾有 4 个端口里 `ItemCatalogPort` 零实现者，故 `R-DIR-01` 一度改标 `端口待接:X` 并锁基线；2026-11-29 复核 `ItemCatalogPortAdapter` 已落地且有调用方，声明改回 `端口:X`，基线同步清空。**同一轮还固化了「端口必须有调用方」**：`GraphFraudPort`/`VisualForensicsPort`/`ItemCatalogPort` 均须有实现者之外的调用方，一旦哪天只剩实现者、没有调用方（本项目出现过"类在、零调用方"），A9 立刻判红。
 >
 > **已知判据边界（诚实说明）**：§11.3 的「为什么不要求出现在 QLExpress 资产」列是**自由文本**，A6 只校验条数、**不校验该列声明的载体是否真实存在/被引用**——本次是人工复核（3 个具名类 + 引用点数）。之所以不把它改成受控枚举 + 机检：这一列的语义混着「由某类实现」「由流程承载」「待接线」三种，强行结构化会把产品口径塞进代码常量，收益低于维护成本。**若日后再度出现「族级载体声明腐化」，再上判据**。
 

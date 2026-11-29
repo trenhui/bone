@@ -1,6 +1,7 @@
 package com.bone.claim.adapter.web.assembler;
 
 import com.bone.claim.adapter.web.dto.response.EvidenceResp;
+import com.bone.claim.application.EvidenceWorkbenchJson;
 import com.bone.claim.domain.model.evidence.Evidence;
 import java.util.List;
 
@@ -13,6 +14,8 @@ public final class EvidenceAssembler {
     if (evidences == null || evidences.isEmpty()) {
       return List.of();
     }
-    return evidences.stream().map(EvidenceResp::of).toList();
+    return evidences.stream()
+        .map(e -> EvidenceResp.of(e, EvidenceWorkbenchJson.view(e.getExtractedJson())))
+        .toList();
   }
 }

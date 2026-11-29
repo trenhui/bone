@@ -146,6 +146,35 @@ class ClaimTaskTest {
   }
 
   @Test
+  @DisplayName("转交只换归属、不改任务状态；领取时间归零让新处理人时效重新起算")
+  void transferTo_keepsStatusAndResetsClaimedAt() {
+    ClaimTask t = openTask();
+    t.claim("u-7", LATER);
+
+    t.transferTo("u-8", "夜班交接", LATER.plusSeconds(120));
+
+    assertThat(t.getStatus()).isEqualTo(ClaimTaskStatus.PROCESSING.name());
+    assertThat(t.getAssigneeId()).isEqualTo("u-8");
+    assertThat(t.getAssigneeType()).isEqualTo(AssigneeType.USER.name());
+    assertThat(t.getClaimedAt()).isNull();
+    assertThat(t.getAssignReason()).isEqualTo("夜班交接");
+  }
+
+  @Test
+  @DisplayName("空转入人与终态任务不可转交：责任不能转给无人，也不能从终态复活")
+  void transferTo_rejectsBlankAssigneeAndTerminalTask() {
+    ClaimTask t = openTask();
+    assertThatThrownBy(() -> t.transferTo("  ", "原因", LATER))
+        .isInstanceOf(DomainException.class)
+        .hasMessageContaining("转入人");
+
+    t.complete(LATER);
+    assertThatThrownBy(() -> t.transferTo("u-8", "原因", LATER.plusSeconds(1)))
+        .isInstanceOf(DomainException.class)
+        .hasMessageContaining("终态");
+  }
+
+  @Test
   @DisplayName("终态不可领取、不可再取消/完成；完成与取消互斥")
   void terminalStates_areFinal() {
     ClaimTask done = openTask();

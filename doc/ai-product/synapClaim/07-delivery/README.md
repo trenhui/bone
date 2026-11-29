@@ -53,7 +53,7 @@ currency: current
 
 ### DEMO ↔ 实现对齐（签约演示口径真源）
 
-13 页原型与实现（bone-frontend/apps/bone-claim-app，25 路由）不是一一对应。下表是**唯一映射**，新增页面或路由必须同批更新，并由 `tools/_check_demo_parity.py` 机检。
+13 页原型与实现（bone-frontend/apps/bone-claim-app，26 路由）不是一一对应。下表是**唯一映射**，新增页面或路由必须同批更新，并由 `tools/_check_demo_parity.py` 机检。
 
 | DEMO 页 | 实现落点 | 对齐状态 |
 |---|---|---|

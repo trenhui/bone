@@ -38,7 +38,9 @@ vi.mock('../services/claimApi', () => ({
   inspectionHandoffApi: { samplingConfig: vi.fn(() => ok(null)) },
 }));
 vi.mock('../services/aiFeedback', () => ({
-  claimSearchApi: { search: vi.fn(() => ok([])) },
+  // relatedCases 是案件 360 关联历史案件的只读入口；缺它会在页面挂载时抛 not a function，
+  // 把费用明细断言全部打成假失败（与本测试要验的医保事实列无关）。
+  claimSearchApi: { search: vi.fn(() => ok([])), relatedCases: vi.fn(() => ok([])) },
 }));
 vi.mock('@bone/ui', () => ({
   AuthButton: ({ children, onClick, disabled, title }: {

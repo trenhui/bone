@@ -15,7 +15,13 @@ vi.mock('../services/claimConfigApi', () => ({
   },
 }));
 
-import { ClaimSubmitPage, DECISION_LATENCY_NOTICE, FAST_TRACK_NOTICE } from './ClaimSubmitPage';
+import dayjs from 'dayjs';
+import {
+  ClaimSubmitPage,
+  DECISION_LATENCY_NOTICE,
+  FAST_TRACK_NOTICE,
+  toSubmitReq,
+} from './ClaimSubmitPage';
 import { claimApi } from '../services/claimApi';
 
 const ok = <T,>(data: T) => ({ code: 200, message: 'ok', data });
@@ -141,11 +147,24 @@ describe('ClaimSubmitPage · 报案模式不变', () => {
     renderAt('/submit');
 
     expect(screen.getByPlaceholderText('EG20260001')).toBeTruthy();
-    // 被保人标识由服务端按登录主体派生，前端不再让调用方声明
-    expect(screen.queryByText('被保人标识')).toBeNull();
+    // P0 #2：客户端不再声明被保人归属，改为只读说明 + 服务端按登录主体派生。
     expect(screen.queryByPlaceholderText('hash-abc')).toBeNull();
+    expect(screen.getByText(/由服务端按已验签登录主体派生/)).toBeTruthy();
     expect(screen.getByRole('button', { name: /提交理赔/ })).toBeTruthy();
     expect(claimApi.reportDetail).not.toHaveBeenCalled();
+  });
+
+  it('即使表单值被注入 insuredIdHash，请求体也不得携带该归属键', () => {
+    const req = toSubmitReq({
+      policyNo: 'P1',
+      planId: '7',
+      insuredIdHash: 'attacker-controlled',
+      outInsureTime: dayjs('2026-11-29T10:00:00Z'),
+      items: [{ itemName: '诊查费', amount: 10 }],
+    });
+
+    expect(req).not.toHaveProperty('insuredIdHash');
+    expect(req.outInsureTime).toBe('2026-11-29T10:00:00.000Z');
   });
 });
 

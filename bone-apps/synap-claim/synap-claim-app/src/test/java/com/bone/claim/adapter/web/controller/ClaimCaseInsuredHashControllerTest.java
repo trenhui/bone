@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -100,6 +101,30 @@ class ClaimCaseInsuredHashControllerTest {
         .isInstanceOf(BizException.class)
         .extracting(e -> ((BizException) e).getErrorCode())
         .isEqualTo(ClaimErrorCodes.SC_CLAIM_INSURED_HASH_CLIENT_CONFLICT);
+
+    verify(claimCaseApplicationService, never()).submit(any());
+  }
+
+  @Test
+  @DisplayName("启用派生后客户端可不传被保人标识，业务层收到的仍是服务端权威值")
+  void submitWithoutClientHashUsesBinding() {
+    clearInvocations(claimCaseApplicationService);
+    controller.submit("idem-4", request(null), httpRequest);
+
+    ArgumentCaptor<SubmitClaim> captor = ArgumentCaptor.forClass(SubmitClaim.class);
+    verify(claimCaseApplicationService).submit(captor.capture());
+    assertThat(captor.getValue().insuredIdHash()).isEqualTo("trusted-hash");
+  }
+
+  @Test
+  @DisplayName("启用派生后未登记登录主体 fail-closed，报案不进入业务层")
+  void submitRejectsUnboundSubject() {
+    resolver.setBindings(Map.of());
+
+    assertThatThrownBy(() -> controller.submit("idem-5", request(null), httpRequest))
+        .isInstanceOf(BizException.class)
+        .extracting(e -> ((BizException) e).getErrorCode())
+        .isEqualTo(ClaimErrorCodes.SC_CLAIM_INSURED_BINDING_MISSING);
 
     verify(claimCaseApplicationService, never()).submit(any());
   }

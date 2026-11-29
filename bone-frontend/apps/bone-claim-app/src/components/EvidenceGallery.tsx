@@ -1,8 +1,10 @@
-import { useEffect, useState, type ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import { Button, Drawer, Empty, Modal, Space, Tag, Typography, message } from 'antd';
 import { DownloadOutlined, FileSearchOutlined } from '@ant-design/icons';
-import { evidenceApi, type EvidenceResp } from '../services/claimApi';
 import { resolveErrorMessage } from '@bone/shared-utils';
+import { useEvidenceWorkbench } from '../hooks/useEvidenceWorkbench';
+import type { EvidenceResp } from '../services/types';
+import { EvidenceBatchActions } from './EvidenceBatchActions';
 import { EvidenceImage, downloadEvidenceFile, isPreviewableImage } from './EvidenceImage';
 import { docTypeLabel } from '../services/docTypes';
 
@@ -14,32 +16,18 @@ export interface EvidenceGalleryProps {
 
 /** 工作台内嵌的影像件抽屉：服务端清单为准，缩略图点击放大，不做前端假数据。 */
 export function EvidenceGallery({ claimId, open, onClose }: EvidenceGalleryProps): ReactElement {
-  const [rows, setRows] = useState<EvidenceResp[]>([]);
-  const [loading, setLoading] = useState(false);
+  const {
+    rows,
+    loading,
+    loadError,
+    selectedIds,
+    setSelectedIds,
+    busy,
+    batchDelete,
+    batchPush,
+    batchOcr,
+  } = useEvidenceWorkbench(claimId, open);
   const [selected, setSelected] = useState<EvidenceResp | null>(null);
-
-  useEffect(() => {
-    if (!open || !claimId) {
-      setRows([]);
-      return;
-    }
-    let alive = true;
-    setLoading(true);
-    evidenceApi
-      .list(claimId)
-      .then((resp) => {
-        if (alive) setRows(resp?.data ?? []);
-      })
-      .catch((err) => {
-        if (alive) message.error(resolveErrorMessage(err, '影像件加载失败'));
-      })
-      .finally(() => {
-        if (alive) setLoading(false);
-      });
-    return () => {
-      alive = false;
-    };
-  }, [claimId, open]);
 
   return (
     <>
@@ -54,6 +42,23 @@ export function EvidenceGallery({ claimId, open, onClose }: EvidenceGalleryProps
         <Typography.Text type="secondary">
           共 {rows.length} 份材料（来源：服务端证据清单）。缩略图点击放大，PDF 等材料可下载查看。
         </Typography.Text>
+        {loadError ? (
+          <Typography.Text type="danger" style={{ display: 'block', marginTop: 8 }}>
+            {loadError}
+          </Typography.Text>
+        ) : null}
+        <div style={{ marginTop: 12 }}>
+          <EvidenceBatchActions
+            rows={rows}
+            selectedIds={selectedIds}
+            busy={{ delete: busy.delete, push: busy.push, ocr: busy.ocr }}
+            onDelete={(reasonCode) => batchDelete({ evidenceIds: selectedIds, reasonCode })}
+            onPush={(reasonCode) => batchPush({ evidenceIds: selectedIds, reasonCode })}
+            onOcr={(reasonCode) =>
+              batchOcr({ items: selectedIds.map((evidenceId) => ({ evidenceId })), reasonCode })
+            }
+          />
+        </div>
         <div style={{ marginTop: 16 }}>
           {rows.length === 0 && !loading ? (
             <Empty description="该案件暂无已登记影像件" />
@@ -79,7 +84,21 @@ export function EvidenceGallery({ claimId, open, onClose }: EvidenceGalleryProps
                     )}
                   </div>
                   <div style={{ marginTop: 8 }}>
-                    <Tag color="blue">{docTypeLabel(row.docType)}</Tag>
+                    <input
+                      type="checkbox"
+                      aria-label={`选择影像 ${row.fileRef ?? row.id}`}
+                      data-testid={`evidence-gallery-select-${row.id}`}
+                      checked={selectedIds.includes(row.id)}
+                      onClick={(event) => event.stopPropagation()}
+                      onChange={(event) => {
+                        setSelectedIds((prev) =>
+                          event.target.checked
+                            ? [...prev, row.id]
+                            : prev.filter((id) => id !== row.id),
+                        );
+                      }}
+                    />
+                    <Tag color="blue" style={{ marginLeft: 6 }}>{docTypeLabel(row.docType)}</Tag>
                     <Typography.Text type="secondary" style={{ fontSize: 12, wordBreak: 'break-all' }}>
                       {row.fileRef ?? row.id}
                     </Typography.Text>
