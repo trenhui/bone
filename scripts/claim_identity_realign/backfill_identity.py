@@ -67,6 +67,30 @@ def load_pairs(path: Path) -> dict[str, str]:
     return pairs
 
 
+def load_stakeholder_pairs(cur) -> dict[str, tuple[str, str]]:
+    """第二证据源：从 INSURED 干系人行取「赔案旧 hash → 真实证件号」。
+
+    仅用于 TPA 产物无法反推的历史案（如 4 月导入的 64-hex hash）。可信度实证：
+    活库 28 条已是证件号格式的赔案，insured_id_hash 与其 INSURED 干系人
+    person_id_hash 全等（28/28），且无一案有多条 INSURED 行。故该映射不是猜测。
+    """
+    cur.execute(
+        "SELECT c.insured_id_hash, s.person_id_hash, s.name_masked "
+        "FROM t_claim_case c JOIN t_claim_stakeholder s "
+        "  ON s.claim_id = c.id AND s.role = 'INSURED' AND s.deleted = 0 "
+        "WHERE c.tenant_id = 0 AND c.insured_id_hash IS NOT NULL "
+        "  AND c.insured_id_hash <> '' "
+        "  AND c.insured_id_hash NOT REGEXP '^[0-9]{17}[0-9Xx]$' "
+        "  AND s.person_id_hash REGEXP '^[0-9]{17}[0-9Xx]$'"
+    )
+    pairs: dict[str, tuple[str, str]] = {}
+    for old, cert, name in cur.fetchall():
+        cert = str(cert or "").strip()[:64]
+        if len(cert) >= 15:
+            pairs.setdefault(str(old), (cert, str(name or "").strip()[:128]))
+    return pairs
+
+
 def connect(env: dict):
     return pymysql.connect(
         host=env["BONE_DB_HOST"],
@@ -89,6 +113,11 @@ def main() -> None:
     ap.add_argument("--apply", action="store_true", help="真正写库；缺省仅 dry-run")
     ap.add_argument("--source", type=Path, default=DEFAULT_SOURCE, help="TPA 抓取产物 JSON")
     ap.add_argument("--env", type=Path, default=DEFAULT_ENV, help="数据库连接 .env")
+    ap.add_argument(
+        "--from-stakeholder",
+        action="store_true",
+        help="补充第二证据源：INSURED 干系人已存真实证件号的历史案（TPA 反推不到时启用）",
+    )
     args = ap.parse_args()
 
     if not args.source.exists():
@@ -102,6 +131,11 @@ def main() -> None:
     updated["t_claim_policy"] = 0
     try:
         with conn.cursor() as cur:
+            if args.from_stakeholder:
+                extra = load_stakeholder_pairs(cur)
+                added = sum(1 for old in extra if old not in pairs)
+                pairs.update(extra)
+                print(f"INSURED 干系人补充={len(extra)}（新增 {added}；与 TPA 口径冲突时以此为准）")
             for old, (cert, name) in pairs.items():
                 hits = {table: count_rows(cur, table, old) for table in TABLES}
                 cur.execute(
