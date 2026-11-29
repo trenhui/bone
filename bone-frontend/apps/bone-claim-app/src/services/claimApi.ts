@@ -23,7 +23,12 @@ export * from './types';
 export { newIdempotencyKey, stableClaimActionKey, stableAppendCaseKey } from './claim';
 export { adjustApi } from './adjustment';
 export { evidenceApi, attachmentApi } from './evidence';
-export { settlementApi, stableSettlementKey } from './settlement';
+export {
+  settlementApi,
+  insurerPushApi,
+  stableSettlementKey,
+  stableCreateSettlementKey,
+} from './settlement';
 export { quotaApi } from './quota';
 export { appealApi } from './appeal';
 export { inspectionApi, inspectionHandoffApi } from './inspection';
@@ -37,7 +42,7 @@ export { reviewTaskApi } from './reviewTask';
 import { claimApi as _claimApi } from './claim';
 import { adjustApi } from './adjustment';
 import { evidenceApi, attachmentApi } from './evidence';
-import { settlementApi } from './settlement';
+import { insurerPushApi, settlementApi } from './settlement';
 import { quotaApi } from './quota';
 import { appealApi } from './appeal';
 import { inspectionApi } from './inspection';
@@ -49,6 +54,7 @@ export const claimApi = {
   evidenceApi,
   attachmentApi,
   settlementApi,
+  insurerPushApi,
   quotaApi,
   appealApi,
   inspectionApi,

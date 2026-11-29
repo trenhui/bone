@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { explainNode } from './decisionExplain';
+import { evidenceLocatorsOf, explainNode } from './decisionExplain';
 
 /**
  * 决策轨迹「人话化」与后端 RuleCheckNodeHandler 输出的跨层契约测试（前后端联调）。
@@ -149,5 +149,105 @@ describe('explainNode · 证据锚点页码定位', () => {
       }),
     );
     expect(facts.some((f) => f.label === '证据锚点')).toBe(false);
+  });
+});
+
+/** P0-B 增补：bbox 是材料真实带出的可选项，前端只透传、不补默认框，也不让去重抹掉真实框。 */
+describe('explainNode · 证据锚点 bbox', () => {
+  it('aiFacts 带 bbox、locator 无 bbox → 去重后仍保留真实框选', () => {
+    const facts = explainNode(
+      aiNode({
+        rejectSuggested: false,
+        aiFacts: [
+          {
+            code: 'invoice_no',
+            value: 'INV-BOX',
+            evidenceRef: 'text@9:3',
+            pageNo: 4,
+            lineNo: 9,
+            bbox: [10, 20, 30, 40],
+          },
+        ],
+        evidenceLocators: [{ evidenceRef: 'text@9:3', pageNo: 4, lineNo: 9 }],
+      }),
+    );
+    const anchors = facts.filter((f) => f.label === '证据锚点');
+    expect(anchors).toHaveLength(1);
+    expect(anchors[0].value).toContain('INV-BOX');
+    expect(anchors[0].value).toContain('框选 [10, 20, 30, 40]');
+  });
+
+  it('非法 bbox（长度不对 / 负坐标 / 零宽高）→ 锚点仍在，但不渲染框选', () => {
+    const anchors = evidenceLocatorsOf({
+      evidenceLocators: [
+        { evidenceRef: 'EV-short', pageNo: 1, bbox: [1, 2, 3] },
+        { evidenceRef: 'EV-negative', pageNo: 1, bbox: [-1, 2, 3, 4] },
+        { evidenceRef: 'EV-zero-width', pageNo: 1, bbox: [1, 2, 0, 4] },
+      ],
+    });
+    expect(anchors).toHaveLength(3);
+    expect(anchors.every((a) => a.bbox === undefined)).toBe(true);
+    const facts = explainNode({
+      nodeName: 'EvidenceLoad',
+      output: JSON.stringify({
+        evidenceLocators: [{ evidenceRef: 'EV-bad', pageNo: 2, bbox: [1, 2, 0, 4] }],
+      }),
+    });
+    expect(facts.find((f) => f.label === '证据锚点')!.value).not.toContain('框选');
+  });
+});
+
+/** Trace 分步：Adjust 节点把已落库理算归因写进 append-only JSON，前端只解释真实字段。 */
+describe('explainNode · Adjust 理算分步', () => {
+  it('adjustmentBreakdown → 总额 / 免赔 / 公式指纹 / 逐行归因上屏', () => {
+    const facts = explainNode({
+      nodeName: 'Adjust',
+      output: JSON.stringify({
+        amount: 450,
+        adjustmentBreakdown: {
+          totalAmount: 450,
+          deductibleApplied: 300,
+          formulaHash: 'formula-1',
+          lines: [
+            {
+              lineType: 'OUTPUT',
+              feeCalculate: 800,
+              feeDeduct: 300,
+              ratioPayout: 0.9,
+              feePayout: 450,
+              feeRemain: 19700,
+              zeroReason: null,
+            },
+            {
+              lineType: 'OUTPUT',
+              feeCalculate: 0,
+              feeDeduct: 0,
+              ratioPayout: 0.9,
+              feePayout: 0,
+              zeroReason: 'ZERO_DEDUCT',
+            },
+          ],
+        },
+      }),
+    });
+    expect(facts.find((f) => f.label === '理算金额（节点信号）')!.value).toContain('450');
+    expect(facts.find((f) => f.label === '理算总额')!.value).toContain('450');
+    expect(facts.find((f) => f.label === '年度免赔消抵')!.value).toContain('300');
+    expect(facts.find((f) => f.label === '公式指纹')!.value).toBe('formula-1');
+    const lines = facts.filter((f) => f.label.startsWith('理算明细'));
+    expect(lines).toHaveLength(2);
+    expect(lines[0].value).toContain('实付');
+    expect(lines[0].value).toContain('比例 90%');
+    expect(lines[1].value).toContain('免赔未达');
+    expect(lines[1].tone).toBe('muted');
+  });
+
+  it('旧轨迹（无 adjustmentBreakdown）→ 只出金额信号，不编造分步', () => {
+    const facts = explainNode({
+      nodeName: 'Adjust',
+      output: JSON.stringify({ amount: 450 }),
+    });
+    expect(facts).toHaveLength(1);
+    expect(facts[0].label).toBe('理算金额（节点信号）');
   });
 });

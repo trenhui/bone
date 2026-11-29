@@ -7,7 +7,7 @@ import {
 /** 与 bone-claim-app/src/routes.tsx 的非 hidden 路由声明顺序逐字一致（唯一真源的人工对账副本）。 */
 const VISIBLE_HASHES = [
   '/pre-exam', '/review', '/adjust', '/evidence', '/fund', '/appeal', '/suspend',
-  '/inspection', '/submit', '/progress', '/policy', '/quota', '/library',
+  '/inspection', '/submit', '/progress', '/case-query', '/policy', '/quota', '/library',
   '/insurers', '/mappings', '/ai-governance', '/analytics', '/sign',
 ];
 
@@ -20,22 +20,22 @@ describe('智能理赔侧栏四空间常驻分组（纯展示层）', () => {
     expect(UNGROUPED_TITLE).toBe('未分组');
   });
 
-  it('映射表精确覆盖 18 条可见菜单，且四组分别 8 / 2 / 3 / 5 条', () => {
-    expect(Object.keys(CLAIM_MENU_GROUP_BY_HASH)).toHaveLength(18);
+  it('映射表精确覆盖 19 条可见菜单，且四组分别 8 / 3 / 3 / 5 条', () => {
+    expect(Object.keys(CLAIM_MENU_GROUP_BY_HASH)).toHaveLength(19);
     for (const hash of VISIBLE_HASHES) {
       expect(groupForClaimHash(hash)).toBe(CLAIM_MENU_GROUP_BY_HASH[hash]);
     }
     const counts = CLAIM_NAV_GROUP_TITLES.map(
       (title) => Object.values(CLAIM_MENU_GROUP_BY_HASH).filter((g) => g === title).length,
     );
-    expect(counts).toEqual([8, 2, 3, 5]);
+    expect(counts).toEqual([8, 3, 3, 5]);
   });
 
   it('四组是声明顺序上的连续区段：展平后逐项相等，菜单顺序一字不改', () => {
     const leaves = VISIBLE_HASHES.map((h) => asLeaf(h));
     const groups = groupClaimMenuItems(leaves);
     expect(groups.map((g) => g.title)).toEqual(['作业', '查询', '配置', '治理']);
-    expect(groups.map((g) => g.items.length)).toEqual([8, 2, 3, 5]);
+    expect(groups.map((g) => g.items.length)).toEqual([8, 3, 3, 5]);
     expect(groups.flatMap((g) => g.items)).toEqual(leaves);
     expect(groups.flatMap((g) => g.items.map((i) => i.hash))).toEqual(VISIBLE_HASHES);
   });
@@ -79,7 +79,7 @@ describe('智能理赔侧栏四空间常驻分组（纯展示层）', () => {
       (title) => VISIBLE_HASHES.filter((h) => mutated[h] === title),
     );
     expect(grouped).not.toEqual(VISIBLE_HASHES);
-    expect(grouped.indexOf('/library')).toBe(10);
-    expect(VISIBLE_HASHES.indexOf('/library')).toBe(12);
+    expect(grouped.indexOf('/library')).toBe(11);
+    expect(VISIBLE_HASHES.indexOf('/library')).toBe(13);
   });
 });

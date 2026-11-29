@@ -1,11 +1,14 @@
 package com.bone.claim.adapter.web.controller;
 
 import com.bone.claim.adapter.web.assembler.DecisionTraceAssembler;
+import com.bone.claim.adapter.web.dto.response.DecisionAsyncResp;
 import com.bone.claim.adapter.web.dto.response.DecisionRunResp;
 import com.bone.claim.adapter.web.dto.response.DecisionTraceResp;
+import com.bone.claim.application.DecisionAsyncDispatcher;
 import com.bone.claim.application.DecisionExecutionApplicationService;
 import com.bone.claim.application.DecisionGraphExecutor.DecisionVersions;
 import com.bone.claim.application.DecisionRunApplicationService;
+import com.bone.claim.application.DecisionRunApplicationService.AsyncDecisionSubmission;
 import com.bone.core.idempotency.IdempotencyService;
 import com.bone.core.model.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -42,6 +45,7 @@ public class DecisionController {
   private final DecisionRunApplicationService decisionRunApplicationService;
   private final DecisionExecutionApplicationService decisionExecutionApplicationService;
   private final IdempotencyService idempotencyService;
+  private final DecisionAsyncDispatcher decisionAsyncDispatcher;
 
   public record ExecuteReq(
       String graphVersion,
@@ -96,6 +100,53 @@ public class DecisionController {
     return body;
   }
 
+  @Operation(
+      summary = "异步执行决策图",
+      description =
+          "先落 RUNNING 执行行并返回 jobId（= traceId）；终态通过 GET /review/tasks/{claimId}/execution 轮询。"
+              + "同步 /execute 端点保留兼容。")
+  @PreAuthorize("hasAuthority('claim:decision:write')")
+  @PostMapping("/execute-async")
+  public ApiResponse<DecisionAsyncResp> executeAsync(
+      @Parameter(description = "案件ID") @PathVariable long claimId,
+      @Parameter(description = "幂等键（UUID v4）；不传则不启用幂等")
+          @RequestHeader(value = IdempotencyService.IDEMPOTENCY_KEY_HEADER, required = false)
+          String idempotencyKey,
+      @RequestBody(required = false) ExecuteReq request,
+      HttpServletRequest httpRequest) {
+    ExecuteReq req = request == null ? new ExecuteReq("v1", "v1", "", "", "") : request;
+    Optional<IdempotencyService.ReplayedResponse> replayed =
+        idempotencyService.replay(
+            idempotencyKey,
+            MDC.get("userId"),
+            httpRequest.getMethod(),
+            httpRequest.getRequestURI(),
+            req);
+    if (replayed.isPresent()) {
+      return asyncReplayOf(replayed.get());
+    }
+    AsyncDecisionSubmission submission =
+        decisionRunApplicationService.submitAsync(
+            claimId,
+            new DecisionVersions(
+                req.graphVersion(),
+                req.ruleVersion(),
+                req.modelVersion(),
+                req.promptVersion(),
+                req.catalogVersion()));
+    // 事务已提交后再派发，后台线程才能读到 RUNNING 行；MDC 快照随任务传过去供审计留痕。
+    decisionAsyncDispatcher.dispatch(submission, MDC.getCopyOfContextMap());
+    ApiResponse<DecisionAsyncResp> body = ApiResponse.success(DecisionAsyncResp.of(submission));
+    idempotencyService.remember(
+        idempotencyKey,
+        MDC.get("userId"),
+        httpRequest.getMethod(),
+        httpRequest.getRequestURI(),
+        req,
+        new IdempotencyService.ReplayedResponse(HttpStatus.OK.value(), null, body));
+    return body;
+  }
+
   @Operation(summary = "轨迹回放", description = "按 traceId 取全链节点序列")
   @PreAuthorize("hasAuthority('claim:claims:read')")
   @GetMapping("/trace")
@@ -111,5 +162,12 @@ public class DecisionController {
   private static ApiResponse<DecisionRunResp> replayOf(
       IdempotencyService.ReplayedResponse snapshot) {
     return (ApiResponse<DecisionRunResp>) snapshot.body();
+  }
+
+  /** 异步受理幂等重放：返回首次 jobId，后台任务不重复派发。 */
+  @SuppressWarnings("unchecked")
+  private static ApiResponse<DecisionAsyncResp> asyncReplayOf(
+      IdempotencyService.ReplayedResponse snapshot) {
+    return (ApiResponse<DecisionAsyncResp>) snapshot.body();
   }
 }

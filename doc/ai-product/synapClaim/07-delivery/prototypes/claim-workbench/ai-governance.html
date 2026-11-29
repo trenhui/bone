@@ -273,6 +273,7 @@
         </div>
         <label style="font-size:12px;display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:14px"><input type="checkbox" id="autoAck"> 我确认已完成守门预演与放量审批（仅 Automated 需要）</label>
         <div id="aiInfo" class="note" style="color:var(--brand)"></div>
+        <div class="note" style="margin-top:12px;line-height:1.8"><b>置信度三档裁决（与四态开关正交）</b>：OCR 置信度 &lt;0.7 强制人工；AI 建议置信度 &lt;0.7 强制人工 / 0.7–0.85 复核档（review_tier=REVIEW） / ≥0.85 且金额 ≤500 且无风险标记才直出。高风险命中覆盖高置信度直出；置信度只做分流，不参与金额计算。</div>
       </div>
     </div>
     <div class="card">

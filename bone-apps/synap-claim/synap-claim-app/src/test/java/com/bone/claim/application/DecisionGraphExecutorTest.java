@@ -2,6 +2,7 @@ package com.bone.claim.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -413,5 +414,25 @@ class DecisionGraphExecutorTest {
               assertThat(evaluated.hits().get(0).ruleVersion()).isEqualTo("claim-ruleset-v1");
               assertThat(evaluated.tenantId()).isEqualTo(42L);
             });
+  }
+
+  @Test
+  @DisplayName("异步恢复只更新预落的 RUNNING 行，不按同一 jobId 再插一条执行")
+  void asyncExecutionUpdatesSubmittedRow() {
+    DecisionExecution submitted =
+        DecisionExecution.start(1L, 42L, "job-1", 1001L, "v1", "v1", "", "", "");
+    when(decisionExecutionApplicationService.findByTraceId("job-1")).thenReturn(submitted);
+    when(decisionExecutionApplicationService.findActive(1001L)).thenReturn(submitted);
+    ArgumentCaptor<DecisionExecution> updated = ArgumentCaptor.forClass(DecisionExecution.class);
+
+    executor(List.of()).execute(1001L, versions(), "job-1");
+
+    verify(decisionExecutionApplicationService).update(updated.capture());
+    verify(decisionExecutionApplicationService, never())
+        .persist(org.mockito.ArgumentMatchers.any());
+    assertThat(updated.getValue().getTraceId()).isEqualTo("job-1");
+    assertThat(updated.getValue().getActiveFlag()).isNull();
+    assertThat(updated.getValue().getStatus())
+        .isNotEqualTo(DecisionExecution.Status.RUNNING.name());
   }
 }

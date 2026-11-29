@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.bone.claim.adapter.web.assembler.ClaimCaseAssembler;
+import com.bone.claim.adapter.web.security.ServerDerivedInsuredIdHash;
 import com.bone.claim.application.ClaimCaseApplicationService;
 import com.bone.claim.domain.model.claim.projection.ClaimHeadProjection;
 import com.bone.core.model.PageResult;
@@ -49,7 +50,8 @@ class ClaimPageDefaultsTest {
                     null,
                     ClaimCaseAssembler.INSTANCE,
                     null,
-                    new ClaimIdempotencyProperties()))
+                    new ClaimIdempotencyProperties(),
+                    new ServerDerivedInsuredIdHash()))
             .build();
   }
 

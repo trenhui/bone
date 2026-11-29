@@ -44,7 +44,7 @@ export function AsyncBoundary({
       />
     );
   }
-  if (loading) return <Spin data-testid="async-loading" tip="加载中" />;
+  if (loading) return <Spin data-testid="async-loading" aria-label="加载中" />;
   if (empty) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={emptyText} />;
   return <>{children}</>;
 }

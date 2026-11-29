@@ -77,7 +77,8 @@ const CaseSignPage = lazy(() => import('./pages/CaseSignPage').then((m) => ({ de
  *   4. 本表与 IAM 菜单的一致性由 `scripts/e2e/ui/claim-single-nav-probe.mjs` 在真实环境里双向断言
  *      （菜单有页面无 ⇒ 幽灵菜单；页面有菜单无 ⇒ 功能不可达）。
  *
- * 顺序 = 作业链路顺序：初审 → 核赔 → 理算 → 材料 → 资金 → 申诉 → 挂起 → 后督，最后是员工自助两端。
+ * 顺序 = 作业链路顺序：初审 → 核赔 → 理算 → 材料 → 资金 → 申诉 → 挂起 → 后督，
+ * 其后是员工自助两端与案件查询（2026-11-29 从 hidden 提升为正式菜单，落在进度之后）。
  * 与迁移脚本 `scripts/migration/0078_seed_claim_preexam_menu.sql` 的 order_no 一一对应（1..10；
  * 该脚本在 0071 的 9 条基础上补齐「初审工作台」并整体重排）。
  *
@@ -141,6 +142,11 @@ export const CLAIM_ROUTES: ClaimRoute[] = [
   { path: '/inspection', name: '后督抽检', icon: <SafetyCertificateOutlined />, element: <InspectionWorkbenchPage /> },
   { path: '/submit', name: '理赔申请', icon: <FormOutlined />, element: <ClaimSubmitPage /> },
   { path: '/progress', name: '理赔进度', icon: <HistoryOutlined />, element: <ClaimProgressPage /> },
+  // 案件查询：2026-11-29 从 hidden 速查页提升为正式侧栏菜单项（查询组）。
+  // IAM 菜单 order_no=11（接在 /progress=10 之后，/policy 让位到空槽 12），
+  // 见 scripts/migration/0152_seed_claim_case_query_menu.sql；读写码 claim:claims:read。
+  // 右下角「案件速查」常驻按钮仍保留在其它菜单页；本页自身由 GlobalCaseFinder 隐藏该按钮。
+  { path: '/case-query', name: '案件查询', icon: <SearchOutlined />, element: <CaseQueryPage /> },
   { path: '/policy', name: '保单管理', icon: <FileTextOutlined />, element: <PolicyManagementPage /> },
   { path: '/plan', name: '计划配置', icon: <DeploymentUnitOutlined />, element: <PlanConfigPage />, hidden: true },
   { path: '/quota', name: '额度管理', icon: <ClusterOutlined />, element: <QuotaConfigPage /> },
@@ -168,8 +174,6 @@ export const CLAIM_ROUTES: ClaimRoute[] = [
   // 决策图编排：hidden 配置页，无 IAM 菜单（不新增菜单迁移脚本）；从保单管理「决策图编排」下钻进入。
   // 单导航探针对 hidden 路由豁免「功能不可达」断言，visibleRoutes 顺序与条数不受影响。
   { path: '/decision-graph', name: '决策图编排', icon: <SettingOutlined />, element: <DecisionGraphDesignerPage />, hidden: true },
-  // 全局案件速查：hidden 路由，由所有菜单页右下角「案件速查」按钮进入，不占 IAM 菜单、不改迁移。
-  { path: '/case-query', name: '案件查询', icon: <SearchOutlined />, element: <CaseQueryPage />, hidden: true },
 ];
 
 /** shell（qiankun activeRule）侧的路由前缀；菜单 path 形如 `/sclaim/claim/<hash>`（无 hash）。 */

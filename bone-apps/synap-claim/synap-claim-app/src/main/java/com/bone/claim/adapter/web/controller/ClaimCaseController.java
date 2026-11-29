@@ -7,6 +7,7 @@ import com.bone.claim.adapter.web.dto.request.ClaimPageReq;
 import com.bone.claim.adapter.web.dto.request.ClaimQueryReq;
 import com.bone.claim.adapter.web.dto.request.SubmitClaimReq;
 import com.bone.claim.adapter.web.dto.response.ClaimCaseResp;
+import com.bone.claim.adapter.web.security.ServerDerivedInsuredIdHash;
 import com.bone.claim.application.AutoApprovalApplicationService;
 import com.bone.claim.application.AutoApprovalApplicationService.AutoApprovalOutcome;
 import com.bone.claim.application.ClaimCaseApplicationService;
@@ -62,6 +63,7 @@ public class ClaimCaseController {
   private final ClaimCaseAssembler claimCaseAssembler;
   private final IdempotencyService idempotencyService;
   private final ClaimIdempotencyProperties idempotencyProperties;
+  private final ServerDerivedInsuredIdHash serverDerivedInsuredIdHash;
 
   @Operation(summary = "提交理赔申请", description = "报案建案并受理签收（DRAFT→7）；Idempotency-Key 必传（缺失 400）")
   @ApiResponses({
@@ -73,7 +75,7 @@ public class ClaimCaseController {
         description = "参数校验失败 / SC_CLAIM_POLICY_KEY_REQUIRED（平台保单号与保司保单号都未提供）"),
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
         responseCode = "403",
-        description = "被保人不匹配"),
+        description = "被保人不匹配 / 服务端派生开启时登录主体无被保人绑定 / 请求体被保人标识与登录主体不一致"),
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
         responseCode = "409",
         description = "COMMON_IDEMPOTENCY_CONFLICT: 同幂等键不同请求体"),
@@ -99,6 +101,10 @@ public class ClaimCaseController {
     SubmitClaim command = claimCaseAssembler.toSubmitClaim(request);
     // 幂等键来自请求头（MapStruct 从体映射不到），补进命令供域层查重与 NOT NULL 列落库
     command = command.withIdempotencyKey(idempotencyKey);
+    // 被保人标识在服务端派生（开关默认关闭）：必须在幂等快照之前规范化，否则同一请求体在开关切换前后
+    // 会落两个不同的幂等载荷；客户端冲突值在此 fail-closed，不进入业务层。
+    command =
+        command.withInsuredIdHash(serverDerivedInsuredIdHash.resolve(command.insuredIdHash()));
     String method = httpRequest.getMethod();
     String path = httpRequest.getRequestURI();
 

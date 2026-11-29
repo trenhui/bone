@@ -257,7 +257,7 @@
             <div style="background:#fff;border-radius:10px;padding:12px;margin-bottom:10px;font-size:12px">📢 您的赔案 <b>900000000001</b> 已进入审核环节</div>
             <div style="font-size:13px;font-weight:600;margin:10px 0">最近案件</div>
             <div style="background:#fff;border-radius:10px;padding:12px;font-size:12px;line-height:1.9">
-              <div>赔案号 <span class="mono">900000000001</span></div><div>出险人 唐某 · 住院医疗</div>
+              <div>赔案号 <span class="mono">900000000001</span></div><div>出险人 唐某 · 门诊医疗</div>
               <div>状态 <span class="badge warn">● 等待审核</span></div>
               <div onclick="showScr(3,document.querySelectorAll('#jTabs .tab')[2])" style="color:var(--brand);cursor:pointer">查看进度 ›</div>
             </div>
@@ -270,7 +270,7 @@
               <div>出险人 <b>唐某</b> <span style="color:var(--ok)">✓ 证件识别</span></div>
               <div>就诊医院 <b>示例三甲医院</b> <span style="color:var(--ok)">✓ 票据识别</span></div>
               <div>出险日期 <b>2026-06-05</b></div>
-              <div>申请金额 <b>¥ 1,280.00</b></div>
+              <div>申请金额 <b>¥ 800.00</b></div>
             </div>
             <div class="mx-note" style="margin-top:10px">AI 预填只做建议，关键字段必须人工确认后才允许提交——避免"自动填错"变成客户责任。</div>
             <button class="btn primary" style="width:100%;margin-top:12px" onclick="submitJourney()">确认并提交</button>
@@ -286,7 +286,7 @@
             </div>
             <div style="font-size:12px;font-weight:600;margin:14px 0 8px">解析字段（点击看证据）</div>
             <div style="background:#fff;border-radius:10px;padding:10px 12px;font-size:12px;line-height:2">
-              <div onclick="toast('证据定位：票据第 1 页金额栏')" style="cursor:pointer">金额 ¥1,280.00 <span style="color:var(--brand)">查看证据 ›</span></div>
+              <div onclick="toast('证据定位：票据第 1 页金额栏')" style="cursor:pointer">金额 ¥800.00 <span style="color:var(--brand)">查看证据 ›</span></div>
               <div onclick="toast('证据定位：票据第 1 页日期栏')" style="cursor:pointer">日期 2026-06-05 <span style="color:var(--brand)">查看证据 ›</span></div>
             </div>
           </div>
@@ -294,14 +294,14 @@
             <div style="font-size:17px;font-weight:700;margin-bottom:10px">审核结果</div>
             <div style="background:var(--ok-bg);border-radius:10px;padding:18px;text-align:center;margin-bottom:12px">
               <div style="font-size:13px;color:var(--ok)">✓ 审核通过</div>
-              <div style="font-size:26px;font-weight:700;color:var(--ok);margin:6px 0">¥ 1,062.00</div>
+              <div style="font-size:26px;font-weight:700;color:var(--ok);margin:6px 0">¥ 450.00</div>
               <div style="font-size:12px;color:var(--txt-3)">到账时效随支付通道确定</div>
             </div>
             <div style="background:#fff;border-radius:10px;padding:12px;font-size:12px;line-height:2">
               <div style="font-weight:700;color:var(--brand);margin-bottom:4px">确定性理算公式（AI 不碰钱）</div>
-              <div class="mono" style="color:var(--txt)">(¥1,280.00 − ¥100.00 免赔) × 90% = ¥1,062.00</div>
-              <div>· 控额：未触发分层控额 · 上限 100,000.00</div>
-              <div>· 依据：住院医疗责任条款 §3.2、§R-MED-03 / R-DED-01</div>
+              <div class="mono" style="color:var(--txt)">(¥800.00 − ¥300.00 年累计免赔) × 90% = ¥450.00</div>
+              <div>· 控额：未触发分层控额 · 年度封顶 20,000.00</div>
+              <div>· 依据：门诊医疗责任条款 §3.2、§R-MED-03 / R-DED-01</div>
               <div class="mx-note" style="margin-top:6px">金额全部由规则代码确定性计算；AI 只做票据字段抽取与建议，不参与金额判定。</div>
             </div>
             <button class="btn" style="width:100%;margin-top:12px" onclick="openAppeal()">对结果有疑问？提起申诉</button>
@@ -309,7 +309,7 @@
           <div id="scr5" class="scr" style="padding:14px;display:none">
             <div style="font-size:17px;font-weight:700;margin-bottom:10px">我的理赔</div>
             <div style="background:#fff;border-radius:10px;padding:12px;margin-bottom:10px;font-size:12px;line-height:1.9">
-              <div class="mono">900000000001</div><div>唐某 · 住院医疗 · ¥1,062.00</div><div><span class="badge ok">✓ 已结案</span></div>
+              <div class="mono">900000000001</div><div>唐某 · 门诊医疗 · ¥450.00</div><div><span class="badge ok">✓ 已结案</span></div>
             </div>
             <div style="background:#fff;border-radius:10px;padding:12px;margin-bottom:10px;font-size:12px;line-height:1.9">
               <div class="mono">900000000002</div><div>唐某 · 门诊医疗 · ¥320.00</div><div><span class="badge warn">● 审核中</span></div>
@@ -415,12 +415,12 @@ function submitAppeal(){
   <div class="modal">
     <div class="mh">申诉复议 · 900000000001 <span class="x" onclick="document.getElementById('mAppeal').classList.remove('show')">×</span></div>
     <div class="mb">
-      <div class="mx-note" style="padding-top:0;margin-bottom:10px">对应拒赔/结论通知书「申诉渠道与时限」：签收后 10 个工作日内，可在此提交复议或联系客服。提交后生成复议单号，进度与案件绑定。</div>
+      <div class="mx-note" style="padding-top:0;margin-bottom:10px">对应拒赔/结论通知书「申诉渠道 / 法定时限」：签收后 14 个自然日内，可在此提交复议或联系客服。提交后生成复议单号，进度与案件绑定。</div>
       <div class="mfield"><div class="lbl">申诉理由（必选）</div><select id="apReason"><option>对事实认定有异议</option><option>对条款适用有异议</option><option>补充新证据材料</option><option>金额计算有异议</option></select></div>
       <div class="mfield"><div class="lbl">补充说明（不少于 10 字）</div><textarea id="apDesc" rows="3" placeholder="请说明异议点，并指明对应的票据或条款"></textarea></div>
       <div id="apProgress" style="display:none;background:var(--bg);border-radius:8px;padding:12px;font-size:12px;line-height:2">
         <div style="font-weight:700;color:var(--brand)">✓ 复议单 AP-900000000001 已生成</div>
-        <div>✓ 申诉受理 · 材料已绑定原案</div><div>● 复议审核中（预计 3 个工作日）</div><div style="color:var(--txt-3)">○ 复议结论与通知</div>
+        <div>✓ 申诉受理 · 材料已绑定原案</div><div>● 复议审核中（转人工 48 小时内响应）</div><div style="color:var(--txt-3)">○ 复议结论与通知</div>
       </div>
     </div>
     <div class="mf"><button class="btn" onclick="document.getElementById('mAppeal').classList.remove('show')">关闭</button><button class="btn primary" id="apSubmit" onclick="submitAppeal()">提交申诉</button></div>

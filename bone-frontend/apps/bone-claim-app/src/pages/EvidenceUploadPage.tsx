@@ -230,6 +230,9 @@ export function EvidenceUploadPage({ embeddedClaimId }: CasePageProps = {}): Rea
   const [manualTarget, setManualTarget] = useState<EvidenceResp | null>(null);
   const [manualConfidence, setManualConfidence] = useState(1);
   const [manualNote, setManualNote] = useState('');
+  const [parseTarget, setParseTarget] = useState<EvidenceResp | null>(null);
+  const [parseRawText, setParseRawText] = useState('');
+  const [parsing, setParsing] = useState(false);
   const previewRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -426,6 +429,72 @@ export function EvidenceUploadPage({ embeddedClaimId }: CasePageProps = {}): Rea
     }
   };
 
+  /** 解析端点只报真实结果：available=false 就是不执行，绝不把门控关闭说成解析成功。 */
+  const reportParse = (outcome?: {
+    available: boolean;
+    complete: boolean;
+    fieldCount: number;
+    minConfidence: number | null;
+    reason: string;
+  }) => {
+    if (!outcome?.available) {
+      message.warning(`解析未执行：${outcome?.reason || '未知原因'}，请人工补录`);
+    } else if (outcome.complete) {
+      const c = outcome.minConfidence == null ? '' : ` · 最低置信度 ${(outcome.minConfidence * 100).toFixed(1)}%`;
+      message.success(`解析完成：${outcome.fieldCount} 个字段${c}`);
+    } else {
+      message.warning(`解析不完整：${outcome.reason || '关键字段不齐'}，请人工补录`);
+    }
+  };
+
+  const onTextParse = async () => {
+    if (!parseTarget || !parseRawText.trim()) return;
+    setParsing(true);
+    try {
+      const res = await evidenceApi.parse(claimId, parseTarget.id, parseRawText.trim());
+      reportParse(res.data);
+      setParseTarget(null);
+      setParseRawText('');
+      await load();
+    } catch (err) {
+      message.error(resolveErrorMessage(err, '文本解析失败'));
+    } finally {
+      setParsing(false);
+    }
+  };
+
+  const onImageParse = async (target: EvidenceResp) => {
+    setParsing(true);
+    try {
+      const res = await evidenceApi.parseImage(claimId, target.id);
+      reportParse(res.data);
+      await load();
+    } catch (err) {
+      message.error(resolveErrorMessage(err, '图像解析失败'));
+    } finally {
+      setParsing(false);
+    }
+  };
+
+  const onVerify = async (target: EvidenceResp) => {
+    try {
+      const res = await evidenceApi.verify(claimId, target.id);
+      const v = res.data;
+      if (!v?.available) {
+        message.warning(`核验未执行：${v?.reason || '通道不可用'}，不得视为通过`);
+      } else if (v.verifyValid === 'PASS') {
+        message.success('发票核验通过');
+      } else if (v.verifyValid === 'UNVERIFIABLE') {
+        message.warning('无法判定（本地票面核验通过不等于税局查验），请人工复核');
+      } else {
+        message.error(`核验失败：${v.reason || '未知原因'}`);
+      }
+      await load();
+    } catch (err) {
+      message.error(resolveErrorMessage(err, '发票核验失败'));
+    }
+  };
+
   return (
     <div
       data-case-content={embedded ? 'true' : undefined}
@@ -606,6 +675,33 @@ export function EvidenceUploadPage({ embeddedClaimId }: CasePageProps = {}): Rea
                       </Typography.Text>
                       <Button
                         size="small"
+                        data-testid="evidence-text-parse"
+                        disabled={Boolean(selected.locked) || parsing}
+                        onClick={() => {
+                          setParseTarget(selected);
+                          setParseRawText('');
+                        }}
+                      >
+                        文本层解析
+                      </Button>
+                      <Button
+                        size="small"
+                        data-testid="evidence-image-parse"
+                        disabled={Boolean(selected.locked) || parsing}
+                        onClick={() => void onImageParse(selected)}
+                      >
+                        图像件解析
+                      </Button>
+                      <Button
+                        size="small"
+                        data-testid="evidence-invoice-verify"
+                        disabled={Boolean(selected.locked)}
+                        onClick={() => void onVerify(selected)}
+                      >
+                        发票验真
+                      </Button>
+                      <Button
+                        size="small"
                         data-testid="evidence-manual-parse"
                         disabled={Boolean(selected.locked)}
                         onClick={() => {
@@ -778,6 +874,33 @@ export function EvidenceUploadPage({ embeddedClaimId }: CasePageProps = {}): Rea
             value={manualNote}
             onChange={(e) => setManualNote(e.target.value)}
             placeholder="校验结论/补录说明（可选）"
+          />
+        </Space>
+      </Modal>
+      <Modal
+        title={`文本层解析 · ${parseTarget?.fileRef ?? ''}`}
+        open={parseTarget !== null}
+        okText="提交解析"
+        confirmLoading={parsing}
+        okButtonProps={{ disabled: !parseRawText.trim() }}
+        onCancel={() => {
+          setParseTarget(null);
+          setParseRawText('');
+        }}
+        onOk={() => void onTextParse()}
+        destroyOnHidden
+      >
+        <Space direction="vertical" style={{ width: '100%' }}>
+          <Typography.Text type="secondary">
+            提交数电票 PDF 文本层原文；后端无文本层或关键字段不齐时会 fail-closed 转人工，这里不做本地推测。
+          </Typography.Text>
+          <Input.TextArea
+            value={parseRawText}
+            onChange={(e) => setParseRawText(e.target.value)}
+            rows={8}
+            maxLength={20000}
+            showCount
+            placeholder="粘贴单证原文（PDF 文本层）"
           />
         </Space>
       </Modal>

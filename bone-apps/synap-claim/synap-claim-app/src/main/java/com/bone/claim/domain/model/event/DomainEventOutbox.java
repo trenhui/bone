@@ -112,4 +112,22 @@ public class DomainEventOutbox extends TenantAbstractEntity<Long> {
     }
     setUpdatedAt(new java.util.Date());
   }
+
+  /**
+   * 人工重推：FAILED → PENDING，保留累计重试次数作为历史，清空退避时间让中继下一轮即可接管。
+   *
+   * <p>只改投递台账状态，不重发事件、不改聚合业务状态；真正的派发仍由 {@code OutboxApplicationService} 统一执行， 避免人工入口绕过乐观锁与
+   * SENT/FAILED 终态短路。
+   */
+  public void markManualRetry(Instant at) {
+    this.status = STATUS_PENDING;
+    this.nextRetryAt = null;
+    setUpdatedAt(java.util.Date.from(at));
+  }
+
+  /** 在载荷内追加人工处置留痕；状态保持 FAILED，绝不把已失败事件伪装成已成功。 */
+  public void replacePayload(String payload, Instant at) {
+    this.payload = payload;
+    setUpdatedAt(java.util.Date.from(at));
+  }
 }

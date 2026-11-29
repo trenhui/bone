@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 
 import com.bone.claim.adapter.web.assembler.ClaimCaseAssembler;
 import com.bone.claim.adapter.web.dto.request.ReviewDecisionReq;
+import com.bone.claim.adapter.web.security.ServerDerivedInsuredIdHash;
 import com.bone.claim.application.AutoApprovalApplicationService;
 import com.bone.claim.application.AutoApprovalApplicationService.AutoApprovalOutcome;
 import com.bone.claim.application.ClaimCaseApplicationService;
@@ -128,7 +129,8 @@ class DecisionWriteIdempotencyTest {
             autoApprovalService,
             mock(ClaimCaseAssembler.class),
             idempotency,
-            new ClaimIdempotencyProperties());
+            new ClaimIdempotencyProperties(),
+            new ServerDerivedInsuredIdHash());
     when(autoApprovalService.approveAndSettle(anyLong(), anyString()))
         .thenReturn(new AutoApprovalOutcome(true, null, "SO-1", BigDecimal.TEN));
     MockHttpServletRequest http = post("/api/v1/claims/1/auto-approve");

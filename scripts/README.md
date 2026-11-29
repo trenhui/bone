@@ -116,6 +116,7 @@
 | `check-ddl-doc-sync.py` | DDL ↔ 文档同步 |
 | `check-ddl-duplicate-column.py` | 同表同列 / 同表重复建表（ERROR 1060/1050，G44） |
 | `check-ddl-required-columns.py` | 必填列（审计 / 租户）声明 |
+| `check-claim-ddl-gate.py` | HC-009 理赔域 DDL 硬规则 + 索引 access pattern + 活库漂移对账（`--check` 阻断；`--live` 加活库对账） |
 | `check-orphan-tables.py` | 孤儿表（无实体 / 无迁移来源） |
 | `check-migration-manifest.py` | `migration/` 每个文件必须在 manifest 登记 |
 | `check-migration-init-coverage.py` | 迁移终态存活表 ↔ `bone-init.sql` 覆盖 |

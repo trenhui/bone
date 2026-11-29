@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import {
   Alert,
   Badge,
@@ -22,9 +22,11 @@ import { CheckCircleOutlined, ThunderboltOutlined, UserSwitchOutlined } from '@a
 import {
   claimApi,
   normalizeTotal,
+  stableClaimActionKey,
   type ClaimHeadProjection,
   type ClaimStatusName,
 } from '../services/claimApi';
+import { reviewTaskApi } from '../services/reviewTask';
 import { PRE_EXAM_TODO_STATUSES, claimStatusMeta, statusOptions } from '../services/claimStatus';
 import { PageHeader } from '../components/PageHeader';
 import { ClaimQueryBar } from '../components/ClaimQueryBar';
@@ -65,6 +67,38 @@ import { formatMoney } from '../services/money';
 /** 同类失败共用一个 message key：重复触发时 antd 替换而非堆叠（StrictMode 双挂载会并发两次）。 */
 const MSG_KEY_LOAD = 'claim-preexam-load';
 const MSG_KEY_ACTION = 'claim-preexam-action';
+
+/**
+ * 异步决策 UI 状态：RUNNING 是受理后的在途态；SUCCESS/FALLBACK 是终态，FAILED/ERROR 是失败终态，
+ * TIMEOUT 只表示前端停止等待（**服务端可能仍在执行**，不得显示成功或失败结论）。
+ *
+ * <p>不展示 `decisionTier`（内部分诊档位），只展示执行状态与 jobId——后者是回溯同一执行行的唯一凭据。
+ */
+type DecisionAsyncUiStatus = 'RUNNING' | 'SUCCESS' | 'FALLBACK' | 'FAILED' | 'TIMEOUT' | 'ERROR';
+
+interface DecisionAsyncUiState {
+  claimId: string;
+  claimNo: string;
+  jobId?: string;
+  status: DecisionAsyncUiStatus;
+  detail: string;
+}
+
+const DECISION_ASYNC_STATUS_LABEL: Record<DecisionAsyncUiStatus, string> = {
+  RUNNING: '执行中',
+  SUCCESS: '执行完成',
+  FALLBACK: '规则降级执行完成',
+  FAILED: '执行失败',
+  TIMEOUT: '前端停止等待（服务端可能仍在执行）',
+  ERROR: '提交或轮询失败',
+};
+
+/** 异步执行允许的前端状态与后端 `DecisionGraphExecutor#requireDecisionSegment` 严格对齐。 */
+const DECISION_EXECUTABLE_STATUSES: ClaimStatusName[] = [
+  'PENDING_PRE_EXAM',
+  'AUTO_PRE_EXAMINING',
+  'PRE_EXAMINING',
+];
 
 /** 待分配 / 待初审 / 初审中 三档计数口径（列表可能被状态筛选收窄，故单独说明）。 */
 const COUNT_GROUPS: { key: string; label: string; statuses: ClaimStatusName[] }[] = [
@@ -109,6 +143,10 @@ export function PreExamWorkbenchPage(): ReactElement {
   const [completeTarget, setCompleteTarget] = useState<ClaimHeadProjection | null>(null);
   const [completing, setCompleting] = useState(false);
   const [form] = Form.useForm<{ approvedAmount: number }>();
+  /** 异步决策执行面板：受理后显示 jobId 并轮询同一执行行；关闭面板不取消服务端任务。 */
+  const [asyncState, setAsyncState] = useState<DecisionAsyncUiState | null>(null);
+  /** 每次提交自增：旧轮询回来时若 runId 已变，丢弃结果，避免覆盖新任务的终态。 */
+  const asyncRunRef = useRef(0);
 
   const effectiveStatuses = useMemo<ClaimStatusName[]>(
     () => (statusFilter?.length ? statusFilter : PRE_EXAM_TODO_STATUSES),
@@ -224,7 +262,100 @@ export function PreExamWorkbenchPage(): ReactElement {
     }
   };
 
+  /**
+   * 异步执行决策图：先落 RUNNING 执行行拿 jobId，再轮询同一 jobId 的终态。
+   *
+   * <p>不能把「受理成功」当结论：自动通过可能受开关/额度拦截而转人工，FALLBACK 是降级后的规则结论。
+   * 轮询超时只结束前端等待，服务端任务仍在跑，文案与状态必须如实说明，否则用户会据「超时=失败」重复提交，
+   * 撞上 `SC_CLAIM_DECISION_ACTIVE_CONFLICT`。
+   */
+  const onExecuteAsync = async (row: ClaimHeadProjection) => {
+    const runId = ++asyncRunRef.current;
+    const base = { claimId: row.claimId, claimNo: row.claimNo };
+    setAsyncState({ ...base, status: 'RUNNING', detail: '已提交，正在等待决策图受理…' });
+    let accepted = false;
+    let jobId: string | undefined;
+    try {
+      const resp = await claimApi.executeDecisionAsync(
+        row.claimId,
+        stableClaimActionKey(row.claimId, 'decision-execute-async', row.status),
+      );
+      if (resp?.code !== 200) {
+        throw new Error(resp?.message || '异步决策受理失败');
+      }
+      jobId = resp.data?.jobId;
+      if (!jobId) {
+        throw new Error('异步决策受理成功但未返回 jobId，无法轮询终态');
+      }
+      accepted = true;
+      if (runId !== asyncRunRef.current) return;
+      setAsyncState({ ...base, jobId, status: 'RUNNING', detail: '决策图执行中，请稍候…' });
+
+      const final = await reviewTaskApi.waitForExecution(row.claimId, jobId, {
+        intervalMs: 1000,
+        timeoutMs: 30_000,
+      });
+      if (runId !== asyncRunRef.current) return;
+      const status: DecisionAsyncUiStatus =
+        final.status === 'SUCCESS' || final.status === 'FALLBACK' || final.status === 'FAILED'
+          ? final.status
+          : 'ERROR';
+      const detail =
+        status === 'SUCCESS'
+          ? '决策执行完成，结论已按确定性规则路由；可在核赔工作台「决策图」回放'
+          : status === 'FALLBACK'
+            ? 'AI 不可用，已按确定性规则降级执行；可在核赔工作台「决策图」回放'
+            : status === 'FAILED'
+              ? '决策执行失败，请到核赔工作台「决策图」查看失败节点'
+              : `执行返回未知状态 ${final.status}，请到核赔工作台「决策图」核对`;
+      setAsyncState({ ...base, jobId, status, detail });
+    } catch (err) {
+      if (runId !== asyncRunRef.current) return;
+      const text = resolveErrorMessage(err, '异步决策失败');
+      // waitForExecution 超时信息带 RUNNING：这是「停止等待」而非执行失败，不得混为一谈。
+      const status: DecisionAsyncUiStatus = accepted && /RUNNING/.test(text) ? 'TIMEOUT' : 'ERROR';
+      setAsyncState({
+        ...base,
+        jobId,
+        status,
+        detail:
+          status === 'TIMEOUT'
+            ? `${text}；服务端任务可能仍在执行，请勿重复提交，稍后在核赔工作台「决策图」核对`
+            : text,
+      });
+    } finally {
+      // 受理后即使超时，案件也可能已被推进；刷新列表与计数，避免继续使用过期状态。
+      if (accepted) {
+        await Promise.all([load(), loadCounts()]);
+      }
+    }
+  };
+
   const rowBusy = (row: ClaimHeadProjection) => actingId === row.claimId;
+
+  /** 决策图只允许初审段执行；按钮与后端 requireDecisionSegment 同源，别在核赔段上显示。 */
+  const decisionAsyncButton = (row: ClaimHeadProjection) =>
+    !DECISION_EXECUTABLE_STATUSES.includes(row.status) ? null : (
+    <Auth code={PERMISSIONS.DECISION_WRITE}>
+      <Popconfirm
+        title="异步执行决策图"
+        description="提交后立即返回 jobId，后台按确定性规则路由；自动通过仍受开关与额度约束。"
+        okText="执行"
+        cancelText="取消"
+        onConfirm={() => void onExecuteAsync(row)}
+      >
+        <Button
+          type="link"
+          size="small"
+          icon={<ThunderboltOutlined />}
+          data-testid={`pre-exam-decision-async-${row.claimId}`}
+          loading={asyncState?.claimId === row.claimId && asyncState.status === 'RUNNING'}
+        >
+          执行决策图
+        </Button>
+      </Popconfirm>
+    </Auth>
+  );
 
   return (
     <div style={{ padding: 24 }}>
@@ -425,6 +556,7 @@ export function PreExamWorkbenchPage(): ReactElement {
                           </Button>
                         </Popconfirm>
                       </Auth>
+                      {decisionAsyncButton(row)}
                     </>
                   )}
                   {(row.status === 'PRE_EXAMINING' || row.status === 'AUTO_PRE_EXAMINING') && (
@@ -457,6 +589,7 @@ export function PreExamWorkbenchPage(): ReactElement {
                           </Button>
                         </Popconfirm>
                       </Auth>
+                      {decisionAsyncButton(row)}
                     </>
                   )}
                   <Button
@@ -540,6 +673,50 @@ export function PreExamWorkbenchPage(): ReactElement {
             <InputNumber min={0} precision={2} style={{ width: '100%' }} addonAfter="元" />
           </Form.Item>
         </Form>
+      </Modal>
+
+      <Modal
+        title="异步决策执行"
+        open={asyncState !== null}
+        onCancel={() => setAsyncState(null)}
+        maskClosable={asyncState?.status !== 'RUNNING'}
+        closable={asyncState?.status !== 'RUNNING'}
+        footer={[
+          <Button key="close" onClick={() => setAsyncState(null)}>
+            关闭
+          </Button>,
+        ]}
+      >
+        {asyncState && (
+          <Space direction="vertical" size={8} style={{ width: '100%' }}>
+            <Typography.Text>
+              赔案号：{asyncState.claimNo || asyncState.claimId}
+            </Typography.Text>
+            {asyncState.jobId && (
+              <Typography.Text code copyable={{ text: asyncState.jobId }}>
+                执行 jobId：{asyncState.jobId}
+              </Typography.Text>
+            )}
+            <div role="status" aria-live="polite">
+              <Space wrap size={8}>
+                <Tag
+                  color={
+                    asyncState.status === 'RUNNING'
+                      ? 'processing'
+                      : asyncState.status === 'SUCCESS'
+                        ? 'success'
+                        : asyncState.status === 'FALLBACK'
+                          ? 'warning'
+                          : 'error'
+                  }
+                >
+                  {DECISION_ASYNC_STATUS_LABEL[asyncState.status]}
+                </Tag>
+                <Typography.Text>{asyncState.detail}</Typography.Text>
+              </Space>
+            </div>
+          </Space>
+        )}
       </Modal>
 
       <EvidenceGallery

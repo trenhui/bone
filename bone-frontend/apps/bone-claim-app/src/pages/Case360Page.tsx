@@ -295,7 +295,7 @@ export function Case360Page(): ReactElement {
         label: meta.label,
         children: (
           <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-            {loading ? <Spin tip="读取案件事实…" /> : null}
+            {loading ? <Spin aria-label="读取案件事实" /> : null}
             {error ? (
               <Alert
                 type={notFound ? 'warning' : 'error'}
@@ -414,6 +414,7 @@ export function Case360Page(): ReactElement {
                 onRetry={() => setHistoryReload((n) => n + 1)}
               >
                 <Table<ClaimSearchHit>
+                  aria-label="同被保人历史案件"
                   rowKey="claimId"
                   size="small"
                   pagination={false}
@@ -474,6 +475,7 @@ export function Case360Page(): ReactElement {
                     />
                   ) : null}
                   <Table<ClaimWithItemsProjection>
+                    aria-label="费用明细"
                     size="small"
                     rowKey={(r) => String(r.itemId)}
                     dataSource={feeItems}

@@ -5,6 +5,7 @@ import com.bone.metadata.sdk.Repository;
 import com.bone.metadata.sdk.domain.annotation.Param;
 import com.bone.metadata.sdk.domain.annotation.TenantScope;
 import com.bone.metadata.sdk.domain.annotation.TenantScopeMode;
+import com.bone.metadata.sdk.query.criteria.Criteria;
 import java.sql.Timestamp;
 import java.util.List;
 
@@ -52,6 +53,27 @@ public interface DomainEventOutboxRepository extends Repository<DomainEventOutbo
       @Param("aggregate") String aggregate,
       @Param("aggregateId") Long aggregateId,
       @Param("eventType") String eventType);
+
+  /**
+   * 当前租户内某类事件的失败清单（异常件工作台）。
+   *
+   * <p>显式带 tenantId 是双保险：Criteria 留在仓储层（DDD E-4.2），应用层只拿结果；租户列仍由 AUTO 作用域与调用上下文共同约束。 排序用 updated_at
+   * 倒序——最近失败的排最前，处理完一批不会把旧失败反复顶到眼前。
+   */
+  default List<DomainEventOutbox> findFailedByEventType(
+      Long tenantId, String eventType, int limit) {
+    if (tenantId == null || eventType == null || eventType.isBlank() || limit <= 0) {
+      return List.of();
+    }
+    return findByCriteria(
+        Criteria.<DomainEventOutbox>create()
+            .eq(DomainEventOutbox::getTenantId, tenantId)
+            .eq(DomainEventOutbox::getStatus, DomainEventOutbox.STATUS_FAILED)
+            .eq(DomainEventOutbox::getEventType, eventType)
+            .orderByDesc(DomainEventOutbox::getUpdatedAt)
+            // Criteria.page 第一参是 1-based 页码（offset=(page-1)*size）；传 0 会得到负 offset → LIMIT -N 报错。
+            .page(1, limit));
+  }
 
   /** 按主键加载（应用层在 {@code runAs} 上下文内调用，租户隔离由上下文 + AUTO 作用域落实）。 */
   default DomainEventOutbox load(Long tenantId, Long id) {

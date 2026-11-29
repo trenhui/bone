@@ -138,4 +138,35 @@ describe('AiSuggestionCard 人工裁决回流', () => {
     await screen.findByText('暂无可判定的 AI 参与事实');
     expect(screen.queryByRole('button', { name: /^采\s*纳$/ })).toBeNull();
   });
+
+  it('execution 带出置信度三字段：原样展示数值、来源与分诊原因，不翻译成业务三档', async () => {
+    (aiDisclosureApi.disclosure as ReturnType<typeof vi.fn>).mockResolvedValue(
+      ok(assistedDisclosure),
+    );
+    (reviewTaskApi.execution as ReturnType<typeof vi.fn>).mockResolvedValue(
+      ok({
+        decisionResult: 'MANUAL_REQUIRED',
+        aiConfidence: 0.87,
+        confidenceSource: 'MODEL',
+        triageReason: 'RISK_HIT',
+      }),
+    );
+
+    render(<AiSuggestionCard claimId="776102367333449728" scene="case" />);
+
+    expect(await screen.findByText('0.87')).toBeTruthy();
+    expect(screen.getByText('MODEL')).toBeTruthy();
+    expect(screen.getByText('RISK_HIT')).toBeTruthy();
+    expect(screen.queryByText('三档')).toBeNull();
+  });
+
+  it('execution 未提供置信度：明写「后端未提供，不做估算」，不估算', async () => {
+    (aiDisclosureApi.disclosure as ReturnType<typeof vi.fn>).mockResolvedValue(
+      ok(assistedDisclosure),
+    );
+
+    render(<AiSuggestionCard claimId="776102367333449728" scene="case" />);
+
+    expect(await screen.findByText('后端未提供，不做估算')).toBeTruthy();
+  });
 });

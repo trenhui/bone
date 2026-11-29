@@ -69,3 +69,24 @@ describe('a11y · 表单控件可访问名称', () => {
     expect(src).toContain('aria-label="是否包含历史码值"');
   });
 });
+
+describe('a11y · 案件 360 与加载态', () => {
+  it('案件 360 的历史案件与费用明细表均有可访问名称', () => {
+    const src = readPage('Case360Page.tsx');
+    for (const label of ['同被保人历史案件', '费用明细']) {
+      expect(src, `Case360 表格缺少 aria-label="${label}"`).toContain(`aria-label="${label}"`);
+    }
+  });
+
+  it('Spin 不再使用 antd v5 会产生运行时告警的 tip 属性', () => {
+    const files: [string, string][] = [
+      ['Case360Page.tsx', './Case360Page.tsx'],
+      ['AiSuggestionCard.tsx', '../components/AiSuggestionCard.tsx'],
+      ['AsyncBoundary.tsx', '../components/AsyncBoundary.tsx'],
+    ];
+    for (const [name, rel] of files) {
+      const src = readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf-8');
+      expect(src, `${name} 仍有 Spin tip`).not.toMatch(/<Spin[^>]*\btip=/);
+    }
+  });
+});

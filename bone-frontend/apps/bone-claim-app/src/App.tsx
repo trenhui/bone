@@ -36,6 +36,9 @@ const HIDDEN_ROUTE_REQUIRED: Record<string, string> = {
   '/decision-graph': PERMISSIONS.POLICY_READ,
   // 案件签收：菜单挂 claim:claims:read；直输 /sclaim/claim/sign 绕过菜单时仍 fail-closed。
   '/sign': PERMISSIONS.CLAIMS_READ,
+  // 案件查询：2026-11-29 提升为正式菜单；/claims/query 后端读码同为 claim:claims:read，
+  // 直输 /sclaim/claim/case-query 绕过侧栏时仍按读码 fail-closed。
+  '/case-query': PERMISSIONS.CLAIMS_READ,
 };
 
 function RouteDenied(): JSX.Element {
@@ -95,7 +98,7 @@ function ClaimRoutes(): JSX.Element {
 function DevNav({ collapsed }: { collapsed?: boolean }): JSX.Element {
   const location = useLocation();
   const navigate = useNavigate();
-  // 按完整路径段匹配：startsWith('/case') 会把 hidden 的 '/case-query' 高亮成案件 360。
+  // 按完整路径段匹配：startsWith('/case') 会把 '/case-query' 高亮成案件 360。
   const activePath =
     CLAIM_ROUTES.map((r) => r.path).find(
       (k) => location.pathname === k || location.pathname.startsWith(`${k}/`),

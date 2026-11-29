@@ -274,7 +274,7 @@ public class ScenarioHarness {
                 null, inspectionRepo, decRepo, tenantPort, new ObjectMapper(), events));
     decisionRun =
         new DecisionRunApplicationService(
-            decisionExecutor, autoApproveSvc, decExecSvc, claimSvc, indemnitySvc);
+            decisionExecutor, autoApproveSvc, decExecSvc, claimSvc, indemnitySvc, tenantPort);
     appealSvc = new AppealApplicationService(appealRepo, claimSvc, tenantPort, events);
     inspectionSvc = new InspectionApplicationService(inspectionRepo, claimSvc, tenantPort, events);
   }

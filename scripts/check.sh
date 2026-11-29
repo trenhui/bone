@@ -848,6 +848,14 @@ if ! python3 scripts/check-ddl-required-columns.py --check; then
   exit_code=1
 fi
 
+# HC-009 理赔域 DDL（2026-11-28）：HC-008 只守必备列，守不到自增主键 / TIMESTAMP /
+# VARCHAR 操作人 / 索引 access pattern。沿用 G0 做法不带 [x/59] 编号，避免改动计数；
+# 只跑静态真源检查——活库对账（--live）依赖 BONE_DB_PASSWORD，属运维按需执行。
+if ! python3 scripts/check-claim-ddl-gate.py --check; then
+  echo -e "${RED}❌ 理赔域 DDL 违规（禁自增/禁 TIMESTAMP/操作人 BIGINT/索引 access pattern）${RESET}"
+  exit_code=1
+fi
+
 echo -e "${YELLOW}[57/59] domain 分组布局（ADR-0036 D5：聚合各自成包，禁止 model/ 下平铺；C6 package↔目录一致）...${RESET}"
 if ! python3 scripts/check-domain-model-layout.py; then
   echo -e "${RED}❌ domain 布局违规（model/ 下直接放类、并存 domain/{x} 与 model/{x}、空聚合包等）${RESET}"

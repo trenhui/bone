@@ -44,6 +44,11 @@
         "file": "0013_blueprint_reserved_columns.sql",
         "reason": "该脚本给三张宿主表固定预置 ext_* 预留列池（STRING 20 / NUMBER·INTEGER·DATE 10 / TEXT·BOOLEAN 5 / JSON 3），是 SDK ColumnAllocator『机制 B』的物理容量底座；池子按上限预置而非按需建列，因此与 init 的差集是设计形态而不是逐列遗漏",
         "evidence": "脚本头注明池容量须对齐 ColumnAllocator.validateLimit（allocate 取 MAX(column_index)+1，池不满会指向不存在的列）；189 个 ext_* 列在活库均存在（2026-11-03 information_schema 实测）而 init 无 —— 仍属真实结构债（新环境灌 init 后机制 B 一启用即缺列），只因属 blueprint 模块、需 L3 批量并入，本轮不混入 synap-claim 变更；并入后必须删除本豁免（脚本已按『只可收缩』校验）"
+      },
+      {
+        "file": "0151_synap_claim_evidence_rotation_invoice_binding.sql",
+        "reason": "本轮只产出 L3 DDL 脚本、不执行也不并入 bone-init.sql：rotation_degree 是影像查看偏好，invoice_code/invoice_no 只记录解析票面号且不参与赔案级查重；审批通过后须与 init 同批落地，在此之前新环境不应假设列已存在",
+        "evidence": "脚本头已标注「DDL=L3 须审批后执行，本脚本只产出、不执行」，含条件 DDL + SIGNAL(1644) 终态断言；当前工作树未被批准执行，bone-init.sql 与活库均无这三列，按文件豁免避免把未落地 DDL 误判成已存在"
       }
     ],
   "blocked": [

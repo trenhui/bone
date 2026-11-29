@@ -15,6 +15,7 @@ import com.bone.claim.domain.model.claim.valueobject.ClaimStatus;
 import com.bone.claim.domain.model.decision.AiConfidenceSource;
 import com.bone.claim.domain.model.decision.AiDiscrepancyRouting;
 import com.bone.claim.domain.model.decision.DecisionExecution;
+import com.bone.claim.domain.model.decision.DecisionExecution.Status;
 import com.bone.claim.domain.model.decision.DecisionGraph;
 import com.bone.claim.domain.model.decision.DecisionNodeStatus;
 import com.bone.claim.domain.model.decision.DecisionNodeType;
@@ -154,7 +155,22 @@ public class DecisionGraphExecutor {
       String ruleVersion,
       String modelVersion,
       String promptVersion,
-      String catalogVersion) {}
+      String catalogVersion) {
+
+    /** 版本快照是 NOT NULL 列：缺省 graph/rule 统一收敛到 canonical 图的 "v1"。 */
+    public DecisionVersions effective() {
+      return new DecisionVersions(
+          blank(graphVersion) ? "v1" : graphVersion,
+          blank(ruleVersion) ? "v1" : ruleVersion,
+          modelVersion,
+          promptVersion,
+          catalogVersion);
+    }
+
+    private static boolean blank(String value) {
+      return value == null || value.isBlank();
+    }
+  }
 
   /** 执行结果。 */
   public record DecisionExecutionResult(
@@ -163,16 +179,55 @@ public class DecisionGraphExecutor {
       String decisionResult,
       String decisionTier,
       String status,
-      int traceCount) {}
+      int traceCount,
+      java.math.BigDecimal aiConfidence,
+      String confidenceSource,
+      String triageReason) {
 
-  /** 执行一次决策图（落库执行记录 + 全链轨迹）。 */
+    /** 兼容：既有执行侧调用只关心六项基础字段，置信度三字段缺省为「未提供」。 */
+    public DecisionExecutionResult(
+        String traceId,
+        Long claimId,
+        String decisionResult,
+        String decisionTier,
+        String status,
+        int traceCount) {
+      this(traceId, claimId, decisionResult, decisionTier, status, traceCount, null, null, null);
+    }
+  }
+
+  /** 同步执行一次决策图（内存聚合轨迹，收敛后首次落库）。 */
   public DecisionExecutionResult execute(long claimId, DecisionVersions versions) {
+    return executeInternal(claimId, versions, null);
+  }
+
+  /** 恢复异步提交已预落的 RUNNING 行执行；传入的 traceId 即 jobId，绝不为同一次提交插入第二条执行记录。 */
+  public DecisionExecutionResult execute(long claimId, DecisionVersions versions, String traceId) {
+    DecisionExecution submitted = decisionExecutionApplicationService.findByTraceId(traceId);
+    if (submitted == null || !submitted.getClaimId().equals(claimId)) {
+      throw ClaimErrors.of(ClaimErrorCodes.CLAIM_DECISION_NOT_FOUND, traceId);
+    }
+    if (submitted.statusEnum() != Status.RUNNING) {
+      throw ClaimErrors.of(ClaimErrorCodes.CLAIM_DECISION_ACTIVE_CONFLICT, claimId);
+    }
+    return executeInternal(claimId, versions, submitted);
+  }
+
+  /** 异步提交前置校验：预落 RUNNING 行之前，先挡掉不允许进入决策段的状态。 */
+  public void requireExecutable(long claimId) {
+    requireDecisionSegment(claimCaseApplicationService.getClaimAggregate(claimId));
+  }
+
+  private DecisionExecutionResult executeInternal(
+      long claimId, DecisionVersions versions, DecisionExecution submittedExecution) {
     long decisionBegin = System.nanoTime();
     ClaimCase claim = claimCaseApplicationService.getClaimAggregate(claimId);
     requireDecisionSegment(claim);
 
     DecisionExecution active = decisionExecutionApplicationService.findActive(claimId);
-    if (active != null) {
+    if (active != null
+        && (submittedExecution == null
+            || !active.getTraceId().equals(submittedExecution.getTraceId()))) {
       throw ClaimErrors.of(ClaimErrorCodes.CLAIM_DECISION_ACTIVE_CONFLICT, claimId);
     }
 
@@ -180,26 +235,20 @@ public class DecisionGraphExecutor {
     // M5：流程配置的真实读取点。空集/读失败/未注入端口 → 按 canonical 图原样执行，逐位不变。
     Set<String> skippable = safeSkippable(claim.getTenantId());
     boolean flowConfigAiSkipped = false;
-    // 版本快照是 DDL NOT NULL 列（复算/回放锚点）：调用方未显式传版本时取默认 "v1"，
-    // 与 canonical() 图一一对应——绝不让 null 流到 INSERT 才炸（"数据违反完整性约束"）。
-    DecisionVersions effective =
-        new DecisionVersions(
-            isBlank(versions.graphVersion()) ? "v1" : versions.graphVersion(),
-            isBlank(versions.ruleVersion()) ? "v1" : versions.ruleVersion(),
-            versions.modelVersion(),
-            versions.promptVersion(),
-            versions.catalogVersion());
+    DecisionVersions effective = versions.effective();
     DecisionExecution execution =
-        DecisionExecution.start(
-            DistributedIdGenerator.generateLongId(),
-            tenantPort.currentTenantId(),
-            UUID.randomUUID().toString(),
-            claimId,
-            effective.graphVersion(),
-            effective.ruleVersion(),
-            effective.modelVersion(),
-            effective.promptVersion(),
-            effective.catalogVersion());
+        submittedExecution != null
+            ? submittedExecution
+            : DecisionExecution.start(
+                DistributedIdGenerator.generateLongId(),
+                tenantPort.currentTenantId(),
+                UUID.randomUUID().toString(),
+                claimId,
+                effective.graphVersion(),
+                effective.ruleVersion(),
+                effective.modelVersion(),
+                effective.promptVersion(),
+                effective.catalogVersion());
 
     // G2-1：规则命中留痕在节点执行完毕、outputs 汇总后注册（见下方 execution.recordRuleHits）。
     // 不在此处注册：此刻节点尚未执行、命中明细还未产生，且基类 addDomainEvent 是 protected。
@@ -340,7 +389,7 @@ public class DecisionGraphExecutor {
           execution.backfillAiVersions(
               aiVersion(outputs, "aiModel"), aiVersion(outputs, "aiPromptVersion"));
           execution.fail();
-          decisionExecutionApplicationService.persist(execution);
+          saveExecution(execution, submittedExecution != null);
           decisionMetricsPort.recordDecision(
               new DecisionMetricsPort.DecisionMetric(
                   execution.getDecisionResult(),
@@ -442,7 +491,7 @@ public class DecisionGraphExecutor {
       }
       execution.recordRuleHits(ruleHits);
     }
-    decisionExecutionApplicationService.persist(execution);
+    saveExecution(execution, submittedExecution != null);
     decisionMetricsPort.recordDecision(
         new DecisionMetricsPort.DecisionMetric(
             outcome.result().name(),
@@ -471,6 +520,15 @@ public class DecisionGraphExecutor {
     }
   }
 
+  /** 同步首落用 insert；异步恢复预落行用 update，防止同一 jobId 产生两条执行。 */
+  private void saveExecution(DecisionExecution execution, boolean resumed) {
+    if (resumed) {
+      decisionExecutionApplicationService.update(execution);
+    } else {
+      decisionExecutionApplicationService.persist(execution);
+    }
+  }
+
   private void requireDecisionSegment(ClaimCase claim) {
     ClaimStatus status = claim.status();
     boolean allowed =
@@ -489,7 +547,10 @@ public class DecisionGraphExecutor {
         execution.getDecisionResult(),
         execution.getDecisionTier(),
         execution.getStatus(),
-        execution.traces().size());
+        execution.traces().size(),
+        execution.getAiConfidence(),
+        execution.getConfidenceSource(),
+        execution.getTriageReason());
   }
 
   private static boolean asBoolean(Object v) {

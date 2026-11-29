@@ -3,6 +3,7 @@ package com.bone.claim.adapter.web.dto.response;
 import com.bone.claim.application.DecisionGraphExecutor.DecisionExecutionResult;
 import com.bone.claim.application.DecisionRunApplicationService.DecisionRunResult;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.math.BigDecimal;
 
 /**
  * 决策执行响应（执行结果 + 结论消费结果 + 案件落点）。
@@ -36,7 +37,10 @@ public record DecisionRunResp(
                 "路由结果受控码：APPLIED / ESCALATED_AFTER_SKIP / ROUTED_TO_ADJUST / ROUTED_TO_EVIDENCE"
                     + " / NO_INDEMNITY / INDEMNITY_EXCEEDS_CLAIM / ALREADY_ROUTED"
                     + " / CLAIM_NOT_IN_PRE_EXAM / AUTO_APPROVE_NOT_CONSUMABLE")
-        String routingReason) {
+        String routingReason,
+    @Schema(description = "AI 建议置信度（0-1；null=未提供，前端不做估算）") BigDecimal aiConfidence,
+    @Schema(description = "置信度来源：MODEL/STUB/FALLBACK/UNKNOWN") String confidenceSource,
+    @Schema(description = "分诊受控原因码") String triageReason) {
 
   public static DecisionRunResp of(DecisionRunResult run) {
     DecisionExecutionResult execution = run.execution();
@@ -49,6 +53,9 @@ public record DecisionRunResp(
         execution.traceCount(),
         run.consumptionReason(),
         run.claimStatus(),
-        run.routingReason());
+        run.routingReason(),
+        execution.aiConfidence(),
+        execution.confidenceSource(),
+        execution.triageReason());
   }
 }

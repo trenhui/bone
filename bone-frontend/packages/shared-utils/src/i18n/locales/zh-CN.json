@@ -309,7 +309,9 @@
     "SC_CLAIM_SIGN_BATCH_NOT_FOUND": "签收批次不存在，或不属于当前租户",
     "SC_CLAIM_SIGN_STATUS_CONFLICT": "签收状态冲突：当前状态不允许该操作，或本批次已被他人签收，请刷新后重试",
     "SC_CLAIM_SIGN_PUSH_INVALID": "线上签收回执不合法：businessKey 缺失，或 Idempotency-Key 超过64字符",
-    "SC_CLAIM_SIGN_PARTICIPANTS_EMPTY": "线下签收名单为空：至少需要导入一个赔案才能推进签收"
+    "SC_CLAIM_SIGN_PARTICIPANTS_EMPTY": "线下签收名单为空：至少需要导入一个赔案才能推进签收",
+    "SC_CLAIM_INSURED_BINDING_MISSING": "当前登录主体未登记被保人绑定，身份前提不成立，已拒绝建案（请联系管理员配置可信绑定）",
+    "SC_CLAIM_INSURED_HASH_CLIENT_CONFLICT": "提交的被保人标识与服务端派生结果不一致，不允许以客户端值覆盖身份派生值"
   },
   "enums": {
     "ORDER_STATUS": {

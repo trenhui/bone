@@ -74,11 +74,23 @@ public interface ClaimContextPort {
       String value,
       String evidenceRef,
       Integer pageNo,
-      Integer lineNo) {
+      Integer lineNo,
+      java.util.List<Integer> bbox) {
 
     /** 兼容：无坐标的材料事实（文本层解析 / 人工补录 / 既有测试桩）。 */
     public EvidenceFact(String docType, String code, String value, String evidenceRef) {
-      this(docType, code, value, evidenceRef, null, null);
+      this(docType, code, value, evidenceRef, null, null, null);
+    }
+
+    /** 兼容：只有页码/行号的既有调用点。 */
+    public EvidenceFact(
+        String docType,
+        String code,
+        String value,
+        String evidenceRef,
+        Integer pageNo,
+        Integer lineNo) {
+      this(docType, code, value, evidenceRef, pageNo, lineNo, null);
     }
   }
 }

@@ -6,7 +6,13 @@
 
 import { createApiClient } from '@bone/shared-services';
 import type { ApiResponse } from '@bone/shared-types';
-import type { EvidenceResp, FileObjectResp, RegisterEvidenceReq } from './types';
+import type {
+  EvidenceParseOutcome,
+  EvidenceResp,
+  FileObjectResp,
+  InvoiceVerificationResult,
+  RegisterEvidenceReq,
+} from './types';
 import { newIdempotencyKey } from './claim';
 
 const client = createApiClient('/api/v1/claims');
@@ -74,6 +80,35 @@ export const evidenceApi = {
     req: { ocrStatus?: string; ocrConfidence?: number; extractedJson?: string; verifyValid?: string },
   ): Promise<ApiResponse<void>> {
     return client.post<unknown, ApiResponse<void>>(`/${claimId}/evidences/${evidenceId}/parse-result`, req);
+  },
+  /** 文本层解析（数电票原文）；文本层缺失/字段不齐由后端 fail-closed 转人工。 */
+  parse(
+    claimId: string,
+    evidenceId: string,
+    rawText: string,
+  ): Promise<ApiResponse<EvidenceParseOutcome>> {
+    return client.post<{ rawText: string }, ApiResponse<EvidenceParseOutcome>>(
+      `/${claimId}/evidences/${evidenceId}/parse`,
+      { rawText },
+    );
+  },
+  /** 图像件解析；门控关闭/网关不可用时 available=false，绝不走文本层兜底冒充成功。 */
+  parseImage(
+    claimId: string,
+    evidenceId: string,
+  ): Promise<ApiResponse<EvidenceParseOutcome>> {
+    return client.post<never, ApiResponse<EvidenceParseOutcome>>(
+      `/${claimId}/evidences/${evidenceId}/parse-image`,
+    );
+  },
+  /** 发票验真；UNVERIFIABLE 表示无法判定，前端不得当作通过。 */
+  verify(
+    claimId: string,
+    evidenceId: string,
+  ): Promise<ApiResponse<InvoiceVerificationResult>> {
+    return client.post<never, ApiResponse<InvoiceVerificationResult>>(
+      `/${claimId}/evidences/${evidenceId}/verify`,
+    );
   },
 };
 

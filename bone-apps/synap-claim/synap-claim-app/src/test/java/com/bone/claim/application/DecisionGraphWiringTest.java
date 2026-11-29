@@ -158,6 +158,12 @@ class DecisionGraphWiringTest {
       return Mockito.mock(ClaimCaseApplicationService.class);
     }
 
+    /** AdjustNodeHandler 新增理算读服务依赖；装配图必须提供，否则组件扫描起不来（与生产 bean 对齐）。 */
+    @Bean
+    IndemnityApplicationService indemnityApplicationService() {
+      return Mockito.mock(IndemnityApplicationService.class);
+    }
+
     @Bean
     TenantPort tenantPort() {
       return Mockito.mock(TenantPort.class);

@@ -10,7 +10,12 @@
  * `RuleCheckNodeHandler#fraudGateReason`。不一致时降级显示原始码（绝不臆造理由）。
  * 中文标签统一由后端 `GET /api/v1/claim-config/dicts` 经 codegen 生成（dicts.generated.ts），本文件不再手抄。
  */
-import { AI_REJECT_REASON_DICT, FRAUD_GATE_REASON_DICT } from '../constants/dicts.generated';
+import {
+  AI_REJECT_REASON_DICT,
+  FRAUD_GATE_REASON_DICT,
+  ZERO_REASON_DICT,
+} from '../constants/dicts.generated';
+import { ADJUSTMENT_LINE_TYPE_LABELS } from './rejectReason';
 import { formatMoney } from './money';
 
 /** AI 结构化拒赔原因码 → 中文（对齐后端 RejectReasonCodes 白名单，单一真源 dicts.generated.ts）。 */
@@ -84,6 +89,8 @@ export interface EvidenceLocatorView {
   label: string;
   pageNo: number;
   lineNo: number | null;
+  /** [x, y, width, height]；材料未给出坐标时缺省，不编造框选。 */
+  bbox?: [number, number, number, number];
 }
 
 const asRecord = (v: unknown): Record<string, unknown> | null =>
@@ -96,10 +103,24 @@ const positiveInt = (v: unknown): number | null => {
 };
 
 /**
+ * bbox 为材料真实带出的 4 元像素坐标 `[x, y, width, height]`。
+ *
+ * <p>宽高必须为整数且 >0；非法或缺失一律 `undefined`，不补默认框。页码/行号仍可单独定位。
+ */
+const bboxOf = (v: unknown): [number, number, number, number] | undefined => {
+  if (!Array.isArray(v) || v.length !== 4) return undefined;
+  const nums = v.map(toNumber);
+  if (nums.some((n) => n === null || !Number.isInteger(n) || n < 0)) return undefined;
+  const [x, y, width, height] = nums as number[];
+  return width > 0 && height > 0 ? [x, y, width, height] : undefined;
+};
+
+/**
  * 解析 output 中的 `aiFacts` + `evidenceLocators`，只返回材料真实带出页码的锚点。
  *
  * <p>判别力核心：无坐标时返回空数组——空数组是事实陈述，不是缺陷；补默认页就是幻觉。
- * aiFacts 先入、evidenceLocators 后入并按「证据引用+页+行」去重，避免同一坐标出现两遍。
+ * aiFacts 先入、evidenceLocators 后入并按「证据引用+页+行」去重，避免同一坐标出现两遍；
+ * 若两侧只有一侧带 bbox，合并时补齐，不让业务值侧的空框覆盖真实框选。
  */
 export function evidenceLocatorsOf(
   output: Record<string, unknown> | string | null | undefined,
@@ -107,15 +128,33 @@ export function evidenceLocatorsOf(
   const o = typeof output === 'string' ? parseOutput(output) : output;
   if (!o) return [];
   const anchors: EvidenceLocatorView[] = [];
-  const seen = new Set<string>();
-  const push = (evidenceRef: string, label: string, pageNoRaw: unknown, lineNoRaw: unknown) => {
+  const seen = new Map<string, EvidenceLocatorView>();
+  const push = (
+    evidenceRef: string,
+    label: string,
+    pageNoRaw: unknown,
+    lineNoRaw: unknown,
+    bboxRaw: unknown,
+  ) => {
     const pageNo = positiveInt(pageNoRaw);
     if (!evidenceRef || pageNo === null) return;
     const lineNo = positiveInt(lineNoRaw);
     const key = `${evidenceRef}|${pageNo}|${lineNo ?? ''}`;
-    if (seen.has(key)) return;
-    seen.add(key);
-    anchors.push({ evidenceRef, label: label || evidenceRef, pageNo, lineNo });
+    const existing = seen.get(key);
+    const bbox = bboxOf(bboxRaw);
+    if (existing) {
+      if (!existing.bbox && bbox) existing.bbox = bbox;
+      return;
+    }
+    const anchor: EvidenceLocatorView = {
+      evidenceRef,
+      label: label || evidenceRef,
+      pageNo,
+      lineNo,
+      ...(bbox ? { bbox } : {}),
+    };
+    seen.set(key, anchor);
+    anchors.push(anchor);
   };
   const facts = Array.isArray(o.aiFacts) ? o.aiFacts : [];
   for (const item of facts) {
@@ -126,6 +165,7 @@ export function evidenceLocatorsOf(
       typeof fact.value === 'string' ? fact.value : '',
       fact.pageNo,
       fact.lineNo,
+      fact.bbox,
     );
   }
   const locators = Array.isArray(o.evidenceLocators) ? o.evidenceLocators : [];
@@ -133,7 +173,7 @@ export function evidenceLocatorsOf(
     const loc = asRecord(item);
     if (!loc) continue;
     const ref = typeof loc.evidenceRef === 'string' ? loc.evidenceRef : '';
-    push(ref, ref, loc.pageNo, loc.lineNo);
+    push(ref, ref, loc.pageNo, loc.lineNo, loc.bbox);
   }
   return anchors;
 }
@@ -144,7 +184,9 @@ export function explainEvidenceLocators(
 ): ExplainFact[] {
   return evidenceLocatorsOf(output).map((a) => ({
     label: '证据锚点',
-    value: `${a.label} → 影像第${a.pageNo}页${a.lineNo === null ? '' : `（第${a.lineNo}行）`}`,
+    value: `${a.label} → 影像第${a.pageNo}页${a.lineNo === null ? '' : `（第${a.lineNo}行）`}${
+      a.bbox ? `；框选 [${a.bbox.join(', ')}]` : ''
+    }`,
     tone: 'info' as const,
   }));
 }
@@ -218,8 +260,58 @@ function explainRuleCheck(o: Record<string, unknown>): ExplainFact[] {
 }
 
 function explainAdjust(o: Record<string, unknown>): ExplainFact[] {
+  const facts: ExplainFact[] = [];
   const amount = fmtMoney(o.amount);
-  return amount ? [{ label: '理算金额（节点信号）', value: amount, tone: 'info' }] : [];
+  if (amount) {
+    facts.push({ label: '理算金额（节点信号）', value: amount, tone: 'info' });
+  }
+  const breakdown = asRecord(o.adjustmentBreakdown);
+  if (!breakdown) return facts;
+
+  const total = fmtMoney(breakdown.totalAmount);
+  if (total) {
+    facts.push({ label: '理算总额', value: total, tone: 'good' });
+  }
+  const deductible = fmtMoney(breakdown.deductibleApplied);
+  if (deductible) {
+    facts.push({ label: '年度免赔消抵', value: deductible, tone: 'muted' });
+  }
+  const formulaHash =
+    typeof breakdown.formulaHash === 'string' ? breakdown.formulaHash.trim() : '';
+  if (formulaHash) {
+    facts.push({ label: '公式指纹', value: formulaHash, tone: 'info' });
+  }
+
+  const lines = Array.isArray(breakdown.lines) ? breakdown.lines : [];
+  lines.forEach((item, index) => {
+    const line = asRecord(item);
+    if (!line) return;
+    const parts: string[] = [];
+    const payout = fmtMoney(line.feePayout);
+    parts.push(payout ? `实付 ${payout}` : '实付未提供');
+    const calculate = fmtMoney(line.feeCalculate);
+    if (calculate) parts.push(`合理费用 ${calculate}`);
+    const deduct = fmtMoney(line.feeDeduct);
+    if (deduct) parts.push(`免赔 ${deduct}`);
+    const ratio = fmtPercent(line.ratioPayout);
+    if (ratio) parts.push(`比例 ${ratio}`);
+    const remain = fmtMoney(line.feeRemain);
+    if (remain) parts.push(`剩余 ${remain}`);
+    const lineType =
+      typeof line.lineType === 'string' && line.lineType
+        ? ADJUSTMENT_LINE_TYPE_LABELS[line.lineType] ?? line.lineType
+        : '';
+    const zeroReason =
+      typeof line.zeroReason === 'string' && line.zeroReason
+        ? ZERO_REASON_DICT[line.zeroReason] ?? line.zeroReason
+        : '';
+    facts.push({
+      label: `理算明细 ${index + 1}${lineType ? ` · ${lineType}` : ''}`,
+      value: `${parts.join(' / ')}${zeroReason ? `（${zeroReason}）` : ''}`,
+      tone: toNumber(line.feePayout) === 0 ? 'muted' : 'info',
+    });
+  });
+  return facts;
 }
 
 function explainEvidence(o: Record<string, unknown>): ExplainFact[] {

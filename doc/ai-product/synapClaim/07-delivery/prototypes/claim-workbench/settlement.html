@@ -251,11 +251,11 @@
   <div class="policy-meta">
     <span>赔案 <b class="mono">900000000001</b></span>
     <span>结算单 <b class="mono">STL-20260609-000001</b></span>
-    <span>赔付金额 <b>¥ 1,062.00</b></span>
-    <span>幂等键 <b class="mono">STL-20260609-000001-V3</b></span>
+    <span>赔付金额 <b>¥ 450.00</b></span>
+    <span>幂等键 <b class="mono">900000000001:SETTLEMENT:1</b></span>
     <span>乐观锁版本 <b class="mono">v3</b></span>
   </div>
-  <div class="lead">金额由确定性规则代码计算：(¥1,280.00 − ¥100.00 免赔) × 90% = ¥1,062.00。AI 只抽取字段与给建议，不触碰资金、不改写状态；结算状态机只允许白名单迁移。</div>
+  <div class="lead">金额由确定性规则代码计算：(¥800.00 − ¥300.00 年累计免赔) × 90% = ¥450.00。AI 只抽取字段与给建议，不触碰资金、不改写状态；结算状态机只允许白名单迁移。</div>
   <div class="tabs">
     <div class="tab active" data-tab="bill" onclick="setTab('bill')">结算单与状态机</div>
     <div class="tab" data-tab="recon" onclick="setTab('recon')">四向对账</div>
@@ -293,10 +293,10 @@
         <div class="card-h"><h2><span class="ico">∑</span>额度四值</h2><span class="desc">可用 = 初始 − 占用 − 冻结</span></div>
         <div class="card-b">
           <div class="kv">
-            <div class="i">初始额度<b class="mono">¥ 50,000.00</b></div>
-            <div class="i">占用额度<b class="mono">¥ 1,062.00</b></div>
+            <div class="i">初始额度<b class="mono">¥ 20,000.00</b></div>
+            <div class="i">占用额度<b class="mono">¥ 450.00</b></div>
             <div class="i">冻结额度<b class="mono">¥ 0.00</b></div>
-            <div class="i" style="background:var(--green-bg);border-color:#a7e3bf">可用额度<b class="mono ok">¥ 48,938.00</b></div>
+            <div class="i" style="background:var(--green-bg);border-color:#a7e3bf">可用额度<b class="mono ok">¥ 19,550.00</b></div>
           </div>
           <div class="note">调额下界：新初始额度 ≥ 已占用 + 冻结额。支付只减少占用、不改变规则计算结果。</div>
         </div>
@@ -311,7 +311,7 @@
             <button class="btn" onclick="stAct('撤销')">撤销</button>
             <button class="btn" onclick="stAct('退款')">退款</button>
           </div>
-          <div class="note">幂等键 STL-20260609-000001-V3：重复点击返回同一结果，不会重复出款；并发请求按 v3→v4 乐观锁校验。</div>
+          <div class="note">幂等键 900000000001:SETTLEMENT:1：重复点击返回同一结果，不会重复出款；并发请求按 v3→v4 乐观锁校验。</div>
         </div>
       </div>
     </div>
@@ -324,12 +324,12 @@
         <div class="tbl-wrap"><table class="tbl">
           <thead><tr><th>对账维度</th><th>业务系统</th><th>资金系统</th><th>渠道回单</th><th>银行流水</th><th>差异</th><th>操作</th></tr></thead>
           <tbody>
-            <tr><td>900000000001 · 赔付本金</td><td class="mono">¥ 1,062.00</td><td class="mono">¥ 1,062.00</td><td class="mono">¥ 1,062.00</td><td class="mono">¥ 1,062.00</td><td class="ok">✓ 四方一致</td><td><button class="btn sm" onclick="toast('已锁定为对账通过样本')">标记</button></td></tr>
+            <tr><td>900000000001 · 赔付本金</td><td class="mono">¥ 450.00</td><td class="mono">¥ 450.00</td><td class="mono">¥ 450.00</td><td class="mono">¥ 450.00</td><td class="ok">✓ 四方一致</td><td><button class="btn sm" onclick="toast('已锁定为对账通过样本')">标记</button></td></tr>
             <tr><td>900000000002 · 赔付本金</td><td class="mono">¥ 3,280.50</td><td class="mono">¥ 3,280.50</td><td class="mono">¥ 3,280.00</td><td class="mono">¥ 3,280.50</td><td class="bad">✕ 回单差异 ¥0.50</td><td><button class="btn sm" onclick="toast('已生成差异工单 · 待渠道补回单')">核平</button></td></tr>
             <tr><td>批次 B-20260609-01 · 合计</td><td class="mono">¥ 4,342.50</td><td class="mono">¥ 4,342.50</td><td class="mono">¥ 4,342.00</td><td class="mono">¥ 4,342.50</td><td class="bad">✕ 差异 ¥0.50 挂账</td><td><button class="btn sm" onclick="toast('批次已挂账，核平后自动释放')">挂账</button></td></tr>
           </tbody>
         </table></div>
-        <div class="note">批次合计 = 1,062.00 + 3,280.50 = 4,342.50；四方任何一列不一致即标红并生成差异工单，不允许自动抹平。</div>
+        <div class="note">批次合计 = 450.00 + 3,280.50 = 3,730.50；四方任何一列不一致即标红并生成差异工单，不允许自动抹平。</div>
       </div>
     </div>
   </div>
@@ -341,9 +341,9 @@
         <div class="tbl-wrap"><table class="tbl">
           <thead><tr><th>请求 ID</th><th>幂等键</th><th>乐观锁版本</th><th>结果</th><th>说明</th></tr></thead>
           <tbody>
-            <tr><td class="mono">REQ-0921</td><td class="mono">STL-20260609-000001-V3</td><td class="mono">v3 → v4</td><td class="ok">首次支付成功</td><td>写入占用流水，版本递增</td></tr>
-            <tr><td class="mono">REQ-0922（重试）</td><td class="mono">STL-20260609-000001-V3</td><td class="mono">v4（未变）</td><td class="ok">返回同一结果</td><td>幂等命中，不重复出款</td></tr>
-            <tr><td class="mono">REQ-0923（并发）</td><td class="mono">STL-20260609-000001-V3</td><td class="mono">期望 v3 / 实际 v4</td><td class="bad">✕ 乐观锁冲突</td><td>拒绝并要求刷新后重试</td></tr>
+            <tr><td class="mono">REQ-0921</td><td class="mono">900000000001:SETTLEMENT:1</td><td class="mono">v3 → v4</td><td class="ok">首次支付成功</td><td>写入占用流水，版本递增</td></tr>
+            <tr><td class="mono">REQ-0922（重试）</td><td class="mono">900000000001:SETTLEMENT:1</td><td class="mono">v4（未变）</td><td class="ok">返回同一结果</td><td>幂等命中，不重复出款</td></tr>
+            <tr><td class="mono">REQ-0923（并发）</td><td class="mono">900000000001:SETTLEMENT:1</td><td class="mono">期望 v3 / 实际 v4</td><td class="bad">✕ 乐观锁冲突</td><td>拒绝并要求刷新后重试</td></tr>
           </tbody>
         </table></div>
         <div class="note">「AI 不碰钱」的工程含义：模型输出只进建议域；资金动作由确定性代码 + 幂等键 + 乐观锁 + 四方对账共同约束。</div>
@@ -427,7 +427,7 @@ function pickState(st){
 pickState('待审核');
 function stAct(a){
   if(!document.getElementById('stAck').checked){toast('请先勾选「已核对金额、状态与环境」');return;}
-  toast('已提交：'+a+' · 幂等键 STL-20260609-000001-V3 · 版本 v3→v4（设计稿示意）');
+  toast('已提交：'+a+' · 幂等键 900000000001:SETTLEMENT:1 · 版本 v3→v4（设计稿示意）');
 }
 </script>
 </body>

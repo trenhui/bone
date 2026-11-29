@@ -286,7 +286,7 @@
           <thead><tr><th>规则名称</th><th>性质</th><th>适用环节</th><th>标准值</th><th>专属值</th><th>状态</th></tr></thead>
           <tbody>
             <tr><td><b>免赔额规则</b></td><td><span class="pill gen">通用</span></td><td>理算</td><td class="mono">100 元</td><td class="mono">100 元</td><td><span class="sw on" onclick="toggleSw(this)"></span></td></tr>
-            <tr><td><b>赔付比例规则</b></td><td><span class="pill mod">专属·改</span></td><td>理算</td><td class="mono">90%</td><td class="mono">85%</td><td><span class="sw on" onclick="toggleSw(this)"></span></td></tr>
+            <tr><td><b>赔付比例规则</b></td><td><span class="pill mod">专属·改</span></td><td>理算</td><td class="mono">90%</td><td class="mono">85%（草稿未生效）</td><td><span class="sw" onclick="toggleSw(this)"></span></td></tr>
             <tr><td><b>医院等级限制</b></td><td><span class="pill exc">专属</span></td><td>初审</td><td>—</td><td class="mono">仅二级及以上</td><td><span class="sw on" onclick="toggleSw(this)"></span></td></tr>
             <tr><td><b>单证齐全性校验</b></td><td><span class="pill gen">通用</span></td><td>质检</td><td>强制</td><td>强制</td><td><span class="sw on" onclick="toggleSw(this)"></span></td></tr>
             <tr><td><b>超时自动挂起</b></td><td><span class="pill exc">专属</span></td><td>全流程</td><td>—</td><td class="mono">48 小时</td><td><span class="sw" onclick="toggleSw(this)"></span></td></tr>
@@ -320,7 +320,7 @@
       <!-- 发布记录 -->
       <div class="pane" id="pane-ver" style="display:none">
         <div class="verlist">
-          <div class="ver"><span class="vt">v2.4.1</span><span class="vc">新增 VIP 钻石等级、牙科理赔类型；调整赔付比例 90%→85%</span><span class="vd">2026-11-18 10:24</span><span class="pill exc">已发布</span></div>
+          <div class="ver"><span class="vt">v2.4.1</span><span class="vc">新增 VIP 钻石等级、牙科理赔类型；调整赔付比例 90%→85%（草稿未生效）</span><span class="vd">2026-11-18 10:24</span><span class="pill exc">草稿</span></div>
           <div class="ver"><span class="vt">v2.4.0</span><span class="vc">同步标准配置：新增发票类型字段（默认不启用）</span><span class="vd">2026-10-30 09:12</span><span class="pill gen">已发布</span></div>
           <div class="ver"><span class="vt">v2.3.2</span><span class="vc">医院等级限制改为二级及以上；新增超时自动挂起规则</span><span class="vd">2026-09-22 16:40</span><span class="pill exc">已发布</span></div>
           <div class="ver"><span class="vt">v2.3.0</span><span class="vc">初始化主体专属配置，继承平台标准 v2.3</span><span class="vd">2026-08-05 11:00</span><span class="pill gen">已发布</span></div>
@@ -356,7 +356,7 @@
       <div class="note">⚠ 请确认差异：已有业务字段与新增字段的启用状态、专属规则覆盖范围。发布不影响其他主体配置。</div>
       <div class="diff">
         <div class="dc"><h4>已存在的业务字段（继承）</h4><ul><li>出险原因、领款账户类型</li><li>发票类型（通用）</li><li>单证齐全性校验规则</li></ul></div>
-        <div class="dc"><h4>新增 / 变更（本次生效）</h4><ul><li>新增：VIP 钻石等级、牙科理赔类型</li><li>变更：赔付比例 90% → 85%</li><li>变更：医院等级 二级及以上</li></ul></div>
+        <div class="dc"><h4>新增 / 变更（草稿待发布，现网仍按 90%）</h4><ul><li>新增：VIP 钻石等级、牙科理赔类型</li><li>变更：赔付比例 90% → 85%（草稿未生效）</li><li>变更：医院等级 二级及以上</li></ul></div>
       </div>
     </div>
     <div class="mf"><button class="btn" onclick="closeModal(this.closest('.mask'))">取消</button><button class="btn primary" onclick="toast('✓ 配置已发布至 1:DEMO（v2.4.2）');closeModal(this.closest('.mask'))">确认发布</button></div>

@@ -104,7 +104,8 @@ public class LocalClaimContextPortAdapter implements ClaimContextPort {
                 value,
                 field.evidenceRef(),
                 field.pageNo(),
-                field.lineNo()));
+                field.lineNo(),
+                field.bbox()));
       }
     }
     return List.copyOf(facts);

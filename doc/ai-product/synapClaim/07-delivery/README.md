@@ -29,7 +29,7 @@ currency: current
 
 ## 交互原型与演示页面索引
 
-`prototypes/` 是 synapClaim **交互原型（设计稿 / DEMO）**的唯一入口。2026-11-21 按"角色旅程 × 能力域"重整为 **9 页工作台**，过时单文件大 Demo 已删除（其独特能力已升级进新版），下表同时登记"看起来像 DEMO 但不是交互原型"的邻近资产。
+`prototypes/` 是 synapClaim **交互原型（设计稿 / DEMO）**的唯一入口。2026-11-21 按"角色旅程 × 能力域"重整为 **13 页工作台**，过时单文件大 Demo 已删除（其独特能力已升级进新版），下表同时登记"看起来像 DEMO 但不是交互原型"的邻近资产。
 
 ### 交互原型（`prototypes/claim-workbench/`，当前唯一版本）
 
@@ -44,12 +44,16 @@ currency: current
 | | `form-config.html` | 表单模板 / 设计画布 / 字段属性三栏、发布生成新版本但默认不启用 |
 | **数据质量** | `import-record.html` | 批次进度、逐行错误抽屉、定位源行与下载报告 |
 | **评测审计** | `evaluation-report.html` | 第 3 幕评测报告样式：指标目标线与现场生成分列、评测集口径、审计日志一键回放 |
+| | `ai-governance.html` | AI 四态开关、漂移/公平性、回放链、Provider 探活与诚实性声明 |
+| **资金结算** | `settlement.html` | 结算状态机、额度四值、四向对账与幂等/并发冲突演示 |
+| **主数据** | `mapping.html` | 保司码→标准码映射、幽灵码警示、未命中队列与 STP 门禁 |
+| **权限视角** | `role-views.html` | 客户/初审/核赔/复核/资金/管理员六视角字段与操作显隐 |
 
-**形态约束**：单文件 HTML（内联 CSS/JS）、零 CDN、浏览器直开；九页顶部互跳 + `Ctrl/⌘+K` 命令面板 + 操作指引抽屉；页脚统一标"演示数据已脱敏 · 非真实客户信息"。数据基于测试环境 schema 与脱敏赔案结构还原。
+**形态约束**：单文件 HTML（内联 CSS/JS）、零 CDN、浏览器直开；十三页顶部互跳 + `Ctrl/⌘+K` 命令面板 + 操作指引抽屉；页脚统一标"演示数据已脱敏 · 非真实客户信息"。数据基于测试环境 schema 与脱敏赔案结构还原。
 
 ### DEMO ↔ 实现对齐（签约演示口径真源）
 
-9 页原型与实现（bone-frontend/apps/bone-claim-app，22 路由）不是一一对应。下表是**唯一映射**，新增页面或路由必须同批更新，并由 `tools/_check_demo_parity.py` 机检。
+13 页原型与实现（bone-frontend/apps/bone-claim-app，25 路由）不是一一对应。下表是**唯一映射**，新增页面或路由必须同批更新，并由 `tools/_check_demo_parity.py` 机检。
 
 | DEMO 页 | 实现落点 | 对齐状态 |
 |---|---|---|
@@ -62,13 +66,17 @@ currency: current
 | `form-config.html` | 无现网路由 | 独立配置治理原型 |
 | `import-record.html` | 无现网路由 | 独立数据质量原型 |
 | `evaluation-report.html` | `/ai-governance`（能力相关，非同页） | 报告样式稿；指标不在原型中预置实测值 |
+| `ai-governance.html` | `/ai-governance` | 对齐：四态披露/校准/放量/回滚演练；原型中的 `Disabled` 为禁用演示态，实现侧仅有 Shadow/Assisted/Automated 三态 |
+| `settlement.html` | `/fund` | 部分对齐：原型为四向对账演示，实现为软占→硬预占→支付三段状态机；对账维度以契约为准 |
+| `mapping.html` | `/mappings` | 对齐：码值映射与未命中队列；原型 STP 五把尺为演示话术 |
+| `role-views.html` | 无现网路由 | 独立权限视角原型；字段/按钮显隐仅为呈现层，服务端二次校验为准 |
 
 **POC 三案例锚点**（对应 `07-delivery/03-POC演示脚本.md` §三）：
 
 | 案例 | DEMO 落点 | 关键口径 |
 |---|---|---|
 | A 自动通过 | `customer-journey.html` 结果屏 / `claim-detail.html` 决策回放 | 30 秒为建议结论；到账时效随支付通道确定，不承诺到账时间 |
-| B 建议拒赔 + 人工确认 | `claim-detail.html`「建议拒赔」→ 结构化拒赔通知书 | 事实认定 / 条款依据 / 证据位置 / 申诉渠道与时限；核赔员一键确认后生效 |
+| B 建议拒赔 + 人工确认 | `claim-detail.html`「建议拒赔」→ 结构化拒赔通知书 | 事实认定 / 条款依据 / 证据位置 / 申诉渠道 / 法定时限；核赔员一键确认后生效 |
 | C 风险标记转人工 | `claim-manage.html` 置顶风险待办 → 上下文弹窗 | 同日同院同额命中风险规则；人工终审不替代，带证据与决策轨迹移交 |
 | 第 3 幕 评测与审计 | `evaluation-report.html` | 目标线与"现场生成"分列，不预置实测值；任意案件可回放到决策链 |
 

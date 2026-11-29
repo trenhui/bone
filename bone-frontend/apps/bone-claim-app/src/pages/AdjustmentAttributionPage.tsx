@@ -77,6 +77,14 @@ function parseSnapshot(raw?: string): LineSnapshot {
 /** 医保内外（引擎写 `IN` / `OUT`）。 */
 const SCOPE_LABEL: Record<string, string> = { IN: '医保内', OUT: '医保外' };
 
+/**
+ * 行快照里的 `ratioPercent` 是「百分数」（引擎落库 90 即 90%，见 AdjustmentEngineTest），
+ * 不是 0~1 的小数。展示层不得再乘 100，否则 90% 上屏成 9000%。
+ */
+export function formatRatioPercent(value?: number | null): string {
+  return value == null ? '-' : `${Number(value).toFixed(2)}%`;
+}
+
 /** 补零：合计用 Number 累加即可（展示层，不承担金额精度责任；精确值以 total_amount 为准）。 */
 const num = (v?: number | null): number => (v == null ? 0 : Number(v));
 
@@ -95,7 +103,7 @@ function toSchemaData(r: AdjustmentResult): Record<string, unknown> {
         // 费用池：优先用后端落库的中文桶名；旧数据只有英文码时降级显示原始码
         bucket_label: snap.bucketLabel ?? snap.bucket ?? '-',
         scope_label: snap.scope ? (SCOPE_LABEL[snap.scope] ?? snap.scope) : '-',
-        ratio_percent: snap.ratioPercent == null ? '-' : `${(Number(snap.ratioPercent) * 100).toFixed(2)}%`,
+        ratio_percent: formatRatioPercent(snap.ratioPercent),
         fee_calculate: l.feeCalculate,
         fee_deduct: l.feeDeduct,
         ratio_payout: l.ratioPayout,

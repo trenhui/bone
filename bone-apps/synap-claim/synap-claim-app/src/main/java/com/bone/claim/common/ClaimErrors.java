@@ -33,6 +33,9 @@ public final class ClaimErrors {
           Map.entry(ClaimErrorCodes.CLAIM_POLICY_NUMBER_CONFLICT, 422),
           Map.entry(ClaimErrorCodes.CLAIM_OUT_OF_POLICY_PERIOD, 422),
           Map.entry(ClaimErrorCodes.CLAIM_INSURED_MISMATCH, 403),
+          // 403：身份派生前提不成立（无绑定）或客户端试图覆盖服务端派生值，均 fail-closed
+          Map.entry(ClaimErrorCodes.SC_CLAIM_INSURED_BINDING_MISSING, 403),
+          Map.entry(ClaimErrorCodes.SC_CLAIM_INSURED_HASH_CLIENT_CONFLICT, 403),
           Map.entry(ClaimErrorCodes.CLAIM_REJECT_REASON_REQUIRED, 400),
           Map.entry(ClaimErrorCodes.CLAIM_REVIEWER_CONFLICT, 409),
           // 422 而非 409：请求合法、操作人有权限，是"该主体已撤回同意、不得再处理其数据"这一前提不成立

@@ -1,6 +1,7 @@
 package com.bone.claim.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -11,14 +12,20 @@ import static org.mockito.Mockito.when;
 import com.bone.claim.application.AutoApprovalApplicationService.AutoApprovalOutcome;
 import com.bone.claim.application.DecisionGraphExecutor.DecisionExecutionResult;
 import com.bone.claim.application.DecisionGraphExecutor.DecisionVersions;
+import com.bone.claim.application.DecisionRunApplicationService.AsyncDecisionSubmission;
 import com.bone.claim.application.IndemnityApplicationService.AdjustmentResult;
+import com.bone.claim.common.ClaimErrorCodes;
 import com.bone.claim.domain.model.claim.ClaimCase;
 import com.bone.claim.domain.model.claim.valueobject.ClaimStatus;
+import com.bone.claim.domain.model.decision.DecisionExecution;
+import com.bone.claim.domain.model.decision.DecisionExecution.Status;
+import com.bone.core.exception.BizException;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
@@ -44,6 +51,7 @@ class DecisionRunApplicationServiceTest {
   @Mock private DecisionExecutionApplicationService decisionExecutionApplicationService;
   @Mock private ClaimCaseApplicationService claimCaseApplicationService;
   @Mock private IndemnityApplicationService indemnityApplicationService;
+  @Mock private com.bone.claim.application.port.out.TenantPort tenantPort;
   @Mock private ClaimCase claim;
 
   private DecisionRunApplicationService service;
@@ -56,7 +64,8 @@ class DecisionRunApplicationServiceTest {
             autoApprovalApplicationService,
             decisionExecutionApplicationService,
             claimCaseApplicationService,
-            indemnityApplicationService);
+            indemnityApplicationService,
+            tenantPort);
     when(claimCaseApplicationService.getClaimAggregate(CLAIM)).thenReturn(claim);
     when(claim.claimAmount()).thenReturn(new BigDecimal("1000.00"));
   }
@@ -282,6 +291,41 @@ class DecisionRunApplicationServiceTest {
 
     assertThat(run.consumptionReason()).isEqualTo("APPLIED");
     assertThat(run.execution().traceId()).isEqualTo("t-1");
+  }
+
+  // ===================== 异步受理 =====================
+
+  @Test
+  @DisplayName("异步提交先落 RUNNING 行，jobId 就是 traceId，版本快照在提交时归一")
+  void submitAsyncPersistsRunningExecution() {
+    when(tenantPort.currentTenantId()).thenReturn(7L);
+
+    AsyncDecisionSubmission submission =
+        service.submitAsync(CLAIM, new DecisionVersions("", "", "m1", "p1", "c1"));
+
+    ArgumentCaptor<DecisionExecution> captor = ArgumentCaptor.forClass(DecisionExecution.class);
+    verify(decisionExecutionApplicationService).persist(captor.capture());
+    DecisionExecution persisted = captor.getValue();
+    assertThat(submission.jobId()).isEqualTo(persisted.getTraceId());
+    assertThat(submission.tenantId()).isEqualTo(7L);
+    assertThat(persisted.getStatus()).isEqualTo(Status.RUNNING.name());
+    assertThat(persisted.getActiveFlag()).isEqualTo(1);
+    assertThat(persisted.getGraphVersion()).isEqualTo("v1");
+    assertThat(persisted.getRuleVersion()).isEqualTo("v1");
+    verify(decisionGraphExecutor).requireExecutable(CLAIM);
+  }
+
+  @Test
+  @DisplayName("已有活跃执行时异步提交 fail-closed，不落第二条 RUNNING 行")
+  void submitAsyncRejectsActiveExecution() {
+    when(decisionExecutionApplicationService.findActive(CLAIM))
+        .thenReturn(org.mockito.Mockito.mock(DecisionExecution.class));
+
+    assertThatThrownBy(() -> service.submitAsync(CLAIM, VERSIONS))
+        .isInstanceOf(BizException.class)
+        .extracting(e -> ((BizException) e).getErrorCode())
+        .isEqualTo(ClaimErrorCodes.CLAIM_DECISION_ACTIVE_CONFLICT);
+    verify(decisionExecutionApplicationService, never()).persist(any());
   }
 
   // ===================== 夹具 =====================

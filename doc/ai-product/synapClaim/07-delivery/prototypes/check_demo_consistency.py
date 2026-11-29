@@ -35,8 +35,17 @@ PAGES = [
 KEYS = [p[:-5] for p in PAGES]  # 文件名去后缀作为 key
 HONESTY_PAGES = ["evaluation-report.html", "ai-governance.html"]
 
-BAD_AMOUNTS = ["12,860.50", "6,420.25"]
-GOOD_AMOUNT = "1,280.00"
+BAD_AMOUNTS = ["12,860.50", "6,420.25", "1,062.00", "1,280.00"]
+GOOD_AMOUNT = "800.00"
+# 一期口径只约束案例页；配置页的「住院医疗」示例不在此列，避免误伤可配置项。
+CASE_PAGES = (
+    "customer-journey.html", "claim-detail.html", "claim-image-detail.html",
+    "claim-manage.html", "settlement.html", "role-views.html",
+    "evaluation-report.html", "ai-governance.html",
+)
+# 幂等键真源是 {claimNo}:{stage}:{attempt}，不是「结算单号+版本」；版本是乐观锁字段，不是幂等键。
+BAD_IDEMPOTENCY_RE = re.compile(r"STL-\d{8}-\d{6}-V\d+")
+GOOD_IDEMPOTENCY = "900000000001:SETTLEMENT:1"
 OLD_IMAGE_PATTERNS = [
     r"影像数量\s*—",
     r"上传次数\s*0",
@@ -130,6 +139,49 @@ def run_checks(base):
                     ("；".join(bad_hits) if bad_hits else
                      "错误金额零命中；%d 页含 %s" % (len(good_pages), GOOD_AMOUNT))))
 
+    # 3b) 幂等键契约形态：重复点击的同键必须来自业务动作，不能拿乐观锁版本当幂等键
+    idem_bad = []
+    for name, t in all_text:
+        if BAD_IDEMPOTENCY_RE.search(t):
+            idem_bad.append(name + " 仍用结算单号+版本作幂等键")
+    idem_pages = [n for n, t in all_text if GOOD_IDEMPOTENCY in t]
+    idem_ok = not idem_bad and len(idem_pages) >= 2
+    results.append(("幂等键契约形态", idem_ok,
+                    ("；".join(idem_bad) if idem_bad else
+                     "旧形态零命中；%d 页含契约形态 %s" % (len(idem_pages), GOOD_IDEMPOTENCY))))
+
+    # 3c) 比例口径：专属 85% 只能作为草稿出现，必须与「未生效」同页，否则与各页 90% 实算冲突
+    ratio_bad = []
+    for name, t in all_text:
+        if "85%" in t and "未生效" not in t:
+            ratio_bad.append(name + " 出现 85% 但未标注未生效")
+    results.append(("比例口径标注", not ratio_bad,
+                    "；".join(ratio_bad) if ratio_bad else "85% 仅作为未生效草稿出现"))
+
+    # 3d) 一期口径：案例必须是门诊、年累计免赔 300、封顶 2 万、快赔 ≤500、三档与五要素上屏
+    case_bad = []
+    for p in CASE_PAGES:
+        t = texts.get(p, "")
+        if "住院" in t:
+            case_bad.append(p + " 仍使用住院案例（一期仅 OUTPATIENT）")
+        for stale in ("48,938", "100,000.00", "50,000.00"):
+            if stale in t:
+                case_bad.append(p + " 含超 2 万封顶的额度 " + stale)
+    anchors = (
+        ("claim-detail.html", "年累计免赔额 ¥300.00"),
+        ("claim-detail.html", "五要素缺一不可"),
+        ("claim-detail.html", "¥450.00"),
+        ("claim-detail.html", "≥0.85"),
+        ("customer-journey.html", "年度封顶 20,000.00"),
+        ("customer-journey.html", "14 个自然日"),
+        ("ai-governance.html", "0.7–0.85"),
+    )
+    for p, anchor in anchors:
+        if anchor not in texts.get(p, ""):
+            case_bad.append(p + " 缺少一期口径锚点 " + anchor)
+    results.append(("一期口径对齐", not case_bad,
+                    "；".join(case_bad) if case_bad else "门诊案例/300 免赔/2 万封顶/450 快赔/三档与五要素均在位"))
+
     # 4) 影像张数一致性
     img_pages = [n for n, t in all_text if "12 张" in t or "共 12 张" in t]
     old_hits = []
@@ -183,7 +235,9 @@ def _good_fixture(root):
     ) + "]"
     for p in PAGES:
         body = ("<!doctype html><html><body><script>var items=%s;</script>"
-                "发票 ¥%s · 共 12 张影像" % (items, GOOD_AMOUNT))
+                "发票 ¥%s · 共 12 张影像 · 幂等键 %s · 门诊 年累计免赔额 ¥300.00 "
+                "五要素缺一不可 ¥450.00 ≥0.85 年度封顶 20,000.00 14 个自然日 0.7–0.85"
+                % (items, GOOD_AMOUNT, GOOD_IDEMPOTENCY))
         if p in HONESTY_PAGES:
             body += ("<table><tr><td>目标线 ≥95%%</td><td>待现场生成</td></tr>"
                      "<tr><td>目标线 ≤0.20</td><td>待现场生成</td></tr>"
@@ -224,6 +278,23 @@ def _self_test():
             for p in d.glob("*.html"):
                 p.write_text(p.read_text(encoding="utf-8").replace(GOOD_AMOUNT, "9,999.00").replace("共 12 张", "共 12,860.50 张"), encoding="utf-8")
         checks.append(expect_fail("错误金额", bad_amount, "金额一致性"))
+        def bad_idem(d):
+            for p in d.glob("*.html"):
+                p.write_text(p.read_text(encoding="utf-8").replace(
+                    GOOD_IDEMPOTENCY, "STL-20260609-000001-V3"), encoding="utf-8")
+        checks.append(expect_fail("旧幂等键形态", bad_idem, "幂等键契约形态"))
+        def unmarked_ratio(d):
+            p = d / "job-config.html"
+            p.write_text(p.read_text(encoding="utf-8") + " 专属比例 85%", encoding="utf-8")
+        checks.append(expect_fail("未标注草稿比例", unmarked_ratio, "比例口径标注"))
+        def inpatient(d):
+            p = d / "customer-journey.html"
+            p.write_text(p.read_text(encoding="utf-8") + " 住院医疗", encoding="utf-8")
+        checks.append(expect_fail("住院案例回退", inpatient, "一期口径对齐"))
+        def drop_five(d):
+            p = d / "claim-detail.html"
+            p.write_text(p.read_text(encoding="utf-8").replace("五要素缺一不可", ""), encoding="utf-8")
+        checks.append(expect_fail("拒赔要素回退", drop_five, "一期口径对齐"))
         def old_image(d):
             for p in d.glob("*.html"):
                 p.write_text(p.read_text(encoding="utf-8").replace("共 12 张", "影像数量— · 上传次数 0"), encoding="utf-8")
@@ -236,7 +307,7 @@ def _self_test():
         if not all(checks):
             print("自测失败：存在未触发的反例（判据可能恒真）")
             return 1
-    print("自测通过：5 个反例均被拦截，判据非恒真")
+    print("自测通过：%d 个反例均被拦截，判据非恒真" % len(checks))
     return 0
 
 

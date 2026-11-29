@@ -70,6 +70,21 @@ public final class ClaimErrorCodes {
   /** 被保人不匹配（证件号比对失败）。 */
   public static final String CLAIM_INSURED_MISMATCH = "SC_CLAIM_INSURED_MISMATCH";
 
+  /**
+   * 服务端派生开关已开启，但当前登录主体没有登记被保人假名化 ID 绑定。
+   *
+   * <p>403 而非 500：这是身份前提不成立，fail-closed 拒绝建案；不回显主体 ID，也不退化为使用请求体传值。
+   */
+  public static final String SC_CLAIM_INSURED_BINDING_MISSING = "SC_CLAIM_INSURED_BINDING_MISSING";
+
+  /**
+   * 请求体携带的被保人标识与服务端按登录主体解析出的权威值不一致。
+   *
+   * <p>403：客户端不得覆盖身份派生结果；空值仍允许（新端不传该字段），非空值只作为一致性校验位。
+   */
+  public static final String SC_CLAIM_INSURED_HASH_CLIENT_CONFLICT =
+      "SC_CLAIM_INSURED_HASH_CLIENT_CONFLICT";
+
   /** 拒赔五要素缺失（REJECTED 必填）。 */
   public static final String CLAIM_REJECT_REASON_REQUIRED = "SC_CLAIM_REJECT_REASON_REQUIRED";
 

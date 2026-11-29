@@ -30,11 +30,22 @@ public interface AiGatewayPort {
    * <p>{@code pageNo}/{@code lineNo} 是<b>可选</b>的影像坐标：材料解析没给出坐标时保持 {@code null}，
    * 绝不填默认页（默认页会让"没定位"伪装成"定位到第 1 页"）。
    */
-  record Fact(String code, String value, String evidenceRef, Integer pageNo, Integer lineNo) {
+  record Fact(
+      String code,
+      String value,
+      String evidenceRef,
+      Integer pageNo,
+      Integer lineNo,
+      List<Integer> bbox) {
 
     /** 兼容：无坐标的事实（存量材料 / 文本层解析结果）。 */
     public Fact(String code, String value, String evidenceRef) {
-      this(code, value, evidenceRef, null, null);
+      this(code, value, evidenceRef, null, null, null);
+    }
+
+    /** 兼容：只有页码/行号的既有调用点；bbox 缺省即不渲染框选。 */
+    public Fact(String code, String value, String evidenceRef, Integer pageNo, Integer lineNo) {
+      this(code, value, evidenceRef, pageNo, lineNo, null);
     }
   }
 
@@ -43,7 +54,16 @@ public interface AiGatewayPort {
    *
    * <p>只有材料侧真实带出 {@code pageNo} 才生成 locator；{@code lineNo} 可缺省。无坐标时列表为空—— 空列表是事实陈述，不是缺陷；凭空造页是幻觉。
    */
-  record EvidenceLocator(String evidenceRef, Integer pageNo, Integer lineNo) {}
+  /**
+   * bbox 为可选的 4 元像素坐标 {@code [x, y, width, height]}。材料没有坐标时保持 {@code null}： 不编造框选，影像 UI 仍可按页码/行号定位。
+   */
+  record EvidenceLocator(String evidenceRef, Integer pageNo, Integer lineNo, List<Integer> bbox) {
+
+    /** 兼容：既有只有页码/行号的定位（历史轨迹序列化结构不变）。 */
+    public EvidenceLocator(String evidenceRef, Integer pageNo, Integer lineNo) {
+      this(evidenceRef, pageNo, lineNo, null);
+    }
+  }
 
   /**
    * AI 评估结果。

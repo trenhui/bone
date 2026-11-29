@@ -2,9 +2,9 @@
 # -*- coding: utf-8 -*-
 """DEMO ↔ 实现对齐判据（P1–P10）。
 
-为什么要有这道门禁：9 页原型是签约演示资产，03-POC演示脚本 是签约承诺。
+为什么要有这道门禁：13 页原型是签约演示资产，03-POC演示脚本 是签约承诺。
 两者漂移不会让任何现有门禁变红（M1–M9 只扫 .md 语义），现场演示才会穿帮。
-本判据把「POC 三案例在位」「不承诺到账时间」「映射表覆盖 9 页 + 路由真源对账」
+本判据把「POC 三案例在位」「不承诺到账时间」「映射表覆盖 13 页 + 路由真源对账」
 「退役 DEMO 不残留」变成可判红的不变量。
 
 设计约束：纯 stdlib、零 DB、零网络；--self-test 用注入文本反证每条判据，
@@ -24,16 +24,17 @@ REPO = ROOT.parents[2]  # doc/ai-product/synapClaim → 仓库根
 DELIVERY = ROOT / "07-delivery"
 DEMO = DELIVERY / "prototypes" / "claim-workbench"
 README = DELIVERY / "README.md"
-# P10：README 承诺"9 页 ↔ 22 路由由本脚本机检"，路由真源在前端 routes.tsx。
+# P10：README 承诺"13 页 ↔ 25 路由由本脚本机检"，路由真源在前端 routes.tsx。
 ROUTES_TS = REPO / "bone-frontend" / "apps" / "bone-claim-app" / "src" / "routes.tsx"
 
 PAGES = (
     "customer-journey.html", "claim-manage.html", "claim-detail.html",
     "claim-image-detail.html", "claim-rule-config.html", "job-config.html",
     "form-config.html", "import-record.html", "evaluation-report.html",
+    "ai-governance.html", "settlement.html", "mapping.html", "role-views.html",
 )
 
-# P9：README 已声明删除的过时单文件大 Demo（独特能力已升级进 9 页原型）。
+# P9：README 已声明删除的过时单文件大 Demo（独特能力已升级进 13 页原型）。
 # 这两个文件若重新出现在 07-delivery/ 任意子目录，即"文档声明删除但文件仍在"漂移，
 # 现场演示可能拿错旧稿。新增退役资产时在此登记文件名即可持续防回归。
 RETIRED = (
@@ -49,7 +50,7 @@ CASE_A = {
 CASE_B = {
     "claim-detail.html": (
         "建议拒赔", "一键确认拒赔", "事实认定", "条款依据", "证据位置",
-        "申诉渠道与时限", "不会自动生效",
+        "申诉渠道", "法定时限", "不会自动生效",
     ),
 }
 CASE_C = {
@@ -74,13 +75,13 @@ FORBIDDEN = (
 
 
 def check_pages(files: set[str]) -> list[str]:
-    """P1：9 页齐全（fail-closed：原型目录被改名/删空即红）。"""
+    """P1：13 页齐全（fail-closed：原型目录被改名/删空即红）。"""
     missing = sorted(set(PAGES) - files)
     return [f"P1 原型缺页：{', '.join(missing)}"] if missing else []
 
 
 def check_mapping(readme: str, pages: set[str]) -> list[str]:
-    """P2：对齐表必须覆盖 9 页，否则映射表静默过期。"""
+    """P2：对齐表必须覆盖 13 页，否则映射表静默过期。"""
     errs: list[str] = []
     if "DEMO ↔ 实现对齐" not in readme:
         errs.append("P2 README 缺少「DEMO ↔ 实现对齐」章节")
@@ -98,7 +99,7 @@ def check_mapping(readme: str, pages: set[str]) -> list[str]:
 
 
 def check_route_mapping(readme: str, routes_ts: str) -> list[str]:
-    """P10：README 承诺「9 页 ↔ 22 路由由本脚本机检」——补全此前只校验左列的缺口。
+    """P10：README 承诺「13 页 ↔ 22 路由由本脚本机检」——补全此前只校验左列的缺口。
 
     旧 check_mapping 只提取第 1 列 HTML 文件名，从不读第 2 列「实现落点」路由，
     也不校验 routes.tsx 实际路由条数，于是 README 写着"22 路由"却无人对账：
@@ -157,9 +158,9 @@ def check_no_promise(texts: dict[str, str]) -> list[str]:
     return errs
 
 
-# P7：README 承诺九页共用 UX 骨架（互跳导航 / 命令面板 / 指引抽屉 / toast）。
+# P7：README 承诺十三页共用 UX 骨架（互跳导航 / 命令面板 / 指引抽屉 / toast）。
 # 这些是签约演示的"一套系统"观感基线；任一页漏接会让现场演示出现差异化体验，
-# 而 M1–M9 只扫 .md 语义，不会判红。锚点取自九页实测公共 id（每页均命中）。
+# 而 M1–M9 只扫 .md 语义，不会判红。锚点取自十三页实测公共 id（每页均命中）。
 UX_ANCHORS = (
     "id=\"uxCmd\"", "id=\"uxCmdList\"", "id=\"uxCmdInput\"",
     "id=\"uxFab\"", "id=\"uxDrawer\"", "id=\"uxToast\"", "id=\"uxMask\"",
@@ -167,7 +168,7 @@ UX_ANCHORS = (
 
 
 def check_ux_skeleton(texts: dict[str, str], files: set[str]) -> list[str]:
-    """P7：九页共用 UX 骨架齐全 + 互跳覆盖全部 9 页。"""
+    """P7：十三页共用 UX 骨架齐全 + 互跳覆盖全部 13 页。"""
     errs: list[str] = []
     if set(PAGES) - files:  # 缺页由 P1 报，避免重复计数
         return errs
@@ -343,7 +344,7 @@ def main() -> int:
             print("【FAIL】" + e)
         print(f"共 {len(errs)} 处问题")
         return 1
-    print("【OK】DEMO ↔ 实现对齐：9 页齐全 / 三案例与评测锚点在位 / 无到账承诺 / 映射表与路由真源一致 / 退役 DEMO 不残留")
+    print("【OK】DEMO ↔ 实现对齐：13 页齐全 / 三案例与评测锚点在位 / 无到账承诺 / 映射表与路由真源一致 / 退役 DEMO 不残留")
     return 0
 
 

@@ -2,6 +2,7 @@ package com.bone.claim.adapter.web.dto.response;
 
 import com.bone.claim.domain.model.decision.DecisionExecution;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.math.BigDecimal;
 import java.time.Instant;
 
 /**
@@ -28,7 +29,11 @@ public record DecisionExecutionResp(
                     + "NOT_AUTO_APPROVE:<结论>=非自动通过；null=本次执行无自动通过结论可消费")
         String consumptionReason,
     @Schema(description = "消费（或受控跳过）判定时间；与 finishedAt 分离，二者可能相差数秒") Instant consumedAt,
-    @Schema(description = "决策执行结束时间") Instant finishedAt) {
+    @Schema(description = "决策执行结束时间") Instant finishedAt,
+    @Schema(description = "AI 建议置信度（0-1；null=未提供，前端不做估算）") BigDecimal aiConfidence,
+    @Schema(description = "置信度来源：MODEL/STUB/FALLBACK/UNKNOWN") String confidenceSource,
+    @Schema(description = "分诊受控原因码：RISK_HIT/AMOUNT_OVER_LIMIT/AI_CONFIDENCE_LOW 等")
+        String triageReason) {
 
   public static DecisionExecutionResp of(DecisionExecution execution) {
     return new DecisionExecutionResp(
@@ -38,6 +43,9 @@ public record DecisionExecutionResp(
         execution.getStatus(),
         execution.getConsumptionReason(),
         execution.getConsumedAt(),
-        execution.getFinishedAt());
+        execution.getFinishedAt(),
+        execution.getAiConfidence(),
+        execution.getConfidenceSource(),
+        execution.getTriageReason());
   }
 }

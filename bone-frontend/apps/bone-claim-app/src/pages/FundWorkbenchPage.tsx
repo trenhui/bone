@@ -2,14 +2,17 @@ import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import {
   Button,
   Card,
+  Modal,
   Select,
   Space,
   Statistic,
+  Table,
   Steps,
   Tag,
   Timeline,
   Typography,
   message,
+  type TableColumnsType,
 } from 'antd';
 import {
   PlusOutlined,
@@ -20,10 +23,14 @@ import {
   ReloadOutlined,
 } from '@ant-design/icons';
 import {
+  insurerPushApi,
   quotaApi,
   settlementApi,
+  stableCreateSettlementKey,
   stableSettlementKey,
   type AccountType,
+  type InsurerPushFailure,
+  type InsurerPushStatus,
   type QuotaSummary,
   type SettlementResult,
 } from '../services/claimApi';
@@ -93,6 +100,9 @@ export function FundWorkbenchPage({ embeddedClaimId }: CasePageProps = {}): Reac
   const [quota, setQuota] = useState<QuotaSummary | null>(null);
   const [loading, setLoading] = useState(false);
   const [acting, setActing] = useState(false);
+  const [push, setPush] = useState<InsurerPushStatus | null>(null);
+  const [failures, setFailures] = useState<InsurerPushFailure[]>([]);
+  const [failuresOpen, setFailuresOpen] = useState(false);
 
   const load = useCallback(async () => {
     // 缺省**不要**用占位 '1'：URL 未带 claimId 时会自动查一个未必存在的案件，
@@ -132,12 +142,62 @@ export function FundWorkbenchPage({ embeddedClaimId }: CasePageProps = {}): Reac
     }
   }, [claimId, load]);
 
+  const loadPush = useCallback(async () => {
+    if (!claimId) {
+      setPush(null);
+      return;
+    }
+    try {
+      const r = await insurerPushApi.status(claimId);
+      setPush(r?.data ?? null);
+    } catch {
+      // 推送状态是增强视图：查不到不能把结算/额度主流程报成失败。
+      setPush(null);
+    }
+  }, [claimId]);
+
+  useEffect(() => {
+    void loadPush();
+  }, [loadPush]);
+
+  const loadFailures = async () => {
+    try {
+      const r = await insurerPushApi.failures(100);
+      setFailures(r?.data ?? []);
+    } catch (err) {
+      message.error(resolveErrorMessage(err, '推送失败件加载失败'));
+    }
+  };
+
+  const onRetry = async (outboxId: string) => {
+    try {
+      const r = await insurerPushApi.retry(outboxId);
+      if (r?.data) message.success('已重新进入保司推送队列');
+      else message.info('记录已不是失败态，未重复推送');
+      await Promise.all([loadPush(), loadFailures()]);
+    } catch (err) {
+      message.error(resolveErrorMessage(err, '重推失败'));
+    }
+  };
+
+  const onReturn = async (outboxId: string) => {
+    try {
+      const r = await insurerPushApi.returnToReview(outboxId);
+      if (r?.data) message.success('已退回审核队列（保留推送失败留痕）');
+      else message.info('记录不可退回（非失败态）');
+      await loadFailures();
+    } catch (err) {
+      message.error(resolveErrorMessage(err, '退回审核失败'));
+    }
+  };
+
   const run = async (fn: () => Promise<unknown>, okMsg: string) => {
     setActing(true);
     try {
       await fn();
       message.success(okMsg);
       void load();
+      void loadPush();
     } catch (err) {
       message.error(resolveErrorMessage(err, '操作失败'));
     } finally {
@@ -145,11 +205,14 @@ export function FundWorkbenchPage({ embeddedClaimId }: CasePageProps = {}): Reac
     }
   };
 
-  const onCreate = () =>
-    run(
-      () => settlementApi.create(claimId, { attempt: (settlement?.attempt ?? 0) + 1, accountType }),
+  const onCreate = () => {
+    const attempt = (settlement?.attempt ?? 0) + 1;
+    const key = stableCreateSettlementKey(claimId, attempt, accountType);
+    return run(
+      () => settlementApi.create(claimId, { attempt, accountType }, key),
       '结算单已建（软占额度）',
     );
+  };
 
   const onAuditPass = () =>
     run(() => settlementApi.auditPass(claimId), '审核通过（小额硬预占；大额进入复核冻结）');
@@ -184,6 +247,31 @@ export function FundWorkbenchPage({ embeddedClaimId }: CasePageProps = {}): Reac
 
   const embedded = Boolean(embeddedClaimId);
 
+  const failureColumns: TableColumnsType<InsurerPushFailure> = [
+    { title: '赔案号', dataIndex: 'claimNo', key: 'claimNo' },
+    { title: '保司', dataIndex: 'insurerName', key: 'insurerName', ellipsis: true },
+    { title: '重试', dataIndex: 'retryCount', key: 'retryCount', width: 70 },
+    {
+      title: '失败原因',
+      dataIndex: 'lastError',
+      key: 'lastError',
+      ellipsis: true,
+    },
+    {
+      title: '处置',
+      key: 'action',
+      width: 180,
+      render: (_, row) => (
+        <Space size={4}>
+          <Button size="small" onClick={() => void onRetry(row.outboxId)}>重推</Button>
+          <Button size="small" danger={!row.returnedAt} onClick={() => void onReturn(row.outboxId)}>
+            {row.returnedAt ? '再次退回' : '退回审核'}
+          </Button>
+        </Space>
+      ),
+    },
+  ];
+
   return (
     <div
       data-case-content={embedded ? 'true' : undefined}
@@ -215,6 +303,46 @@ export function FundWorkbenchPage({ embeddedClaimId }: CasePageProps = {}): Reac
         ) : (
           <Space direction="vertical" size="large" style={{ width: '100%' }}>
             <Steps current={step.current} status={step.status} items={STAGE_STEPS.map((t) => ({ title: t }))} />
+
+            <Card
+              type="inner"
+              size="small"
+              title="保司推送"
+              extra={
+                <Button
+                  size="small"
+                  data-testid="push-failures-open"
+                  onClick={() => {
+                    void loadFailures();
+                    setFailuresOpen(true);
+                  }}
+                >
+                  异常件
+                </Button>
+              }
+            >
+              {push == null ? (
+                <Typography.Text type="secondary">本案尚未登记保司推送事件</Typography.Text>
+              ) : (
+                <Space wrap>
+                  <Tag color={push.status === 'FAILED' ? 'red' : push.status === 'SENT' ? 'green' : 'blue'}>
+                    {push.status}
+                  </Tag>
+                  <Typography.Text>赔案号 {push.claimNo || push.claimId}</Typography.Text>
+                  <Typography.Text type="secondary">重试 {push.retryCount ?? 0} 次</Typography.Text>
+                  {push.status === 'FAILED' ? (
+                    <>
+                      <Button size="small" data-testid="push-retry" onClick={() => void onRetry(push.outboxId)}>
+                        重推
+                      </Button>
+                      <Button size="small" data-testid="push-return" onClick={() => void onReturn(push.outboxId)}>
+                        退回审核
+                      </Button>
+                    </>
+                  ) : null}
+                </Space>
+              )}
+            </Card>
 
             <Space wrap>
               {settlement == null && (
@@ -351,6 +479,22 @@ export function FundWorkbenchPage({ embeddedClaimId }: CasePageProps = {}): Reac
           </Space>
         )}
       </Card>
+      <Modal
+        title="保司推送失败件"
+        open={failuresOpen}
+        onCancel={() => setFailuresOpen(false)}
+        footer={null}
+        width={860}
+      >
+        <Table<InsurerPushFailure>
+          rowKey="outboxId"
+          columns={failureColumns}
+          dataSource={failures}
+          size="small"
+          pagination={false}
+          locale={{ emptyText: '当前租户无推送失败件' }}
+        />
+      </Modal>
     </div>
   );
 }

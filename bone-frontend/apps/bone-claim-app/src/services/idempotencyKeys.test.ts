@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import { stableAppendCaseKey, stableClaimActionKey } from './claim';
-import { stableSettlementKey } from './settlement';
+import { stableCreateSettlementKey, stableSettlementKey } from './settlement';
 
 /**
  * 稳定幂等键的判别力测试。
@@ -44,6 +44,25 @@ describe('稳定业务幂等键', () => {
     expect(
       stableAppendCaseKey('RP202611225S5C9NF7H97DKP', { ...req, invoiceNo: LONG + 'Y' }),
     ).not.toBe(a);
+  });
+
+  /**
+   * 异步决策键必须带状态快照：同一案件在 PENDING_PRE_EXAM 与 PRE_EXAMINING 是两次不同受理，
+   * 共用默认键会让第二次被幂等表当成重放吞掉，用户以为点了却永远拿不到新的 jobId。
+   */
+  it('异步决策键：同案同状态同键，状态推进后换键', () => {
+    const a = stableClaimActionKey('1', 'decision-execute-async', 'PENDING_PRE_EXAM');
+    expect(a).toBe(stableClaimActionKey('1', 'decision-execute-async', 'PENDING_PRE_EXAM'));
+    expect(a).toBe('claim:1|decision-execute-async|PENDING_PRE_EXAM');
+    expect(stableClaimActionKey('1', 'decision-execute-async', 'PRE_EXAMINING')).not.toBe(a);
+  });
+
+  it('建单键：同案同 attempt 的重复点击同键，attempt 推进后换键', () => {
+    const a = stableCreateSettlementKey('780424800551043073', 1, 'PERSONAL');
+    expect(a).toBe(stableCreateSettlementKey('780424800551043073', 1, 'PERSONAL'));
+    expect(a).toBe('settlement:create|780424800551043073|1|PERSONAL');
+    expect(stableCreateSettlementKey('780424800551043073', 2, 'PERSONAL')).not.toBe(a);
+    expect(a.length).toBeLessThanOrEqual(64);
   });
 
   it('资金键：同一结算单快照的支付动作同键，阶段推进后换键', () => {

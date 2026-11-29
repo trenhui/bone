@@ -58,7 +58,8 @@ export interface SubmitClaimReq {
    */
   insurerPolicyNo?: string;
   planId: string;
-  insuredIdHash: string;
+  /** 旧渠道兼容字段；新端不传，服务端按已验签登录主体派生。 */
+  insuredIdHash?: string;
   claimType?: string;
   invoiceCode?: string;
   invoiceNo?: string;
@@ -425,6 +426,13 @@ export interface AutoApprovalOutcome {
   amount?: number;
 }
 
+/** 异步决策受理结果：jobId 就是执行行 traceId，终态通过 execution 轮询。 */
+export interface DecisionAsyncAccepted {
+  jobId: string;
+  claimId: string;
+  status: 'RUNNING';
+}
+
 export interface DecisionTraceNode {
   traceId: string;
   claimId: string;
@@ -447,6 +455,12 @@ export interface DecisionExecutionSummary {
   consumptionReason?: string | null;
   consumedAt?: string | null;
   finishedAt?: string | null;
+  /** 0-1；null/undefined=后端未提供，前端不得估算。 */
+  aiConfidence?: number | string | null;
+  /** MODEL/STUB/FALLBACK/UNKNOWN。 */
+  confidenceSource?: string | null;
+  /** 分诊受控原因码，如 RISK_HIT / AI_CONFIDENCE_LOW。 */
+  triageReason?: string | null;
 }
 
 /* ===================== 申诉 ===================== */
@@ -556,4 +570,47 @@ export interface ReviewFatigueEvaluation {
 export interface SamplingConfig {
   samplingRatePercent: number;
   rejected: Record<string, string>;
+}
+
+/** 单个赔案的保司推送状态（Outbox 只读视图）。 */
+export interface InsurerPushStatus {
+  outboxId: string;
+  claimId: string;
+  claimNo: string;
+  status: string;
+  payload: string;
+  retryCount: number | null;
+  createdAt: string | null;
+}
+
+/** 异常件：保司推送失败件。失败原因未落库时后端返回明确提示，前端不得编造。 */
+export interface InsurerPushFailure {
+  outboxId: string;
+  claimId: string;
+  claimNo: string;
+  status: string;
+  retryCount: number | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+  insurerName: string;
+  lastError: string;
+  returnedAt: string;
+}
+
+/** 材料解析端点返回值（parse / parse-image 共用）。 */
+export interface EvidenceParseOutcome {
+  status: string;
+  available: boolean;
+  complete: boolean;
+  minConfidence: number | null;
+  fieldCount: number;
+  reason: string;
+}
+
+/** 发票验真端点返回值；UNVERIFIABLE 是「无法判定」，不是通过。 */
+export interface InvoiceVerificationResult {
+  available: boolean;
+  verifyValid: 'PASS' | 'FAIL' | 'UNVERIFIABLE' | 'UNKNOWN' | string;
+  reason: string;
+  channel: string;
 }

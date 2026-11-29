@@ -6,7 +6,12 @@
 
 import { createApiClient } from '@bone/shared-services';
 import type { ApiResponse } from '@bone/shared-types';
-import type { AccountType, SettlementResult } from './types';
+import type {
+  AccountType,
+  InsurerPushFailure,
+  InsurerPushStatus,
+  SettlementResult,
+} from './types';
 import { newIdempotencyKey } from './claim';
 
 const client = createApiClient('/api/v1/claims');
@@ -32,6 +37,15 @@ export function stableSettlementKey(
   ].filter((v): v is string => Boolean(v && v.trim()));
   // 结算单尚未加载时没有可锚定的业务事实，此时宁可拒绝调用方传空键（由后端 400 暴露），不用伪稳定键掩盖。
   return parts.length >= 3 ? `settlement:${parts.join('|')}` : newIdempotencyKey();
+}
+
+/** 建单键：同一案件同一 attempt 的重复点击必须复用同一键，避免重复软占额度。 */
+export function stableCreateSettlementKey(
+  claimId: string,
+  attempt: number,
+  accountType: AccountType,
+): string {
+  return `settlement:create|${claimId}|${attempt}|${accountType}`;
 }
 
 export const settlementApi = {
@@ -89,5 +103,27 @@ export const settlementApi = {
       undefined,
       { headers: { 'Idempotency-Key': idempotencyKey } },
     );
+  },
+};
+
+/** 保司推送可观测与异常件处置（复用 Outbox，零 DDL）。 */
+export const insurerPushApi = {
+  /** 单案推送状态（未登记返回 null）。 */
+  status(claimId: string): Promise<ApiResponse<InsurerPushStatus | null>> {
+    return client.get<never, ApiResponse<InsurerPushStatus | null>>(`/${claimId}/insurer-push`);
+  },
+  /** 当前租户的推送失败件。 */
+  failures(limit = 100): Promise<ApiResponse<InsurerPushFailure[]>> {
+    return client.get<never, ApiResponse<InsurerPushFailure[]>>(
+      `/insurer-push/failures?limit=${limit}`,
+    );
+  },
+  /** 人工重推；返回 false 表示记录已不是 FAILED（未重复推送）。 */
+  retry(outboxId: string): Promise<ApiResponse<boolean>> {
+    return client.post<never, ApiResponse<boolean>>(`/insurer-push/${outboxId}/retry`);
+  },
+  /** 退回审核（幂等重开初审任务）。 */
+  returnToReview(outboxId: string): Promise<ApiResponse<boolean>> {
+    return client.post<never, ApiResponse<boolean>>(`/insurer-push/${outboxId}/return`);
   },
 };

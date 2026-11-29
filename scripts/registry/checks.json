@@ -2,7 +2,7 @@
   "schema": "bone.registry.v1",
   "source": "scripts/check.sh",
   "counts": {
-    "checks": 63,
+    "checks": 64,
     "groups": 42
   },
   "groups": [
@@ -801,6 +801,21 @@
       "cmd": [
         "python3",
         "scripts/check-ddl-required-columns.py",
+        "--check"
+      ]
+    },
+    {
+      "id": "check-claim-ddl-gate",
+      "path": "scripts/check-claim-ddl-gate.py",
+      "group": "claim",
+      "args": [
+        "--check"
+      ],
+      "self_tests": [],
+      "scope": [],
+      "cmd": [
+        "python3",
+        "scripts/check-claim-ddl-gate.py",
         "--check"
       ]
     },

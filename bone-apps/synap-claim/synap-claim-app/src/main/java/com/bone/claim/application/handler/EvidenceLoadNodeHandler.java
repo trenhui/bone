@@ -55,7 +55,8 @@ public class EvidenceLoadNodeHandler implements DecisionNodeHandler {
     List<EvidenceLocator> locators = new ArrayList<>();
     for (EvidenceFact fact : facts) {
       if (fact.pageNo() != null) {
-        locators.add(new EvidenceLocator(fact.evidenceRef(), fact.pageNo(), fact.lineNo()));
+        locators.add(
+            new EvidenceLocator(fact.evidenceRef(), fact.pageNo(), fact.lineNo(), fact.bbox()));
       }
     }
     return List.copyOf(locators);

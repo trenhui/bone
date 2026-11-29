@@ -19,8 +19,8 @@ import { persistWorkbenchEvent } from '../workbench/persist';
  * ------------------
  * 1. **四态 fail-closed**：只有 `AI_ASSISTED` 才出现采纳/驳回动作。`AI_STUB` / `AI_UNAVAILABLE` /
  *    `UNDETERMINED` 一律不允许被翻译成「无风险」或「AI 未参与」（沿用 aiDisclosure.ts 的语义）。
- * 2. **不编造置信度**：后端 disclosure / execution 没有置信度字段，就明写「未提供，不做估算」，
- *    而不是显示一个好看的 0.87。行业要求展示置信度以缓解自动化偏见，前提是数据真实存在。
+ * 2. **不编造置信度**：execution 已带出 aiConfidence / confidenceSource / triageReason 时原样展示；
+ *    没有就明写「后端未提供，不做估算」，而不是显示一个好看的 0.87。内部 decisionTier 不翻译成业务三档。
  * 3. **不假装落库**：采纳/驳回产生结构化本地事件（曝光 → 裁决，带受控原因码、traceId、时间），
  *    由 `persistWorkbenchEvent` 异步写入后端 append-only 表；写库失败只提示、绝不谎称已落库（真机联调见设计提案 v2.1）。
  *    金额与资金全程不进入本卡，事件体永不含金额字段，后端 `@JsonAnySetter` 双保险拒绝任何越界字段。
@@ -135,7 +135,7 @@ export function AiSuggestionCard({ claimId, scene = 'case' }: AiSuggestionCardPr
       extra={<Button size="small" onClick={() => void load()} loading={loading}>刷新</Button>}
       size="small"
     >
-      {loading ? <Spin size="small" tip="读取决策事实…" /> : null}
+      {loading ? <Spin size="small" aria-label="读取决策事实" /> : null}
       {error ? <Alert type="error" showIcon message={error} style={{ marginBottom: 12 }} /> : null}
 
       {!loading && !disclosure ? (
@@ -160,7 +160,19 @@ export function AiSuggestionCard({ claimId, scene = 'case' }: AiSuggestionCardPr
               {execution?.decisionResult || disclosure.evidence.decisionResult || '未提供'}
             </Descriptions.Item>
             <Descriptions.Item label="置信度">
-              <Typography.Text type="secondary">后端未提供，不做估算</Typography.Text>
+              {execution?.aiConfidence == null ? (
+                <Typography.Text type="secondary">后端未提供，不做估算</Typography.Text>
+              ) : (
+                <Space size={4}>
+                  <span>{String(execution.aiConfidence)}</span>
+                  <Typography.Text type="secondary">
+                    {execution.confidenceSource || '来源未知'}
+                  </Typography.Text>
+                </Space>
+              )}
+            </Descriptions.Item>
+            <Descriptions.Item label="分诊原因" span={2}>
+              {execution?.triageReason || <Typography.Text type="secondary">未提供</Typography.Text>}
             </Descriptions.Item>
             <Descriptions.Item label="决策图版本">{disclosure.evidence.graphVersion || '—'}</Descriptions.Item>
             <Descriptions.Item label="规则版本">{disclosure.evidence.ruleVersion || '—'}</Descriptions.Item>

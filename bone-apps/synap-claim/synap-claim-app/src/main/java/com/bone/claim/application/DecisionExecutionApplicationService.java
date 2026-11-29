@@ -1,6 +1,7 @@
 package com.bone.claim.application;
 
 import com.bone.claim.domain.model.decision.DecisionExecution;
+import com.bone.claim.domain.model.decision.DecisionExecution.Status;
 import com.bone.claim.domain.model.decision.DecisionTraceNode;
 import com.bone.claim.domain.repository.DecisionExecutionRepository;
 import com.bone.core.domain.event.DomainEventPublisher;
@@ -29,6 +30,33 @@ public class DecisionExecutionApplicationService {
   public void persist(DecisionExecution execution) {
     decisionExecutionRepository.insert(execution);
     domainEventPublisher.publishFrom(execution);
+  }
+
+  /**
+   * 更新异步执行已经预落的 RUNNING 行（含级联轨迹）。
+   *
+   * <p>与 {@link #persist} 分离：同步执行在内存聚合完毕后才首次落库；异步提交先落 RUNNING 行让调用方拿到可轮询的
+   * jobId，工作任务只能在原行上写终态，不能插入第二条执行记录。
+   */
+  @Transactional
+  public void update(DecisionExecution execution) {
+    decisionExecutionRepository.update(execution);
+    domainEventPublisher.publishFrom(execution);
+  }
+
+  /**
+   * 异步工作任务在预检阶段异常时把 RUNNING 行收敛为 FAILED。
+   *
+   * <p>已是终态则保持首写结果：节点执行自身失败时执行器已经落 FAILED/结论，这里不得覆盖。
+   */
+  @Transactional
+  public void failIfRunning(String traceId) {
+    DecisionExecution execution = decisionExecutionRepository.findByTraceId(traceId);
+    if (execution == null || execution.statusEnum() != Status.RUNNING) {
+      return;
+    }
+    execution.fail();
+    decisionExecutionRepository.update(execution);
   }
 
   /** 查活跃执行（每案至多一条）。 */

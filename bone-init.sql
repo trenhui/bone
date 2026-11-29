@@ -2741,7 +2741,9 @@ CREATE TABLE t_claim_report (
   -- 与 t_claim_case.uk_claim_no 同口径：编号全局唯一（源自全局雪花 ID），而非租户内唯一
   UNIQUE KEY uk_report_no (report_no),
   KEY idx_tenant_report_status (tenant_id, status, created_at),
-  KEY idx_tenant_report_policy (tenant_id, policy_no)
+  KEY idx_tenant_report_policy (tenant_id, policy_no),
+  -- 计划版本回溯按计划查报案（2026-11-28 EXPLAIN type=ALL）
+  KEY idx_tenant_report_plan (tenant_id, plan_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '报案主表(FNOL, 1:0..N 的 1 侧)';
 
 CREATE TABLE t_claim_case (
@@ -2813,7 +2815,9 @@ CREATE TABLE t_claim_case (
   KEY idx_policy_no (policy_no),
   KEY idx_tenant_batch (tenant_id, batch_no),
   -- 「按报案查同案赔案」是读侧主路径（详情页同案清单、追加赔案前置校验）
-  KEY idx_tenant_report (tenant_id, report_id)
+  KEY idx_tenant_report (tenant_id, report_id),
+  -- 按计划统计案件（2026-11-28 EXPLAIN type=ALL）
+  KEY idx_tenant_plan (tenant_id, plan_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '赔案主表';
 
 CREATE TABLE t_claim_item (
@@ -3224,7 +3228,9 @@ CREATE TABLE t_quota_transaction (
   deleted       TINYINT(1)   NOT NULL DEFAULT 0 COMMENT '逻辑删除',
   PRIMARY KEY (id),
   UNIQUE KEY uk_tenant_idem (tenant_id, idempotency_key),
-  KEY idx_account (quota_account_id, id)
+  KEY idx_account (quota_account_id, id),
+  -- 额度流水与理赔案件对账（2026-11-28 EXPLAIN type=ALL）
+  KEY idx_tenant_quota_tx_claim (tenant_id, claim_id, occurred_at)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '额度流水(append-only)';
 
 CREATE TABLE settle_order (
@@ -3271,7 +3277,9 @@ CREATE TABLE settle_funding_event (
   deleted       TINYINT(1)   NOT NULL DEFAULT 0 COMMENT '逻辑删除',
   PRIMARY KEY (id),
   UNIQUE KEY uk_tenant_idem (tenant_id, idempotency_key),
-  KEY idx_settlement (settlement_id, id)
+  KEY idx_settlement (settlement_id, id),
+  -- 资金工作台按案件查资金流水（2026-11-28 EXPLAIN type=ALL）；带 tenant_id 前缀
+  KEY idx_tenant_funding_claim (tenant_id, claim_id, created_at)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '资金流水(追加式)';
 
 CREATE TABLE appeal_record (
@@ -3355,7 +3363,9 @@ CREATE TABLE claim_decision_trace (
   deleted           TINYINT(1)    NOT NULL DEFAULT 0 COMMENT '逻辑删除',
   PRIMARY KEY (id),
   KEY idx_trace_seq (trace_id, node_seq),
-  KEY idx_execution (execution_id)
+  KEY idx_execution (execution_id),
+  -- 案件 360 决策链回放按案件检索（2026-11-28 EXPLAIN type=ALL）
+  KEY idx_tenant_trace_claim (tenant_id, claim_id, created_at)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '决策节点轨迹(append-only)';
 
 -- 幂等快照（Idempotency-Key 落库；提交理赔同键同参返回首次结果，与 bp_idempotency_record 同构）
@@ -3568,6 +3578,8 @@ CREATE TABLE t_claim_mapping_miss (
 -- 与生效通道 0112 / 参考态 V22 / 活库逐字一致：已发迁移按 sha256 记 journal 不可回改，
 -- 故由全量基线向已部署形态收敛（否则新装环境得到 DATETIME(3)+BIGINT 审计列，与升级环境分叉）。
 CREATE TABLE t_claim_coverage_override (
+  -- 已知欠账：应用层 CoverageOverrideApplicationService.of(null, ...) 依赖自增回填 id；
+  -- 去 AUTO_INCREMENT 须先改应用为 Snowflake 生成并双写过渡，属 L3 联动变更（HC-009 登记豁免）。
   id                BIGINT        NOT NULL AUTO_INCREMENT,
   tenant_id         BIGINT        NOT NULL COMMENT '租户ID',
   biz_identity_code VARCHAR(64)   NOT NULL COMMENT '业务主体编码（映射键，须为 ACTIVE 主体）',
@@ -3578,16 +3590,16 @@ CREATE TABLE t_claim_coverage_override (
   status            VARCHAR(16)   NOT NULL DEFAULT 'DISABLED' COMMENT 'DISABLED(未生效)/ACTIVE(已发布)',
   origin            VARCHAR(16)   NOT NULL DEFAULT 'EXCLUSIVE' COMMENT '覆盖三态(INHERIT通用继承/EXCLUSIVE专属覆盖/MODIFIED专属·改)',
   last_sync_version VARCHAR(32)   DEFAULT NULL COMMENT '最近同步标准版本号(可回退追溯锚点)',
-  created_by        VARCHAR(64)   NOT NULL DEFAULT '' COMMENT '创建人',
-  created_at        TIMESTAMP(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
-  updated_by        VARCHAR(64)   NOT NULL DEFAULT '' COMMENT '更新人',
-  updated_at        TIMESTAMP(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  created_by        BIGINT        DEFAULT NULL COMMENT '创建人ID',
+  created_at        DATETIME(3)   NOT NULL COMMENT '创建时间',
+  updated_by        BIGINT        DEFAULT NULL COMMENT '更新人ID',
+  updated_at        DATETIME(3)   NOT NULL COMMENT '更新时间',
   deleted           TINYINT       NOT NULL DEFAULT 0 COMMENT 'SDK 软删标记（本域恒 0，见 §6.8 偏离说明）',
   version           BIGINT        NOT NULL DEFAULT 0 COMMENT 'SDK 乐观锁版本',
   PRIMARY KEY (id),
   UNIQUE KEY uk_coverage_override (tenant_id, biz_identity_code, coverage_uuid, override_field),
   KEY idx_coverage_override_lookup (tenant_id, coverage_uuid, status)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '责任配置保司覆盖项（两段式）';
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '责任配置保司覆盖项（两段式）';
 
 -- >>> BEGIN managed: migration-merged
 -- 本区块由 scripts/sync-init-from-live.py 从活库导出，禁止手工编辑（改了 --check 即红）。
@@ -4906,15 +4918,15 @@ CREATE TABLE IF NOT EXISTS t_claim_factor_matrix (
   cell_value      DECIMAL(12,4) NOT NULL COMMENT '格值(赔付比例/免赔/限额)',
   version         INT           NOT NULL DEFAULT 1 COMMENT '矩阵版本号(已发布不可改)',
   status          VARCHAR(16)   NOT NULL DEFAULT 'DRAFT' COMMENT 'DRAFT/PUBLISHED',
-  created_by      VARCHAR(64)   NOT NULL DEFAULT '' COMMENT '创建人',
-  created_at      TIMESTAMP(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
-  updated_by      VARCHAR(64)   NOT NULL DEFAULT '' COMMENT '更新人',
-  updated_at      TIMESTAMP(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  created_by      BIGINT        DEFAULT NULL COMMENT '创建人ID',
+  created_at      DATETIME(3)   NOT NULL COMMENT '创建时间',
+  updated_by      BIGINT        DEFAULT NULL COMMENT '更新人ID',
+  updated_at      DATETIME(3)   NOT NULL COMMENT '更新时间',
   deleted         TINYINT       NOT NULL DEFAULT 0 COMMENT 'SDK软删标记',
   PRIMARY KEY (id),
   UNIQUE KEY uk_factor_matrix_cell (tenant_id, liability_id, dimension_set, row_key, col_key, version),
   KEY idx_factor_matrix_lookup (tenant_id, liability_uuid, dimension_set, version)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '理算责任因子矩阵(版本化,按row_key/col_key合并保留已填值)';
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '理算责任因子矩阵(版本化,按row_key/col_key合并保留已填值)';
 -- ============================================================
 -- procuraAI 生产强化（contract / ai-governance 域持久化，6 张 init-only 表）
 -- 与既有 15 张 t_proc_* 同口径：审计八列 + tenant_id + deleted + version 齐全；
@@ -5290,7 +5302,9 @@ CREATE TABLE `t_claim_sign_batch_item` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_claim_sign_batch_item` (`batch_id`,`claim_id`),
   UNIQUE KEY `uk_sign_item_business_key` (`tenant_id`,`business_key`),
-  KEY `idx_claim_sign_batch_item_claim` (`claim_id`)
+  KEY `idx_claim_sign_batch_item_claim` (`claim_id`),
+  -- 从案件反查签收明细（created_case_id 由签收建案回填，2026-11-28 EXPLAIN type=ALL）
+  KEY `idx_sign_item_created_case` (`tenant_id`,`created_case_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='签收批次明细';
 
 CREATE TABLE `t_claim_sign_track` (
@@ -5310,6 +5324,8 @@ CREATE TABLE `t_claim_sign_track` (
   `updated_at`  DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
   `deleted`     TINYINT(1)   NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
-  KEY `idx_claim_sign_track_batch` (`batch_id`,`occurred_at`)
+  KEY `idx_claim_sign_track_batch` (`batch_id`,`occurred_at`),
+  -- 签收轨迹按案件检索（2026-11-28 EXPLAIN type=ALL）
+  KEY `idx_claim_sign_track_claim` (`tenant_id`,`claim_id`,`occurred_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='签收轨迹（append-only，无version列）';
 

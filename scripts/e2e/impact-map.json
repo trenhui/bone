@@ -3825,6 +3825,33 @@
   },
   {
    "http": "GET",
+   "path": "/api/v1/claims/insurer-push/failures",
+   "controller": "InsurerPushController",
+   "file": "bone-apps/synap-claim/synap-claim-app/src/main/java/com/bone/claim/adapter/web/controller/InsurerPushController.java",
+   "cases": [
+    "synap-claim-async-and-push-failures-e2e.py"
+   ]
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/claims/insurer-push/{outboxId}/retry",
+   "controller": "InsurerPushController",
+   "file": "bone-apps/synap-claim/synap-claim-app/src/main/java/com/bone/claim/adapter/web/controller/InsurerPushController.java",
+   "cases": [
+    "synap-claim-async-and-push-failures-e2e.py"
+   ]
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/claims/insurer-push/{outboxId}/return",
+   "controller": "InsurerPushController",
+   "file": "bone-apps/synap-claim/synap-claim-app/src/main/java/com/bone/claim/adapter/web/controller/InsurerPushController.java",
+   "cases": [
+    "synap-claim-async-and-push-failures-e2e.py"
+   ]
+  },
+  {
+   "http": "GET",
    "path": "/api/v1/claim-config/policies",
    "controller": "PolicyConfigController",
    "file": "bone-apps/synap-claim/synap-claim-app/src/main/java/com/bone/claim/adapter/web/controller/PolicyConfigController.java",
@@ -3999,6 +4026,15 @@
    "file": "bone-apps/synap-claim/synap-claim-app/src/main/java/com/bone/claim/adapter/web/controller/DecisionController.java",
    "cases": [
     "claim-full-chain-e2e.mjs"
+   ]
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/claims/{claimId}/decision/execute-async",
+   "controller": "DecisionController",
+   "file": "bone-apps/synap-claim/synap-claim-app/src/main/java/com/bone/claim/adapter/web/controller/DecisionController.java",
+   "cases": [
+    "synap-claim-async-and-push-failures-e2e.py"
    ]
   },
   {
@@ -5342,8 +5378,8 @@
   }
  ],
  "summary": {
-  "endpoints": 644,
-  "covered": 260,
+  "endpoints": 648,
+  "covered": 264,
   "uncovered": 384
  }
 }

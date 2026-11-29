@@ -4,15 +4,21 @@ import com.bone.claim.application.AutoApprovalApplicationService.AutoApprovalOut
 import com.bone.claim.application.DecisionGraphExecutor.DecisionExecutionResult;
 import com.bone.claim.application.DecisionGraphExecutor.DecisionVersions;
 import com.bone.claim.application.IndemnityApplicationService.AdjustmentResult;
+import com.bone.claim.application.port.out.TenantPort;
 import com.bone.claim.common.ClaimErrorCodes;
+import com.bone.claim.common.ClaimErrors;
 import com.bone.claim.domain.model.claim.ClaimCase;
 import com.bone.claim.domain.model.claim.valueobject.ClaimStatus;
+import com.bone.claim.domain.model.decision.DecisionExecution;
 import com.bone.claim.domain.model.decision.DecisionResult;
 import com.bone.core.exception.BizException;
+import com.bone.core.util.DistributedIdGenerator;
 import java.math.BigDecimal;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 决策执行用例入口（执行决策图 → 消费结论 → 案件落到该去的地方）。
@@ -49,6 +55,7 @@ public class DecisionRunApplicationService {
   private final DecisionExecutionApplicationService decisionExecutionApplicationService;
   private final ClaimCaseApplicationService claimCaseApplicationService;
   private final IndemnityApplicationService indemnityApplicationService;
+  private final TenantPort tenantPort;
 
   /** 系统操作人标识（决策结论的消费是机器动作，审阅日志按此值筛出全部机器跃迁）。 */
   private static final String SYSTEM_OPERATOR = AutoApprovalApplicationService.SYSTEM_OPERATOR;
@@ -70,10 +77,49 @@ public class DecisionRunApplicationService {
       String claimStatus,
       String routingReason) {}
 
-  /** 执行一次决策图，消费结论，并把案件推进到该结论对应的落点。 */
-  public DecisionRunResult execute(long claimId, DecisionVersions versions) {
-    DecisionExecutionResult execution = decisionGraphExecutor.execute(claimId, versions);
+  /** 异步提交受理结果。{@code jobId} 就是预落执行行的 {@code traceId}，客户端凭它轮询既有执行摘要端点。 */
+  public record AsyncDecisionSubmission(
+      String jobId, Long claimId, long tenantId, DecisionVersions versions) {}
 
+  /** 同步执行一次决策图，消费结论，并把案件推进到该结论对应的落点。 */
+  public DecisionRunResult execute(long claimId, DecisionVersions versions) {
+    return executeAndRoute(decisionGraphExecutor.execute(claimId, versions), claimId);
+  }
+
+  /**
+   * 异步受理：先落 RUNNING 执行行并返回 jobId；真正执行交给 {@link DecisionAsyncDispatcher}。
+   *
+   * <p>版本快照在此刻归一并随任务透传，保证「提交时看到的配置」与「后台实际执行的配置」一致。
+   */
+  @Transactional
+  public AsyncDecisionSubmission submitAsync(long claimId, DecisionVersions versions) {
+    decisionGraphExecutor.requireExecutable(claimId);
+    if (decisionExecutionApplicationService.findActive(claimId) != null) {
+      throw ClaimErrors.of(ClaimErrorCodes.CLAIM_DECISION_ACTIVE_CONFLICT, claimId);
+    }
+    DecisionVersions effective = versions.effective();
+    long tenantId = tenantPort.currentTenantId();
+    DecisionExecution submitted =
+        DecisionExecution.start(
+            DistributedIdGenerator.generateLongId(),
+            tenantId,
+            UUID.randomUUID().toString(),
+            claimId,
+            effective.graphVersion(),
+            effective.ruleVersion(),
+            effective.modelVersion(),
+            effective.promptVersion(),
+            effective.catalogVersion());
+    decisionExecutionApplicationService.persist(submitted);
+    return new AsyncDecisionSubmission(submitted.getTraceId(), claimId, tenantId, effective);
+  }
+
+  /** 后台任务恢复指定执行行并消费结论（traceId 即 jobId，不新建执行）。 */
+  public DecisionRunResult executeAsync(long claimId, DecisionVersions versions, String traceId) {
+    return executeAndRoute(decisionGraphExecutor.execute(claimId, versions, traceId), claimId);
+  }
+
+  private DecisionRunResult executeAndRoute(DecisionExecutionResult execution, long claimId) {
     ClaimCase claim = claimCaseApplicationService.getClaimAggregate(claimId);
     ClaimStatus status = claim.status();
     boolean autoApprove = DecisionResult.AUTO_APPROVE.name().equals(execution.decisionResult());

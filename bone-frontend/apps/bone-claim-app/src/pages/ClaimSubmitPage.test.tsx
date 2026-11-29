@@ -141,7 +141,9 @@ describe('ClaimSubmitPage · 报案模式不变', () => {
     renderAt('/submit');
 
     expect(screen.getByPlaceholderText('EG20260001')).toBeTruthy();
-    expect(screen.getByPlaceholderText('hash-abc')).toBeTruthy();
+    // 被保人标识由服务端按登录主体派生，前端不再让调用方声明
+    expect(screen.queryByText('被保人标识')).toBeNull();
+    expect(screen.queryByPlaceholderText('hash-abc')).toBeNull();
     expect(screen.getByRole('button', { name: /提交理赔/ })).toBeTruthy();
     expect(claimApi.reportDetail).not.toHaveBeenCalled();
   });

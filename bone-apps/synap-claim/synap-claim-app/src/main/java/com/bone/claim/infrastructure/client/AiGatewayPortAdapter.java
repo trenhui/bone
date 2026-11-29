@@ -330,7 +330,8 @@ public class AiGatewayPortAdapter implements AiGatewayPort {
               material.value(),
               material.evidenceRef(),
               material.pageNo(),
-              material.lineNo()));
+              material.lineNo(),
+              material.bbox()));
     }
     return List.copyOf(facts);
   }

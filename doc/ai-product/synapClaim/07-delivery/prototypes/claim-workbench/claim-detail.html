@@ -352,8 +352,8 @@
 <div class="summary">
   <div class="kpi money">
     <div class="lab">赔案赔付金额</div>
-    <div class="val">¥ <span class="n" id="kpiPay">1,062.00</span></div>
-    <div class="sub">公账 <b>¥1,062.00</b> · 个账 <b>¥0.00</b></div>
+    <div class="val">¥ <span class="n" id="kpiPay">450.00</span></div>
+    <div class="sub">公账 <b>¥450.00</b> · 个账 <b>¥0.00</b></div>
   </div>
   <div class="kpi">
     <div class="lab">出险人 / 关系</div>
@@ -617,14 +617,14 @@
               </tr>
               <tr>
                 <th>电子票据代码</th><th>票据类型</th><th>开票日期</th><th>票据号码</th><th>电子发票号</th>
-                <th>就诊日期</th><th>就诊类型</th><th>医院名称</th><th>诊断</th><th>住院期间</th><th>住院天数</th>
+                <th>就诊日期</th><th>就诊类型</th><th>医院名称</th><th>诊断</th><th>就诊号</th><th>就诊序号</th>
                 <th>发票总费用</th><th>合理费用</th><th>自付一</th><th>自付二</th><th>总自费</th><th>丙类自费</th><th>超限价自付</th>
                 <th>是否有医保</th><th>医保基金支付</th><th>其他基金</th><th>基本统筹</th><th>统筹起付线</th><th>统筹赔付比例</th><th>第三方已赔付</th>
                 <th>不合理费用</th><th>发票验真</th><th>是否慢病<span class="req">*</span></th><th>是否重疾<span class="req">*</span></th><th>适用责任</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td>TEST-INV-04</td><td>电子住院发票</td><td>2026-06-08</td><td>0020137719</td><td>99000000000000000004</td><td>2026-06-05</td><td>住院</td><td>示例三甲医院</td><td>冠状动脉粥样硬化</td><td>2026-05-18 ~ 05-26</td><td>8</td><td>1,280.00</td><td>1,280.00</td><td>0.00</td><td>0.00</td><td>180.00</td><td>180.00</td><td>0.00</td><td>是</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>—</td><td>0.00</td><td>0.00</td><td>通过</td><td>否</td><td>否</td><td>住院医疗·社保内</td></tr>
+              <tr><td>TEST-INV-04</td><td>电子门诊发票</td><td>2026-06-08</td><td>0020137719</td><td>99000000000000000004</td><td>2026-06-05</td><td>门诊</td><td>示例三甲医院</td><td>冠状动脉粥样硬化</td><td>OP-20260605-001</td><td>1</td><td>800.00</td><td>800.00</td><td>0.00</td><td>0.00</td><td>180.00</td><td>180.00</td><td>0.00</td><td>是</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>—</td><td>0.00</td><td>0.00</td><td>通过</td><td>否</td><td>否</td><td>门诊医疗·社保内</td></tr>
             </tbody>
           </table>
         </div>
@@ -641,8 +641,8 @@
       <div class="card-h"><span class="ico">∑</span><h2>理算信息</h2><span class="desc">理算过程、结果与结论</span><span class="tag">14 字段</span><span class="toggle">▾ 收起</span></div>
       <div class="card-b">
         <div class="result-band">
-          <div class="rb hl"><div class="l">赔案赔付金额</div><div class="v big">¥ 1,062.00</div><div class="s">理算结果合计</div></div>
-          <div class="rb"><div class="l">公账赔付金额</div><div class="v">¥ 1,062.00</div><div class="s">对公支付的赔付部分</div></div>
+          <div class="rb hl"><div class="l">赔案赔付金额</div><div class="v big">¥ 450.00</div><div class="s">理算结果合计</div></div>
+          <div class="rb"><div class="l">公账赔付金额</div><div class="v">¥ 450.00</div><div class="s">对公支付的赔付部分</div></div>
           <div class="rb"><div class="l">个账赔付金额</div><div class="v">¥ 0.00</div><div class="s">对个人的赔付部分</div></div>
         </div>
         <!-- 额度五列对照（口径：初始基线 / 占用·冻结=理赔事实流水 / 保全=配置变更历史） -->
@@ -652,8 +652,8 @@
           <table class="qtbl">
             <thead><tr><th>险种 / 责任</th><th>初始额度</th><th>已占用</th><th>冻结额</th><th>剩余额度</th><th>可用额度</th></tr></thead>
             <tbody>
-              <tr><td class="item">住院医疗 · 社保内责任</td><td>100,000.00</td><td class="warnv">0.00</td><td>0.00</td><td>100,000.00</td><td class="avail">100,000.00</td></tr>
-              <tr><td class="item">住院医疗 · 社保外责任</td><td>50,000.00</td><td class="warnv">0.00</td><td>0.00</td><td>50,000.00</td><td class="avail">50,000.00</td></tr>
+              <tr><td class="item">门诊医疗 · 社保内责任</td><td>20,000.00</td><td class="warnv">0.00</td><td>0.00</td><td>20,000.00</td><td class="avail">20,000.00</td></tr>
+              <tr><td class="item">门诊医疗 · 社保外责任</td><td>20,000.00</td><td class="warnv">0.00</td><td>0.00</td><td>20,000.00</td><td class="avail">20,000.00</td></tr>
               <tr><td class="item">门诊医疗 · 年度限额</td><td>10,000.00</td><td class="warnv">0.00</td><td>0.00</td><td>10,000.00</td><td class="avail">10,000.00</td></tr>
             </tbody>
             <tfoot><tr><td class="item">合计（元）</td><td>160,000.00</td><td>0.00</td><td>0.00</td><td>160,000.00</td><td>160,000.00</td></tr></tfoot>
@@ -667,18 +667,18 @@
         </div>
         <div class="conclusion" style="background:var(--blue-bg);border-color:#bcd3f7">
           <div class="l" style="color:var(--brand)">ⓘ 口径说明</div>
-          <div class="v" style="color:#264a86;font-size:12.5px">本赔案理算过程已生成 1 条：社保内医疗费用，按 (¥1,280.00 − ¥100.00 免赔) × 90% 得 ¥1,062.00。金额由确定性规则代码计算，AI 只抽取字段与给建议、不碰钱；审核通过后写入占用流水。调额下界：「新初始额度 ≥ 已占用 + 冻结额」。</div>
+          <div class="v" style="color:#264a86;font-size:12.5px">本赔案理算过程已生成 1 条：社保内医疗费用，按 (¥800.00 − ¥300.00 年累计免赔) × 90% 得 ¥450.00。金额由确定性规则代码计算，AI 只抽取字段与给建议、不碰钱；审核通过后写入占用流水。调额下界：「新初始额度 ≥ 已占用 + 冻结额」。</div>
         </div>
         <div class="grp-t" style="margin-bottom:10px;margin-top:18px">理算过程信息</div>
         <div class="tbl-wrap">
           <table class="tbl">
             <thead><tr><th class="fix">#</th><th>发票号</th><th>险种名称</th><th>责任名称</th><th>免赔额</th><th>控额详情</th><th>赔付金额</th><th>理算公式</th><th>理算结论</th></tr></thead>
-            <tbody><tr><td>1</td><td class="mono">99000000000000000004</td><td>住院医疗</td><td>社保内医疗费用</td><td>100.00</td><td>通过 · 未降额</td><td class="avail">1,062.00</td><td class="mono">(1280.00 − 100.00) × 90%</td><td>建议自动通过</td></tr></tbody>
+            <tbody><tr><td>1</td><td class="mono">99000000000000000004</td><td>门诊医疗</td><td>社保内医疗费用</td><td>300.00</td><td>通过 · 未降额</td><td class="avail">450.00</td><td class="mono">(800.00 − 300.00) × 90%</td><td>建议自动通过</td></tr></tbody>
           </table>
         </div>
         <div class="conclusion">
           <div class="l">◆ 理赔结论</div>
-          <div class="v">建议自动通过 · 赔付 ¥1,062.00。命中 R-MED-03（社保内 90%）与 R-DED-01（免赔 ¥100），无风险标记；金额由确定性规则代码计算，AI 不参与金额判定。</div>
+          <div class="v">建议自动通过 · 赔付 ¥450.00。命中 R-MED-03（社保内 90%）与 R-DED-01（免赔 ¥300（年累计）），无风险标记；金额由确定性规则代码计算，AI 不参与金额判定。</div>
         </div>
       </div>
     </section>
@@ -713,22 +713,23 @@
     <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px">
       <div class="dnode" onclick="toast('报案：客户提交票据 3 张 · 2026-06-09 14:43')"><b>① 报案</b><span>材料 3 份</span></div>
       <div class="dnode" onclick="toast('AI 初审：票据 OCR 抽取 8 字段，置信度 0.96')"><b>② AI 初审</b><span>8 字段 · 0.96</span></div>
-      <div class="dnode" onclick="toast('规则命中：R-MED-03 社保内费用 90% · R-DED-01 免赔 100')"><b>③ 规则命中</b><span>R-MED-03 / R-DED-01</span></div>
+      <div class="dnode" onclick="toast('规则命中：R-MED-03 社保内费用 90% · R-DED-01 年累计免赔 300')"><b>③ 规则命中</b><span>R-MED-03 / R-DED-01</span></div>
       <div class="dnode" onclick="toast('控额：责任剩余额度充足，未触发分层控额')"><b>④ 控额校验</b><span>通过 · 未降额</span></div>
       <div class="dnode" onclick="toast('人工复核：审核员A 确认票据与字段一致，无例外')"><b>⑤ 人工复核</b><span>审核员A · 无例外</span></div>
-      <div class="dnode" onclick="toast('结论：赔付 ¥1,062.00 · 依据住院医疗条款 §3.2')"><b>⑥ 结论</b><span>¥1,062.00</span></div>
+      <div class="dnode" onclick="toast('结论：赔付 ¥450.00 · 依据门诊医疗条款 §3.2')"><b>⑥ 结论</b><span>¥450.00</span></div>
     </div>
+    <div class="note" style="margin-top:10px;line-height:1.8">分流口径：OCR 置信度 &lt;0.7 强制人工；本案例 AI 建议置信度 0.96（高档 ≥0.85）且金额 ¥450.00 ≤500、无风险标记 → 建议自动通过；风险规则命中时覆盖高置信度直出。</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px">
       <div style="background:var(--bg);border-radius:8px;padding:12px;font-size:12px;line-height:2">
         <b>命中规则（可回查条款）</b>
         <div>· R-MED-03 社保内医疗费用 · 赔付比例 90%</div>
-        <div>· R-DED-01 每次事故免赔额 ¥100.00</div>
+        <div>· R-DED-01 年累计免赔额 ¥300.00</div>
         <div>· R-HOSP-02 医院等级：二级及以上 ✓</div>
       </div>
       <div style="background:var(--bg);border-radius:8px;padding:12px;font-size:12px;line-height:2">
         <b>证据锚点（可定位原件）</b>
         <div>· 发票号 99000000000000000004 → 影像第 1 页</div>
-        <div>· 费用明细 ¥1,280.00 → 影像第 2 页</div>
+        <div>· 费用明细 ¥800.00 → 影像第 2 页</div>
         <div>· 出险日期 2026-06-05 → 病历首页</div>
       </div>
     </div>
@@ -740,11 +741,11 @@
 <div class="card" style="margin-top:18px">
   <div class="card-h"><h2><span class="ico">⚖</span>POC 案例 B · 系统建议拒赔 + 人工确认</h2><span class="desc">AI 只给建议；核赔员一键确认后生效，拒赔必须给出可申诉的结构化通知书</span></div>
   <div class="card-b">
-    <div class="mx-note" style="padding-top:0;margin-bottom:12px">演示话术锚点：自费药品（保健品）发票 → 系统建议拒赔 → 核赔员一键确认 → 结构化拒赔通知书（事实认定 / 条款依据 / 证据位置 / 申诉渠道与时限）。依据：POC 演示脚本 §三 案例 B；人工监督点对应金发〔2026〕8号。</div>
+    <div class="mx-note" style="padding-top:0;margin-bottom:12px">演示话术锚点：自费药品（保健品）发票 → 系统建议拒赔 → 核赔员一键确认 → 结构化拒赔通知书（事实认定 / 条款依据 / 证据位置 / 申诉渠道 / 法定时限）。依据：POC 演示脚本 §三 案例 B；人工监督点对应金发〔2026〕8号。</div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
       <div class="dnode" onclick="openRejectNotice()"><b>① 系统建议拒赔</b><span>自费项目命中剔除规则</span></div>
       <div class="dnode" onclick="openRejectNotice()"><b>② 核赔员一键确认</b><span>人工终审权，不自动生效</span></div>
-      <div class="dnode" onclick="openRejectNotice()"><b>③ 结构化通知书</b><span>四要素齐备 + 申诉入口</span></div>
+      <div class="dnode" onclick="openRejectNotice()"><b>③ 结构化通知书</b><span>五要素齐备 + 申诉入口</span></div>
     </div>
     <button class="btn danger" style="margin-top:14px" onclick="openRejectNotice()">演示：打开建议拒赔确认流 →</button>
   </div>
@@ -756,14 +757,14 @@
     <div class="mb">
       <div class="mx-note" style="padding-top:0;margin-bottom:12px">系统给出建议结论与证据，<b>不会自动生效</b>；须由核赔员逐项核对后一键确认（人工监督点）。</div>
       <div class="mfield"><div class="lbl">建议结论</div><input value="建议拒赔 · 自费项目不属责任范围" readonly></div>
-      <div class="preserve-tip" style="margin-top:12px">结构化拒赔通知书（四要素缺一不可）</div>
+      <div class="preserve-tip" style="margin-top:12px">结构化拒赔通知书（五要素缺一不可）</div>
       <div style="background:var(--bg);border-radius:8px;padding:12px;font-size:12.5px;line-height:2;margin-top:8px">
         <div><b>事实认定</b>：发票含保健品 1 项，金额 ¥180.00，非治疗性自费项目。</div>
-        <div><b>条款依据</b>：住院医疗责任条款 §3.4「自费项目不属于保险责任」。</div>
+        <div><b>条款依据</b>：门诊医疗责任条款 §3.4「自费项目不属于保险责任」。</div>
         <div><b>证据位置</b>：发票影像第 1 页「商品明细」第 3 行；费用明细第 2 页。</div>
-        <div><b>申诉渠道与时限</b>：小程序「我的理赔 → 提起申诉」或 400 客服；签收后 10 个工作日内。</div>
+        <div><b>申诉渠道</b>：小程序「我的理赔 → 提起申诉」或 400 客服。<br><b>法定时限</b>：签收后 14 个自然日内提出；转人工案件 48 小时内响应。</div>
       </div>
-      <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:14px;cursor:pointer"><input type="checkbox" id="rejectAck" onchange="document.getElementById('rejectConfirm').disabled=!this.checked"> 我已逐项核对事实认定、条款依据、证据位置与申诉告知</label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:14px;cursor:pointer"><input type="checkbox" id="rejectAck" onchange="document.getElementById('rejectConfirm').disabled=!this.checked"> 我已逐项核对事实认定、条款依据、证据位置、申诉渠道与法定时限</label>
     </div>
     <div class="mf"><button class="btn" onclick="document.getElementById('mRejectNotice').classList.remove('show')">取消</button><button class="btn danger" id="rejectConfirm" disabled onclick="toast('已确认拒赔 · 结构化通知书已生成并可申诉');document.getElementById('mRejectNotice').classList.remove('show')">一键确认拒赔</button></div>
   </div>
@@ -778,7 +779,7 @@
       <div class="mx-note" style="padding-top:0;margin-bottom:10px" id="dmLead"></div>
       <div class="mfield"><div class="lbl">决策类型</div><input id="dmKind" readonly></div>
       <div class="mfield"><div class="lbl">结构化原因（退回 / 拒赔必填，≥10 字）</div><textarea id="dmReason" rows="3" placeholder="按差错类型与事实说明，将写入可回放审计轨迹"></textarea></div>
-      <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:10px;cursor:pointer"><input type="checkbox" id="dmAck" onchange="document.getElementById('dmConfirm').disabled=!this.checked"> 已核对理算结果 ¥1,062.00、票据证据与时效，确认执行</label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:10px;cursor:pointer"><input type="checkbox" id="dmAck" onchange="document.getElementById('dmConfirm').disabled=!this.checked"> 已核对理算结果 ¥450.00、票据证据与时效，确认执行</label>
     </div>
     <div class="mf"><button class="btn" onclick="document.getElementById('mDecision').classList.remove('show')">取消</button><button class="btn primary" id="dmConfirm" disabled onclick="confirmDecision()">确认执行</button></div>
   </div>

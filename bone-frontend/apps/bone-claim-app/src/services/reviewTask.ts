@@ -116,4 +116,34 @@ export const reviewTaskApi = {
       `/tasks/${claimId}/execution`,
     );
   },
+  /**
+   * 异步决策受理后的 RUNNING 轮询：只认同一 jobId（traceId）的执行行，终态即返回。
+   *
+   * 超时只结束前端等待，不代表服务端取消执行；调用方不得据此显示成功或失败结论。
+   */
+  async waitForExecution(
+    claimId: string,
+    jobId: string,
+    options: { intervalMs?: number; timeoutMs?: number; sleep?: (ms: number) => Promise<void> } = {},
+  ): Promise<DecisionExecutionSummary> {
+    const interval = options.intervalMs ?? 1000;
+    const deadline = Date.now() + (options.timeoutMs ?? 30_000);
+    const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+    for (;;) {
+      const execution = (await this.execution(claimId)).data;
+      if (!execution) {
+        throw new Error(`SC_CLAIM_DECISION_NOT_FOUND: claimId=${claimId}`);
+      }
+      if (execution.traceId !== jobId) {
+        throw new Error(`决策执行 jobId 与轮询结果不一致: ${jobId} != ${execution.traceId}`);
+      }
+      if (execution.status !== 'RUNNING') {
+        return execution;
+      }
+      if (Date.now() >= deadline) {
+        throw new Error(`决策执行仍在 RUNNING，前端停止等待（jobId=${jobId}）`);
+      }
+      await sleep(interval);
+    }
+  },
 };

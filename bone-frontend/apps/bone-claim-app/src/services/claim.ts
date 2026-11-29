@@ -23,6 +23,7 @@ import type {
   ClaimReportDetail,
   ClaimStatusName,
   ClaimWithItemsProjection,
+  DecisionAsyncAccepted,
   HangUpType,
   PageResult,
   SubmitClaimReq,
@@ -93,7 +94,13 @@ function stableSubmitKey(req: SubmitClaimReq): string {
  */
 export function stableClaimActionKey(
   claimId: string,
-  action: 'decide' | 'auto-approve' | 'review-decide' | 'sign-ack' | 'sign-confirm',
+  action:
+    | 'decide'
+    | 'auto-approve'
+    | 'review-decide'
+    | 'sign-ack'
+    | 'sign-confirm'
+    | 'decision-execute-async',
   status?: string,
 ): string {
   const parts = [claimId, action, status].filter((v): v is string => Boolean(v && v.trim()));
@@ -202,6 +209,22 @@ export const claimApi = {
     return client.post<never, ApiResponse<void>>(`/${claimId}/decision`, req, {
       headers: { 'Idempotency-Key': idempotencyKey },
     });
+  },
+
+  /**
+   * 异步执行决策图（同步 /decision/execute 保留兼容）。
+   *
+   * 返回 jobId 时执行行已落 RUNNING；终态必须用 reviewTaskApi.execution 轮询，不得把受理当成功结论。
+   */
+  executeDecisionAsync(
+    claimId: string,
+    idempotencyKey = stableClaimActionKey(claimId, 'decision-execute-async'),
+  ): Promise<ApiResponse<DecisionAsyncAccepted>> {
+    return client.post<never, ApiResponse<DecisionAsyncAccepted>>(
+      `/${claimId}/decision/execute-async`,
+      undefined,
+      { headers: { 'Idempotency-Key': idempotencyKey } },
+    );
   },
 
   /** 发起双人复核：复核人 = 当前登录用户，故同一账号重复发起会被 409 拒（职责分离）。 */

@@ -19,13 +19,24 @@ public final class EvidenceFieldReader {
 
   private EvidenceFieldReader() {}
 
-  /** 单条解析字段：值可能为空串（调用方自行决定是否跳过）；页码/行号可缺省。 */
+  /** 单条解析字段：值可能为空串（调用方自行决定是否跳过）；页码/行号/bbox 可缺省。 */
   public record ParsedField(
-      String code, String value, String evidenceRef, Integer pageNo, Integer lineNo) {
+      String code,
+      String value,
+      String evidenceRef,
+      Integer pageNo,
+      Integer lineNo,
+      List<Integer> bbox) {
 
     /** 兼容：无坐标的解析字段（既有调用点与外部回填 JSON）。 */
     public ParsedField(String code, String value, String evidenceRef) {
-      this(code, value, evidenceRef, null, null);
+      this(code, value, evidenceRef, null, null, null);
+    }
+
+    /** 兼容：只有页码/行号的既有调用点。 */
+    public ParsedField(
+        String code, String value, String evidenceRef, Integer pageNo, Integer lineNo) {
+      this(code, value, evidenceRef, pageNo, lineNo, null);
     }
   }
 
@@ -36,6 +47,21 @@ public final class EvidenceFieldReader {
     }
     int value = node.asInt();
     return value > 0 ? value : null;
+  }
+
+  /** bbox 允许 0（左上原点），但必须是 4 个非负整数，否则按「无框选」处理。 */
+  private static List<Integer> bboxOf(JsonNode node) {
+    if (node == null || !node.isArray() || node.size() != 4) {
+      return null;
+    }
+    List<Integer> box = new ArrayList<>(4);
+    for (JsonNode v : node) {
+      if (!v.isValueNode() || !v.canConvertToInt() || v.asInt() < 0) {
+        return null;
+      }
+      box.add(v.asInt());
+    }
+    return List.copyOf(box);
   }
 
   /**
@@ -86,7 +112,8 @@ public final class EvidenceFieldReader {
               field.path("value").asText(""),
               field.path("evidenceRef").asText(""),
               positiveInt(field.get("pageNo")),
-              positiveInt(field.get("lineNo"))));
+              positiveInt(field.get("lineNo")),
+              bboxOf(field.get("bbox"))));
     }
     return List.copyOf(parsed);
   }

@@ -3,7 +3,7 @@
   "frozenAt": "2026-10-30",
   "baseline": "bone-init.sql",
   "journalTable": "schema_migration_journal",
-  "executableCount": 157,
+  "executableCount": 160,
   "retired": [],
   "entries": [
     {
@@ -993,6 +993,24 @@
       "file": "0153_claim_identity_realign_seed.sql",
       "kind": "dml",
       "summary": "实名口径存量修正：把 seed 的 e2e-insured-hash-0001 精确替换为真实证件号 110101199001011234（case/report/quota/quota_log/stakeholder/policy 快照），0073/0086 已发布迁移不改动以免 journal sha256 drift。"
+    },
+    {
+      "order": 158,
+      "file": "0150_claim_ddl_hardening.sql",
+      "kind": "ddl",
+      "summary": "理赔域表结构加固：补 7 处 EXPLAIN 实证缺失的 tenant_id 前缀索引；两张配置表审计列 TIMESTAMP/VARCHAR 收敛到 DATETIME(3)/BIGINT、collation 收敛到 0900_ai_ci；AUTO_INCREMENT 因应用依赖自增回填暂保留并登记 HC-009 豁免。条件 DDL + SIGNAL(1644) 终态断言，同步 bone-init.sql。"
+    },
+    {
+      "order": 159,
+      "file": "0151_synap_claim_evidence_rotation_invoice_binding.sql",
+      "kind": "ddl",
+      "summary": "材料影像工作台持久化：t_claim_evidence 增加 rotation_degree 查看角度与 invoice_code/invoice_no 发票绑定字段，并补 tenant_id 前缀索引；条件 DDL + SIGNAL(1644) 终态断言，DDL=L3 须审批后执行，本变更只产出脚本。"
+    },
+    {
+      "order": 160,
+      "file": "0152_seed_claim_case_query_menu.sql",
+      "kind": "mixed",
+      "summary": "案件查询从 hidden 速查页提升为正式侧栏菜单：/sclaim/claim/case-query，名称「案件查询」与 routes.tsx 逐字一致，接入查询组 /progress 之后；id=目录+30，order_no=11（保单管理让位到空槽 12），permission=claim:claims:read，icon=SearchOutlined 同批加入 shell 白名单。幂等 + 临时表快照 + 存储过程 SIGNAL(1644) 终态断言。"
     }
   ],
   "ordinalConflicts": [
@@ -1266,6 +1284,22 @@
     {
       "file": "0142_claim_secure_signing.sql",
       "reason": "并行合流撞号：本脚本 order 从签收分支的 148 调为 149（撞号调末尾，procura 保持 148）；文件前缀仍为 0142 不改 sha256/文件名，因 journal 主键是 file、order_no 可变，保持原文件名即保持已记账身份。"
+    },
+    {
+      "file": "0153_claim_identity_realign_seed.sql",
+      "reason": "并行合流：实名口径修正脚本先登记为 order 157，随后追加的 0150/0151/0152 按新增顺序取 158-160；不改已记账 order，词典序相对位移属并行合流既有顺序。"
+    },
+    {
+      "file": "0150_claim_ddl_hardening.sql",
+      "reason": "并行合流：该变更号在 0153 已登记后补入清单，按新增只能追加末尾取 order 158；文件名沿用原变更号（与 0153 触及对象不同，无顺序依赖）。"
+    },
+    {
+      "file": "0151_synap_claim_evidence_rotation_invoice_binding.sql",
+      "reason": "并行合流：与 0150/0152 同批补入清单，按新增顺序取 order 159；文件名词典序早于 0153 只是变更号沿用所致，不改已记账 order。"
+    },
+    {
+      "file": "0152_seed_claim_case_query_menu.sql",
+      "reason": "并行合流：与 0150/0151 同批补入清单，按新增顺序取 order 160；本脚本只种菜单，与实名修正 0153 无数据依赖，不调整已记账 order。"
     }
   ]
 }

@@ -309,7 +309,9 @@
     "SC_CLAIM_SIGN_BATCH_NOT_FOUND": "Sign batch not found, or not visible in the current tenant",
     "SC_CLAIM_SIGN_STATUS_CONFLICT": "Sign batch status conflict: the current state does not allow this action, or the batch was already signed by someone else. Please refresh and retry",
     "SC_CLAIM_SIGN_PUSH_INVALID": "Invalid online sign acknowledgement: businessKey is missing, or the Idempotency-Key exceeds 64 characters",
-    "SC_CLAIM_SIGN_PARTICIPANTS_EMPTY": "Offline sign batch has no participants: import at least one claim case before proceeding"
+    "SC_CLAIM_SIGN_PARTICIPANTS_EMPTY": "Offline sign batch has no participants: import at least one claim case before proceeding",
+    "SC_CLAIM_INSURED_BINDING_MISSING": "The current operator has no registered insured binding; the identity prerequisite is not met and claim creation was rejected (contact an administrator to configure a trusted binding)",
+    "SC_CLAIM_INSURED_HASH_CLIENT_CONFLICT": "The submitted insured identifier conflicts with the server-derived value; a client-supplied value cannot override the derived identity"
   },
   "enums": {
     "ORDER_STATUS": {
