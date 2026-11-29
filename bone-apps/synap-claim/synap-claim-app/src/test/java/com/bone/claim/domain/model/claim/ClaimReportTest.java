@@ -114,7 +114,7 @@ class ClaimReportTest {
                   ClaimReport.open(
                       REPORT_ID, TENANT, "EG20260001", 7L, "", "OUTPATIENT", OUT_INSURE, "v3", ""))
           .isInstanceOf(DomainException.class)
-          .hasMessageContaining("假名化");
+          .hasMessageContaining("证件号");
     }
 
     @Test

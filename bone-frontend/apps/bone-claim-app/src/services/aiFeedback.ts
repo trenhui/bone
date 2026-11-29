@@ -8,6 +8,7 @@
  *
  * <p>后端对照（bone-apps/synap-claim .../adapter/web/controller/ClaimWorkbenchController）：
  *  - GET  /search                                  → ClaimSearchApi.search
+ *  - GET  /{claimId}/related-cases                 → claimSearchApi.relatedCases
  *  - POST /{claimId}/ai/feedback                   → aiFeedbackApi.record
  *  - GET  /{claimId}/ai/feedback                   → aiFeedbackApi.list
  *  - GET  /ai/feedback/summary                     → aiFeedbackApi.summary
@@ -75,10 +76,14 @@ export const aiFeedbackApi = {
 };
 
 export const claimSearchApi = {
-  /** 报案号/保单号/发票号/批次号/被保人假名化ID + 干系人遮蔽姓名/手机；租户隔离由 SDK 注入。 */
+  /** 报案号/保单号/发票号/批次号/被保人证件号 + 干系人姓名/手机；租户隔离由 SDK 注入。 */
   search(keyword: string, limit = 10): Promise<ApiResponse<ClaimSearchHit[]>> {
     return client.get<never, ApiResponse<ClaimSearchHit[]>>('/search', {
       params: { keyword, limit },
     });
+  },
+  /** 同被保人历史案件：服务端按案件 ID 关联，前端不持有证件号。 */
+  relatedCases(claimId: string | number): Promise<ApiResponse<ClaimSearchHit[]>> {
+    return client.get<never, ApiResponse<ClaimSearchHit[]>>(`/${claimId}/related-cases`);
   },
 };

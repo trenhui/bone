@@ -51,8 +51,7 @@ public class ClaimWorkbenchController {
 
   @Operation(
       summary = "案件跨键检索",
-      description =
-          "报案号/保单号/发票号/批次号/被保人假名化ID + 干系人遮蔽姓名/手机；" + "租户隔离由 SDK @TenantScope 注入，结果不回 PII 原值。")
+      description = "报案号/保单号/发票号/批次号/被保人证件号 + 干系人姓名/手机；" + "租户隔离由 SDK @TenantScope 注入，结果不回 PII 原值。")
   @PreAuthorize("hasAuthority('claim:claims:read')")
   @GetMapping("/search")
   public ApiResponse<List<ClaimSearchHit>> search(

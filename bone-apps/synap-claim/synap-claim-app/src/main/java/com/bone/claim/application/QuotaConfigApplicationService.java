@@ -3,6 +3,7 @@ package com.bone.claim.application;
 import com.bone.claim.application.port.out.TenantPort;
 import com.bone.claim.common.ClaimErrorCodes;
 import com.bone.claim.common.ClaimErrors;
+import com.bone.claim.common.DisplayMask;
 import com.bone.claim.common.PageBounds;
 import com.bone.claim.domain.model.policy.ClaimPlan;
 import com.bone.claim.domain.model.policy.ClaimPolicy;
@@ -554,7 +555,7 @@ public class QuotaConfigApplicationService {
     static QuotaAccountView from(QuotaAccount a) {
       return new QuotaAccountView(
           String.valueOf(a.getId()),
-          a.getInsuredIdHash(),
+          DisplayMask.idNo(a.getInsuredIdHash()),
           a.getPolicyNo(),
           String.valueOf(a.getPlanId()),
           a.getQuotaYear(),
@@ -591,7 +592,7 @@ public class QuotaConfigApplicationService {
           String.valueOf(c.getId()),
           String.valueOf(c.getQuotaAccountId()),
           c.getPolicyNo(),
-          c.getInsuredIdHash(),
+          DisplayMask.idNo(c.getInsuredIdHash()),
           c.getChangeType(),
           c.getBeforeInitial(),
           c.getAfterInitial(),

@@ -24,7 +24,7 @@
 
 用法：python3 scripts/e2e/synap-claim-report-case-e2e.py
 前置：网关 8888 / claim / iam 8081 在线且已部署含报案聚合的版本；
-      基线数据 E2E-POLICY-0001 / plan 9001 / insured e2e-insured-hash-0001 已存在。
+      基线数据 E2E-POLICY-0001 / plan 9001 / insured 110101199001011234 已存在。
 """
 import importlib.util
 import os
@@ -54,7 +54,7 @@ def _submit_body():
     return {
         "policyNo": "E2E-POLICY-0001",
         "planId": 9001,
-        "insuredIdHash": "e2e-insured-hash-0001",
+        "insuredIdHash": "110101199001011234",
         "outInsureTime": "2026-11-01T00:00:00Z",
         "claimType": "OUTPATIENT",
         "items": [{"itemName": "诊查费", "amount": 100.00}],

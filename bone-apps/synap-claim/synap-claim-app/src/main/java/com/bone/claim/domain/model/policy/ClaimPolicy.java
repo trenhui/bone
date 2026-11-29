@@ -29,8 +29,8 @@ import lombok.NoArgsConstructor;
  * {@code ACTIVE} 启用中 / {@code PAUSE} 停用中。三态而非布尔，是因为运营
  * 需要区分"还没配"与"配了但临时停"——这两者的处置动作完全不同（前者去配置，后者去恢复）。
  *
- * <p><b>被保人清单不存明文证件</b>：{@link #insuredSnapshot} 只存服务端 HMAC 假名化后的 ID 数组， 与 {@code
- * t_quota_account.insured_id_hash} 同一口径。库里一旦落明文证件号，PIA/数据出境审计即不可通过。
+ * <p><b>被保人清单存真实证件号</b>：{@link #insuredSnapshot} 存真实证件号数组， 与 {@code
+ * t_quota_account.insured_id_hash} 同一口径。响应展示时对证件号加星，明文不出后端。
  *
  * <p><b>不变量</b>：生效期间必须 {@code effectiveStart < effectiveEnd}；配置状态只能按 {@code INACTIVE → ACTIVE →
  * PAUSE → ACTIVE} 流转（不允许从 PAUSE 直跳回 INACTIVE，那等于"停用后又要重新配"， 应走编辑路径而不是开关）。
@@ -112,7 +112,7 @@ public class ClaimPolicy extends TenantAggregateRoot<Long> {
   @Column(name = "policy_version")
   private String policyVersion;
 
-  /** 被保人清单（假名化 ID 数组；不存明文证件）。 */
+  /** 被保人清单（真实证件号数组）。 */
   @Column(name = "insured_snapshot")
   private String insuredSnapshot;
 
@@ -348,7 +348,7 @@ public class ClaimPolicy extends TenantAggregateRoot<Long> {
   }
 
   /**
-   * 解析 {@code insured_snapshot}（假名化 ID 的 JSON 字符串数组）为被保人清单。
+   * 解析 {@code insured_snapshot}（证件号的 JSON 字符串数组）为被保人清单。
    *
    * <p><b>唯一真源</b>：报案前置校验（{@code PolicyQueryPortAdapter}）与配置面保单详情 （{@code
    * PolicyDetailApplicationService}）都调用本方法，避免两处各写一份解析器导致口径漂移。

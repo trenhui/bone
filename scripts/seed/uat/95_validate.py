@@ -231,8 +231,8 @@ def main():
           "SELECT COUNT(*) FROM iam_account WHERE tenant_id=%d AND (real_name IS NULL OR real_name='')" % TENANT)
     check("G7-NAME", "账号名不含 e2e/qa/uitest 残留",
           "SELECT COUNT(*) FROM iam_account WHERE username REGEXP '(?i)(e2e|qa_|uitest|probe|uivr)'")
-    check("G7-NAME", "理赔域已假名化（无明文身份证/姓名列）",
-          "SELECT COUNT(*) FROM t_claim_case WHERE tenant_id=%d AND insured_id_hash NOT REGEXP '^INS-HASH-[0-9A-F]{16}$'" % TENANT)
+    check("G7-NAME", "理赔域存真实证件号（18 位格式）",
+          "SELECT COUNT(*) FROM t_claim_case WHERE tenant_id=%d AND insured_id_hash NOT REGEXP '^[0-9]{17}[0-9X]$'" % TENANT)
 
     # ---------- G8 黄金动线串联 ----------
     print("\n[G8] 黄金动线串联（一条数据贯穿全模块）")

@@ -182,7 +182,7 @@ IDEM_KEY="e2e-$(uuidgen | tr 'A-Z' 'a-z')"
 CLAIM_BODY='{
   "policyNo": "E2E-POLICY-0001",
   "planId": 9001,
-  "insuredIdHash": "e2e-insured-hash-0001",
+  "insuredIdHash": "110101199001011234",
   "claimType": "OUTPATIENT",
   "outInsureTime": "2026-06-15T08:00:00Z",
   "items": [

@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
  * 本地确定性图计算反欺诈适配器（出站端口实现，{@code *PortAdapter} 命名）。
  *
  * <p><b>能力边界（诚实声明）</b>：本实现不接 BONE-AI E2 图库（Nebula/TuGraph），而是用赔案仓储现成的跨案反查能力， 在 "案件 ↔ 发票 / 案件 ↔
- * 假名化证件"二部图上做确定性的共享锚点筛查（R-FRAUD-07 发票跨案、R-FRAUD-22 同证件短时高频）。 它比一期桩多出真实判别力，但覆盖的边类型少于 E2 图库——清单里以独立能力
+ * 证件号"二部图上做确定性的共享锚点筛查（R-FRAUD-07 发票跨案、R-FRAUD-22 同证件短时高频）。 它比一期桩多出真实判别力，但覆盖的边类型少于 E2 图库——清单里以独立能力
  * ID {@code E2_GRAPH_LOCAL} 自报， 不得冒充 E2 平台图能力（监管 §15 分级管控）。
  *
  * <p><b>P1「AI 不碰钱」红线</b>：本适配器只产出 {@code hit}/{@code clusterId}/{@code available} 三个信号，
@@ -80,7 +80,7 @@ public class LocalGraphFraudPortAdapter implements GraphFraudPort {
       }
     }
 
-    // 边二：同假名化证件短时高频（R-FRAUD-22，中信号）。必须排除本案自身，否则必然误报。
+    // 边二：同证件号短时高频（R-FRAUD-22，中信号）。必须排除本案自身，否则必然误报。
     if (self.getInsuredIdHash() != null && !self.getInsuredIdHash().isBlank()) {
       List<ClaimCase> insuredPeers =
           caseRepository.findByInsuredIdHash(self.getTenantId(), self.getInsuredIdHash());
@@ -126,7 +126,7 @@ public class LocalGraphFraudPortAdapter implements GraphFraudPort {
     return !createdAt.isBefore(windowStart) && !createdAt.isAfter(selfTime);
   }
 
-  /** 团伙标识：SHA-256 假名化，确定性可复现，明文锚点不出域。 */
+  /** 团伙标识：SHA-256 摘要，确定性可复现，明文不出域。 */
   private static String clusterId(String prefix, String anchor) {
     try {
       byte[] digest =

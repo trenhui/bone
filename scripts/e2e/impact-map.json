@@ -3498,6 +3498,15 @@
    ]
   },
   {
+   "http": "GET",
+   "path": "/api/v1/claims/{id}/related-cases",
+   "controller": "ClaimCaseController",
+   "file": "bone-apps/synap-claim/synap-claim-app/src/main/java/com/bone/claim/adapter/web/controller/ClaimCaseController.java",
+   "cases": [
+    "api-v1-claims-id-related-cases.py"
+   ]
+  },
+  {
    "http": "POST",
    "path": "/api/v1/claims/{id}/allocate",
    "controller": "ClaimCaseController",
@@ -5333,8 +5342,8 @@
   }
  ],
  "summary": {
-  "endpoints": 643,
-  "covered": 259,
+  "endpoints": 644,
+  "covered": 260,
   "uncovered": 384
  }
 }

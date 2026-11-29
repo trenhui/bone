@@ -105,7 +105,7 @@ public class PolicyQueryPortAdapter implements PolicyQueryPort {
   }
 
   /**
-   * 解析被保人清单 JSON 为假名化 ID 列表。
+   * 解析被保人清单 JSON 为证件号列表。
    *
    * <p>形如 {@code ["hash-a","hash-b"]}。刻意<b>不引 JSON 库</b>：清单格式由本仓自己写入（运营录入）， 结构固定为字符串数组；而一个"解析失败 ⇒
    * 空清单"的兜底会把"数据坏了"伪装成"该保单没承保任何人"， 表现为所有报案被 403 拒收却看不出原因。故解析失败时抛出，让问题显性化。

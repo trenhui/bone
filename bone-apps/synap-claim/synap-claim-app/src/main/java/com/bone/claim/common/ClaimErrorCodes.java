@@ -67,7 +67,7 @@ public final class ClaimErrorCodes {
   /** 出险时间不在保单有效期内。 */
   public static final String CLAIM_OUT_OF_POLICY_PERIOD = "SC_CLAIM_OUT_OF_POLICY_PERIOD";
 
-  /** 被保人不匹配（假名化 ID 比对失败）。 */
+  /** 被保人不匹配（证件号比对失败）。 */
   public static final String CLAIM_INSURED_MISMATCH = "SC_CLAIM_INSURED_MISMATCH";
 
   /** 拒赔五要素缺失（REJECTED 必填）。 */

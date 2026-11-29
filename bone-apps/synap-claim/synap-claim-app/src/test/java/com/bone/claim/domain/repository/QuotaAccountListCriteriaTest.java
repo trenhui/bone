@@ -76,7 +76,7 @@ class QuotaAccountListCriteriaTest {
   void keyword_matchesInsuredIdHashLike() {
     String where = captureList("abc123", null, null).whereSql();
 
-    assertThat(where).as("关键字应对被保人假名化 ID 做 LIKE 模糊匹配").contains("insured_id_hash LIKE");
+    assertThat(where).as("关键字应对被保人证件号做 LIKE 模糊匹配").contains("insured_id_hash LIKE");
     assertThat(captureList(" abc123 ", null, null).getParameters())
         .as("关键字应去空白后按 contains 语义包裹")
         .containsValue("%abc123%");

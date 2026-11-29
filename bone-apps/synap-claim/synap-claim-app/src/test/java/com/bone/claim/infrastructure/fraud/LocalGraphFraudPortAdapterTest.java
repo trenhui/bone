@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
  *
  * <ol>
  *   <li>有仓储 → {@code available=true}（本次真的查了图），桩构造 → {@code available=false}（诚实降级）；
- *   <li>发票跨案 / 同证件高频两个图信号各自能独立命中，且命中时给出确定性、假名化的 {@code clusterId}；
+ *   <li>发票跨案 / 同证件高频两个图信号各自能独立命中，且命中时给出确定性、脱敏的 {@code clusterId}；
  *   <li>排除本案自身（否则 100% 误报）、时间窗外不计入（变异：去掉窗口过滤必须被抓红）；
  *   <li>确定性：同样输入两次 {@code clusterId} 必须一致，且不含明文锚点；
  *   <li>命中只表达为风险信号，适配器本身不触碰金额（P1「AI 不碰钱」由签名与断言共同钉住）。

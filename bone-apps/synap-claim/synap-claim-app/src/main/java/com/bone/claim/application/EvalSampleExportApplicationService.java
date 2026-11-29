@@ -38,7 +38,7 @@ import org.springframework.stereotype.Service;
  * 最终结果」的一致性统计，供基线参考与样本筛选；真正的金标准需要 G4 的独立盲标 （人工在不看 AI 建议的前提下重判）。把弱标签当金标准用，会重演 Hidden Feedback
  * Loops——人工复核受 AI 建议影响，偏差被当成 ground truth 放大。
  *
- * <p><b>红线</b>：只读导出，不写任何业务表；不含可直接识别到人的字段（无报案号、无被保人假名化 ID）； 导出标记 {@code eval-only}，禁止回流训练（与冻结集的
+ * <p><b>红线</b>：只读导出，不写任何业务表；不含可直接识别到人的字段（无报案号、无被保人证件号）； 导出标记 {@code eval-only}，禁止回流训练（与冻结集的
  * train/tune 互斥约束对齐）。
  */
 @Service

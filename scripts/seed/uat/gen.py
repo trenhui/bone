@@ -11,7 +11,7 @@
   F 数据老化：所有时间戳由基准日倒推，创建早于审批早于完成
   G 金额守恒：订单总额 = Σ明细小计 + 运费 − 优惠；额度 initial = claimed + frozen + available
   H 状态取值全部来自代码枚举，零幽灵状态
-  I PII 最小化：理赔域 insured_id_hash 假名化，手机号/银行卡脱敏
+  I 实名存储：理赔域 insured_id_hash 存真实证件号，响应展示时加星；手机号/银行卡脱敏
 
 用法:
   python3 gen.py              # 生成 SQL 到 build/（可评审）
@@ -59,6 +59,15 @@ def seq(start):
 
 def h(seed_str):
     return hashlib.sha256(str(seed_str).encode()).hexdigest()
+
+
+def fake_id_no(n):
+    """确定性生成 18 位身份证号（地区码 + 真实生日 + 顺序码 + GB11643 校验位）。"""
+    birth = datetime.date(1980, 1, 1) + datetime.timedelta(days=n % 12000)
+    body = "110101" + birth.strftime("%Y%m%d") + "%03d" % (n % 1000)
+    weights = (7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2)
+    codes = "10X98765432"
+    return body + codes[sum(int(c) * w for c, w in zip(body, weights)) % 11]
 
 
 def j(obj):
@@ -1444,7 +1453,7 @@ def build_platform(accounts):
 
 
 def build_claim(accounts):
-    """垂直演示应用：保险 TPA 门诊理赔（PII 假名化）"""
+    """垂直演示应用：保险 TPA 门诊理赔（实名存储、展示加星）"""
     ccols = ["id", "claim_no", "idempotency_key", "policy_no", "plan_id", "insured_id_hash", "claim_type",
              "status", "status_sub", "stage", "hang_up_status", "hang_up_type", "invoice_code", "invoice_no",
              "out_insure_time", "source_channel", "source_system", "batch_no", "claim_amount",
@@ -1501,7 +1510,7 @@ def build_claim(accounts):
         status = R.choice(STATUS_POOL)
         created = dt(R.randint(1, 170), R.randint(8, 20), R.randint(0, 59))
         cd = datetime.datetime.strptime(created, "%Y-%m-%d %H:%M:%S")
-        insured = "INS-HASH-" + h("insured-%d" % R.randint(1, 400))[:16].upper()
+        insured = fake_id_no(R.randint(1, 400))
         amt = 0.0
         items = []
         for _ in range(R.randint(1, 4)):

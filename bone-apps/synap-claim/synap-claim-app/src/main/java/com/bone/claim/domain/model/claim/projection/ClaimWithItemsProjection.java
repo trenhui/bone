@@ -1,6 +1,8 @@
 package com.bone.claim.domain.model.claim.projection;
 
+import com.bone.claim.common.DisplayMask;
 import com.bone.claim.domain.model.claim.valueobject.ClaimStatus;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
 import lombok.AllArgsConstructor;
@@ -133,6 +135,17 @@ public class ClaimWithItemsProjection {
 
   /** 就诊科室（<b>行级</b>：一张发票可跨科室，这是"同院同科室"档唯一能拆分的维度）。 */
   private String itemDepartment;
+
+  /** 内部关联读真实证件号；对外 JSON 只输出掩码值，明文不出后端。 */
+  @JsonIgnore
+  public String getInsuredIdHash() {
+    return insuredIdHash;
+  }
+
+  @JsonProperty("insuredIdHash")
+  public String maskedInsuredIdHash() {
+    return DisplayMask.idNo(insuredIdHash);
+  }
 
   /** 对外状态码（pk-tpa 口径）；{@code status} 非枚举名时返回 null，不抛异常污染读链路。 */
   @JsonProperty("externalStatus")

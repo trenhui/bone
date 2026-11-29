@@ -11,8 +11,8 @@ import lombok.Getter;
 /**
  * 赔案干系人（报案人 / 被保人 / 申请人 / 领款人，§9.5 A1）。
  *
- * <p><b>敏感字段处理</b>：{@code person_id_hash} 为假名化 ID（PIPL 29 条擦除锚点）， {@code name_masked} / {@code
- * phone_masked} / {@code bank_ref} 为遮蔽或加密值，明文不落库。
+ * <p><b>敏感字段处理</b>：{@code person_id_hash} 存真实证件号， {@code name_masked} 存真实姓名； {@code phone_masked} /
+ * {@code bank_ref} 为遮蔽或加密值。响应展示时对证件号/姓名加星，明文不出后端。
  *
  * <p><b>可变表</b>：带 {@code @Version} 乐观锁（SDK 要求 version 列 NOT NULL DEFAULT 0）。审计列由 {@link
  * TenantAbstractEntity} 框架注入，但 {@code created_at}/{@code updated_at} 无默认值， 落库前必须显式赋值（否则 INSERT 报

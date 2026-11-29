@@ -73,7 +73,7 @@ import {
  * 赔案是<b>业务数据</b>。参考实现 pk-tpa-saas 也是分开的两层（团险保单列表 / 保单规则配置），
  * 本页对齐该信息架构。
  *
- * <p><b>被保人清单只存假名化 ID</b>：本页展示的是服务端 HMAC 后的 ID（与额度账户的
+ * <p><b>被保人清单存真实证件号</b>：本页展示的是加星后的证件号（与额度账户的
  * {@code insured_id_hash} 同一口径），库里不落明文证件——页面因此也拿不到、也不需要明文。
  */
 /** 保单批量导入列定义（模板表头用英文键，避免中文编码坑）。 */
@@ -243,7 +243,7 @@ export function PolicyManagementPage(): ReactElement {
     setSubmitting(true);
     try {
       const values = await form.validateFields();
-      // 被保人是逗号分隔的假名化 ID 文本 → 后端要 JSON 数组串
+      // 被保人是逗号分隔的证件号文本 → 后端要 JSON 数组串
       const insured = parseInsuredHashes(values.insuredHashes);
       if (isIndividualPolicy(values.policyType) && insured.length > 1) {
         message.error('个人保单仅允许 1 名被保人，请调整被保人清单后再保存');
@@ -894,11 +894,11 @@ export function PolicyManagementPage(): ReactElement {
             </Space>
             <Form.Item
               name="insuredHashes"
-              label="被保人假名化 ID"
-              tooltip="填服务端计算出的假名化被保人标识（与额度账户的 insured_id_hash 同口径）；库里不落明文证件"
+              label="被保人证件号"
+              tooltip="填真实证件号（与额度账户的 insured_id_hash 同口径）；库里存真实值，展示时加星"
               extra="多个用逗号分隔。留空表示该保单暂未录入被保人，此时任何报案都会被「被保人不匹配」拒收。"
             >
-              <Input placeholder="如 e2e-insured-hash-0001,e2e-insured-hash-0002" />
+              <Input placeholder="如 110101199001011234,e2e-insured-hash-0002" />
             </Form.Item>
           </Form>
         </Modal>
@@ -1045,11 +1045,11 @@ export function PolicyManagementPage(): ReactElement {
             </Space>
             <Form.Item
               name="insuredHashes"
-              label="被保人假名化 ID"
-              tooltip="填服务端计算出的假名化被保人标识（与额度账户的 insured_id_hash 同口径）；库里不落明文证件"
+              label="被保人证件号"
+              tooltip="填真实证件号（与额度账户的 insured_id_hash 同口径）；库里存真实值，展示时加星"
               extra="多个用逗号分隔。留空表示该保单暂未录入被保人，此时任何报案都会被「被保人不匹配」拒收。"
             >
-              <Input placeholder="如 e2e-insured-hash-0001,e2e-insured-hash-0002" />
+              <Input placeholder="如 110101199001011234,e2e-insured-hash-0002" />
             </Form.Item>
             {editTarget?.configStatus === 'ACTIVE' && (
               <Typography.Paragraph type="warning">
@@ -1162,7 +1162,7 @@ export function PolicyManagementPage(): ReactElement {
                             ? dayjs(detail.createdAt).format('YYYY-MM-DD HH:mm:ss')
                             : '—'}
                         </Descriptions.Item>
-                        <Descriptions.Item label="被保人清单（假名化 ID）">
+                        <Descriptions.Item label="被保人清单（证件号，已加星）">
                           {parseInsuredSnapshot(detail.insuredSnapshot).length ? (
                             <Typography.Paragraph style={{ marginBottom: 0 }} copyable>
                               {parseInsuredSnapshot(detail.insuredSnapshot).join(',')}
@@ -1358,12 +1358,12 @@ export function PolicyManagementPage(): ReactElement {
                     children: policyDetail ? (
                       policyDetail.insuredRoster.length === 0 ? (
                         <Typography.Text type="secondary">
-                        该保单尚未录入被保人清单（假名化 ID）。
+                        该保单尚未录入被保人清单（证件号）。
                         </Typography.Text>
                       ) : (
                         <>
                           <Typography.Paragraph type="secondary" style={{ marginBottom: 8 }}>
-                          名单来自保单快照，仅展示假名化 ID，不展示明文证件；额度为该被保人名下账户汇总。
+                          名单来自保单快照，证件号已加星展示；额度为该被保人名下账户汇总。
                           </Typography.Paragraph>
                           <Table
                             aria-label="被保人名单"
@@ -1372,7 +1372,7 @@ export function PolicyManagementPage(): ReactElement {
                             pagination={false}
                             dataSource={policyDetail.insuredRoster}
                             columns={[
-                              { title: '假名化 ID', dataIndex: 'insuredIdHash', ellipsis: true },
+                              { title: '证件号', dataIndex: 'insuredIdHash', ellipsis: true },
                               { title: '额度账户数', dataIndex: 'accountCount', width: 110 },
                               {
                                 title: '总额度',
@@ -1428,7 +1428,7 @@ export function PolicyManagementPage(): ReactElement {
                           pagination={false}
                           dataSource={policyDetail.quotaAccounts}
                           columns={[
-                            { title: '假名化 ID', dataIndex: 'insuredIdHash', ellipsis: true },
+                            { title: '证件号', dataIndex: 'insuredIdHash', ellipsis: true },
                             { title: '计划 ID', dataIndex: 'planId', width: 130, ellipsis: true },
                             { title: '额度年度', dataIndex: 'quotaYear', width: 90 },
                             { title: '维度', dataIndex: 'quotaType', width: 130 },

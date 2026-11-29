@@ -21,9 +21,9 @@ import org.springframework.transaction.event.TransactionalEventListener;
  * 声明租户（AFTER_COMMIT 后线程上下文已清空），同 {@code ClaimCaseTrackRecorder} / {@code ClaimReviewRecordRecorder}
  * 范式；零改动任何 emitter 与团队在途的报案/建案改造文件。
  *
- * <p><b>本记录器只落「被保人」这一条必然存在的干系人</b>：案件聚合仅持久化 {@code insured_id_hash} （PIPL 假名化锚点，明文姓名/手机/银行卡依规不落库——见
- * {@code ClaimStakeholder} 类注），故 INSURED 行以 {@code person_id_hash} 为身份锚、{@code name_masked}
- * 等遮蔽字段留空（非缺失，而是「明文不重复存储」的设计态）。 报案人 / 申请人 / 领款人通常在报案受理命令中随 KYC 一并提交，但其结构化字段当前尚未进入聚合——
+ * <p><b>本记录器只落「被保人」这一条必然存在的干系人</b>：案件聚合仅持久化 {@code insured_id_hash} （实名关联锚点，存真实证件号——见 {@code
+ * ClaimStakeholder} 类注），故 INSURED 行以 {@code person_id_hash} 为身份锚、{@code name_masked}
+ * 等字段按上游实际口径存储（签收链路已写真实姓名）。 报案人 / 申请人 / 领款人通常在报案受理命令中随 KYC 一并提交，但其结构化字段当前尚未进入聚合——
  * 属团队在途的报案受理富化改造范围，待其落地后在受理入口同批补 recorder 调用即可，本次不触碰以免与在途工作冲突。
  *
  * <p><b>E-5.4 豁免</b>：本记录器仅 append 干系人台账（合规中间态），领域事件已由发起受理的聚合在原事务中发布， 此处不再派发领域事件。
@@ -47,7 +47,7 @@ public class ClaimStakeholderRecorder {
             if (claim == null
                 || claim.getInsuredIdHash() == null
                 || claim.getInsuredIdHash().isBlank()) {
-              // 未携带被保人假名化 ID（不应发生）：不写空锚点行，避免噪音台账。
+              // 未携带被保人证件号（不应发生）：不写空锚点行，避免噪音台账。
               return;
             }
             // 自动建案链路已按实名口径写入 INSURED 行（明文姓名/证件号，用户裁决）；

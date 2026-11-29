@@ -71,7 +71,7 @@ public interface QuotaAccountRepository extends Repository<QuotaAccount, Long> {
    *
    * @param tenantId 租户
    * @param policyNo 保单号（必填：配置面按保单维度查看）
-   * @param keyword 被保人假名化 ID 模糊匹配（可空）
+   * @param keyword 被保人证件号模糊匹配（可空）
    * @param quotaType 额度维度过滤（可空）
    * @param removed 减人状态过滤（null 不过滤）
    * @param page 页码（从 1 起）
@@ -114,7 +114,7 @@ public interface QuotaAccountRepository extends Repository<QuotaAccount, Long> {
   /**
    * 列表查询条件（list / count / 导出三方共用，避免口径漂移）。
    *
-   * <p><b>关键字对被保人假名化 ID 做 LIKE</b>：配置面按人查额度是主场景（"这个人的账户还剩多少"）， 精确匹配要求运营先复制完整 HMAC 前缀，不可用。
+   * <p><b>关键字对被保人证件号做 LIKE</b>：配置面按人查额度是主场景（"这个人的账户还剩多少"）， 证件号可按完整值精确匹配。
    *
    * <p><b>排序固定 {@code createdAt} 倒序</b>：自然序在分页下不保证跨页稳定，可能重复/丢行。
    *

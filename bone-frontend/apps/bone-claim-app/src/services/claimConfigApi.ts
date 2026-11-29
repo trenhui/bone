@@ -61,7 +61,7 @@ export interface PolicyView {
   effectiveEnd: string;
   waitingPeriod: number;
   policyVersion: string;
-  /** 被保人清单（假名化 ID 的 JSON 数组字符串；不含明文证件）。 */
+  /** 被保人清单（真实证件号的 JSON 数组字符串；响应展示时加星）。 */
   insuredSnapshot: string;
   /** 保司侧保单号（§16-2 双保单号：policyNo 为平台号，本字段为保司自己的号；可能为空）。 */
   insurerPolicyNo?: string;
@@ -215,10 +215,10 @@ export interface PolicyPlanNode {
 }
 
 /**
- * 适用被保人名单行：假名化 ID + 该人名下额度账户汇总。
+ * 适用被保人名单行：掩码证件号 + 该人名下额度账户汇总。
  *
  * <p>名单以保单 {@code insured_snapshot} 为唯一真源（额度账户只覆盖已开户的人），
- * 响应里绝不出现明文证件；额度为三值口径（initial / claimed / frozen / available）。
+ * 响应证件号已加星，明文不出后端；额度为三值口径（initial / claimed / frozen / available）。
  */
 export interface PolicyInsuredRosterRow {
   insuredIdHash: string;
@@ -251,7 +251,7 @@ export interface PolicyDetail {
   /** 主体映射健康度（bizIdentityCode 为空时为空数组——存量保单尚未对齐主体）。 */
   insurerHealth: MappingHealthRow[];
   plans: PolicyPlanNode[];
-  /** 适用被保人名单（假名化），对齐 policy-detail-view/spec.md。 */
+  /** 适用被保人名单（展示加星），对齐 policy-detail-view/spec.md。 */
   insuredRoster: PolicyInsuredRosterRow[];
   /** 额度池账户明细，对齐 policy-detail-view/spec.md。 */
   quotaAccounts: PolicyQuotaAccountRow[];
@@ -482,7 +482,7 @@ export interface CreatePolicyReq {
   effectiveEnd: string;
   waitingPeriod?: number;
   policyVersion?: string;
-  /** 被保人清单：假名化 ID 数组（后端接受 JSON 数组字符串或数组）。 */
+  /** 被保人清单：真实证件号数组（后端接受 JSON 数组字符串或数组）。 */
   insuredSnapshot?: string | string[];
   /** 理赔申请书作业开关（缺省 NEED）。 */
   docClaimApply?: DocFlag;
@@ -525,7 +525,7 @@ export interface UpdatePolicyReq {
   effectiveEnd: string;
   waitingPeriod?: number;
   policyVersion?: string;
-  /** 被保人清单：假名化 ID 数组（后端接受 JSON 数组字符串或数组）。 */
+  /** 被保人清单：真实证件号数组（后端接受 JSON 数组字符串或数组）。 */
   insuredSnapshot?: string | string[];
   /** 理赔申请书作业开关（不传沿用原值）。 */
   docClaimApply?: DocFlag;
@@ -907,7 +907,7 @@ export const claimConfigApi = {
   /** 某保单下的额度账户列表（分页 + 筛选）。 */
   listQuotaAccounts(params: {
     policyNo: string;
-    /** 被保人假名化 ID 关键字（模糊匹配）。 */
+    /** 被保人证件号关键字（模糊匹配）。 */
     keyword?: string;
     /** 额度维度过滤。 */
     quotaType?: QuotaType;

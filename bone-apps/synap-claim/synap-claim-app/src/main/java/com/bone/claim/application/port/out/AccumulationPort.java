@@ -21,7 +21,7 @@ public interface AccumulationPort {
    * 读取某被保人在某保单年度、某责任下的累计用量。
    *
    * @param tenantId 租户（显式入参，便于日志/告警定位；仓储隔离由 {@code @TenantScope(AUTO)} 在租户上下文内另行强制）
-   * @param insuredIdHash 假名化被保人
+   * @param insuredIdHash 被保人证件号
    * @param policyNo 保单号
    * @param planId 计划 ID
    * @param quotaYear 额度年度

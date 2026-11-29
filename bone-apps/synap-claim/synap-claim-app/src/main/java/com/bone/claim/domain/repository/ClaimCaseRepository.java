@@ -40,7 +40,7 @@ public interface ClaimCaseRepository extends Repository<ClaimCase, Long> {
   }
 
   /**
-   * 跨案历史取数：同租户下同一被保人假名化 ID 对应的全部赔案（任意状态）。
+   * 跨案历史取数：同租户下同一被保人证件号对应的全部赔案（任意状态）。
    *
    * <p>供 R-FRAUD-22 / R-ANOM-03（历史重复 / 近 90 天高频）判定；调用方须排除本案自身（{@code ctx.claimId()}）。
    * 否则新报案把自身算进历史、必然命中 R-FRAUD-22，造成 100% 误报。
@@ -323,7 +323,7 @@ public interface ClaimCaseRepository extends Repository<ClaimCase, Long> {
   }
 
   /**
-   * 工作台跨键检索：报案号 / 保单号 / 发票代码 / 发票号 / 批次号，以及干系人遮蔽姓名 / 手机 / 假名化 ID。
+   * 工作台跨键检索：报案号 / 保单号 / 发票代码 / 发票号 / 批次号，以及干系人姓名 / 手机 / 证件号。
    *
    * <p>联表查询必须同时满足三条：方法级 {@code @TenantScope(AUTO, column = "c.tenant_id")}、 模板内 {@code
    * /*bone:tenant*}{@code /} 锚点、显式 {@code c.deleted = 0}。 少任一条都会让 SDK 启动期拒绝注册或运行期 fail-closed
