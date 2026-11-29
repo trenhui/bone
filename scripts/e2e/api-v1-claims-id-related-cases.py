@@ -24,7 +24,7 @@ ID_NO = re.compile(r"[1-9]\d{5}(?:18|19|20)\d{2}(?:0[1-9]|1[0-2])\d{2}\d{3}[\dXx
 
 
 def pick_claim_id():
-    """第二证据源：从库里取一条有被保人关联的有效案件。"""
+    """第二证据源：取一条「确有同被保人历史案」的案件，避免空数组让 PII 断言恒过。"""
     import pymysql
 
     conn = pymysql.connect(
@@ -38,9 +38,13 @@ def pick_claim_id():
     try:
         with conn.cursor() as cur:
             cur.execute(
-                "SELECT id FROM t_claim_case WHERE tenant_id = 0 "
-                "AND insured_id_hash IS NOT NULL AND insured_id_hash <> '' "
-                "ORDER BY id DESC LIMIT 1"
+                "SELECT c.id FROM t_claim_case c "
+                "JOIN (SELECT insured_id_hash FROM t_claim_case "
+                "      WHERE tenant_id = 0 AND insured_id_hash IS NOT NULL "
+                "        AND insured_id_hash <> '' "
+                "      GROUP BY insured_id_hash HAVING COUNT(*) > 1) p "
+                "  ON c.insured_id_hash = p.insured_id_hash "
+                "WHERE c.tenant_id = 0 ORDER BY c.id DESC LIMIT 1"
             )
             row = cur.fetchone()
             return row[0] if row else None
@@ -67,6 +71,11 @@ def main():
         f"status={st} body={str(body)[:160]}",
     )
     if isinstance(data, list):
+        check(
+            "关联查询确有命中（空数组会让 PII 断言恒过）",
+            len(data) > 0,
+            f"claimId={claim_id} hits={len(data)}",
+        )
         check(
             "响应不含自身案件",
             all(str(hit.get("claimId")) != str(claim_id) for hit in data),
