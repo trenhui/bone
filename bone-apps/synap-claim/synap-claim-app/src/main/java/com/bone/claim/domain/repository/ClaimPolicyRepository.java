@@ -6,6 +6,8 @@ import com.bone.metadata.sdk.domain.annotation.Param;
 import com.bone.metadata.sdk.domain.annotation.TenantScope;
 import com.bone.metadata.sdk.domain.annotation.TenantScopeMode;
 import com.bone.metadata.sdk.query.criteria.Criteria;
+import com.bone.metadata.sdk.support.function.SFunction;
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -67,34 +69,61 @@ public interface ClaimPolicyRepository extends Repository<ClaimPolicy, Long> {
   List<ClaimPolicy> findUsablePoliciesByInsurerNo(@Param("insurerPolicyNo") String insurerPolicyNo);
 
   /**
-   * 分页查保单（配置面）。
+   * 保单列表筛选条件（list / count / export 共用同一真源）。
    *
-   * @param tenantId 租户
-   * @param keyword 保单号/保司保单号/名称模糊匹配（可空）
-   * @param configStatus 规则开关过滤（可空）
-   * @param page 页码（从 1 起）
-   * @param size 每页条数
+   * <p><b>为什么不用一长串 String 参数</b>：TPA 列表页给了五个结构化筛选（保单号、保险公司、投保公司、生效起、生效止），
+   * 若继续往仓储方法追加位置参数，list/count/export 三处极易漏传一个而出现"页面筛了、总数没筛"的口径漂移。 收敛成不可变值对象后，三处只能传同一个 filter。
    */
+  record PolicyListFilter(
+      String keyword,
+      String configStatus,
+      String policyNo,
+      String insurerPolicyNo,
+      String insuranceName,
+      String insureName,
+      Instant effectiveStartFrom,
+      Instant effectiveStartTo,
+      Instant effectiveEndFrom,
+      Instant effectiveEndTo) {
+
+    public static PolicyListFilter basic(String keyword, String configStatus) {
+      return new PolicyListFilter(
+          keyword, configStatus, null, null, null, null, null, null, null, null);
+    }
+  }
+
+  /** 兼容旧调用：只带关键字与规则开关。 */
   default List<ClaimPolicy> findPolicyPage(
       Long tenantId, String keyword, String configStatus, int page, int size) {
-    Criteria<ClaimPolicy> criteria = policyListCriteria(tenantId, keyword, configStatus);
+    return findPolicyPage(tenantId, PolicyListFilter.basic(keyword, configStatus), page, size);
+  }
+
+  /** 分页查保单（配置面）。 */
+  default List<ClaimPolicy> findPolicyPage(
+      Long tenantId, PolicyListFilter filter, int page, int size) {
+    Criteria<ClaimPolicy> criteria = policyListCriteria(tenantId, filter);
     criteria.orderByDesc(ClaimPolicy::getCreatedAt).page(page, size);
     return findByCriteria(criteria);
   }
 
-  /** 分页总数（与 {@link #findPolicyPage} 同口径）。 */
+  /** 兼容旧调用：只带关键字与规则开关。 */
   default long countPolicyPage(Long tenantId, String keyword, String configStatus) {
-    return countByCriteria(policyListCriteria(tenantId, keyword, configStatus));
+    return countPolicyPage(tenantId, PolicyListFilter.basic(keyword, configStatus));
   }
 
-  /**
-   * 同筛选条件的全量列表（CSV 导出用，不翻页）。
-   *
-   * <p>与 {@link #findPolicyPage} 共用 {@link #policyListCriteria}：导出必须与列表页所见一致 （同一套关键字/状态条件），否则"页面 3
-   * 条、导出 300 条"。
-   */
+  /** 分页总数（与 {@link #findPolicyPage} 同口径）。 */
+  default long countPolicyPage(Long tenantId, PolicyListFilter filter) {
+    return countByCriteria(policyListCriteria(tenantId, filter));
+  }
+
+  /** 兼容旧调用：只带关键字与规则开关。 */
   default List<ClaimPolicy> findPolicyAll(Long tenantId, String keyword, String configStatus) {
-    Criteria<ClaimPolicy> criteria = policyListCriteria(tenantId, keyword, configStatus);
+    return findPolicyAll(tenantId, PolicyListFilter.basic(keyword, configStatus));
+  }
+
+  /** 同筛选条件的全量列表（CSV 导出用，不翻页）。 */
+  default List<ClaimPolicy> findPolicyAll(Long tenantId, PolicyListFilter filter) {
+    Criteria<ClaimPolicy> criteria = policyListCriteria(tenantId, filter);
     criteria.orderByDesc(ClaimPolicy::getCreatedAt);
     return findByCriteria(criteria);
   }
@@ -131,13 +160,12 @@ public interface ClaimPolicyRepository extends Repository<ClaimPolicy, Long> {
    * <p>排序固定 {@code createdAt} 倒序：自然序在 OR 查询下不保证跨页稳定，分页可能重复/丢行。
    *
    * @param tenantId 租户
-   * @param keyword 关键字（空/空白视为不过滤）
-   * @param configStatus 规则开关（空/空白视为不过滤）
+   * @param filter 结构化筛选（所有文本空白视为不过滤，日期 null 视为不过滤）
    */
-  static Criteria<ClaimPolicy> policyListCriteria(
-      Long tenantId, String keyword, String configStatus) {
+  static Criteria<ClaimPolicy> policyListCriteria(Long tenantId, PolicyListFilter filter) {
     Criteria<ClaimPolicy> criteria =
         Criteria.<ClaimPolicy>create().eq(ClaimPolicy::getTenantId, tenantId);
+    String keyword = filter.keyword();
     boolean hasKeyword = keyword != null && !keyword.isBlank();
     if (hasKeyword) {
       String pattern = "%" + keyword.trim() + "%";
@@ -148,9 +176,46 @@ public interface ClaimPolicyRepository extends Repository<ClaimPolicy, Long> {
                   .like(ClaimPolicy::getInsurerPolicyNo, pattern));
     }
     criteria.eq(
-        configStatus != null && !configStatus.isBlank(),
+        filter.configStatus() != null && !filter.configStatus().isBlank(),
         ClaimPolicy::getConfigStatus,
-        configStatus);
+        filter.configStatus());
+    // 注意：不能把 trim() 当作 eq(boolean,...) 的实参。Java 会先求值实参，
+    // 保单号为空时会在条件判断之前 NPE（实测整页 500）。裁剪只在字段存在时做。
+    eqIfPresent(criteria, ClaimPolicy::getPolicyNo, filter.policyNo());
+    eqIfPresent(criteria, ClaimPolicy::getInsurerPolicyNo, filter.insurerPolicyNo());
+    likeIfPresent(criteria, ClaimPolicy::getInsurerName, filter.insuranceName());
+    likeIfPresent(criteria, ClaimPolicy::getInsureName, filter.insureName());
+    criteria
+        .gte(
+            filter.effectiveStartFrom() != null,
+            ClaimPolicy::getEffectiveStart,
+            filter.effectiveStartFrom())
+        .lte(
+            filter.effectiveStartTo() != null,
+            ClaimPolicy::getEffectiveStart,
+            filter.effectiveStartTo())
+        .gte(
+            filter.effectiveEndFrom() != null,
+            ClaimPolicy::getEffectiveEnd,
+            filter.effectiveEndFrom())
+        .lte(
+            filter.effectiveEndTo() != null, ClaimPolicy::getEffectiveEnd, filter.effectiveEndTo());
     return criteria;
+  }
+
+  /** 精确匹配且空白视为不过滤；trim 必须在条件成立后再做，避免空值实参提前求值。 */
+  private static void eqIfPresent(
+      Criteria<ClaimPolicy> criteria, SFunction<ClaimPolicy, String> field, String value) {
+    if (value != null && !value.isBlank()) {
+      criteria.eq(field, value.trim());
+    }
+  }
+
+  /** 空白视为不过滤；保留 LIKE 语义与 TPA「保险公司/投保公司」一致。 */
+  private static void likeIfPresent(
+      Criteria<ClaimPolicy> criteria, SFunction<ClaimPolicy, String> field, String value) {
+    if (value != null && !value.isBlank()) {
+      criteria.like(field, "%" + value.trim() + "%");
+    }
   }
 }

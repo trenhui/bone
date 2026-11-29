@@ -3881,7 +3881,9 @@
    "path": "/api/v1/claim-config/policies/{policyNo}/pause",
    "controller": "PolicyConfigController",
    "file": "bone-apps/synap-claim/synap-claim-app/src/main/java/com/bone/claim/adapter/web/controller/PolicyConfigController.java",
-   "cases": []
+   "cases": [
+    "claim-config-e2e.mjs"
+   ]
   },
   {
    "http": "GET",
@@ -5332,7 +5334,7 @@
  ],
  "summary": {
   "endpoints": 643,
-  "covered": 258,
-  "uncovered": 385
+  "covered": 259,
+  "uncovered": 384
  }
 }

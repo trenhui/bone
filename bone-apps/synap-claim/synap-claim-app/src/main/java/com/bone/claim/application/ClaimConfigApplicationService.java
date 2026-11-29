@@ -13,6 +13,7 @@ import com.bone.claim.domain.repository.ClaimInsurerRepository;
 import com.bone.claim.domain.repository.ClaimPlanRepository;
 import com.bone.claim.domain.repository.ClaimPolicyRepository;
 import com.bone.core.domain.event.DomainEventPublisher;
+import com.bone.core.exception.DomainException;
 import com.bone.core.model.PageResult;
 import com.bone.core.security.auth.CurrentOperator;
 import com.bone.core.util.DistributedIdGenerator;
@@ -47,16 +48,61 @@ public class ClaimConfigApplicationService {
 
   // ===================== 保单 =====================
 
-  /** 保单列表（分页；支持保单号 / 保司保单号 / 名称模糊查 + 规则开关过滤）。 */
+  /**
+   * 保单列表查询入参（应用层值对象，不依赖 adapter DTO）。
+   *
+   * <p>结构化字段对齐 TPA 团险保单列表：保单号精确、保险公司/投保公司模糊、生效起止区间； 时间统一用 ISO-8601 Instant，避免"2026-01-01"
+   * 在前后端被解释成不同时区导致边界差一天。
+   */
+  public record PolicyListQuery(
+      String keyword,
+      String configStatus,
+      String policyNo,
+      String insurerPolicyNo,
+      String insuranceName,
+      String insureName,
+      String effectiveStartFrom,
+      String effectiveStartTo,
+      String effectiveEndFrom,
+      String effectiveEndTo) {
+
+    public static PolicyListQuery basic(String keyword, String configStatus) {
+      return new PolicyListQuery(
+          keyword, configStatus, null, null, null, null, null, null, null, null);
+    }
+
+    public boolean hasStructuredFilters() {
+      return present(policyNo)
+          || present(insurerPolicyNo)
+          || present(insuranceName)
+          || present(insureName)
+          || present(effectiveStartFrom)
+          || present(effectiveStartTo)
+          || present(effectiveEndFrom)
+          || present(effectiveEndTo);
+    }
+
+    private static boolean present(String value) {
+      return value != null && !value.isBlank();
+    }
+  }
+
+  /** 保单列表（分页；结构化筛选与 keyword 可叠加）。 */
   @Transactional(readOnly = true)
   public PageResult<PolicyView> listPolicies(
       String keyword, String configStatus, int page, int size) {
+    return listPolicies(PolicyListQuery.basic(keyword, configStatus), page, size);
+  }
+
+  /** 保单列表（分页；结构化筛选与 keyword 可叠加）。 */
+  @Transactional(readOnly = true)
+  public PageResult<PolicyView> listPolicies(PolicyListQuery query, int page, int size) {
     long tenantId = tenantPort.currentTenantId();
     PageBounds bounds = PageBounds.of(page, size);
+    ClaimPolicyRepository.PolicyListFilter filter = toFilter(query);
     List<ClaimPolicy> records =
-        claimPolicyRepository.findPolicyPage(
-            tenantId, keyword, configStatus, bounds.page(), bounds.size());
-    long total = claimPolicyRepository.countPolicyPage(tenantId, keyword, configStatus);
+        claimPolicyRepository.findPolicyPage(tenantId, filter, bounds.page(), bounds.size());
+    long total = claimPolicyRepository.countPolicyPage(tenantId, filter);
     return PageResult.of(
         records.stream().map(PolicyView::from).toList(), total, bounds.page(), bounds.size());
   }
@@ -64,15 +110,60 @@ public class ClaimConfigApplicationService {
   /**
    * 同筛选条件的全量保单（CSV 导出用，不翻页）。
    *
-   * <p>与 {@link #listPolicies} 共用 {@code policyListCriteria}：导出必须与列表页所见一致， 否则"页面 3 条、导出 300
-   * 条"会让运营对数据失去信任。
+   * <p>与 {@link #listPolicies(PolicyListQuery, int, int)} 共用 {@code toFilter}：导出必须与列表页所见一致， 否则"页面 3
+   * 条、导出 300 条"会让运营对数据失去信任。
    */
   @Transactional(readOnly = true)
   public List<PolicyView> exportPolicies(String keyword, String configStatus) {
+    return exportPolicies(PolicyListQuery.basic(keyword, configStatus));
+  }
+
+  @Transactional(readOnly = true)
+  public List<PolicyView> exportPolicies(PolicyListQuery query) {
     long tenantId = tenantPort.currentTenantId();
-    return claimPolicyRepository.findPolicyAll(tenantId, keyword, configStatus).stream()
+    return claimPolicyRepository.findPolicyAll(tenantId, toFilter(query)).stream()
         .map(PolicyView::from)
         .toList();
+  }
+
+  private static ClaimPolicyRepository.PolicyListFilter toFilter(PolicyListQuery query) {
+    if (query == null) {
+      return ClaimPolicyRepository.PolicyListFilter.basic(null, null);
+    }
+    Instant startFrom = parseInstant(query.effectiveStartFrom(), "生效起下界");
+    Instant startTo = parseInstant(query.effectiveStartTo(), "生效起上界");
+    Instant endFrom = parseInstant(query.effectiveEndFrom(), "生效止下界");
+    Instant endTo = parseInstant(query.effectiveEndTo(), "生效止上界");
+    validateRange(startFrom, startTo, "生效起");
+    validateRange(endFrom, endTo, "生效止");
+    return new ClaimPolicyRepository.PolicyListFilter(
+        query.keyword(),
+        query.configStatus(),
+        query.policyNo(),
+        query.insurerPolicyNo(),
+        query.insuranceName(),
+        query.insureName(),
+        startFrom,
+        startTo,
+        endFrom,
+        endTo);
+  }
+
+  private static Instant parseInstant(String raw, String label) {
+    if (raw == null || raw.isBlank()) {
+      return null;
+    }
+    try {
+      return Instant.parse(raw.trim());
+    } catch (Exception ex) {
+      throw new DomainException(label + "不是合法 ISO-8601 时间: " + raw);
+    }
+  }
+
+  private static void validateRange(Instant from, Instant to, String label) {
+    if (from != null && to != null && from.isAfter(to)) {
+      throw new DomainException(label + "下界不能晚于上界");
+    }
   }
 
   /** 保单详情。 */

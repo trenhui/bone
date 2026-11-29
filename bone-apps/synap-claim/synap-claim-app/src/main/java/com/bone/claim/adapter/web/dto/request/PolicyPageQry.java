@@ -25,6 +25,30 @@ public class PolicyPageQry extends PageParam {
   @Schema(description = "规则开关过滤（可空）")
   private String configStatus;
 
+  @Schema(description = "平台保单号精确匹配（可空；参考 TPA 普康保单号筛选）")
+  private String policyNo;
+
+  @Schema(description = "保司保单号精确匹配（可空）")
+  private String insurerPolicyNo;
+
+  @Schema(description = "保险公司模糊匹配（可空）")
+  private String insuranceName;
+
+  @Schema(description = "投保公司模糊匹配（可空）")
+  private String insureName;
+
+  @Schema(description = "生效起下界（ISO-8601 Instant，可空）")
+  private String effectiveStartFrom;
+
+  @Schema(description = "生效起上界（ISO-8601 Instant，可空）")
+  private String effectiveStartTo;
+
+  @Schema(description = "生效止下界（ISO-8601 Instant，可空）")
+  private String effectiveEndFrom;
+
+  @Schema(description = "生效止上界（ISO-8601 Instant，可空）")
+  private String effectiveEndTo;
+
   public PolicyPageQry() {
     setSize(20);
   }

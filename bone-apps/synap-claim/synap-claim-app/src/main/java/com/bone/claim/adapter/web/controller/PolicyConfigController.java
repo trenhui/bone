@@ -23,7 +23,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -47,15 +46,30 @@ public class PolicyConfigController {
   private final ClaimConfigApplicationService claimConfigApplicationService;
   private final PolicyDetailApplicationService policyDetailApplicationService;
 
-  @Operation(summary = "保单列表（分页）", description = "keyword 匹配保单号/保司保单号/名称；configStatus 过滤规则开关")
+  @Operation(
+      summary = "保单列表（分页）",
+      description = "keyword 匹配保单号/保司保单号/名称；另支持保单号精确、保险公司/投保公司模糊、生效起止区间与规则开关")
   @PreAuthorize("hasAuthority('claim:policy:read')")
   @GetMapping({"", "/"})
   public ApiResponse<PageResult<ClaimConfigApplicationService.PolicyView>> list(
       @Valid @ModelAttribute PolicyPageQry qry) {
     return ApiResponse.success(
         HttpStatus.OK.value(),
-        claimConfigApplicationService.listPolicies(
-            qry.getKeyword(), qry.getConfigStatus(), qry.getPage(), qry.getSize()));
+        claimConfigApplicationService.listPolicies(policyQuery(qry), qry.getPage(), qry.getSize()));
+  }
+
+  private static ClaimConfigApplicationService.PolicyListQuery policyQuery(PolicyPageQry qry) {
+    return new ClaimConfigApplicationService.PolicyListQuery(
+        qry.getKeyword(),
+        qry.getConfigStatus(),
+        qry.getPolicyNo(),
+        qry.getInsurerPolicyNo(),
+        qry.getInsuranceName(),
+        qry.getInsureName(),
+        qry.getEffectiveStartFrom(),
+        qry.getEffectiveStartTo(),
+        qry.getEffectiveEndFrom(),
+        qry.getEffectiveEndTo());
   }
 
   @Operation(summary = "保单详情")
@@ -160,11 +174,14 @@ public class PolicyConfigController {
   @Operation(summary = "导出保单列表（CSV）", description = "与列表同筛选条件的全量导出；UTF-8 BOM，Excel 直开不乱码")
   @PreAuthorize("hasAuthority('claim:policy:read')")
   @GetMapping(value = "/export", produces = "text/csv;charset=UTF-8")
-  public ResponseEntity<byte[]> export(
-      @RequestParam(required = false) String keyword,
-      @RequestParam(required = false) String configStatus) {
+  public ResponseEntity<byte[]> export(@Valid @ModelAttribute PolicyPageQry qry) {
+    ClaimConfigApplicationService.PolicyListQuery query = policyQuery(qry);
+    // 老调用方（只有 keyword/configStatus）继续走旧签名，保持契约与既有测试不变；
+    // 新结构化筛选走同一 toFilter 口径，避免导出与列表分叉。
     List<ClaimConfigApplicationService.PolicyView> records =
-        claimConfigApplicationService.exportPolicies(keyword, configStatus);
+        query.hasStructuredFilters()
+            ? claimConfigApplicationService.exportPolicies(query)
+            : claimConfigApplicationService.exportPolicies(qry.getKeyword(), qry.getConfigStatus());
     List<String[]> rows =
         records.stream()
             .map(
