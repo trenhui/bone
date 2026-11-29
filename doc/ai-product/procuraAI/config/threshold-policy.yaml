@@ -1,0 +1,78 @@
+version: "1.0"
+status: Restricted
+layer: governance
+truthFor: procuraAI 历史数字与授权阈值的配置化真源
+updatedOn: 2026-11-29
+name: 阈值配置真源
+
+historicalExamples:
+  - key: amountTierLow
+    value: 50000
+    unit: CNY
+    exampleOnly: true
+    commitment: false
+    truthSourceRef: threshold-policy.yaml
+    note: 历史材料 5w，金额分级示例值，非承诺
+  - key: amountTierHigh
+    value: 2000000
+    unit: CNY
+    exampleOnly: true
+    commitment: false
+    truthSourceRef: threshold-policy.yaml
+    note: 历史材料 200w，金额分级示例值，非承诺
+  - key: standardInterfaceCoverage
+    value: 0.90
+    unit: ratio
+    exampleOnly: true
+    commitment: false
+    truthSourceRef: threshold-policy.yaml
+    note: 历史材料 90%，标准接口覆盖率示例值，非承诺
+  - key: onboardingCycleDays
+    value: 15
+    unit: day
+    exampleOnly: true
+    commitment: false
+    truthSourceRef: threshold-policy.yaml
+    note: 历史材料 15 天，接入周期示例值，非承诺
+  - key: serviceOrchestrationRate
+    value: 0.80
+    unit: ratio
+    exampleOnly: true
+    commitment: false
+    truthSourceRef: threshold-policy.yaml
+    note: 历史材料 80%，服务化率示例值，非承诺
+
+dimensions:
+  amount: [single, monthlyCumulative, annualCumulative, frameworkCap]
+  risk: [supplierStatus, category, sourcingType, urgency, relatedParty, reversibility, policySensitivity]
+  frequency: [sameRequester, sameSupplier, sameCategory, repeatedChange]
+
+antiSplitting:
+  rollingWindowDays: 30
+  groupBy: [requester, supplier, category]
+  aggregateOrderChanges: true
+  blockedWhenCombinedOverThreshold: true
+
+authorityCeiling: highestRiskFactor
+autonomyBands: [auto, recommend, humanLead]
+mandatoryRestrictions:
+  unapprovedSupplier: forbidAutonomous
+  outsideApprovedTerms: forbidAutonomous
+  missingData: escalate
+
+exceptionPolicy:
+  limitedAmount: true
+  limitedCategory: true
+  limitedTime: true
+  postReview: true
+  monthlyReport: true
+  normalizationIsFailureSignal: true
+
+changeControl:
+  prReview: true
+  versionBump: true
+  regressionEval: true
+  ownerApproval: true
+  noSlaWithoutOwnerFreeze: true
+
+ciScope: 不在 CI 三入口判据集合内

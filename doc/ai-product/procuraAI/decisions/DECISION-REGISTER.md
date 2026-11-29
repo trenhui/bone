@@ -2,7 +2,7 @@
 status: Active
 layer: decision
 truth-for: 建议 → 决策四态登记与开口项索引（导航投影，不参与业务裁决）
-updated-on: 2026-11-26
+updated-on: 2026-11-29
 ---
 
 # procuraAI 决策登记（建议 → 决策状态机）
@@ -63,10 +63,13 @@ updated-on: 2026-11-26
 | D-18 | 自动结案 / 自动放款 / AI 授标红线确认 | 合规决策 | `Accepted + 外部依赖` | 资产登记第 5 节 + R2 + ADR-06 撤销链已定「一律禁止」；批次4 源码中 `awardByHuman` / `approveByHuman` 已强制具名操作人，红线在工程侧已落地，最终以法务书面结论（D-08）收口 | 未指派 |
 | D-19 | 结构化资产基座（F1⑤ 结构化率口径） | 数据 / 评测 | `Proposed` | 四类结构化资产（报价行 / 合同条款 / 价格基线 / 供应商能力画像）各出字段级清单与结构化率基线，并与 `04 卷 §5.3`、`01 卷` `vendor_profile` 字段对齐；未达标前 G1 / G2 / G3 / G4 不得标为「可训练输入」 | 未指派 |
 | D-20 | 审批智能体（报价 / PO / 接收审批）能力码登记 | 立项 / 契约 | `Proposed`（阻塞于 D-16） | **不得擅自在 `D3-v2 §1.1` 增第九码**；须由 owner 裁决「并入 M1/M2 端口」还是「登记新码」，并补评测集专属负向 + `总体 §12.3` W-AI 估工；裁决前只做「决策要素透出」叙述、不接真实模型 | 未指派 |
-| D-21 | 业务身份配置挂载点（`business_identity_id`） | 架构 / 审批 | `Proposed` | ADR 通过 + `总体 §9.1` 矩阵版本 bump + RA-2 四角色会签（D-02）；验收：隔离 / 共享两态解析有单测，缺 `business_identity` 时 fail-closed 且不改变任何数据可见性 | 未指派 |
+| D-21 | 业务身份配置挂载点（`business_identity_id`） | 架构 / 审批 | `Accepted + 外部依赖`（2026-11-29 用户授权裁决） | ADR §7 已勾选方案①（外键引用 HR 组织节点 ID）；`config/control-rule-registry.yaml` 登记 `configOnly/visibilityGrant:none/twoState/missPolicy/dataVisibilityMatrixChange:false`；`scripts/check_owner_ruling_landing.py` D-21 断言 PASS。剩余外部依赖：D-02 四角色实名会签，未补签前不得落库或写解析实现 | 采购域 TL（本轮用户授权；实名待补签） |
 | D-22 | 商业化客户分层与第二曲线（数据服务 / 供应商网络 / 租赁） | 商业化 | `Proposed` | 三档客户（千亿级 / 百亿级 / 4 亿级）与基础 / 标准 / 高级版映射有书面判据；第二曲线不得虚构成交价，须 owner 财务回填成本口径后再定价 | 未指派 |
 | D-23 | 配置化交付与审批流自助 playbook（三层交付 / PD 自交付） | 交付 / 产品化 | `Proposed` | 三层交付（配置→低代码→扩展）、审批流 PD 自交付、0 条件接入、90% 标准接口为历史材料实证方向；须出「标准接口清单 + 配置化覆盖判据 + 扩展点白名单」并由 owner 估工，关联 D-22 商业化分层；未出书面判据前不得声称「产品化交付已达成」 | 未指派 |
-| D-24 | 内控体检规则集（拆单 / 倒签 / 未签合同先履约等） | 内控 / 规则 | `Proposed` | 六条纯规则（拆分规避审批、合同倒签、未签合同先履约、超长未接收、超长未付款、未归档）只出确定性命中与人工跟进线索，**不涉模型、不自动定性、不改变任何授信或准入结论**；03 卷 §13 判定表已登记行为与 fail-closed，规范编号待 owner 在企业源 ER 库分配（不占用冻结的法规源 R01–R25），可纳入 M2 候选但须法务 / 内控会签 | 未指派 |
+| D-24 | 内控体检规则集（拆单 / 倒签 / 未签合同先履约等） | 内控 / 规则 | `Accepted + 外部依赖`（2026-11-29 用户授权裁决） | QH-FD-1～5 纳入 M2 候选；项目内规范编号 `PROC-IC-01`～`11`（新增五条为 `PROC-IC-07`～`11`）登记于 `config/control-rule-registry.yaml`，标 `namespace: project-local` / `m2Candidate: true` / `terminalStateEffect: none` / `aiInference: forbidden`；本地守护 D-24 断言 PASS。剩余外部依赖：企业 ER 库编号对齐与法务 / 内控实名会签 | 法务 / 内控（本轮用户授权；实名待补签） |
+| D-25 | 指标口径 owner 指派与基线冻结 | 数据 / 评测 | `Accepted + 外部依赖`（2026-11-29 用户授权裁决） | `config/metric-governance-registry.yaml` 四类目 ownerRole 已填角色、`baselineStatus: NOT_DETERMINABLE`、`baselinePolicy.shadowWeeks: 4`；指标治理附件 §4/§5 同步；本地守护 D-25 断言 PASS。剩余外部依赖：实名签署与 Shadow 双跑后 owner 批准回填基线 | 采购域 TL / 财务域 / 算法 owner / 供应链韧性负责人（本轮用户授权；实名待补签） |
+| D-26 | 历史数字阈值转配置 | 配置 / 治理 | `Landed`（2026-11-29 用户授权裁决） | `config/threshold-policy.yaml` 五条历史示例均 `exampleOnly: true` / `commitment: false` / `truthSourceRef: threshold-policy.yaml`，含 30 天滚动防拆单、最高风险因子授权上限、例外事后复盘；本地守护 D-26 断言 PASS、注入反证 5/5 | 采购域 TL（本轮用户授权；实名审批待补） |
+| D-27 | 新增口径是否纳入 CI 三入口判据集合（L3） | 门禁 / L3 | `Accepted + 外部依赖`（2026-11-29 用户授权裁决） | 本轮不接入；`FULL_GATE_KEYS`、A10.16 黑名单与三入口源码 diff 为空；新增 `scripts/check_owner_ruling_landing.py` 以 monitor 模式落地守护，正常态 PASS、`--self-test` 5/5 反证命中；主门禁 fresh 10/10 PASS。后续接入须另立 L3 项目，按 D-11 四入口一致流程补门禁常量与注入必红反证 | 架构评审 / QA（本轮用户授权；实名待补签） |
 
 > **D-23 / D-24 来源（2026-11-26，开口项自查 N1/N4、N2）**：N1「配置化交付与自交付率」在全族仅上一轮登记说明出现，是把 FDE 人力生意转为产品生意的唯一杠杆，与 D-22 强相关；N4「审批流 / 规则自助配置 playbook」并入 D-23，避免重复。N2「内控体检规则集」（拆单 / 倒签 / 未签合同先履约 / 超长未接收 / 未付款 / 未归档）此前「拆单」「倒签」全族零命中，纯规则、不涉模型、ROI 高，作为 M2 候选登记。二者均只登记开口项、不改能力码与红线、规范编号待 owner 裁决。
 
