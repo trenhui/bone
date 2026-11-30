@@ -25,6 +25,7 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 import urllib.error
 import urllib.request
@@ -36,10 +37,16 @@ import pymysql
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "outputs" / "tpa-claim-crawl" / "real_tpa_case_chain_result.json"
 UPLOAD = ROOT / "outputs" / "tpa-claim-crawl" / "real_case_images" / "upload_result.json"
+# 前置数据质量门禁：完整性白名单是靶案件的唯一真源（报告 7.1「脏数据不进链路」）。
+# 允许环境变量覆写路径，便于用变异副本证明门禁有判别力，无需改动真实白名单。
+WHITELIST = Path(os.environ.get(
+    "BONE_REAL_CASE_WHITELIST",
+    str(ROOT / "outputs" / "tpa-claim-crawl" / "real_case_whitelist.json")))
 BASE = "http://127.0.0.1:8888"
 TWO = Decimal("0.01")
 
 # TPA 真实案件 266400019001 的真实字段
+REAL_CASE_NO = "266400019001"
 REAL_CERT = "110101198203073693"
 REAL_INVOICE_NO = "102225Z"
 REAL_INVOICE_AMOUNT = Decimal("100")     # 票据金额（权威）；validAmount=800 矛盾，不采用
@@ -104,6 +111,39 @@ def money(v) -> Decimal:
     return Decimal(str(v)).quantize(TWO, rounding=ROUND_HALF_UP)
 
 
+def gate_data_quality() -> None:
+    """前置数据质量门禁（报告 7.1）：靶案件必须在完整性白名单内且硬判据全过。
+
+    白名单是唯一真源：下游不得用硬编码案件绕过审计。任一硬判据不满足即拒绝
+    进链，避免缺发票 / 缺证件 / 缺真实影像的脏数据进入全链路。该函数不计入
+    CHECKS（保持业务断言计数稳定），失败直接终止进程。
+    """
+    if not WHITELIST.exists():
+        raise SystemExit(f"DATA_GATE BLOCK: 完整性白名单缺失 {WHITELIST}")
+    white = json.loads(WHITELIST.read_text(encoding="utf-8"))
+    entry = next((r for r in white.get("results", []) if r.get("claimNo") == REAL_CASE_NO), None)
+    problems = []
+    if REAL_CASE_NO not in white.get("eligible", []):
+        problems.append("靶案件不在 eligible 清单")
+    if not entry:
+        problems.append("审计结果中无靶案件")
+    else:
+        if entry.get("eligible") is not True:
+            problems.append("eligible != true")
+        if entry.get("hardPass") is not True:
+            problems.append("hardPass != true")
+        checks = entry.get("checks") or {}
+        if not all(checks.values()):
+            problems.append("硬判据未全过: " + str(checks))
+        if entry.get("cert") != REAL_CERT:
+            problems.append("证件号与白名单不一致")
+        if REAL_INVOICE_NO not in entry.get("samples", {}).get("invoiceNo", []):
+            problems.append("票据号与白名单不一致")
+    if problems:
+        raise SystemExit("DATA_GATE BLOCK: " + "；".join(problems))
+    print(f"DATA_GATE PASS {REAL_CASE_NO}（完整性白名单硬判据全过）-> 允许进链", flush=True)
+
+
 def wait_case(batch_id: str):
     for _ in range(60):
         row = db1("SELECT created_case_id FROM t_claim_sign_batch_item "
@@ -139,6 +179,7 @@ def independent_expected(amount: Decimal, rule: dict, snap: dict) -> Decimal:
 
 
 def main() -> None:
+    gate_data_quality()
     upload = json.loads(UPLOAD.read_text(encoding="utf-8"))
     object_name = upload["objectName"]
     stamp = str(int(time.time() * 1000))[-9:]
