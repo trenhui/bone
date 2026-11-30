@@ -3,7 +3,7 @@
  *
  * 模拟人工在「我的工作台」中的真实操作，把前端实际调用的契约全部跑一遍：
  *   1. 工作台落地：claim 列表分页计数（真实待办）、review 任务计数、服务端采纳率概览；
- *   2. 跨键检索：报案号 / 保单号 / 被保人假名化ID（正向）+ 关键词过短 / limit=0（负向）；
+ *   2. 跨键检索：报案号 / 保单号 / 被保人实名证件号（正向）+ 关键词过短 / limit=0（负向）；
  *   3. 案件 360：点检索命中 → 跳转案件详情；
  *   4. AI 结论卡支撑读：decision/disclosure、review/tasks/.../execution；
  *   5. AI 回流：曝光 → 采纳 / 驳回 / 修改（正向）+ 幂等重放 + 6 类负向探针；
@@ -15,9 +15,44 @@
  * 用法：node scripts/e2e/synap-claim-workbench-feedback-e2e.mjs
  *       （网关默认 127.0.0.1:8888；可 BONE_E2E_BASE 覆盖）
  */
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { api, makeChecker } from './e2e_lib/client.cjs';
 
 const { check, report } = makeChecker();
+
+// 第二证据源：直查落库（与 claim-full-chain-e2e.mjs 同通道，走 e2e_lib/mysql.py 唯一凭据真源）。
+// 被保人证件号不允许硬编码为某个固定值——种子口径随实名化迁移演进（0073 假名 → 0153 真实证件号），
+// 且最新案件可能由并行全链用例以不同证件号落地；硬编码会让「命中本案件」假红（曾致 40/41）。
+// 故从靶案件实时解析 insured_id_hash，与上方 CLAIM_ID/CLAIM_NO 的动态解析同一纪律。
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const MYSQL_PY =
+  'import sys,json;sys.path.insert(0,sys.argv[2]);from e2e_lib.mysql import query;' +
+  'o,e=query(sys.argv[1]);print(json.dumps([o,e],ensure_ascii=False))';
+
+function mysqlRow(sql) {
+  const py = spawnSync(process.env.PYTHON || 'python3', ['-c', MYSQL_PY, sql, HERE],
+    { encoding: 'utf8', timeout: 35000 });
+  if (py.error || py.status !== 0) {
+    return { err: String(py.error?.message || py.stderr || `rc=${py.status}`).trim().slice(0, 200) };
+  }
+  let out = null;
+  let err = null;
+  try {
+    [out, err] = JSON.parse(String(py.stdout).trim().split('\n').pop());
+  } catch {
+    return { err: `结果解析失败: ${String(py.stdout).slice(0, 160)}` };
+  }
+  if (err) return { err: String(err) };
+  const lines = String(out ?? '').split('\n').filter((l) => l.trim() !== '');
+  if (lines.length < 2) return { err: '无数据行' };
+  const cols = lines[0].split('\t');
+  const vals = lines[1].split('\t');
+  const row = {};
+  cols.forEach((c, i) => { row[c] = vals[i]; });
+  return { row };
+}
 
 // 靶案件：默认沿用 claim-full-chain 落地的 E2E-POLICY-0001 案件；但 E2E-POLICY-0001 已累积数百案，
 // 检索 limit=5 只回最新 5 条，硬编码旧雪花 ID 会被挤出结果集 ⇒「命中本案件」假红。
@@ -26,7 +61,7 @@ const { check, report } = makeChecker();
 let CLAIM_ID = '776102367333449728';
 let CLAIM_NO = 'CL20261112776102367333449728';
 const POLICY_NO = 'E2E-POLICY-0001';
-const INSURED = '110101199001011234';
+let INSURED = ''; // 由靶案件落库值实时解析（见 main() 动态解析段），不再硬编码
 const ST = Date.now().toString(36); // 运行内唯一事件后缀
 
 const ev = (suffix) => `e2e-${suffix}-${ST}`;
@@ -61,10 +96,18 @@ check('工作台: 审核任务计数 > 0', reviewTotal > 0, `total=${reviewTotal
   if (target.claimId != null) { CLAIM_ID = String(target.claimId); }
   if (target.claimNo) { CLAIM_NO = String(target.claimNo); }
 
+  // 被保人证件号从靶案件落库值动态解析（第二证据源），避免硬编码口径漂移致假红。
+  const insuredRow = mysqlRow(
+    `SELECT insured_id_hash FROM t_claim_case WHERE id = ${CLAIM_ID} AND tenant_id = 0 AND deleted = 0`);
+  check('检索: 靶案件证件号落库可解析（第二证据源）',
+    !insuredRow.err && !!insuredRow.row?.insured_id_hash,
+    insuredRow.err || `insured_id_hash=${insuredRow.row?.insured_id_hash}`);
+  INSURED = insuredRow.row?.insured_id_hash ?? '';
+
   const searches = [
     ['报案号', CLAIM_NO],
     ['保单号', POLICY_NO],
-    ['被保人假名化ID', INSURED],
+    ['被保人实名证件号', INSURED],
   ];
   for (const [label, kw] of searches) {
     const r = await api('GET', `/claims/search?keyword=${encodeURIComponent(kw)}&limit=5`);
