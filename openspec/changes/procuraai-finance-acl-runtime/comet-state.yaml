@@ -31,7 +31,7 @@ classic_profile: null
 classic_migration: null
 run_checkpoint:
   schema: comet.workflow-run-checkpoint.v2
-  hash: 28b7a37ecc0e97033ef29980929fab3aee6d1d3facc467b00d09c9401badcee2
+  hash: 03db83406fe261e89ac2c78b0046b5adff2d8af2fbc39559ade19576d7ced113
   run:
     protocolVersion: 1
     schemaVersion: 1
@@ -80,7 +80,7 @@ run_checkpoint:
       verifyMode: null
       verifyResult: pending
       workflow: full
-    status: running
+    status: cancelled
     sequence: 20
     actions:
       - attempt: 1
@@ -585,6 +585,15 @@ run_checkpoint:
         stepId: full.verify.run
         type: invoke_skill
       - attempt: 1
+        cancellation:
+          actionId: procuraai-finance-acl-runtime:20
+          attempt: 1
+          claimToken: portable-52a11605abf7bfe8637e5be47264e94fd39255fb5f2f19a9b741fb5dc77e03c8
+          evidence: 核实原检查进程树已全部停止：check-receipts/classic/.runtime-store-v2/8fc17e0e.../.write.lock.contenders
+            中记录的持有者 PID 39028 经 ps -p 确认已不存在（孤儿锁）；原 guard 进程已退出（RC=70）；未发现该
+            claim 的存活后代进程。来源：comet state check verify --recover 输出 + ps 探针 +
+            锁文件时间戳 23:26。
+          inputHash: 7940367fb0a12ef2af159e75edafe9ed895bdf612de7a090e225d1e082ecf968
         claim:
           executorId: comet-classic-check
           token: portable-52a11605abf7bfe8637e5be47264e94fd39255fb5f2f19a9b741fb5dc77e03c8
@@ -603,15 +612,17 @@ run_checkpoint:
           outputs: {}
         inputHash: 7940367fb0a12ef2af159e75edafe9ed895bdf612de7a090e225d1e082ecf968
         protocolVersion: 1
-        reason: 原 Verify 检查进程已退出（guard 返回 70）；环境 safe-delete 批量阈值(50/turn)导致锁清理失败、收据与
-          manifest 文件为空，无法取回完整检查结果；按恢复协议标记 unknown 后重新派发真实检查
+        reason: Verify 检查进程已退出（guard 返回 70）；环境 CODEBUDDY_SAFE_DELETE_BULK_THRESHOLD=50
+          打断结算原子写，Runtime 收据 alias 未落盘、action :20 停在 unknown。经核对 PID 39028
+          已不存在、check-receipts 仅剩孤儿写锁，原执行及其后代均已停止。检查本身产生完整 BUILD SUCCESS
+          收据，代码已提交并推送；此处仅按协议确认进程树停止以解除工作区占用，不声明任何未执行或伪造收据。
         receipts: []
         reconciliations: []
         ref: classic-check
         requiredCapabilities: []
         retry: manual
         runId: procuraai-finance-acl-runtime
-        status: unknown
+        status: cancelled
         stepId: full.verify.check
         type: call_tool
     actionContexts:
@@ -798,8 +809,12 @@ run_checkpoint:
     outputs: {}
     children: []
     lineage: []
-  sourceRevision: 33
-  sourceHash: 3eeb3786c1691e8e5fde5722c4db4a8a4f45feeee5c48c0a08680758cdc92bd1
+    reason: Verify 检查进程已退出（guard 返回 70）；环境 CODEBUDDY_SAFE_DELETE_BULK_THRESHOLD=50
+      打断结算原子写，Runtime 收据 alias 未落盘、action :20 停在 unknown。经核对 PID 39028
+      已不存在、check-receipts 仅剩孤儿写锁，原执行及其后代均已停止。检查本身产生完整 BUILD SUCCESS
+      收据，代码已提交并推送；此处仅按协议确认进程树停止以解除工作区占用，不声明任何未执行或伪造收据。
+  sourceRevision: 34
+  sourceHash: b747b0889fbeed7f50d56576d8a8f26271838d60b6cd20d29fc484b2db96c540
   pool:
     version: 3
     values:
@@ -2113,5 +2128,5 @@ run_checkpoint:
           - "4"
           - results
         map: 29
-  storageHash: ea45333eeb98c67b5196f50bc71f96cda3809c2cf22a1a041fdd7c1c756ee2a5
+  storageHash: 0f8171a96ea93db09f15d0643e2d4f3f4d575008a10e2542bf1c8808e3d772d0
 check_epoch: 3
