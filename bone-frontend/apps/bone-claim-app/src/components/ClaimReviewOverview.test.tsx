@@ -162,12 +162,14 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
     expect(screen.queryByText('已取得的数据源未发现待关注信号')).toBeNull();
   });
 
-  it('主决策入口是首屏可点按钮，页脚只留口径说明', () => {
+  it('主决策入口指向未处理待办，而不是先跳某个环节', async () => {
     renderPage();
     const button = screen.getByTestId('claim-primary-decision');
     expect(button.tagName).toBe('BUTTON');
+    // 3 项待处理通常分散在合规/材料/关联案件，先跳单个 Tab 会让审核员自己找回其余项
+    await waitFor(() => expect(button.textContent).toMatch(/处理待办（\d+）/));
     fireEvent.click(button);
-    expect(baseProps.onNavigateTab).toHaveBeenCalledWith('trace');
+    expect(baseProps.onNavigateTab).not.toHaveBeenCalled();
     expect(screen.queryByText(/审核动作入口/)).toBeNull();
   });
 
@@ -250,8 +252,8 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
     await waitFor(() => {
       expect(screen.getByText(/风险指数/)).toBeTruthy();
     });
-    // SLA 未物化时如实标注，不估算默认时限
-    expect(screen.getByText('SLA 未物化')).toBeTruthy();
+    // 时限未生成时如实标注，不估算默认时限；不用「未物化」这类数据层黑话
+    expect(screen.getByText('时效未起算')).toBeTruthy();
   });
 
   it('一键复制审核摘要：写入剪贴板并回显已复制', async () => {
@@ -307,14 +309,15 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
 
   it('首屏给出一句话结论、紧凑阶段条与事实读取时刻', async () => {    renderPage();
     const line = await screen.findByTestId('claim-storyline');
-    expect(line.textContent).toContain('当前处于初审环节');
+    // 状态「已初审」+ 已有理算结果 ⇒ 当前环节是核赔复核，不能再自称「处于初审」
+    expect(line.textContent).toContain('当前处于核赔复核环节');
     // 金额交给金额链：结论句只回答「发生了什么、下一步做什么」
     await waitFor(() => expect(line.textContent).toContain('已完成理算'));
     expect(line.textContent).toContain('3 项需核实');
     expect(line.textContent).not.toContain('¥');
     // 阶段条用 ol 语义 + aria-current，保留全部阶段名（不退化成圆点）
     expect(screen.getByRole('list', { name: '案件阶段进度' })).toBeTruthy();
-    expect(document.querySelector('[aria-current="step"]')?.textContent).toContain('初审');
+    expect(document.querySelector('[aria-current="step"]')?.textContent).toContain('核赔复核');
     // 事实新鲜度：读取完成后给出时刻 + 相对年龄，交接时能说清「这是几点的事实」
     await waitFor(() => expect(screen.getByText(/^\d{2}:\d{2}:\d{2} · /)).toBeTruthy());
   });
@@ -323,9 +326,9 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
     renderPage();
     // 头部写着「提示 3」，正文就必须有能展开的 3 条；否则审核员会以为页面漏数据
     const collapse = await screen.findByText(/口径提示（3）/);
-    expect(screen.queryByText(/法定时限未物化/)).toBeNull();
+    expect(screen.queryByText(/时限尚未生成/)).toBeNull();
     fireEvent.click(collapse);
-    expect(await screen.findByText(/法定时限未物化/)).toBeTruthy();
+    expect(await screen.findByText(/时限尚未生成/)).toBeTruthy();
   });
 
   it('需核实项带处理顺序号，与「下一个未核对」同一套优先级口径', async () => {

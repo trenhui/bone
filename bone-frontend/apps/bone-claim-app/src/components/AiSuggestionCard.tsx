@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactElement } from 'rea
 import {
   Alert, Button, Card, Collapse, Descriptions, Input, Modal, Radio, Space, Spin, Tag, Typography, message, Tooltip,
 } from 'antd';
+import { ReloadOutlined } from '@ant-design/icons';
 import { aiDisclosureApi, involvementMeta, type AiDisclosure } from '../services/aiDisclosure';
 import { reviewTaskApi } from '../services/reviewTask';
 import type { DecisionExecutionSummary } from '../services/types';
@@ -173,10 +174,11 @@ export function AiSuggestionCard({
     setOpen(false);
   };
 
+  // 刷新按钮带图标：antd 会给两字中文按钮自动插入空格，否则渲染成「刷 新」
   return (
     <Card
       title={<Space>AI 结论卡<Tag color="blue">AI 参与显著标识</Tag></Space>}
-      extra={<Button size="small" onClick={() => void load()} loading={loading}>刷新</Button>}
+      extra={<Button size="small" icon={<ReloadOutlined />} onClick={() => void load()} loading={loading}>刷新</Button>}
       size="small"
     >
       {loading ? <Spin size="small" aria-label="读取决策事实" /> : null}

@@ -32,13 +32,13 @@ import { readableTextColor } from './a11yColor';
 import { formatMoney } from '../services/money';
 import { claimStatusMeta } from '../services/claimStatus';
 import { PERMISSIONS } from '../constants/permissions';
-import { CASE_TAB_META, buildCaseDeepLink, type CaseTab } from '../workbench/caseDeepLinks';
+import { buildCaseDeepLink, type CaseTab } from '../workbench/caseDeepLinks';
 import { parseFormulaSnapshot } from '../services/adjustmentSnapshot';
 import { SIGN_IMPORT_PLACEHOLDER_CODE } from '../services/reviewSignals';
 import {
   REVIEW_STAGES, RISK_LEVEL_COLOR, RISK_LEVEL_LABEL, adjustBrief, buildEvidenceDigest,
   buildReviewDigest, buildReviewSignals, buildStoryline, computeRiskScore, nextReviewStep,
-  slaRemaining, stageIndex,
+  slaRemaining, stageDoneCount, stageProgress,
   type ReviewSignal,
 } from '../services/reviewSignals';
 import type { CaseTabHealth } from '../cases/caseHealth';
@@ -448,8 +448,18 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
   }), [head, headLoadFailed, feeItems, feeAmountSum, feeValidSum, feeValidKnown, amountMismatch,
     validMismatch, slaOverdue, legalOverdue, augment, historyHits.length]);
 
-  const step = useMemo(() => nextReviewStep(head?.status), [head?.status]);
-  const currentStage = stageIndex(head?.status);
+  const step = useMemo(
+    () => nextReviewStep(head?.status, Boolean(augment.adjust)),
+    [head?.status, augment.adjust],
+  );
+  /**
+   * 阶段进度与结论句必须同源：以前阶段条读 `stageIndex(status)`、结论句另算一套，
+   * 结果同一屏出现「已初审」徽标与「当前处于初审环节·已完成理算」两句互斥事实。
+   */
+  const stage = useMemo(
+    () => stageProgress(head?.status, Boolean(augment.adjust)),
+    [head?.status, augment.adjust],
+  );
   const riskScore = useMemo(
     () => computeRiskScore(signals.counts, signals.signals),
     [signals],
@@ -474,12 +484,17 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
     return () => observer.disconnect();
   }, [head]);
   /** 已停留时长：TPA 按 SLA 计件，「这单还能放多久」必须和剩余工时同屏可见。 */
-  const elapsedText = useMemo(() => {
+  const elapsed = useMemo(() => {
     if (!head?.createdAt) return null;
     const ms = Date.now() - new Date(head.createdAt).getTime();
     if (!Number.isFinite(ms) || ms < 0) return null;
     const hours = ms / 3_600_000;
-    return hours >= 24 ? `${(hours / 24).toFixed(1)} 天` : `${hours.toFixed(1)} 小时`;
+    // 天数取整：「235.6 天」是伪精度，审核员只需要知道积压了多久
+    return {
+      text: hours >= 24 ? `${Math.floor(hours / 24)} 天` : `${hours.toFixed(1)} 小时`,
+      // 超过 30 天仍停在原环节属作业积压，不能继续用灰色小字埋掉
+      stale: hours >= 24 * 30,
+    };
   }, [head?.createdAt]);
   /**
    * 一句话结论：交接、写工单、口述时直接可用。
@@ -564,6 +579,13 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
   const allDocsDeviate = useMemo(
     () => previewDocs.every((d) => !(d.ocrStatus === 'DONE' && d.verifyValid === 'VALID') || !d.locked),
     [previewDocs],
+  );
+  /**
+   * 首屏这几张**全部**引用了已不存在的对象：再排 3 个「对象缺失」灰框只是把故障占位放大，
+   * 集合口径那行已经说清「N 张对象不存在」。留空比留三个空框更诚实、也更省首屏。
+   */
+  const previewAllMissing = previewDocs.length > 0 && previewDocs.every(
+    (d) => isPreviewableImage(d.fileRef) && d.fileRef && missingImageRefs.has(d.fileRef),
   );
   /** 就诊上下文：从费用行取首批非空值（同一次就诊通常一致），不改写、不翻译编码。 */
   const visitContext = useMemo(() => {
@@ -814,9 +836,13 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
         .claim-case-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
         @media (max-width: 1100px) { .claim-case-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 600px) { .claim-case-summary { grid-template-columns: minmax(0, 1fr); } }
-        /* 核对清单：单行紧凑项，详情与入口同排；窄屏自然换行 */
-        .claim-checklist { display: flex; flex-wrap: wrap; gap: 8px; }
-        .claim-checklist-item { flex: 1 1 220px; min-width: 0; }
+        /*
+          核对清单两列等宽：flex 自动换行时每项宽度随内容伸缩，标签/说明/入口会各自断行，
+          同一份清单看起来像一堆参差的碎片。固定两列让 6 项排成 3 行、每项一行读完。
+        */
+        .claim-checklist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; }
+        .claim-checklist-item { min-width: 0; }
+        @media (max-width: 900px) { .claim-checklist { grid-template-columns: minmax(0, 1fr); } }
         /* 打印审核单：隐藏导航与操作按钮，保留事实与单证缩略图；卡片避免跨页断裂 */
         @media print {
           .ant-tabs-nav, .ant-btn { display: none !important; }
@@ -864,7 +890,9 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
       {/* 页内锚点：7 个区块的长页面，允许直接跳到风险/费用，而不是反复滚动 */}
       {head ? (
         <nav className="claim-anchor-nav" aria-label="页内区块导航">
-          <Space size={2} wrap>
+          <Space size={2} wrap align="center">
+            {/* 一行孤立按钮容易被当成正文：给一个「跳至」标签，说明它是导航而不是信息 */}
+            <Typography.Text type="secondary" style={{ fontSize: 12, marginInlineEnd: 4 }}>跳至</Typography.Text>
             {NAV_SECTIONS.map(([id, label]) => (
               <Button
                 key={id}
@@ -903,16 +931,27 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
               size="small"
               style={A11Y_CLICK_TARGET}
               data-testid="claim-primary-decision"
-              onClick={() => goTab('trace')}
+              onClick={() => {
+                // 主按钮回答「现在该做什么」：有未处理项先落到待办；3 项待处理里通常只有 1 项在材料页
+                return primaryRisks.length > 0 ? goAnchor('claim-risk') : goTab(step.tab);
+              }}
             >
-              前往{CASE_TAB_META.trace.label}
+              {primaryRisks.length > 0 ? `处理待办（${primaryRisks.length}）` : step.label}
             </Button>
           )}
         >
           <Space direction="vertical" size="middle" style={{ width: '100%' }}>
             <Space wrap size="middle">
               {/* 案件号已在页头与 Tab 标题中；正文重复一遍只会稀释真正的状态信息 */}
-              <Tooltip title={head.externalStatus ? `外部（TPA）状态：${head.externalStatus}` : ''}>
+              <Tooltip
+                title={[
+                  head.externalStatus ? `外部（TPA）状态：${head.externalStatus}` : '',
+                  /* 状态机尚未推进、但理算结果已落库时，徽标与流程条会不同步：说清以谁为准 */
+                  stage.done > stageDoneCount(head.status)
+                    ? `后端状态仍是「${claimStatusMeta(head.status).label}」；理算结果已落库，流程条据实推进到「${stage.label}」`
+                    : '',
+                ].filter(Boolean).join('；') || `案件状态：${claimStatusMeta(head.status).label}`}
+              >
                 <Tag color={claimStatusMeta(head.status).color}>{claimStatusMeta(head.status).label}</Tag>
               </Tooltip>
               {/* 风险只占一个标签：分数 + 等级；口径与主要驱动放 tooltip，不再单占一行 */}
@@ -925,9 +964,19 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                   风险指数 {riskScore.score} · {RISK_LEVEL_LABEL[riskScore.level]}
                 </Tag>
               </Tooltip>
-              <Tag color={sla.overdue ? 'red' : 'default'}>{sla.text}</Tag>
-              {elapsedText ? (
-                <Typography.Text type="secondary" style={{ fontSize: 12 }}>已停留 {elapsedText}</Typography.Text>
+              <Tooltip title={sla.known ? '' : '后端尚未生成该案件的作业时限记录，因此不能判断是否超时。'}>
+                <Tag color={sla.overdue ? 'red' : 'default'}>{sla.text}</Tag>
+              </Tooltip>
+              {elapsed ? (
+                <Tooltip title={`自建案起已停留 ${elapsed.text}${elapsed.stale ? '，超过 30 天，建议优先处理' : ''}`}>
+                  <Typography.Text
+                    type={elapsed.stale ? 'warning' : 'secondary'}
+                    strong={elapsed.stale}
+                    style={{ fontSize: 12 }}
+                  >
+                    已停留 {elapsed.text}
+                  </Typography.Text>
+                </Tooltip>
               ) : null}
             </Space>
             {/* 一句话结论：交接/写工单/口述直接可用，不必自己从七个区块里拼 */}
@@ -968,10 +1017,10 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
               <SummaryField
                 label="就诊 / 出险"
                 value={visitContext
-                  ? `${visitContext.date || '—'} · ${shortText(visitContext.hospital)}`
+                  ? `${visitContext.date || '—'} · 医院 ${shortText(visitContext.hospital)}`
                   : formatDateTime(head.outInsureTime).slice(0, 10)}
                 detail={visitContext
-                  ? `就诊日期：${visitContext.date || '—'}；医院编码：${shortText(visitContext.hospital)}；诊断编码：${shortText(visitContext.diagnosis)}；科室：${shortText(visitContext.department)}`
+                  ? `就诊日期：${visitContext.date || '—'}；医院编码：${shortText(visitContext.hospital)}（本系统未回填医院名称）；诊断编码：${shortText(visitContext.diagnosis)}；科室：${shortText(visitContext.department)}`
                   : `出险时间：${formatDateTime(head.outInsureTime)}`}
               />
             </div>
@@ -987,8 +1036,8 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
               }}
             >
               {REVIEW_STAGES.map((title, i) => {
-                const done = i < currentStage;
-                const active = i === currentStage;
+                const done = i < stage.done;
+                const active = stage.active === i;
                 return (
                   <li
                     key={title}
@@ -1118,33 +1167,36 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                 */}
                 <div
                   data-testid="claim-doc-digest"
-                  style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap', marginBottom: 6 }}
+                  style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}
                 >
                   <Typography.Text style={{ fontSize: 12 }}>
                     影像 {evidenceDigest.total} 张 · 已锁定 {evidenceDigest.locked}/{evidenceDigest.total}
                     {evidenceDigest.verified > 0 ? ` · 已核验 ${evidenceDigest.verified}` : ''}
                   </Typography.Text>
-                  {/* 状态语义由文案承载；不再用 2.4:1 的浅橙字 */}
+                  {/*
+                    每个分句带「·」前缀：原来靠 10px 间隙分隔，窄屏读起来像「已锁定 9/9 9 张待核验」一串数字。
+                    状态语义由文案承载，不用浅橙字（对比度不足）。
+                  */}
                   {evidenceDigest.unverified > 0 ? (
                     <Typography.Text style={{ fontSize: 12, fontWeight: 600 }}>
-                      {evidenceDigest.unverified} 张待核验
+                      · {evidenceDigest.unverified} 张待核验
                     </Typography.Text>
                   ) : null}
                   {evidenceDigest.lowConfidence > 0 ? (
                     <Typography.Text style={{ fontSize: 12, color: 'var(--claim-error)' }}>
-                      {evidenceDigest.lowConfidence} 张 OCR 低置信
+                      · {evidenceDigest.lowConfidence} 张 OCR 低置信
                     </Typography.Text>
                   ) : null}
                   {evidenceDigest.clarityAbnormal > 0 ? (
                     <Typography.Text style={{ fontSize: 12, color: 'var(--claim-error)' }}>
-                      {evidenceDigest.clarityAbnormal} 张清晰度不足
+                      · {evidenceDigest.clarityAbnormal} 张清晰度不足
                     </Typography.Text>
                   ) : null}
                   {/* 「未提供」必须显式说出来：静默缺失会被当成高置信 */}
                   {evidenceDigest.confidenceMissing > 0 ? (
                     <Tooltip title="后端未返回 OCR 置信度；未提供不等于高置信，模糊件仍须人看。">
                       <Typography.Text type="secondary" style={{ fontSize: 12, cursor: 'help' }}>
-                        {evidenceDigest.confidenceMissing} 张未提供置信度（不等于高置信）
+                        · {evidenceDigest.confidenceMissing} 张未提供置信度（≠高置信）
                       </Typography.Text>
                     </Tooltip>
                   ) : null}
@@ -1162,6 +1214,7 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                     {missingImageRefs.size} 张影像对象不存在（文件服务正常）；请到材料与 OCR 页核对来源。
                   </Typography.Text>
                 ) : null}
+                {previewAllMissing ? null : (
                 <div
                   data-testid="claim-doc-strip"
                   style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'stretch' }}
@@ -1232,6 +1285,7 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                     );
                   })}
                 </div>
+                )}
               </div>
             ) : null}
             {/* 集合口径已在上方 claim-doc-digest 一次说完，这里不再重复「材料 N 份/已锁定」 */}
@@ -1250,7 +1304,7 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
               >
                 {digestState === 'ok' ? '✓ 已复制摘要' : digestState === 'fail' ? '复制失败，请重试' : '复制审核摘要'}
               </Button>
-              {/* 此处不再重复 step.hint：结论首句已说「当前处于初审环节」，下方边界提示已说终审归属 */}
+              {/* 此处不再重复 step.hint：结论首句已说明当前环节，下方边界提示已说终审归属 */}
             </Space>
             {/*
               边界声明是**常驻说明**而不是本案告警：占满一条 Alert 等于每屏交 80px 租金，
@@ -1294,7 +1348,7 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
               ? '读取中…'
               : headLoadFailed
                 ? '待处理不可判断'
-                : `${primaryRisks.length} 项待处理${CHECKLIST.length - checked.length > 0 ? ` · 人工 ${CHECKLIST.length - checked.length} 项未勾` : ''}`}
+                : `${primaryRisks.length} 项待处理`}
             {/* 数据源缺口不能被读成「0 项 = 无风险」：单独在标题上声明不可判断 */}
             {/* 不用浅橙字（12px 仅 2.4:1）：语义交给图标，正文保持可读对比度 */}
             {sourceGaps.length > 0 ? (
@@ -1361,7 +1415,7 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
               <Space direction="vertical" size="small" style={{ width: '100%' }}>
                 {primaryRisks.length > 0 ? (
                   <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                  已按处理顺序排列：合规留痕 → 金额口径 → 资金 → 材料 → 关联排查 · 键盘 j / k 逐条切换
+                    按处理优先级排列 · j / k 切换，Enter 执行
                   </Typography.Text>
                 ) : null}
                 {primaryRisks.map((s, i) => renderSignal(s, i + 1))}
@@ -1453,15 +1507,18 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
               <Typography.Text type="success">6 项已全部勾选（本机记录，不构成审批结论）</Typography.Text>
             </div>
           )}
-          {/* 单行紧凑项：6 张小卡片把「待办清单」画成仪表盘；同排展示标签与入口即可 */}
+          {/*
+            清单不加边框：6 个带框小方块会把「流程自查」画成第二套待办卡片，
+            与上方风险项抢同一层视觉权重。它是兜底流程，应当明显更轻。
+          */}
           <div className="claim-checklist">
             {CHECKLIST.map((item) => (
               <div
                 key={item.id}
                 className="claim-checklist-item"
                 style={{
-                  display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap',
-                  border: '1px solid var(--claim-border)', borderRadius: 6, padding: '5px 8px',
+                  display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'nowrap',
+                  padding: '2px 0', minWidth: 0,
                 }}
               >
                 <Checkbox
@@ -1474,12 +1531,21 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                     {item.label}
                   </span>
                 </Checkbox>
-                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                {/* 说明只作旁注：放不下就省略并进 title，不让它把一行挤成三行 */}
+                <Typography.Text
+                  type="secondary"
+                  title={item.detail}
+                  style={{
+                    fontSize: 12, flex: '1 1 auto', minWidth: 0,
+                    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                  }}
+                >
                   {item.detail}
                 </Typography.Text>
                 {/* 清单与风险雷达联动：告诉审核员这一项是「信号要求做的」，而不是另一套任务 */}
                 {primaryRisks.some((s) => (item.anchor && s.anchor === item.anchor) || (item.tab && s.tab === item.tab)) ? (
-                  <Tag color="red" style={{ marginInlineEnd: 0, fontSize: 11 }}>关联风险</Tag>
+                  /* 用文字而非红标签：红色留给上方真正的风险项，这里只说明两者同源 */
+                  <Typography.Text type="secondary" style={{ fontSize: 11 }}>同上方风险项</Typography.Text>
                 ) : null}
                 {(item.tab || item.anchor) ? (
                   <Button
@@ -1506,39 +1572,30 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
             items={[
               {
                 key: 'identity',
-                label: '① 身份与来源（先看这单是谁、从哪来）',
+                /*
+                  只放「页头与四字段速览没有的」：案件号、报案号、案件类型、出险时间、就诊日期/医院
+                  已在上面出现过，这里再列一遍会让审核员在两张表之间对同一组值。
+                */
+                label: '① 受理登记与就诊补充',
                 children: (
                   <Descriptions size="small" column={2} bordered>
-                    <Descriptions.Item label="案件号">{head.claimNo || '—'}</Descriptions.Item>
-                    <Descriptions.Item label="报案号">{head.reportNo || '—'}</Descriptions.Item>
-                    <Descriptions.Item label="案件类型">
-                      {claimTypeLabel(head.claimType)}
-                      {head.claimType && claimTypeLabel(head.claimType) !== head.claimType
-                        ? <Typography.Text type="secondary" style={{ marginLeft: 6, fontSize: 12 }}>{head.claimType}</Typography.Text>
-                        : null}
-                    </Descriptions.Item>
-                    <Descriptions.Item label="来源渠道 / 系统">
-                      {head.sourceChannel || '—'} / {head.sourceSystem || '—'}
-                    </Descriptions.Item>
-                    <Descriptions.Item label="出险时间">{formatDateTime(head.outInsureTime)}</Descriptions.Item>
                     <Descriptions.Item label="创建时间">{formatDateTime(head.createdAt)}</Descriptions.Item>
-                    <Descriptions.Item label="第一审核人">{head.firstReviewerId || '未登记'}</Descriptions.Item>
-                    <Descriptions.Item label="第二审核人">{head.secondReviewerId || '未登记'}</Descriptions.Item>
-                    <Descriptions.Item label="发票号" span={2}>
+                    <Descriptions.Item label="发票号">
                       {head.invoiceCode ? `${head.invoiceCode} / ` : ''}{head.invoiceNo || '—'}
                     </Descriptions.Item>
-                    {/*
-                    就诊上下文：审核员「看图核票」第一步要确认「这沓票是哪天、哪家医院、什么诊断」。
-                    这些字段本来只藏在费用行的展开区里，等于让审核员先展开再回头对。
-                    压成一行而不是四个字段：编码本身可回溯，不需要各占一格；
-                    只有编码不翻译成名称——没有字典就不猜。
-                  */}
+                    <Descriptions.Item label="第一审核人">{head.firstReviewerId || '未登记'}</Descriptions.Item>
+                    <Descriptions.Item label="第二审核人">{head.secondReviewerId || '未登记'}</Descriptions.Item>
+                    <Descriptions.Item label="来源渠道 / 系统" span={2}>
+                      {head.sourceChannel || '—'} / {head.sourceSystem || '—'}
+                      {/* 渠道码由上游登记，本系统没有中文名字典：直说，别让审核员以为漏了翻译 */}
+                      <Tooltip title="渠道与系统编码由上游登记，本系统未维护中文名称字典；可据此回溯来源系统。">
+                        <InfoCircleOutlined style={{ marginLeft: 6, color: 'var(--claim-text-secondary)', fontSize: 12 }} />
+                      </Tooltip>
+                    </Descriptions.Item>
                     {visitContext ? (
-                      <Descriptions.Item label="就诊上下文" span={2}>
+                      <Descriptions.Item label="就诊补充" span={2}>
                         <Space size={12} wrap style={{ fontSize: 12 }}>
-                          <span>日期 {visitContext.date || '—'}</span>
                           <span>科室 {visitContext.department || '—'}</span>
-                          <span>医院编码 {visitContext.hospital || '—'}</span>
                           <span>诊断编码 {visitContext.diagnosis || '—'}</span>
                         </Space>
                       </Descriptions.Item>
@@ -1570,7 +1627,7 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                       <Descriptions.Item label="赔付比例">
                         {snap?.payPercent == null ? '多维比例（见理算明细）' : `${snap.payPercent}%`}
                       </Descriptions.Item>
-                      <Descriptions.Item label="内部作业 SLA">
+                      <Descriptions.Item label="内部作业时限">
                         {head.slaDueAt ? (
                           <Space size={6} wrap>
                             {formatDateTime(head.slaDueAt)}
@@ -1579,7 +1636,7 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                               <Typography.Text type="secondary">剩余 {Number(head.remainingWorkHours).toFixed(1)} 工时</Typography.Text>
                             ) : null}
                           </Space>
-                        ) : <Typography.Text type="secondary">未物化（不做估算）</Typography.Text>}
+                        ) : <Typography.Text type="secondary">未生成（不做估算）</Typography.Text>}
                       </Descriptions.Item>
                       <Descriptions.Item label="法定时限">
                         {head.legalDueAt ? (
@@ -1587,7 +1644,7 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                             {formatDateTime(head.legalDueAt)}
                             <Tag color={legalOverdue ? 'red' : 'green'}>{legalOverdue ? '已超期' : '在时限内'}</Tag>
                           </Space>
-                        ) : <Typography.Text type="secondary">未物化</Typography.Text>}
+                        ) : <Typography.Text type="secondary">未生成</Typography.Text>}
                       </Descriptions.Item>
                     </Descriptions>
                   </div>

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { AdjustmentResult, ClaimWithItemsProjection, EvidenceResp, QuotaSummary } from './types';
 import {
   buildEvidenceDigest, buildReviewDigest, buildReviewSignals, buildStoryline, computeRiskScore,
-  nextReviewStep, selectFeeItemsForReview, slaRemaining, stageIndex, type ReviewSignalInput,
+  nextReviewStep, selectFeeItemsForReview, slaRemaining, stageDoneCount, stageProgress,
+  type ReviewSignalInput,
 } from './reviewSignals';
 
 /** 后端扁平投影：案件头行同样带 item* 列（无明细时为 null），造数须与契约一致。 */
@@ -201,17 +202,26 @@ describe('影像集合摘要：先给集合口径，异常才逐张标注', () =
 describe('审核下一步动作：只导航，不在概览页代替核赔决策', () => {
   it('未到理算阶段去材料，ADJUSTED 去核赔工作台，FINISHED 只读', () => {
     expect(nextReviewStep('PRE_EXAMINED').tab).toBe('material');
+    // 已初审 + 已有理算结果：下一步是核赔复核，不是回材料页
+    expect(nextReviewStep('PRE_EXAMINED', true).tab).toBe('trace');
     expect(nextReviewStep('ADJUSTED').tab).toBe('trace');
     expect(nextReviewStep('FINISHED').readOnly).toBe(true);
   });
 
-  it('阶段进度按状态映射，未知状态不猜测', () => {
-    expect(stageIndex('ACCEPTED')).toBe(0);
-    expect(stageIndex('PRE_EXAMINED')).toBe(1);
-    expect(stageIndex('ADJUSTING')).toBe(2);
-    expect(stageIndex('REVIEWING')).toBe(3);
-    expect(stageIndex('FINISHED')).toBe(4);
-    expect(stageIndex('UNKNOWN_STATUS')).toBe(0);
+  it('阶段进度按「已完成」语义映射，未知状态不猜测', () => {
+    // 已受理 = 签收建案完成；已初审 = 初审完成。若把「已…」当成「进行中」，页面会自相矛盾。
+    expect(stageDoneCount('ACCEPTED')).toBe(1);
+    expect(stageDoneCount('PRE_EXAMINED')).toBe(2);
+    expect(stageDoneCount('ADJUSTING')).toBe(2);
+    expect(stageDoneCount('REVIEWING')).toBe(3);
+    expect(stageDoneCount('FINISHED')).toBe(5);
+    expect(stageDoneCount('UNKNOWN_STATUS')).toBe(0);
+  });
+
+  it('已落库的理算结果把「理算」判为完成，不把审核员指回重做', () => {
+    expect(stageProgress('PRE_EXAMINED', true)).toEqual({ done: 3, active: 3, label: '核赔复核' });
+    expect(stageProgress('PRE_EXAMINED', false).label).toBe('理算');
+    expect(stageProgress('FINISHED', true).active).toBeNull();
   });
 });
 
@@ -235,11 +245,11 @@ describe('综合风险指数 / SLA 时效 / 一键审核摘要', () => {
     expect(computeRiskScore({ block: 0, review: 0, notice: 0 }, []).level).toBe('low');
   });
 
-  it('SLA：未物化明说，未到期与超期分别计算，不估算默认时限', () => {
-    expect(slaRemaining(null)).toEqual({ text: 'SLA 未物化', overdue: false, known: false });
+  it('时效：未起算明说，未到期与超期分别计算，不估算默认时限', () => {
+    expect(slaRemaining(null)).toEqual({ text: '时效未起算', overdue: false, known: false });
     const now = Date.parse('2026-12-01T10:00:00Z');
-    expect(slaRemaining('2026-12-01T12:30:00Z', now).text).toBe('SLA 剩余 2h30m');
-    expect(slaRemaining('2026-12-01T08:00:00Z', now)).toEqual({ text: 'SLA 超时 2h0m', overdue: true, known: true });
+    expect(slaRemaining('2026-12-01T12:30:00Z', now).text).toBe('时效剩余 2h30m');
+    expect(slaRemaining('2026-12-01T08:00:00Z', now)).toEqual({ text: '时效已超 2h0m', overdue: true, known: true });
   });
 
   it('审核摘要含金额流向、风险指数与「不构成审批结论」', () => {
@@ -280,13 +290,15 @@ describe('一句话结论（storyline）：只串联已有事实，缺数据不�
       counts: { block: 0, review: 3, notice: 3 },
       sla: { text: 'SLA 未物化', overdue: false, known: false },
     });
-    expect(text).toContain('当前处于初审环节');
+    // 状态「已初审」+ 理算已出结果 ⇒ 当前应处理核赔复核，不能再写「处于初审环节」
+    expect(text).toContain('当前处于核赔复核环节');
+    expect(text).not.toContain('当前处于初审环节');
     expect(text).toContain('已完成理算');
     expect(text).toContain('3 项需核实、0 项阻断');
     expect(text).toContain('建议逐项核实');
     // 金额在金额链与费用表各有一处，结论句不再重复
     expect(text).not.toContain('¥');
-    // 未物化 SLA 不得写成超时
+    // 未起算的时效不得写成超时
     expect(text).not.toContain('超');
   });
 

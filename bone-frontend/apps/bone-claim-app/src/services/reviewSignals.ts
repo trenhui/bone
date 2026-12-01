@@ -464,8 +464,9 @@ export function buildReviewSignals(input: ReviewSignalInput): ReviewSignals {
   if (!head.slaDueAt && !head.legalDueAt) {
     signals.push({
       id: 'deadline-unmaterialized', tone: 'notice',
-      title: 'SLA / 法定时限未物化',
-      fact: '刷新任务尚未产出时限数据；本页不估算截止时间。',
+      // 「未物化」是数据层说法：审核员只需要知道「时限还没算出来，不能当成不限时」
+      title: '作业时限与法定时限尚未生成',
+      fact: '后端尚未产出时限数据；本页不估算截止时间，也不代表不受时限约束。',
       action: '按普通时效关注，勿当成已豁免', source: '案件头 slaDueAt/legalDueAt', anchor: 'claim-policy',
     });
   }
@@ -519,30 +520,59 @@ export function buildReviewSignals(input: ReviewSignalInput): ReviewSignals {
 /** 审核作业阶段（5 步）：展示「现在到哪了」，不改写后端状态机。 */
 export const REVIEW_STAGES = ['签收建案', '初审', '理算', '核赔复核', '资金结算'] as const;
 
-export function stageIndex(status?: string): number {
+/**
+ * 已完成阶段数（不是「当前阶段下标」）。
+ *
+ * <p>带「已…」语义的状态必须把该阶段算作完成：`PRE_EXAMINED` 是「已初审」，
+ * 若仍把它当第 1 步「初审进行中」，页面会同时出现「已初审」徽标和「当前处于初审环节」，
+ * 审核员无法判断到底做没做完。`ACCEPTED`（已受理）同理，签收建案已完成。
+ */
+export function stageDoneCount(status?: string): number {
   switch (status) {
   case 'DRAFT':
-  case 'ACCEPTED':
     return 0;
+  case 'ACCEPTED':
   case 'PENDING_PRE_EXAM':
   case 'PRE_EXAMINING':
   case 'AUTO_PRE_EXAMINING':
-  case 'PRE_EXAMINED':
   case 'EVIDENCE_SUBMITTING':
     return 1;
+  case 'PRE_EXAMINED':
   case 'PENDING_ADJUST':
   case 'ADJUSTING':
-  case 'ADJUSTED':
     return 2;
+  case 'ADJUSTED':
   case 'REVIEWING':
   case 'CLOSED_REJECTED':
   case 'APPEALING':
     return 3;
   case 'FINISHED':
-    return 4;
+    return REVIEW_STAGES.length;
   default:
     return 0;
   }
+}
+
+export interface StageProgress {
+  /** 已完成阶段数。 */
+  done: number;
+  /** 当前应处理的阶段下标；`null` 表示五步已全部完成。 */
+  active: number | null;
+  /** 当前阶段名，全流程走完时为「已结案」。 */
+  label: string;
+}
+
+/**
+ * 阶段进度：状态给出下限，已落库的理算结果可把「理算」判为完成。
+ *
+ * <p>自动理算会在状态推进前就写入结果；如果只看状态，页面会一边显示应付金额、
+ * 一边把审核员指回「理算」，等于让他重做已完成的工作。
+ */
+export function stageProgress(status: string | undefined, hasAdjust: boolean): StageProgress {
+  const fromStatus = stageDoneCount(status);
+  const done = hasAdjust ? Math.max(fromStatus, 3) : fromStatus;
+  if (done >= REVIEW_STAGES.length) return { done, active: null, label: '已结案' };
+  return { done, active: done, label: REVIEW_STAGES[done] ?? '未知阶段' };
 }
 
 export interface NextReviewStep {
@@ -559,16 +589,23 @@ export interface NextReviewStep {
  * <p>终审必须走核赔工作台（幂等键、拒赔五要素、双人复核与 token 主体校验都在那里），
  * 在概览页另造一个决策入口会绕过状态机，因此这里只做「带案件上下文前往」。
  */
-export function nextReviewStep(status?: string): NextReviewStep {
+export function nextReviewStep(status?: string, hasAdjust = false): NextReviewStep {
   switch (status) {
   case 'DRAFT':
   case 'ACCEPTED':
   case 'PENDING_PRE_EXAM':
   case 'PRE_EXAMINING':
   case 'AUTO_PRE_EXAMINING':
-  case 'PRE_EXAMINED':
   case 'EVIDENCE_SUBMITTING':
     return { label: '前往材料与 OCR 核验', hint: '当前处于初审环节；终审入口在核赔工作台，尚未开放。', tab: 'material' };
+  case 'PRE_EXAMINED':
+    /*
+      自动理算会在状态推进前就落库结果。此时再让审核员「回材料核验」，
+      等于把已完成的两步重做一遍；下一步应是核赔复核（与阶段条同源）。
+    */
+    return hasAdjust
+      ? { label: '前往决策与追溯', hint: '初审与理算已完成；终审在核赔工作台执行，本页只做带上下文跳转。', tab: 'trace' }
+      : { label: '前往材料与 OCR 核验', hint: '当前处于初审环节；终审入口在核赔工作台，尚未开放。', tab: 'material' };
   case 'PENDING_ADJUST':
   case 'ADJUSTING':
     return { label: '前往理算归因', hint: '理算完成后才能进入核赔终审。', tab: 'adjust' };
@@ -618,8 +655,10 @@ export function buildStoryline({
   head, adjust, quota, counts, sla, factsLoaded = true,
 }: StorylineInput): string {
   if (!head) return '尚未取得案件事实。';
-  const stage = REVIEW_STAGES[stageIndex(head.status)] ?? '未知阶段';
-  const parts: string[] = [`当前处于${stage}环节`];
+  const progress = stageProgress(head.status, Boolean(adjust));
+  const parts: string[] = [
+    progress.active == null ? '五个环节已全部完成' : `当前处于${progress.label}环节`,
+  ];
 
   if (!factsLoaded) {
     parts.push('理算与资金事实读取中');
@@ -710,16 +749,17 @@ export interface SlaRemaining {
 
 /** SLA 倒计时：只按后端物化的截止时间计算，未物化时明说，不估算、不补默认时限。 */
 export function slaRemaining(dueAt: string | null | undefined, now: number = Date.now()): SlaRemaining {
-  if (!dueAt) return { text: 'SLA 未物化', overdue: false, known: false };
+  // 「未物化」是内部数据层说法；审核员看不懂，也不知道该不该等。说「未起算」并解释才有用。
+  if (!dueAt) return { text: '时效未起算', overdue: false, known: false };
   const t = new Date(dueAt).getTime();
-  if (Number.isNaN(t)) return { text: 'SLA 未物化', overdue: false, known: false };
+  if (Number.isNaN(t)) return { text: '时效未起算', overdue: false, known: false };
   const diff = t - now;
   const abs = Math.abs(diff);
   const h = Math.floor(abs / 3_600_000);
   const m = Math.floor((abs % 3_600_000) / 60_000);
   return diff >= 0
-    ? { text: `SLA 剩余 ${h}h${m}m`, overdue: false, known: true }
-    : { text: `SLA 超时 ${h}h${m}m`, overdue: true, known: true };
+    ? { text: `时效剩余 ${h}h${m}m`, overdue: false, known: true }
+    : { text: `时效已超 ${h}h${m}m`, overdue: true, known: true };
 }
 
 export interface DigestInput {
@@ -743,7 +783,7 @@ export function buildReviewDigest(input: DigestInput): string {
   const lines: string[] = [];
   lines.push(`【理赔审核摘要】案件 ${head?.claimNo || claimId}`);
   if (head) {
-    const stage = REVIEW_STAGES[stageIndex(head.status)] ?? '未知阶段';
+    const stage = stageProgress(head.status, Boolean(adjust)).label;
     lines.push(`状态：${head.status}${head.externalStatus ? `（TPA ${head.externalStatus}）` : ''}｜阶段：${stage}`);
   }
   const amount = [

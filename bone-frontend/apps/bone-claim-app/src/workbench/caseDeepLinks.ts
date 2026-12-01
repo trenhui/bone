@@ -39,7 +39,8 @@ export const CASE_TAB_META: Record<CaseTab, CaseTabMeta> = {
   appeal: { label: '申诉复议', targetPath: '/appeal', description: '复议结论与五要素解释' },
   suspend: { label: '挂起 / 恢复', targetPath: '/suspend', description: '5 类挂起；FRAUD 仅风控岗可恢复', guarded: true },
   inspection: { label: '后督质检', targetPath: '/inspection', description: '四维结论、DIFF、抽检记录', guarded: true },
-  trace: { label: '决策与 trace', targetPath: '/review', description: '决策图轨迹回放、规则命中、AI 结论卡' },
+  // 不在主导航暴露「trace」这类工程词：审核员查的是「这单怎么判的」，对应中文是「追溯」
+  trace: { label: '决策与追溯', targetPath: '/review', description: '决策轨迹回放、规则命中、AI 结论卡' },
 };
 
 /** 作业页 pathname → 对应 Tab：让 6 个 CaseIdBar 页无需改动即可获得「回案件 360」。 */
