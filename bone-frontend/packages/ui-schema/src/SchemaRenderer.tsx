@@ -73,21 +73,30 @@ function FieldControl({ control, value }: { control: Control; value: unknown }):
 
   if (kind === 'CHILD_TABLE') {
     const rawCols = Array.isArray(control.props?.columns)
-      ? (control.props!.columns as Array<string | { fieldCode: string; controlKind?: ControlKind }>)
+      ? (control.props!.columns as Array<
+          string | { fieldCode: string; controlKind?: ControlKind; labelOverride?: string }
+        >)
       : [];
     const cols = rawCols.map((c) =>
-      typeof c === 'string' ? { fieldCode: c, controlKind: undefined as ControlKind | undefined } : c,
+      typeof c === 'string'
+        ? { fieldCode: c, controlKind: undefined as ControlKind | undefined, labelOverride: undefined }
+        : c,
     );
     const rows = Array.isArray(value) ? (value as Row[]) : [];
+    // antd 5 弃用 rowKey 的 index 参数；给每行补一个不参与展示的稳定键，
+    // 业务数据本身没有 key 时也能逐行定位，且不覆盖下游可能读取的同名字段。
+    const tableRows = rows.map((row, i) => ({ ...row, __uiSchemaRowKey: `${i}:${row.fieldCode ?? ''}` }));
     return (
       <Table<Row>
-        rowKey={(_, i) => String(i)}
+        rowKey="__uiSchemaRowKey"
         size="small"
         pagination={false}
         scroll={{ x: 1100 }}
-        dataSource={rows}
+        dataSource={tableRows}
         columns={cols.map((col) => ({
-          title: prettify(col.fieldCode),
+          // 子列 labelOverride 与分区/字段标题同口径：schema 声明中文列头时必须生效，
+          // 否则审计表会出现 "Fee Calculate" 这类英文预置标题。
+          title: col.labelOverride ?? prettify(col.fieldCode),
           dataIndex: col.fieldCode,
           key: col.fieldCode,
           render: (v: unknown) => formatCell(v, col.controlKind),

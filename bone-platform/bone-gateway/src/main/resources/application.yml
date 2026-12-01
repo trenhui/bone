@@ -24,13 +24,13 @@ spring:
             # 浏览器同源 POST 仍带 Origin: http://127.0.0.1:3000，Spring CORS 拒绝 → 全站 403
             # （实测：登录接口 403、界面停留在登录页，无任何提示）。vite/qiankun 的 allowedHosts
             # 两种写法都放行，故此处必须两套 host 都登记，否则「能打开页面但一个接口都调不通」。
-            # 【为什么把 3000-3013 全段登记，而不是逐个补】历史上这份清单靠「发现一个漏一个」维护
+            # 【为什么把 3000-3014 全段登记，而不是逐个补】历史上这份清单靠「发现一个漏一个」维护
             # （3003-3006 漏过一次、3009 漏过一次、3012/3013 各漏过一次），每次的症状都一样：
             # 页面能开、接口全 403，且报错落在浏览器控制台而非后端日志，排查成本极高。
-            # 3007（bone-system-app）就是最新一例：工作流设计器所在子应用直连网关被拒。
+            # 3007（bone-system-app）与 3014（bone-procurement-app）都是此类实例。
             # 端口真源是各 app 的 vite.config.ts `createQiankunViteConfig(name, port)`；
             # 本清单是「全部子应用 + shell」的超集，新增子应用只要落在这个区间内即自动放行，
-            # 不再需要改网关。越界端口（>3013）仍须显式登记——放行面不无限扩大。
+            # 不再需要改网关。越界端口（>3014）仍须显式登记——放行面不无限扩大。
             allowedOrigins:
               - "http://localhost:3000"
               - "http://localhost:3001"
@@ -46,6 +46,7 @@ spring:
               - "http://localhost:3011"
               - "http://localhost:3012"
               - "http://localhost:3013"
+              - "http://localhost:3014"
               - "http://127.0.0.1:3000"
               - "http://127.0.0.1:3001"
               - "http://127.0.0.1:3002"
@@ -60,6 +61,7 @@ spring:
               - "http://127.0.0.1:3011"
               - "http://127.0.0.1:3012"
               - "http://127.0.0.1:3013"
+              - "http://127.0.0.1:3014"
             allowedMethods: "GET,POST,PUT,DELETE,PATCH,OPTIONS"
             allowedHeaders: "*"
             allowCredentials: true

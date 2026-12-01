@@ -1,4 +1,5 @@
 import type { ComponentType, ReactElement } from 'react';
+import type { CaseTabHealthStatus } from './caseHealth';
 import type { CaseTab } from '../workbench/caseDeepLinks';
 import { EvidenceUploadPage } from '../pages/EvidenceUploadPage';
 import { AdjustmentAttributionPage } from '../pages/AdjustmentAttributionPage';
@@ -22,6 +23,8 @@ import { InspectionWorkbenchPage } from '../pages/InspectionWorkbenchPage';
 export interface CaseSectionProps {
   /** 案件 ID 原文（18 位雪花号按字符串传递，绝不转 Number）。 */
   claimId: string;
+  /** 作业页把自身取数状态上抛给案件 360 的 Tab 角标。 */
+  onDataHealthChange?: (status: CaseTabHealthStatus) => void;
 }
 
 export type EmbeddedCaseTab = 'material' | 'adjust' | 'fund' | 'appeal' | 'suspend' | 'inspection';
@@ -32,12 +35,24 @@ export const EMBEDDED_CASE_TABS: readonly EmbeddedCaseTab[] = [
 
 /** 每个视图都是「无壳内容组件」：只接收 claimId，不接收 URL / 输入框状态。 */
 export const CASE_SECTIONS: Record<EmbeddedCaseTab, ComponentType<CaseSectionProps>> = {
-  material: ({ claimId }) => <EvidenceUploadPage embeddedClaimId={claimId} />,
-  adjust: ({ claimId }) => <AdjustmentAttributionPage embeddedClaimId={claimId} />,
-  fund: ({ claimId }) => <FundWorkbenchPage embeddedClaimId={claimId} />,
-  appeal: ({ claimId }) => <AppealPage embeddedClaimId={claimId} />,
-  suspend: ({ claimId }) => <SuspendPage embeddedClaimId={claimId} />,
-  inspection: ({ claimId }) => <InspectionWorkbenchPage embeddedClaimId={claimId} />,
+  material: ({ claimId, onDataHealthChange }) => (
+    <EvidenceUploadPage embeddedClaimId={claimId} onDataHealthChange={onDataHealthChange} />
+  ),
+  adjust: ({ claimId, onDataHealthChange }) => (
+    <AdjustmentAttributionPage embeddedClaimId={claimId} onDataHealthChange={onDataHealthChange} />
+  ),
+  fund: ({ claimId, onDataHealthChange }) => (
+    <FundWorkbenchPage embeddedClaimId={claimId} onDataHealthChange={onDataHealthChange} />
+  ),
+  appeal: ({ claimId, onDataHealthChange }) => (
+    <AppealPage embeddedClaimId={claimId} onDataHealthChange={onDataHealthChange} />
+  ),
+  suspend: ({ claimId, onDataHealthChange }) => (
+    <SuspendPage embeddedClaimId={claimId} onDataHealthChange={onDataHealthChange} />
+  ),
+  inspection: ({ claimId, onDataHealthChange }) => (
+    <InspectionWorkbenchPage embeddedClaimId={claimId} onDataHealthChange={onDataHealthChange} />
+  ),
 };
 
 /** `trace` 是队列型工作台、`overview` 是概览，两者都不内嵌。 */
@@ -46,7 +61,11 @@ export function isEmbeddedCaseTab(tab: CaseTab): tab is EmbeddedCaseTab {
 }
 
 /** 统一渲染入口：保证所有内嵌视图都通过同一组 props 拿到案件上下文。 */
-export function renderCaseSection(tab: EmbeddedCaseTab, claimId: string): ReactElement {
+export function renderCaseSection(
+  tab: EmbeddedCaseTab,
+  claimId: string,
+  onDataHealthChange?: (status: CaseTabHealthStatus) => void,
+): ReactElement {
   const Section = CASE_SECTIONS[tab];
-  return <Section claimId={claimId} />;
+  return <Section claimId={claimId} onDataHealthChange={onDataHealthChange} />;
 }

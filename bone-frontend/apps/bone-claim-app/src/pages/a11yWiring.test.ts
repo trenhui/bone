@@ -17,6 +17,10 @@ import { fileURLToPath } from 'node:url';
 const readPage = (name: string): string =>
   readFileSync(fileURLToPath(new URL(`./${name}`, import.meta.url)), 'utf-8');
 
+/** 概览表格与加载 live region 已下沉到审核组件，源码钉子须同时覆盖两处。 */
+const readClaimOverview = (): string =>
+  readFileSync(fileURLToPath(new URL('../components/ClaimReviewOverview.tsx', import.meta.url)), 'utf-8');
+
 describe('a11y · 表格 accessible name', () => {
   it('五个主列表表格均有显式可访问名称', () => {
     const cases: [string, string][] = [
@@ -72,18 +76,19 @@ describe('a11y · 表单控件可访问名称', () => {
 
 describe('a11y · 案件 360 与加载态', () => {
   it('案件 360 的历史案件与费用明细表均有可访问名称', () => {
-    const src = readPage('Case360Page.tsx');
+    const src = readPage('Case360Page.tsx') + readClaimOverview();
     for (const label of ['同被保人历史案件', '费用明细']) {
       expect(src, `Case360 表格缺少 aria-label="${label}"`).toContain(`aria-label="${label}"`);
     }
   });
 
   it('案件 360 补 24×24 点击区、加载/错误 live region 与视图切换可访问名', () => {
-    const src = readPage('Case360Page.tsx');
-    expect(src).toContain('const A11Y_CLICK_TARGET: CSSProperties =');
-    expect(src).toContain('minWidth: 24, minHeight: 24');
-    expect(src).toContain('role="status" aria-live="polite"');
-    expect(src).toContain('<Tabs aria-label="案件 360 视图"');
+    const page = readPage('Case360Page.tsx');
+    const overview = readClaimOverview();
+    expect(page).toContain('const A11Y_CLICK_TARGET: CSSProperties =');
+    expect(overview).toContain('minWidth: 24, minHeight: 24');
+    expect(overview).toContain('role="status" aria-live="polite"');
+    expect(page).toContain('<Tabs aria-label="案件 360 视图"');
   });
 
   it('Spin 不再使用 antd v5 会产生运行时告警的 tip 属性', () => {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
-import { Alert, Card, Descriptions, Select, Space, Tag, Typography, message } from 'antd';
+import { Alert, Button, Card, Descriptions, Select, Space, Tag, Typography, message } from 'antd';
 import { PauseCircleOutlined, PlayCircleOutlined } from '@ant-design/icons';
 import { PageHeader } from '../components/PageHeader';
 import { CaseIdBar, CaseNotSelected } from '../components/CaseIdBar';
@@ -9,6 +9,7 @@ import { claimStatusMeta } from '../services/claimStatus';
 import { resolveErrorCode, resolveErrorMessage } from '@bone/shared-utils';
 import { AuthButton } from '@bone/ui';
 import { PERMISSIONS } from '../constants/permissions';
+import { useCaseSectionHealth, type CaseTabHealthStatus } from '../cases/caseHealth';
 
 /**
  * 挂起/恢复（正交挂起机制，不改状态码；FRAUD 仅风控岗可恢复）。
@@ -46,24 +47,39 @@ const MSG_KEY = 'claim-hangup-action';
 export interface CasePageProps {
   /** 案件 360 内嵌时由 Tab 传入 claimId；传入即进入「无壳内容形态」。 */
   embeddedClaimId?: string;
+  /** 案件 360 内嵌时上抛本页取数状态，供 Tab 角标显示真实健康度。 */
+  onDataHealthChange?: (status: CaseTabHealthStatus) => void;
 }
 
-export function SuspendPage({ embeddedClaimId }: CasePageProps = {}): ReactElement {
+export function SuspendPage({ embeddedClaimId, onDataHealthChange }: CasePageProps = {}): ReactElement {
   const { claimId: urlClaimId, input, setInput, submit } = useClaimIdParam();
   const claimId = embeddedClaimId ?? urlClaimId;
   const [type, setType] = useState<HangUpType>('EVIDENCE');
   const [head, setHead] = useState<ClaimHead | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [acting, setActing] = useState(false);
 
   const load = useCallback(async () => {
     if (!claimId) {
       setHead(null);
+      setLoaded(false);
+      setLoadError(null);
       return;
     }
     setLoading(true);
+    setLoaded(false);
+    setLoadError(null);
     try {
       const resp = await claimApi.detail(claimId);
+      if (resp?.code !== 200) {
+        const text = resp?.message ?? '案件信息查询失败';
+        setLoadError(text);
+        setHead(null);
+        message.error(text);
+        return;
+      }
       const first = (resp?.data ?? [])[0];
       setHead(
         first
@@ -75,9 +91,12 @@ export function SuspendPage({ embeddedClaimId }: CasePageProps = {}): ReactEleme
           }
           : null,
       );
+      setLoaded(true);
     } catch (err) {
+      const text = resolveErrorMessage(err, '案件信息查询失败');
+      setLoadError(text);
       setHead(null);
-      message.error(resolveErrorMessage(err, '案件信息查询失败'));
+      message.error(text);
     } finally {
       setLoading(false);
     }
@@ -86,6 +105,12 @@ export function SuspendPage({ embeddedClaimId }: CasePageProps = {}): ReactEleme
   useEffect(() => {
     void load();
   }, [load]);
+
+  useCaseSectionHealth(
+    claimId ?? undefined,
+    !claimId ? undefined : loadError ? 'error' : loading || !loaded ? 'loading' : 'ok',
+    onDataHealthChange,
+  );
 
   const run = async (fn: () => Promise<unknown>, okMsg: string) => {
     setActing(true);
@@ -134,6 +159,15 @@ export function SuspendPage({ embeddedClaimId }: CasePageProps = {}): ReactEleme
           <CaseNotSelected hint="挂起按案件执行，输入案件ID后即可查看当前挂起状态并操作" />
         ) : (
           <Space direction="vertical" size="large" style={{ width: '100%' }}>
+            {loadError ? (
+              <Alert
+                type="error"
+                showIcon
+                message="挂起状态读取失败，当前不可判断"
+                description={loadError}
+                action={<Button size="small" onClick={() => void load()}>重试</Button>}
+              />
+            ) : null}
             <Descriptions bordered size="small" column={3}>
               <Descriptions.Item label="案件号">{head?.claimNo ?? '-'}</Descriptions.Item>
               <Descriptions.Item label="当前状态">
@@ -164,14 +198,14 @@ export function SuspendPage({ embeddedClaimId }: CasePageProps = {}): ReactEleme
                 onChange={setType}
                 style={{ width: 300 }}
                 options={HANGUP_TYPES}
-                disabled={hung}
+                disabled={hung || Boolean(loadError)}
               />
               <AuthButton
                 code={PERMISSIONS.REVIEW_WRITE}
                 danger
                 icon={<PauseCircleOutlined />}
                 loading={acting}
-                disabled={hung}
+                disabled={hung || Boolean(loadError)}
                 onClick={() => void onHangUp()}
               >
                 挂起
@@ -180,7 +214,7 @@ export function SuspendPage({ embeddedClaimId }: CasePageProps = {}): ReactEleme
                 code={PERMISSIONS.REVIEW_WRITE}
                 icon={<PlayCircleOutlined />}
                 loading={acting}
-                disabled={!hung}
+                disabled={!hung || Boolean(loadError)}
                 onClick={() => void onResume()}
               >
                 恢复

@@ -227,6 +227,8 @@ export interface ClaimWithItemsProjection {
   invoiceNo: string;
   outInsureTime: string;
   sourceChannel: string;
+  /** 来源系统（如 pk_tpa）；后端实际返回该列，未登记时为空。 */
+  sourceSystem?: string;
   claimAmount: number;
   approvedAmount: number | null;
   firstReviewerId: string;
@@ -297,6 +299,8 @@ export function normalizeTotal(total: string | number | undefined): number {
 export type AdjustmentLineType = 'INPUT' | 'RULE' | 'OUTPUT';
 
 export interface AdjustmentLine {
+  /** 明细行主键（后端 t_adj_calculation_line.id；旧 DTO 未声名，展示层用作稳定 rowKey）。 */
+  id?: string;
   lineType: AdjustmentLineType;
   /** 责任 UUID（OUTPUT 行为空）。 */
   liabilityUuid?: string;

@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Typography } from 'antd';
+import { Typography, theme } from 'antd';
 
 export interface PageHeaderProps {
   /** 页面标题。**必须与 IAM 菜单名逐字一致**（shell 顶栏标题同样取自菜单名）。 */
@@ -25,6 +25,7 @@ export interface PageHeaderProps {
  *   3. 能力编号（A2/A6/A7/A8/A9）属于实现映射，留在代码注释里，不上屏。
  */
 export function PageHeader({ title, description, extra }: PageHeaderProps): ReactElement {
+  const { token } = theme.useToken();
   return (
     <div
       style={{
@@ -39,8 +40,9 @@ export function PageHeader({ title, description, extra }: PageHeaderProps): Reac
         <Typography.Title level={4} style={{ margin: 0 }}>
           {title}
         </Typography.Title>
+        {/* 副标题常含来源/当前位置，属正文信息：#8c8c8c 在 14px 下仅 3.5:1，不达 WCAG AA */}
         {description ? (
-          <Typography.Text type="secondary" style={{ display: 'block', marginTop: 4 }}>
+          <Typography.Text type="secondary" style={{ display: 'block', marginTop: 4, color: token.colorTextSecondary }}>
             {description}
           </Typography.Text>
         ) : null}

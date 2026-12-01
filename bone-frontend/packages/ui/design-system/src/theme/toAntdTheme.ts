@@ -23,6 +23,32 @@ export function toAntdTheme(mode: Theme): ThemeConfig {
 
   const isDark = resolved === 'dark';
 
+  /*
+   * 亮色沿用设计系统显式语义底色；暗色只给语义主色，Bg/Border 交给 darkAlgorithm 派生。
+   * 旧实现把 #fff7e6 / #fff1f0 等亮底写进暗色 token，Alert 会出现「白字落浅底」的全局对比度缺陷。
+   */
+  const semanticTokens = isDark
+    ? {
+      colorSuccess: t.colors.semantic.success,
+      colorWarning: t.colors.semantic.warning,
+      colorError: t.colors.semantic.error,
+      colorInfo: t.colors.semantic.info,
+    }
+    : {
+      colorSuccess: t.colors.semantic.success,
+      colorSuccessBg: t.colors.semantic.successBg,
+      colorSuccessBorder: t.colors.semantic.successBorder,
+      colorWarning: t.colors.semantic.warning,
+      colorWarningBg: t.colors.semantic.warningBg,
+      colorWarningBorder: t.colors.semantic.warningBorder,
+      colorError: t.colors.semantic.error,
+      colorErrorBg: t.colors.semantic.errorBg,
+      colorErrorBorder: t.colors.semantic.errorBorder,
+      colorInfo: t.colors.semantic.info,
+      colorInfoBg: t.colors.semantic.infoBg,
+      colorInfoBorder: t.colors.semantic.infoBorder,
+    };
+
   return {
     algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
 
@@ -32,19 +58,8 @@ export function toAntdTheme(mode: Theme): ThemeConfig {
       colorPrimaryHover: isDark ? t.colors.primary[300] : t.colors.primary[400],
       colorPrimaryActive: isDark ? t.colors.primary[500] : t.colors.primary[600],
 
-      // ── 语义色 ───────────────────────────────────────────────
-      colorSuccess:     t.colors.semantic.success,
-      colorSuccessBg:   t.colors.semantic.successBg,
-      colorSuccessBorder: t.colors.semantic.successBorder,
-      colorWarning:     t.colors.semantic.warning,
-      colorWarningBg:   t.colors.semantic.warningBg,
-      colorWarningBorder: t.colors.semantic.warningBorder,
-      colorError:       t.colors.semantic.error,
-      colorErrorBg:     t.colors.semantic.errorBg,
-      colorErrorBorder: t.colors.semantic.errorBorder,
-      colorInfo:        t.colors.semantic.info,
-      colorInfoBg:      t.colors.semantic.infoBg,
-      colorInfoBorder:  t.colors.semantic.infoBorder,
+      // ── 语义色（暗色 Bg/Border 由算法派生，禁止亮色值穿透）──
+      ...semanticTokens,
 
       // ── 文字色 ───────────────────────────────────────────────
       colorText:          isDark ? 'rgba(255,255,255,0.88)' : t.colors.gray[800],      // #262626

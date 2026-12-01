@@ -18,6 +18,8 @@ type BusyKey = 'diff' | 'bind' | 'delete' | 'push' | 'ocr';
 export interface EvidenceWorkbenchController {
   rows: EvidenceResp[];
   loading: boolean;
+  /** 至少有一次成功应答；区分「还没问过后端」与「问过，确实为空」。 */
+  loaded: boolean;
   loadError: string | null;
   load: () => Promise<void>;
   selectedIds: string[];
@@ -51,6 +53,7 @@ export function useEvidenceWorkbench(
 ): EvidenceWorkbenchController {
   const [rows, setRows] = useState<EvidenceResp[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [busy, setBusy] = useState<Record<BusyKey, boolean>>(INITIAL_BUSY);
@@ -65,15 +68,21 @@ export function useEvidenceWorkbench(
 
   const load = useCallback(async () => {
     if (!enabled || !claimId) {
-      if (mounted.current) setRows([]);
+      if (mounted.current) {
+        setRows([]);
+        setLoaded(false);
+        setLoadError(null);
+      }
       return;
     }
     setLoading(true);
+    setLoaded(false);
     setLoadError(null);
     try {
       const resp = await evidenceApi.list(claimId);
       if (mounted.current) {
         setRows(resp?.data ?? []);
+        setLoaded(true);
         setSelectedIds((prev) => prev.filter((id) => (resp?.data ?? []).some((r) => r.id === id)));
       }
     } catch (err) {
@@ -176,6 +185,7 @@ export function useEvidenceWorkbench(
   return {
     rows,
     loading,
+    loaded,
     loadError,
     load,
     selectedIds,

@@ -37,7 +37,7 @@ const REVIEWER2_USER = 'claim_reviewer2';
 const REVIEWER2_PASS = 'Claim2@2026';
 const REVIEWER2_ROLE_CODE = 'CLAIM_REVIEWER';
 /** 种子引用数据（保单/被保人/责任/额度），真源 scripts/migration/0073_seed_claim_reference_data.sql */
-const POLICY = { policyNo: 'E2E-POLICY-0001', planId: '9001', insuredIdHash: '110101199001011234' };
+const POLICY = { policyNo: 'E2E-POLICY-0001', planId: '9001', insuredIdHash: 'e2e-insured-hash-0001' };
 
 // ---------- 生产化数据（README §3：每个值只生成一次存变量，创建与断言共用） ----------
 const ds = dataset(STAMP);

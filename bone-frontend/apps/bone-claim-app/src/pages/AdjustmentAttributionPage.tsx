@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactElement } from 'react';
-import { Alert, Button, Card, Space, Statistic, Tag, Tooltip, Typography, message } from 'antd';
+import { Alert, Button, Card, Collapse, Space, Statistic, Tag, Tooltip, Typography, message } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
 import {
   adjustApi,
@@ -17,6 +17,16 @@ import { resolveErrorCode, resolveErrorMessage } from '@bone/shared-utils';
 import { AuthButton } from '@bone/ui';
 import { PERMISSIONS } from '../constants/permissions';
 import { formatMoney } from '../services/money';
+import {
+  SCOPE_LABEL,
+  formatRatioPercent,
+  parseLineSnapshot,
+} from '../services/adjustmentSnapshot';
+import { AdjustmentReadableSummary } from '../components/AdjustmentReadableSummary';
+import { useCaseSectionHealth, type CaseTabHealthStatus } from '../cases/caseHealth';
+
+/** 既有单测从本页导入该纯函数；实现已下沉到共享快照口径文件，避免两处解析漂移。 */
+export { formatRatioPercent };
 
 /**
  * 理算归因页（synapClaim A6，只读展示）—— **由 UI Schema JSON 真正驱动**。
@@ -29,10 +39,12 @@ import { formatMoney } from '../services/money';
  * `resolveVisibleActions` 裁决可见性，再由页面层走 action 通道（受控幂等）执行——
  * 展示与动作均 schema 驱动，单一真源在 `adjust-attribution.ui-schema.json`。
  *
- * <p><b>本次增强（可解释性）</b>：原页面把 `zero_reason` / `reject_type` / `bucket` 这些**受控码原样上屏**
- * （业务看到的是 `ZERO_DEDUCT`、`06`、`REASONABLE`），并且丢掉了后端返回的 `deductibleApplied` 与
- * `accumulationAvailable`。核赔员因此无法回答「这单为什么只赔这么多」和「资金为什么点不动」。
- * 现在：码表转中文、行快照解析出费用池/医保内外/赔付比例、汇总合计上屏、累计账缺失显式告警。
+ * <p><b>可解释性分层</b>：业务首屏由 `AdjustmentReadableSummary` 呈现「结论 → 四步计算 → 归因明细 →
+ * 规则约束」；原 schema 全字段（含六归因原始列、公式快照 JSON、复算哈希）下沉为默认折叠的审计区，
+ * 排障时仍逐字段可追溯。累计账缺失、明细合计与总额不一致等硬告警保持首屏可见。
+ *
+ * <p>受控码（zero_reason / reject_type / bucket）统一转中文；行快照解析出费用池/医保内外/赔付比例。
+ * 解析口径集中在 `services/adjustmentSnapshot.ts`，可读主视图与 schema 适配层共用一份。
  */
 
 /** actionBar 动作码 → 展示标签（展示层映射，判定逻辑由 schema + 引擎单一真源负责）。 */
@@ -49,42 +61,6 @@ const ACTION_LABELS: Record<string, string> = {
 const MSG_KEY_LOAD = 'claim-adjust-load';
 const MSG_KEY_ACTION = 'claim-adjust-action';
 
-/**
- * 行快照（`input_snapshot`）解析结果。
- *
- * <p>后端 {@code Adjustment#inputSnapshotOf} 写入
- * `{bucket, bucketLabel, scope, ratioPercent}`；旧数据只有 `{bucket, scope}`，
- * 故 bucketLabel / ratioPercent 一律按可选处理——**旧行降级为显示英文桶码，而不是空白**。
- */
-interface LineSnapshot {
-  bucket?: string;
-  bucketLabel?: string;
-  scope?: string;
-  ratioPercent?: number | null;
-}
-
-function parseSnapshot(raw?: string): LineSnapshot {
-  if (!raw || !raw.trim()) return {};
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' ? (parsed as LineSnapshot) : {};
-  } catch {
-    // 快照是历史数据，解析失败不该让整页报错；退回原始码展示即可
-    return {};
-  }
-}
-
-/** 医保内外（引擎写 `IN` / `OUT`）。 */
-const SCOPE_LABEL: Record<string, string> = { IN: '医保内', OUT: '医保外' };
-
-/**
- * 行快照里的 `ratioPercent` 是「百分数」（引擎落库 90 即 90%，见 AdjustmentEngineTest），
- * 不是 0~1 的小数。展示层不得再乘 100，否则 90% 上屏成 9000%。
- */
-export function formatRatioPercent(value?: number | null): string {
-  return value == null ? '-' : `${Number(value).toFixed(2)}%`;
-}
-
 /** 补零：合计用 Number 累加即可（展示层，不承担金额精度责任；精确值以 total_amount 为准）。 */
 const num = (v?: number | null): number => (v == null ? 0 : Number(v));
 
@@ -95,7 +71,7 @@ function toSchemaData(r: AdjustmentResult): Record<string, unknown> {
     formula_hash: r.formulaHash,
     snapshot: r.snapshot,
     lines: (r.lines ?? []).map((l: AdjustmentLine) => {
-      const snap = parseSnapshot(l.inputSnapshot);
+      const snap = parseLineSnapshot(l.inputSnapshot);
       return {
         line_type: l.lineType,
         line_type_label: adjustmentLineTypeLabel(l.lineType),
@@ -146,30 +122,38 @@ const money = (v: number): string => formatMoney(v);
 export interface CasePageProps {
   /** 案件 360 内嵌时由 Tab 传入 claimId；传入即进入「无壳内容形态」。 */
   embeddedClaimId?: string;
+  /** 案件 360 内嵌时上抛本页取数状态，供 Tab 角标显示真实健康度。 */
+  onDataHealthChange?: (status: CaseTabHealthStatus) => void;
 }
 
-export function AdjustmentAttributionPage({ embeddedClaimId }: CasePageProps = {}): ReactElement {
+export function AdjustmentAttributionPage({ embeddedClaimId, onDataHealthChange }: CasePageProps = {}): ReactElement {
   const { claimId: urlClaimId, input, setInput, submit } = useClaimIdParam();
   const claimId = embeddedClaimId ?? urlClaimId;
   const [result, setResult] = useState<AdjustmentResult | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [acting, setActing] = useState(false);
 
   const load = useCallback(async () => {
     // 未指定案件：保持空态（引导选择），不发请求、不报「加载失败」。
     if (!claimId) {
       setResult(null);
+      setLoaded(false);
+      setLoadError(null);
       return;
     }
     setLoading(true);
+    setLoaded(false);
+    setLoadError(null);
     try {
       const resp = await adjustApi.latest(claimId);
       setResult(resp?.data ?? null);
+      setLoaded(true);
     } catch (err) {
-      message.error({
-        content: resolveErrorMessage(err, '理算结果加载失败'),
-        key: MSG_KEY_LOAD,
-      });
+      const text = resolveErrorMessage(err, '理算结果加载失败');
+      setLoadError(text);
+      message.error({ content: text, key: MSG_KEY_LOAD });
     } finally {
       setLoading(false);
     }
@@ -178,6 +162,12 @@ export function AdjustmentAttributionPage({ embeddedClaimId }: CasePageProps = {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useCaseSectionHealth(
+    claimId ?? undefined,
+    !claimId ? undefined : loadError ? 'error' : loading || !loaded ? 'loading' : 'ok',
+    onDataHealthChange,
+  );
 
   const runCalculate = async (mode: 'calculate' | 'recalculate') => {
     if (!claimId) {
@@ -188,6 +178,8 @@ export function AdjustmentAttributionPage({ embeddedClaimId }: CasePageProps = {
     try {
       const resp = await (mode === 'calculate' ? adjustApi.calculate(claimId) : adjustApi.recalculate(claimId));
       setResult(resp?.data ?? null);
+      setLoaded(true);
+      setLoadError(null);
       message.success({
         content: mode === 'calculate' ? '理算完成（结果已冻结）' : '重算完成',
         key: MSG_KEY_ACTION,
@@ -280,7 +272,7 @@ export function AdjustmentAttributionPage({ embeddedClaimId }: CasePageProps = {
                 type={i === 0 ? 'primary' : 'default'}
                 loading={acting}
                 // 未选案件时禁用：理算/确认都针对具体案件，点了只会白跑一次请求再报错。
-                disabled={acting || !claimId}
+                disabled={acting || !claimId || Boolean(loadError)}
                 onClick={() => void handleAction(a.actionCode)}
               >
                 {ACTION_LABELS[a.actionCode] ?? a.actionCode}
@@ -291,6 +283,14 @@ export function AdjustmentAttributionPage({ embeddedClaimId }: CasePageProps = {
       >
         {!claimId ? (
           <CaseNotSelected hint="输入案件ID后查询理算结果，或直接执行理算" />
+        ) : loadError ? (
+          <Alert
+            type="error"
+            showIcon
+            message="理算结果读取失败，当前不可判断"
+            description={loadError}
+            action={<Button size="small" onClick={() => void load()}>重试</Button>}
+          />
         ) : result == null ? (
           <Alert
             type="info"
@@ -300,6 +300,8 @@ export function AdjustmentAttributionPage({ embeddedClaimId }: CasePageProps = {
           />
         ) : (
           <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+            {/* 业务可读主视图：结论 → 四步计算 → 归因明细 → 规则约束；原字段下沉到折叠审计区。 */}
+            <AdjustmentReadableSummary result={result} />
             {/*
               累计账不可用 = 跨案累计（年度免赔/额度）没读到。理算结果仍可看，但资金阶段会 fail-closed
               拒绝占额。不上屏的话，用户只会遇到「资金工作台点不动」而没有任何线索。
@@ -323,41 +325,67 @@ export function AdjustmentAttributionPage({ embeddedClaimId }: CasePageProps = {
               />
             )}
 
-            <Card type="inner" title="归因汇总">
-              <Space size="large" wrap>
-                <Statistic title="赔付总额" value={money(num(result.totalAmount))} />
-                <Statistic title="合理费用合计" value={money(summary.feeCalculate)} />
-                <Statistic title="免赔扣减合计" value={money(summary.feeDeduct)} />
-                <Tooltip title="本次实际消抵的年度免赔额；资金阶段须累加进责任账，否则次案会重扣全额免赔">
-                  <Statistic
-                    title="本次免赔消抵"
-                    value={
-                      result.deductibleApplied == null ? '未回传' : money(num(result.deductibleApplied))
-                    }
-                  />
-                </Tooltip>
-                <Statistic title="明细行数" value={summary.lineCount} />
-                <Statistic
-                  title="零赔付行"
-                  value={summary.zeroLineCount}
-                  valueStyle={summary.zeroLineCount > 0 ? { color: '#cf1322' } : undefined}
-                  suffix={summary.zeroLineCount > 0 ? '行（见归因码）' : ''}
-                />
-              </Space>
-              {result.liabilityUuid && (
-                <div style={{ marginTop: 12 }}>
-                  <Typography.Text type="secondary">
-                    命中责任：<Tag color="blue">{result.liabilityUuid}</Tag>
-                  </Typography.Text>
-                </div>
-              )}
-            </Card>
-
-            <SchemaRenderer
-              schema={adjustSchema as unknown as BoneUiSchema}
-              data={schemaData}
-              viewMode="form"
-              loading={loading}
+            {/*
+              审计区保留原 schema 全字段（含六归因原始列、公式快照 JSON、复算哈希），默认折叠：
+              排障与复算仍可逐字段追溯，但不占用核赔员首屏注意力。
+            */}
+            <Collapse
+              ghost
+              size="small"
+              items={[
+                {
+                  key: 'audit',
+                  label: (
+                    <Typography.Text>
+                      审计明细与复算快照（原字段）
+                      <Typography.Text type="secondary" style={{ marginLeft: 8, fontSize: 12 }}>
+                        供研发/审计追溯，日常核赔无需展开
+                      </Typography.Text>
+                    </Typography.Text>
+                  ),
+                  children: (
+                    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+                      <Card type="inner" title="原字段汇总">
+                        <Space size="large" wrap>
+                          <Statistic title="赔付总额" value={money(num(result.totalAmount))} />
+                          <Statistic title="合理费用合计" value={money(summary.feeCalculate)} />
+                          <Statistic title="免赔扣减合计" value={money(summary.feeDeduct)} />
+                          <Tooltip title="本次实际消抵的年度免赔额；资金阶段须累加进责任账，否则次案会重扣全额免赔">
+                            <Statistic
+                              title="本次免赔消抵"
+                              value={
+                                result.deductibleApplied == null
+                                  ? '未回传'
+                                  : money(num(result.deductibleApplied))
+                              }
+                            />
+                          </Tooltip>
+                          <Statistic title="明细行数" value={summary.lineCount} />
+                          <Statistic
+                            title="零赔付行"
+                            value={summary.zeroLineCount}
+                            valueStyle={summary.zeroLineCount > 0 ? { color: '#cf1322' } : undefined}
+                            suffix={summary.zeroLineCount > 0 ? '行（见归因码）' : ''}
+                          />
+                        </Space>
+                        {result.liabilityUuid && (
+                          <div style={{ marginTop: 12 }}>
+                            <Typography.Text type="secondary">
+                              命中责任：<Tag color="blue">{result.liabilityUuid}</Tag>
+                            </Typography.Text>
+                          </div>
+                        )}
+                      </Card>
+                      <SchemaRenderer
+                        schema={adjustSchema as unknown as BoneUiSchema}
+                        data={schemaData}
+                        viewMode="form"
+                        loading={loading}
+                      />
+                    </Space>
+                  ),
+                },
+              ]}
             />
           </Space>
         )}

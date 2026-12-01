@@ -53,6 +53,7 @@ import {
 } from '../services/evidenceWorkbench';
 import { DOC_TYPES, DOC_TYPE_UPLOAD_OPTIONS, docTypeLabel } from '../services/docTypes';
 import { extractDocTypeSignals } from '../services/docTypeSignals';
+import { useCaseSectionHealth, type CaseTabHealthStatus } from '../cases/caseHealth';
 
 /**
  * 材料上传页（synapClaim A2，登记 + 展示）。
@@ -208,9 +209,11 @@ export interface CasePageProps {
    * 旧路由不带此 prop，继续从 `?claimId=` 读取。
    */
   embeddedClaimId?: string;
+  /** 案件 360 内嵌时上抛本页取数状态，供 Tab 角标显示真实健康度。 */
+  onDataHealthChange?: (status: CaseTabHealthStatus) => void;
 }
 
-export function EvidenceUploadPage({ embeddedClaimId }: CasePageProps = {}): ReactElement {
+export function EvidenceUploadPage({ embeddedClaimId, onDataHealthChange }: CasePageProps = {}): ReactElement {
   const { claimId: urlClaimId, input, setInput, submit } = useClaimIdParam();
   const claimId = embeddedClaimId ?? urlClaimId;
   /** AUTO 是前端伪类型：上传时转成 autoClassify=true，由后端按原始文件名归类。 */
@@ -219,6 +222,7 @@ export function EvidenceUploadPage({ embeddedClaimId }: CasePageProps = {}): Rea
   const {
     rows,
     loading,
+    loaded,
     loadError,
     load,
     selectedIds,
@@ -230,6 +234,11 @@ export function EvidenceUploadPage({ embeddedClaimId }: CasePageProps = {}): Rea
     batchPush,
     batchOcr,
   } = useEvidenceWorkbench(claimId);
+  useCaseSectionHealth(
+    claimId ?? undefined,
+    !claimId ? undefined : loadError ? 'error' : loading || !loaded ? 'loading' : 'ok',
+    onDataHealthChange,
+  );
   /** 既有表格/清晰度控件沿用原变量形状，避免把无关交互一起重构。 */
   const selectedRowKeys = selectedIds;
   const setSelectedRowKeys = setSelectedIds;

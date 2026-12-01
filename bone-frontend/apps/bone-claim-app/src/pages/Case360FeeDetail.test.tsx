@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import type { ClaimWithItemsProjection } from '../services/types';
@@ -64,13 +64,27 @@ const renderOverview = () =>
     </MemoryRouter>,
   );
 
+/**
+ * 费用明细改为「精简列 + 行展开」：医保结算/就诊事实下沉到展开行，
+ * 断言前先展开首行，验证字段仍然上屏（不是被删掉）。
+ */
+const expandFirstFeeRow = async () => {
+  const icon = document.querySelector('.ant-table-row-expand-icon') as HTMLElement | null;
+  expect(icon).toBeTruthy();
+  fireEvent.click(icon as HTMLElement);
+  await waitFor(() => {
+    expect(screen.getAllByText('医保结算（事实记录）').length).toBeGreaterThan(0);
+  });
+};
+
 describe('Case360 费用明细：后端已返回的医保结算事实字段应上屏', () => {
   it('展示医保结算分组与结算/就诊关键列（此前 types 未声明、表格未渲染）', async () => {
     renderOverview();
     await waitFor(() => {
       expect(screen.getByText('心电图检查')).toBeTruthy();
     });
-    // 两级表头分组标题（antd 叶列标题可能在 DOM 中渲染多份，用 getAllByText）
+    await expandFirstFeeRow();
+    // 展开行中的事实分组标题（antd 叶列标题可能在 DOM 中渲染多份，用 getAllByText）
     expect(screen.getAllByText('医保结算（事实记录）').length).toBeGreaterThan(0);
     expect(screen.getAllByText('就诊上下文').length).toBeGreaterThan(0);
     // 关键列标签
@@ -84,12 +98,30 @@ describe('Case360 费用明细：后端已返回的医保结算事实字段应�
     await waitFor(() => {
       expect(screen.getByText('心电图检查')).toBeTruthy();
     });
+    await expandFirstFeeRow();
     // 造数真实值 83.76 / 48.18 / 178.04（非 0 占位）
     for (const amount of ['¥83.76', '¥48.18', '¥178.04']) {
       expect(screen.getAllByText(amount).length).toBeGreaterThan(0);
     }
     // "不合理费用(核减)" 标签明确语义，避免被误读为可加总赔付项
     expect(screen.getAllByText('不合理费用(核减)').length).toBeGreaterThan(0);
+  });
+
+  it('切换视图后焦点交给新面板，打印按钮如实标注只打当前视图', async () => {
+    renderOverview();
+    await waitFor(() => {
+      expect(screen.getByText('心电图检查')).toBeTruthy();
+    });
+    expect(screen.getByText('打印当前视图')).toBeTruthy();
+    expect(screen.queryByText('打印审核单')).toBeNull();
+
+    // Tab 可访问名带数据健康提示（如「数据加载失败，相关内容不可判断」），用前缀匹配。
+    fireEvent.click(screen.getByRole('tab', { name: /材料与 OCR/ }));
+    await waitFor(() => {
+      const panel = document.querySelector('.ant-tabs-tabpane-active');
+      expect(panel).toBeTruthy();
+      expect(document.activeElement).toBe(panel);
+    });
   });
 
   it('合计行明示结算列为事实记录、不参与合计，避免双扣误导', async () => {

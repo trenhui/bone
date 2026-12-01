@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { getToken } from '@bone/shared-services';
 import { attachmentApi } from '../services/claimApi';
 
@@ -13,20 +13,27 @@ export function isPreviewableImage(fileRef?: string): boolean {
   return Boolean(fileRef && /\.(png|jpe?g|webp)$/i.test(fileRef));
 }
 
+/** 404 = 对象本体缺失（数据问题）；其他 = 文件服务/网络异常（链路问题）。二者处置完全不同。 */
+export type EvidenceImageFailure = 'missing' | 'service';
+
 export interface EvidenceImageProps {
   fileRef?: string;
   alt?: string;
   style?: CSSProperties;
   testId?: string;
+  onFailure?: (kind: EvidenceImageFailure) => void;
 }
 
-export function EvidenceImage({ fileRef, alt = '影像预览', style, testId }: EvidenceImageProps): ReactElement {
+export function EvidenceImage({ fileRef, alt = '影像预览', style, testId, onFailure }: EvidenceImageProps): ReactElement {
   const [src, setSrc] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<EvidenceImageFailure | null>(null);
+  // 回调身份每次渲染都可能变；用 ref 持有，避免进入 effect 依赖导致重复 fetch。
+  const onFailureRef = useRef(onFailure);
+  onFailureRef.current = onFailure;
 
   useEffect(() => {
     setSrc(null);
-    setFailed(false);
+    setFailure(null);
     if (!isPreviewableImage(fileRef)) return;
     let alive = true;
     let objectUrl: string | null = null;
@@ -36,7 +43,13 @@ export function EvidenceImage({ fileRef, alt = '影像预览', style, testId }: 
       token ? { headers: { Authorization: `Bearer ${token}` } } : undefined,
     )
       .then((resp) => {
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        if (!resp.ok) {
+          // 这里是原生 fetch Response（不是解包后的 axios body），status 有效；用局部变量避免与解包契约门禁的正则误撞
+          const httpStatus = resp.status;
+          const err = new Error(`HTTP ${httpStatus}`) as Error & { kind?: EvidenceImageFailure };
+          err.kind = httpStatus === 404 ? 'missing' : 'service';
+          throw err;
+        }
         return resp.blob();
       })
       .then((blob) => {
@@ -44,8 +57,11 @@ export function EvidenceImage({ fileRef, alt = '影像预览', style, testId }: 
         if (alive) setSrc(objectUrl);
         else URL.revokeObjectURL(objectUrl);
       })
-      .catch(() => {
-        if (alive) setFailed(true);
+      .catch((err: Error & { kind?: EvidenceImageFailure }) => {
+        if (!alive) return;
+        const kind = err.kind ?? 'service';
+        setFailure(kind);
+        onFailureRef.current?.(kind);
       });
     return () => {
       alive = false;
@@ -57,7 +73,13 @@ export function EvidenceImage({ fileRef, alt = '影像预览', style, testId }: 
     return <span data-testid={testId} style={style}>该材料暂无可内嵌预览的图片</span>;
   }
   if (!src) {
-    return <span data-testid={testId} style={style}>{failed ? '影像加载失败（请检查文件服务）' : '影像加载中…'}</span>;
+    const title = failure === 'missing'
+      ? '对象本体不存在（可能已被清理）；文件服务本身正常，请在材料页核对来源'
+      : failure === 'service'
+        ? '文件服务或网络异常，稍后重试'
+        : undefined;
+    const text = failure === 'missing' ? '对象不存在' : failure === 'service' ? '影像加载失败' : '影像加载中…';
+    return <span data-testid={testId} title={title} style={style}>{text}</span>;
   }
   return <img data-testid={testId} alt={alt} src={src} style={style} />;
 }

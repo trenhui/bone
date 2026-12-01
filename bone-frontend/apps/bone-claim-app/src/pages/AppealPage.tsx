@@ -21,6 +21,7 @@ import { claimStatusMeta } from '../services/claimStatus';
 import { resolveErrorCode, resolveErrorMessage } from '@bone/shared-utils';
 import { AuthButton } from '@bone/ui';
 import { PERMISSIONS } from '../constants/permissions';
+import { useCaseSectionHealth, type CaseTabHealthStatus } from '../cases/caseHealth';
 
 /**
  * 申诉复议页（A8）。
@@ -58,13 +59,17 @@ const MSG_KEY = 'claim-appeal-action';
 export interface CasePageProps {
   /** 案件 360 内嵌时由 Tab 传入 claimId；传入即进入「无壳内容形态」。 */
   embeddedClaimId?: string;
+  /** 案件 360 内嵌时上抛本页取数状态，供 Tab 角标显示真实健康度。 */
+  onDataHealthChange?: (status: CaseTabHealthStatus) => void;
 }
 
-export function AppealPage({ embeddedClaimId }: CasePageProps = {}): ReactElement {
+export function AppealPage({ embeddedClaimId, onDataHealthChange }: CasePageProps = {}): ReactElement {
   const { claimId: urlClaimId, input, setInput, submit: submitCaseId } = useClaimIdParam();
   const claimId = embeddedClaimId ?? urlClaimId;
   const [appeal, setAppeal] = useState<AppealResult | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [acting, setActing] = useState(false);
   /** 发起申诉理由 与 复议说明 是两个语义，分开存：共用一份会让撤销后残留上一步的文本 */
   const [submitReason, setSubmitReason] = useState('');
@@ -74,15 +79,22 @@ export function AppealPage({ embeddedClaimId }: CasePageProps = {}): ReactElemen
   const load = useCallback(async () => {
     if (!claimId) {
       setAppeal(null);
+      setLoaded(false);
+      setLoadError(null);
       return;
     }
     setLoading(true);
+    setLoaded(false);
+    setLoadError(null);
     try {
       const resp = await appealApi.latest(claimId);
       setAppeal(resp?.data ?? null);
+      setLoaded(true);
     } catch (err) {
       // 「该案无申诉记录」后端返回 null（200），不是 404；走到这里是真错误
-      message.error(resolveErrorMessage(err, '申诉记录查询失败'));
+      const text = resolveErrorMessage(err, '申诉记录查询失败');
+      setLoadError(text);
+      message.error(text);
     } finally {
       setLoading(false);
     }
@@ -91,6 +103,12 @@ export function AppealPage({ embeddedClaimId }: CasePageProps = {}): ReactElemen
   useEffect(() => {
     void load();
   }, [load]);
+
+  useCaseSectionHealth(
+    claimId ?? undefined,
+    !claimId ? undefined : loadError ? 'error' : loading || !loaded ? 'loading' : 'ok',
+    onDataHealthChange,
+  );
 
   const run = async (fn: () => Promise<unknown>, okMsg: string) => {
     setActing(true);
@@ -164,6 +182,15 @@ export function AppealPage({ embeddedClaimId }: CasePageProps = {}): ReactElemen
               showIcon
               message="申诉须在结案/拒赔生效后 14 日内（对客告知签收后 10 个工作日内）发起；复议维持则维持原结论，推翻则重启审核。"
             />
+            {loadError ? (
+              <Alert
+                type="error"
+                showIcon
+                message="申诉记录读取失败，当前不可判断"
+                description={loadError}
+                action={<Button size="small" onClick={() => void load()}>重试</Button>}
+              />
+            ) : null}
 
             {appeal ? (
               <Descriptions bordered column={2} size="small">
@@ -182,11 +209,11 @@ export function AppealPage({ embeddedClaimId }: CasePageProps = {}): ReactElemen
                   {resultTag ? <Tag color={resultTag.color}>{resultTag.label}</Tag> : '-'}
                 </Descriptions.Item>
               </Descriptions>
-            ) : (
+            ) : loadError ? null : (
               <Typography.Text type="secondary">该案件暂无申诉记录</Typography.Text>
             )}
 
-            {!appeal && (
+            {!appeal && !loadError ? (
               <Card type="inner" title="发起申诉">
                 <Space direction="vertical" style={{ width: '100%' }}>
                   <Input.TextArea
@@ -213,7 +240,7 @@ export function AppealPage({ embeddedClaimId }: CasePageProps = {}): ReactElemen
                   </Popconfirm>
                 </Space>
               </Card>
-            )}
+            ) : null}
 
             {appeal?.status === 'SUBMITTED' && (
               <Card type="inner" title="复议结论">

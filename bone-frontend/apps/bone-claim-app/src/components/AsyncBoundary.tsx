@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Alert, Empty, Spin } from 'antd';
+import { Alert, Empty, Spin, Typography } from 'antd';
 
 /**
  * 异步区块的三态边界：loading / error / empty / content。
@@ -16,6 +16,9 @@ export interface AsyncBoundaryProps {
   empty?: boolean;
   emptyText?: string;
   onRetry?: () => void;
+  /** 错误已由页面级事故条统一呈现时，本区块只留中性说明，避免多条红条叠加。 */
+  suppressErrorAlert?: boolean;
+  errorPlaceholder?: string;
   children: ReactNode;
 }
 
@@ -25,8 +28,13 @@ export function AsyncBoundary({
   empty,
   emptyText = '暂无数据',
   onRetry,
+  suppressErrorAlert = false,
+  errorPlaceholder = '该区数据不可判断（详见页首事故条）',
   children,
 }: AsyncBoundaryProps): ReactElement {
+  if (error && suppressErrorAlert) {
+    return <Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>{errorPlaceholder}</Typography.Text>;
+  }
   if (error) {
     return (
       <Alert

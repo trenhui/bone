@@ -15,7 +15,7 @@
       "sections": [
         {
           "id": "sec_summary",
-          "title": "理算结论",
+          "title": "复算锚点（审计）",
           "titleKey": "adjust.sec_summary",
           "controls": [
             { "fieldCode": "total_amount", "controlKind": "MONEY" },
@@ -24,7 +24,7 @@
         },
         {
           "id": "sec_attribution",
-          "title": "六归因成分",
+          "title": "六归因成分（原字段）",
           "titleKey": "adjust.sec_attribution",
           "controls": [
             {
@@ -55,7 +55,7 @@
         },
         {
           "id": "sec_snapshot",
-          "title": "公式快照（人类可读归因链）",
+          "title": "公式快照原文（审计追溯）",
           "titleKey": "adjust.sec_snapshot",
           "controls": [
             { "fieldCode": "snapshot", "controlKind": "TEXTAREA", "props": { "rows": 6 } }

@@ -33,6 +33,7 @@ import { useClaimIdParam } from '../hooks/useClaimIdParam';
 import { resolveErrorCode, resolveErrorMessage } from '@bone/shared-utils';
 import { AuthButton } from '@bone/ui';
 import { PERMISSIONS } from '../constants/permissions';
+import { useCaseSectionHealth, type CaseTabHealthStatus } from '../cases/caseHealth';
 
 /**
  * 后督抽检工作台（A9 / §7.6）。
@@ -107,15 +108,19 @@ interface ConcludeFormValues {
 export interface CasePageProps {
   /** 案件 360 内嵌时由 Tab 传入 claimId；传入即进入「无壳内容形态」。 */
   embeddedClaimId?: string;
+  /** 案件 360 内嵌时上抛本页取数状态，供 Tab 角标显示真实健康度。 */
+  onDataHealthChange?: (status: CaseTabHealthStatus) => void;
 }
 
-export function InspectionWorkbenchPage({ embeddedClaimId }: CasePageProps = {}): ReactElement {
+export function InspectionWorkbenchPage({ embeddedClaimId, onDataHealthChange }: CasePageProps = {}): ReactElement {
   const { claimId: urlClaimId, input, setInput, submit } = useClaimIdParam();
   const claimId = embeddedClaimId ?? urlClaimId;
   const [dimension, setDimension] = useState<InspectionDimension>('AMOUNT');
   const [inspection, setInspection] = useState<InspectionView | null>(null);
   const [sampling, setSampling] = useState<SamplingConfig | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [acting, setActing] = useState(false);
   /** 任务转交：只列可转交任务，终态任务由前端过滤，服务端再兜底拒绝。 */
   const [transferOpen, setTransferOpen] = useState(false);
@@ -131,14 +136,21 @@ export function InspectionWorkbenchPage({ embeddedClaimId }: CasePageProps = {})
   const load = useCallback(async () => {
     if (!claimId) {
       setInspection(null);
+      setLoaded(false);
+      setLoadError(null);
       return;
     }
     setLoading(true);
+    setLoaded(false);
+    setLoadError(null);
     try {
       const resp = await inspectionApi.latest(claimId);
       setInspection(resp?.data ?? null);
+      setLoaded(true);
     } catch (err) {
-      message.error(resolveErrorMessage(err, '抽检单查询失败'));
+      const text = resolveErrorMessage(err, '抽检单查询失败');
+      setLoadError(text);
+      message.error(text);
     } finally {
       setLoading(false);
     }
@@ -147,6 +159,12 @@ export function InspectionWorkbenchPage({ embeddedClaimId }: CasePageProps = {})
   useEffect(() => {
     void load();
   }, [load]);
+
+  useCaseSectionHealth(
+    claimId ?? undefined,
+    !claimId ? undefined : loadError ? 'error' : loading || !loaded ? 'loading' : 'ok',
+    onDataHealthChange,
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -343,6 +361,14 @@ export function InspectionWorkbenchPage({ embeddedClaimId }: CasePageProps = {})
 
           {!claimId ? (
             <CaseNotSelected hint="后督抽检按案件发起，输入案件ID后即可查询抽检单或发起抽检" />
+          ) : loadError ? (
+            <Alert
+              type="error"
+              showIcon
+              message="抽检单读取失败，当前不可判断"
+              description={loadError}
+              action={<Button size="small" onClick={() => void load()}>重试</Button>}
+            />
           ) : !inspection ? (
             <Card type="inner" title="发起抽检（#13）" extra={<Tag color="default">该案暂无抽检单</Tag>}>
               <Space wrap>

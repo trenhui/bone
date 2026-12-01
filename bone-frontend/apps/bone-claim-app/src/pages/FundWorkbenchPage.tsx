@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import {
+  Alert,
   Button,
   Card,
   Modal,
@@ -41,6 +42,7 @@ import { resolveErrorCode, resolveErrorMessage } from '@bone/shared-utils';
 import { AuthButton } from '@bone/ui';
 import { PERMISSIONS } from '../constants/permissions';
 import { formatMoney } from '../services/money';
+import { useCaseSectionHealth, type CaseTabHealthStatus } from '../cases/caseHealth';
 
 /**
  * 资金工作台（synapClaim A7，手写不低代码化）。
@@ -90,15 +92,19 @@ function stageStep(stage?: string): { current: number; status: 'process' | 'fini
 export interface CasePageProps {
   /** 案件 360 内嵌时由 Tab 传入 claimId；传入即进入「无壳内容形态」。 */
   embeddedClaimId?: string;
+  /** 案件 360 内嵌时上抛本页取数状态，供 Tab 角标显示真实健康度。 */
+  onDataHealthChange?: (status: CaseTabHealthStatus) => void;
 }
 
-export function FundWorkbenchPage({ embeddedClaimId }: CasePageProps = {}): ReactElement {
+export function FundWorkbenchPage({ embeddedClaimId, onDataHealthChange }: CasePageProps = {}): ReactElement {
   const { claimId: urlClaimId, input, setInput, submit } = useClaimIdParam();
   const claimId = embeddedClaimId ?? urlClaimId;
   const [accountType, setAccountType] = useState<AccountType>('PERSONAL');
   const [settlement, setSettlement] = useState<SettlementResult | null>(null);
   const [quota, setQuota] = useState<QuotaSummary | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [acting, setActing] = useState(false);
   const [push, setPush] = useState<InsurerPushStatus | null>(null);
   const [failures, setFailures] = useState<InsurerPushFailure[]>([]);
@@ -110,25 +116,36 @@ export function FundWorkbenchPage({ embeddedClaimId }: CasePageProps = {}): Reac
     if (!claimId) {
       setSettlement(null);
       setQuota(null);
+      setLoaded(false);
+      setLoadError(null);
       return;
     }
     setLoading(true);
+    setLoaded(false);
+    setLoadError(null);
+    // 换案件时不让上一案的资金数值残留；空态比过期真值更安全。
+    setSettlement(null);
+    setQuota(null);
     try {
       const [s, q] = await Promise.all([settlementApi.latest(claimId), quotaApi.get(claimId)]);
       setSettlement(s?.data ?? null);
       setQuota(q?.data ?? null);
+      setLoaded(true);
     } catch (err) {
       const code = resolveErrorCode(err);
-      if (code === 'SC_CLAIM_QUOTA_NOT_FOUND') {
+      if (code === 'SC_CLAIM_QUOTA_NOT_FOUND' || code === 'SC_CLAIM_NOT_FOUND') {
+        // 明确答复「没有」= 已取数、空态，不是系统故障；角标不报红。
+        setLoaded(true);
         setQuota(null);
-      } else if (code === 'SC_CLAIM_NOT_FOUND') {
-        // 查无此案 = 空态，不是故障。报成「加载失败」会让用户在没有任何错误时以为系统坏了。
-        setSettlement(null);
-        setQuota(null);
-        message.info('未查询到该案件（或不属于当前租户）');
+        if (code === 'SC_CLAIM_NOT_FOUND') {
+          setSettlement(null);
+          message.info('未查询到该案件（或不属于当前租户）');
+        }
       } else {
         // 其余按 i18n 码表出文案（原先一律吞成「资金数据加载失败」，把 409/422 的语义全抹平）
-        message.error(resolveErrorMessage(err, '资金数据加载失败'));
+        const text = resolveErrorMessage(err, '资金数据加载失败');
+        setLoadError(text);
+        message.error(text);
       }
     } finally {
       setLoading(false);
@@ -141,6 +158,12 @@ export function FundWorkbenchPage({ embeddedClaimId }: CasePageProps = {}): Reac
       void load();
     }
   }, [claimId, load]);
+
+  useCaseSectionHealth(
+    claimId ?? undefined,
+    !claimId ? undefined : loadError ? 'error' : loading || !loaded ? 'loading' : 'ok',
+    onDataHealthChange,
+  );
 
   const loadPush = useCallback(async () => {
     if (!claimId) {
@@ -302,6 +325,27 @@ export function FundWorkbenchPage({ embeddedClaimId }: CasePageProps = {}): Reac
           <CaseNotSelected hint="资金视图按案件归集，输入案件ID后即可查看结算单与额度" />
         ) : (
           <Space direction="vertical" size="large" style={{ width: '100%' }}>
+            {loadError ? (
+              <Alert
+                type="error"
+                showIcon
+                message="资金数据读取失败，当前不可判断"
+                description={loadError}
+                action={<Button size="small" onClick={() => void load()}>重试</Button>}
+              />
+            ) : null}
+            {settlement == null && (
+              <Alert
+                type="info"
+                showIcon
+                message="理算结果不会自动占额（资金是逐案受保护动作）"
+                description={
+                  quota && !quota.opened
+                    ? '当前未查询到个人额度账户；直接建单会被 fail-closed 拒绝。请先由运营面开立个人账户与责任账，再点「建结算单」软占额度。'
+                    : '理算只冻结金额结论。需人工点「建结算单」才会把金额写入 frozen（软占）；建单按 attempt + 幂等键去重，重复点击不会多扣。'
+                }
+              />
+            )}
             <Steps current={step.current} status={step.status} items={STAGE_STEPS.map((t) => ({ title: t }))} />
 
             <Card
@@ -447,14 +491,33 @@ export function FundWorkbenchPage({ embeddedClaimId }: CasePageProps = {}): Reac
 
             <Card type="inner" title="额度账户（A5 三值模型）" loading={loading}>
               {quota ? (
-                <Space size="large" wrap>
-                  <Statistic title="初始额度" value={fmt(quota.initial)} />
-                  <Statistic title="已扣减(claimed)" value={fmt(quota.claimed)} />
-                  <Statistic title="已冻结(frozen)" value={fmt(quota.frozen)} />
-                  <Statistic title="可用额度" value={fmt(quota.available)} valueStyle={{ color: '#3f8600' }} />
-                </Space>
+                quota.opened ? (
+                  <>
+                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                      额度年度 {quota.quotaYear ?? '未知'}（{quota.quotaYearBasis}）；可用 = 初始 − 已扣减 − 已冻结
+                    </Typography.Text>
+                    <div style={{ height: 8 }} />
+                    <Space size="large" wrap>
+                      <Statistic title="初始额度" value={fmt(quota.initial)} />
+                      <Statistic title="已扣减(claimed)" value={fmt(quota.claimed)} />
+                      <Statistic title="已冻结(frozen)" value={fmt(quota.frozen)} />
+                      <Statistic
+                        title="可用额度"
+                        value={fmt(quota.available)}
+                        valueStyle={{ color: '#3f8600' }}
+                      />
+                    </Space>
+                  </>
+                ) : (
+                  <Alert
+                    type="warning"
+                    showIcon
+                    message="个人额度账户尚未开立（不等于额度为 0）"
+                    description={`额度年度 ${quota.quotaYear ?? '未知'}（${quota.quotaYearBasis}）。接口按 A5 契约返回 opened=false，金额全 0 仅表示未开户；此时不会有任何预占，建结算单会被拒绝。请先完成开户与责任账初始化。`}
+                  />
+                )
               ) : (
-                <Typography.Text type="secondary">该案件无个人额度账户</Typography.Text>
+                <Typography.Text type="secondary">该案件未查询到额度摘要</Typography.Text>
               )}
             </Card>
 

@@ -77,6 +77,17 @@ describe('AiSuggestionCard 人工裁决回流', () => {
     });
   });
 
+  it('读取失败上抛事故条：卡片内不再画第二条红色告警', async () => {
+    (aiDisclosureApi.disclosure as ReturnType<typeof vi.fn>).mockRejectedValue(new Error('AI 披露接口 503'));
+    const onErrorChange = vi.fn();
+    render(<AiSuggestionCard claimId="776102367333449728" onErrorChange={onErrorChange} suppressErrorAlert />);
+    await waitFor(() => expect(onErrorChange).toHaveBeenCalled());
+    const calls = onErrorChange.mock.calls;
+    expect(String(calls[calls.length - 1]?.[0])).toContain('AI');
+    expect(document.querySelectorAll('.ant-alert-error').length).toBe(0);
+    expect(screen.getByText(/AI 参与事实不可判断/)).toBeTruthy();
+  });
+
   it('AI_ASSISTED：出现采纳按钮，点击采纳→确定后写入裁决事件并提示已落库', async () => {
     (aiDisclosureApi.disclosure as ReturnType<typeof vi.fn>).mockResolvedValue(
       ok(assistedDisclosure),
@@ -168,5 +179,29 @@ describe('AiSuggestionCard 人工裁决回流', () => {
     render(<AiSuggestionCard claimId="776102367333449728" scene="case" />);
 
     expect(await screen.findByText('后端未提供，不做估算')).toBeTruthy();
+  });
+
+  it('UNDETERMINED：跳过注定 404 的 execution 请求（与披露同源，无决策事实）', async () => {
+    (aiDisclosureApi.disclosure as ReturnType<typeof vi.fn>).mockResolvedValue(
+      ok({ ...assistedDisclosure, involvement: 'UNDETERMINED', involvementReason: 'NO_EXECUTION' }),
+    );
+
+    render(<AiSuggestionCard claimId="776102367333449728" scene="case" />);
+
+    await screen.findByText(/缺少可判定的运行期证据/);
+    // disclosure 与 execution 后端同源：无执行记录时 execution 必 404，不应再发这次请求
+    expect(reviewTaskApi.execution).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: /^采\s*纳$/ })).toBeNull();
+  });
+
+  it('AI_ASSISTED：仍拉取 execution 摘要，置信度不丢', async () => {
+    (aiDisclosureApi.disclosure as ReturnType<typeof vi.fn>).mockResolvedValue(
+      ok(assistedDisclosure),
+    );
+
+    render(<AiSuggestionCard claimId="776102367333449728" scene="case" />);
+
+    await screen.findByRole('button', { name: /^采\s*纳$/ });
+    expect(reviewTaskApi.execution).toHaveBeenCalledWith('776102367333449728');
   });
 });
