@@ -874,7 +874,7 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                 style={{
                   ...A11Y_CLICK_TARGET,
                   padding: '0 8px',
-                  color: activeSection === id ? token.colorPrimary : undefined,
+                  color: activeSection === id ? 'var(--claim-accent)' : undefined,
                   fontWeight: activeSection === id ? 600 : 400,
                   background: activeSection === id ? token.colorPrimaryBg : undefined,
                 }}
