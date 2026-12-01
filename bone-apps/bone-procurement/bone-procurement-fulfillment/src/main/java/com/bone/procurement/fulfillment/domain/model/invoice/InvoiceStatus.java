@@ -35,8 +35,8 @@ public enum InvoiceStatus {
     t.put(DRAFT, Map.of(Event.submit, SUBMITTED, Event.reject, REJECTED));
     // 997 语法回执：仅标记已收到，不等于业务接受
     t.put(SUBMITTED, Map.of(Event.finance_ack, MATCH_PENDING));
-    // Finance 匹配结果回传：EXCEPTION → BLOCKED；MATCHED → MATCHED
-    t.put(MATCH_PENDING, Map.of());
+    // Finance 匹配结果回传（application 专用方法调用，非采购侧入口）：MATCHED / EXCEPTION→BLOCKED
+    t.put(MATCH_PENDING, Map.of(Event.invoice_matched, MATCHED, Event.exception_raised, BLOCKED));
     // BLOCKED 补料保持 BLOCKED；放行只能由 Finance 事件（application 专用方法），不在通用迁移表暴露 released
     t.put(BLOCKED, Map.of(Event.exception_raised, BLOCKED));
     for (InvoiceStatus terminal : new InvoiceStatus[] {MATCHED, REJECTED}) {

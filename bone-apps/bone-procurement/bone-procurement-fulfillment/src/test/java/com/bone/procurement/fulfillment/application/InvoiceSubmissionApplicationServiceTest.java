@@ -42,7 +42,8 @@ class InvoiceSubmissionApplicationServiceTest {
     tolerance = mock(ToleranceConfigPort.class);
     financeAcl = mock(FinanceAclPort.class);
     service =
-        new InvoiceSubmissionApplicationService(repo, poQuery, identity, tolerance, financeAcl);
+        new InvoiceSubmissionApplicationService(
+            repo, poQuery, identity, tolerance, financeAcl, mock(IrExceptionService.class));
     when(identity.requireVendorPartyId()).thenReturn("V-A");
     when(repo.save(any())).thenAnswer(inv -> 1L);
     when(tolerance.tolerance(anyLong(), anyString(), anyString())).thenReturn(BigDecimal.ZERO);

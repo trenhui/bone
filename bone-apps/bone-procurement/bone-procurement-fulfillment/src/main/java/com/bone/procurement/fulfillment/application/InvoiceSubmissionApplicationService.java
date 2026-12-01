@@ -7,6 +7,7 @@ import com.bone.procurement.fulfillment.domain.FulfillmentErrors;
 import com.bone.procurement.fulfillment.domain.model.invoice.InvoiceStatus;
 import com.bone.procurement.fulfillment.domain.model.invoice.InvoiceSubmission;
 import com.bone.procurement.fulfillment.domain.port.FinanceAclPort;
+import com.bone.procurement.fulfillment.domain.port.FinanceAclPort.FinanceMatchEvent;
 import com.bone.procurement.fulfillment.domain.port.PoQueryPort;
 import com.bone.procurement.fulfillment.domain.port.ToleranceConfigPort;
 import com.bone.procurement.fulfillment.domain.port.VendorIdentityPort;
@@ -32,18 +33,21 @@ public class InvoiceSubmissionApplicationService {
   private final VendorIdentityPort identity;
   private final ToleranceConfigPort tolerance;
   private final FinanceAclPort financeAcl;
+  private final IrExceptionService irExceptionService;
 
   public InvoiceSubmissionApplicationService(
       InvoiceSubmissionRepository repository,
       PoQueryPort poQuery,
       VendorIdentityPort identity,
       ToleranceConfigPort tolerance,
-      FinanceAclPort financeAcl) {
+      FinanceAclPort financeAcl,
+      IrExceptionService irExceptionService) {
     this.repository = repository;
     this.poQuery = poQuery;
     this.identity = identity;
     this.tolerance = tolerance;
     this.financeAcl = financeAcl;
+    this.irExceptionService = irExceptionService;
   }
 
   @Transactional
@@ -115,7 +119,10 @@ public class InvoiceSubmissionApplicationService {
   }
 
   /**
-   * Finance 匹配结果回写（只回写不裁决；PA-04）：MATCH_PENDING → MATCHED/BLOCKED。 本方法仅供 Finance 事件入口调用，采购侧无放行接口。
+   * Finance 匹配结果回写（只回写不裁决；PA-04）：MATCH_PENDING → MATCHED/BLOCKED。
+   *
+   * <p>保留此签名供既有领域夹具调用；内部统一委托 {@link #receiveFinanceMatch}，确保不存在绕过 租户锚定、幂等、状态机与 IR
+   * 例外的旁路（任何公开入口都不得无条件 setStatus）。
    */
   @Transactional
   public InvoiceSubmission applyFinanceResult(
@@ -124,21 +131,63 @@ public class InvoiceSubmissionApplicationService {
       String vendorPartyId,
       String matchStatus,
       String financeEventId) {
-    InvoiceSubmission inv =
-        repository
-            .findByDedupKey(tenantId, invoiceNo, vendorPartyId)
-            .orElseThrow(() -> FulfillmentErrors.of("INVOICE_NOT_FOUND", invoiceNo));
+    return receiveFinanceMatch(
+        tenantId,
+        new FinanceMatchEvent(tenantId, invoiceNo, vendorPartyId, matchStatus, financeEventId));
+  }
+
+  /**
+   * Finance 匹配结果事件入口（运行期唯一回写路径，PA-04）。
+   *
+   * <p>租户锚定、供应商归属、event_id 幂等、状态机迁移、IR 例外生成全在此完成；采购侧无放行接口。 任一校验失败或 Finance 不可用一律 fail-closed：保持
+   * MATCH_PENDING、不生成例外。
+   */
+  @Transactional
+  public InvoiceSubmission receiveFinanceMatch(Long tenantId, FinanceMatchEvent event) {
+    if (tenantId == null || event == null || !tenantId.equals(event.tenantId())) {
+      throw FulfillmentErrors.of(FulfillmentErrorCodes.VENDOR_SCOPE_FORBIDDEN, "事件租户不一致");
+    }
     if (!financeAcl.isAvailable()) {
       // 上游不可用：不推断结果，保持状态（M5-11）
+      return repository
+          .findByDedupKey(tenantId, event.invoiceNo(), event.vendorPartyId())
+          .orElseThrow(() -> FulfillmentErrors.of("INVOICE_NOT_FOUND", event.invoiceNo()));
+    }
+    InvoiceSubmission inv =
+        repository
+            .findByDedupKey(tenantId, event.invoiceNo(), event.vendorPartyId())
+            .orElseThrow(
+                () ->
+                    FulfillmentErrors.of(FulfillmentErrorCodes.VENDOR_SCOPE_FORBIDDEN, "非本供应商的发票"));
+    // 幂等：同一 (tenant, event_id) 只处理一次
+    if (event.eventId() != null && event.eventId().equals(inv.getFinanceEventId())) {
       return inv;
     }
-    if ("MATCHED".equals(matchStatus)) {
-      inv.setStatus(InvoiceStatus.MATCHED.name());
-    } else if ("EXCEPTION".equals(matchStatus) || "REVIEW".equals(matchStatus)) {
-      inv.setStatus(InvoiceStatus.BLOCKED.name());
+    String status = event.matchStatus();
+    InvoiceStatus.Event transition;
+    if ("MATCHED".equals(status)) {
+      transition = InvoiceStatus.Event.invoice_matched;
+    } else if ("EXCEPTION".equals(status) || "REVIEW".equals(status)) {
+      transition = InvoiceStatus.Event.exception_raised;
+    } else {
+      return inv; // 未知状态 fail-closed
     }
-    inv.setFinanceEventId(financeEventId);
+    InvoiceStatus current = InvoiceStatus.valueOf(inv.getStatus());
+    if (!InvoiceStatus.canTransition(current, transition)) {
+      return inv; // 非法来源态（如 BLOCKED 试图放行）fail-closed
+    }
+    inv.setStatus(InvoiceStatus.transition(current, transition).name());
+    inv.setFinanceEventId(event.eventId());
     repository.save(inv);
+    if ("EXCEPTION".equals(status) || "REVIEW".equals(status)) {
+      // exceptionNo 带 eventId 保证 (tenant, exception_no) 唯一；exceptionCode 固定使 (tenant,invoice,code)
+      // 去重稳定——同一发票的 EXCEPTION/REVIEW 复用例外而非撞唯一键；截断到 DDL VARCHAR(64)
+      String exceptionNo = "IR-" + event.invoiceNo() + "-" + event.eventId();
+      if (exceptionNo.length() > 64) {
+        exceptionNo = exceptionNo.substring(0, 64);
+      }
+      irExceptionService.raise(tenantId, exceptionNo, event.invoiceNo(), "MATCH_EXCEPTION", status);
+    }
     return inv;
   }
 
