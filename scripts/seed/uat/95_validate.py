@@ -98,6 +98,11 @@ def main():
          "SELECT COUNT(*) FROM settle_order WHERE tenant_id=%d AND claim_id NOT IN (SELECT id FROM t_claim_case)" % TENANT),
         ("settle_order.payee_stakeholder_id -> t_claim_stakeholder",
          "SELECT COUNT(*) FROM settle_order WHERE tenant_id=%d AND payee_stakeholder_id IS NOT NULL AND payee_stakeholder_id NOT IN (SELECT id FROM t_claim_stakeholder)" % TENANT),
+        # 0162 新增：关联受益行必须同租户同案件；NULL 合法（未登记），不回填历史行。
+        ("t_claim_stakeholder.related_benefit_id -> 同租户同案受益人",
+         "SELECT COUNT(*) FROM t_claim_stakeholder s WHERE s.tenant_id=%d AND s.related_benefit_id IS NOT NULL "
+         "AND NOT EXISTS (SELECT 1 FROM t_claim_stakeholder b WHERE b.id=s.related_benefit_id "
+         "AND b.tenant_id=s.tenant_id AND b.claim_id=s.claim_id AND b.role='BENEFICIARY' AND b.deleted=0)" % TENANT),
         ("t_quota_transaction.quota_account_id -> t_quota_account",
          "SELECT COUNT(*) FROM t_quota_transaction WHERE tenant_id=%d AND quota_account_id NOT IN (SELECT id FROM t_quota_account)" % TENANT),
         ("settle_funding_event.settlement_id -> settle_order",
@@ -185,6 +190,13 @@ def main():
     check("G4-ENUM", "settle_order.payee_account_ref 仅留尾号",
           """SELECT COUNT(*) FROM settle_order WHERE tenant_id=%d AND payee_account_ref IS NOT NULL
              AND CHAR_LENGTH(REGEXP_REPLACE(payee_account_ref,'[^0-9]','')) > 4""" % TENANT)
+    # 0162 新增：份额值域 0..100（NULL=未登记，合法）；对公主体必须有企业名+信用代码。
+    check("G4-ENUM", "t_claim_stakeholder.benefit_percentage 值域 0..100",
+          "SELECT COUNT(*) FROM t_claim_stakeholder WHERE tenant_id=%d AND benefit_percentage IS NOT NULL "
+          "AND (benefit_percentage < 0 OR benefit_percentage > 100)" % TENANT)
+    check("G4-ENUM", "t_claim_stakeholder 对公主体登记完整",
+          "SELECT COUNT(*) FROM t_claim_stakeholder WHERE tenant_id=%d AND business_type='company' "
+          "AND (business_name='' OR business_license_no='')" % TENANT)
 
     # ---------- G5 计数下限 ----------
     print("\n[G5] 体量下限")

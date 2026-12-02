@@ -5,6 +5,7 @@ import com.bone.claim.adapter.web.assembler.ClaimCaseAssembler;
 import com.bone.claim.adapter.web.dto.request.ClaimDecisionReq;
 import com.bone.claim.adapter.web.dto.request.ClaimPageReq;
 import com.bone.claim.adapter.web.dto.request.ClaimQueryReq;
+import com.bone.claim.adapter.web.dto.request.StakeholderProfileReq;
 import com.bone.claim.adapter.web.dto.request.SubmitClaimReq;
 import com.bone.claim.adapter.web.dto.response.ClaimCaseResp;
 import com.bone.claim.adapter.web.dto.response.ClaimStakeholderResp;
@@ -13,6 +14,7 @@ import com.bone.claim.application.AutoApprovalApplicationService;
 import com.bone.claim.application.AutoApprovalApplicationService.AutoApprovalOutcome;
 import com.bone.claim.application.ClaimCaseApplicationService;
 import com.bone.claim.application.ClaimCaseApplicationService.SubmitClaim;
+import com.bone.claim.application.ClaimStakeholderProfileService;
 import com.bone.claim.application.ClaimStakeholderQueryService;
 import com.bone.claim.domain.model.claim.projection.ClaimHeadProjection;
 import com.bone.claim.domain.model.claim.projection.ClaimSearchHit;
@@ -39,9 +41,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -67,6 +71,7 @@ public class ClaimCaseController {
   private final ClaimIdempotencyProperties idempotencyProperties;
   private final ServerDerivedInsuredIdHash serverDerivedInsuredIdHash;
   private final ClaimStakeholderQueryService claimStakeholderQueryService;
+  private final ClaimStakeholderProfileService claimStakeholderProfileService;
 
   @Operation(summary = "提交理赔申请", description = "报案建案并受理签收（DRAFT→7）；Idempotency-Key 必传（缺失 400）")
   @ApiResponses({
@@ -229,6 +234,34 @@ public class ClaimCaseController {
   public ApiResponse<List<ClaimStakeholderResp>> stakeholders(
       @Parameter(description = "案件ID") @PathVariable long id) {
     return ApiResponse.success(claimStakeholderQueryService.list(id));
+  }
+
+  @Operation(
+      summary = "补录干系人扩展信息",
+      description = "关系三视角/受益份额/对公主体；实名/角色/账户不可在此改。份额只做合同事实校验，不触发分账或出金")
+  @ApiResponses({
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "200",
+        description = "更新后的干系人清单"),
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "400",
+        description = "SC_CLAIM_STAKEHOLDER_PROFILE_INVALID"),
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "409",
+        description = "SC_CLAIM_STAKEHOLDER_VERSION_CONFLICT"),
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "422",
+        description = "SC_CLAIM_BENEFIT_SHARE_INVALID")
+  })
+  @PreAuthorize("hasAuthority('claim:claims:write')")
+  @PutMapping("/{id}/stakeholders/{stakeholderId}/profile")
+  public ApiResponse<List<ClaimStakeholderResp>> updateStakeholderProfile(
+      @Parameter(description = "案件ID") @PathVariable long id,
+      @Parameter(description = "干系人行ID") @PathVariable long stakeholderId,
+      @Parameter(description = "客户端看到的版本号（乐观锁）") @RequestParam long version,
+      @Valid @RequestBody StakeholderProfileReq req) {
+    return ApiResponse.success(
+        claimStakeholderProfileService.update(id, stakeholderId, version, req));
   }
 
   @Operation(summary = "同被保人历史案件", description = "按案件ID在服务端关联，响应不含证件号/姓名明文")

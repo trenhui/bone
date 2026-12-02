@@ -728,4 +728,39 @@ export interface ClaimStakeholder {
   collectType: string;
   /** 开户行 + 尾号，不含完整卡号 */
   accountMasked: string;
+  /** 干系人行ID（补录扩展信息用；实名不可改） */
+  stakeholderId: string;
+  /** 乐观锁版本（后端 Long 全局序列化为 string，只透传不运算） */
+  version: string;
+  /** 与出险人关系（归一中文；空=未登记，回落单列 relation） */
+  relationToInsured: string;
+  /** 与主被保人/申请人关系 */
+  relationToApplicant: string;
+  /** 与受益人关系 */
+  relationToBeneficiary: string;
+  /** 受益份额百分比文本（如 "30.00%"；空=未登记）；只记录合同权利，不参与分账 */
+  benefitPercentage: string;
+  /** 关联受益行ID（同案另一受益人） */
+  relatedBenefitId: string | null;
+  /** 主体类型（person/company；空=未登记） */
+  businessType: string;
+  /** 企业名称（对公登记时） */
+  businessName: string;
+  /** 法定代表人（公开工商登记信息） */
+  businessLegalPerson: string;
+}
+
+/** 干系人扩展信息补录请求；实名/角色/账户不在此端点修改。 */
+export interface StakeholderProfileReq {
+  relationToInsured?: string;
+  relationToApplicant?: string;
+  relationToBeneficiary?: string;
+  /** 0..100，两位小数；null=未登记 */
+  benefitPercentage?: number | null;
+  relatedBenefitId?: string | null;
+  /** person / company */
+  businessType?: string;
+  businessName?: string;
+  businessLicenseNo?: string;
+  businessLegalPerson?: string;
 }

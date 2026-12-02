@@ -52,6 +52,7 @@ class ClaimPageDefaultsTest {
                     null,
                     new ClaimIdempotencyProperties(),
                     new ServerDerivedInsuredIdHash(),
+                    null,
                     null))
             .build();
   }

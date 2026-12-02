@@ -682,6 +682,10 @@ throw BlueprintErrors.of(BlueprintErrorCodes.ORDER_NOT_FOUND, orderId);
 | `SC_CLAIM_SIGN_STATUS_CONFLICT` | 409 | 签收批次状态冲突：当前状态不允许该动作（跳步/终态再操作），或并发下已被他人签收（CAS 影响行数 0）。不静默幂等，让调用方看到「请刷新」而不是错误地以为成功 |
 | `SC_CLAIM_SIGN_PUSH_INVALID` | 400 | 线上签收回执入参非法：businessKey 缺失，或 Idempotency-Key 超过 64 字符（对齐 DB varchar(64)，超长写入会静默失败）。显式拒绝而非裁剪，保证重试同键语义 |
 | `SC_CLAIM_SIGN_PARTICIPANTS_EMPTY` | 422 | 线下签收名单为空：请求本身合法，缺的是「至少一名赔案参与人」这一业务前提（空批次签收没有意义），故 422 而非 400 |
+| `SC_CLAIM_STAKEHOLDER_NOT_FOUND` | 404 | 干系人不存在或不属于该案件/租户：与案件同口径的租户隔离 404，防枚举；禁止用跨案干系人 ID 探测人员存在性 |
+| `SC_CLAIM_STAKEHOLDER_PROFILE_INVALID` | 400 | 干系人扩展信息补录形状非法：份额越界、对公主体缺企业名/信用代码、或请求试图覆盖实名/角色/账户等禁改字段（禁改字段命中即拒，不静默忽略） |
+| `SC_CLAIM_BENEFIT_SHARE_INVALID` | 422 | 受益份额业务前提不成立：已登记份额合计超过 100%、合计为 0、或关联受益行跨案/自关联；请求本身合法，是合同事实不自洽 |
+| `SC_CLAIM_STAKEHOLDER_VERSION_CONFLICT` | 409 | 干系人补录并发覆盖：@Version 乐观锁不匹配；必须刷新后重试，不静默覆盖他人的补录 |
 
 ---
 

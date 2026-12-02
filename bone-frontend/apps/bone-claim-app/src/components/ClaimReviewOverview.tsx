@@ -28,6 +28,7 @@ import { AiSuggestionCard } from './AiSuggestionCard';
 import { PolicyNoLink } from './PolicyNoLink';
 import { MoneyText } from './Money';
 import { EvidenceImage, isPreviewableImage, type EvidenceImageFailure } from './EvidenceImage';
+import { StakeholderProfileModal } from './StakeholderProfileModal';
 import { buildReadableAdjustment } from './AdjustmentReadableSummary';
 import { readableTextColor } from './a11yColor';
 import { formatMoney } from '../services/money';
@@ -127,20 +128,32 @@ function partyText(rows: ClaimStakeholder[], loaded: boolean, pending: boolean):
         ? `（尾号${r.idNoMasked.slice(-4)}）`
         : '';
       const relation = r.relation ? `（${r.relation}）` : '';
-      return `${r.name || '—'}${relation}${dup}`;
+      const share = r.benefitPercentage ? `（份额 ${r.benefitPercentage}）` : '';
+      return `${r.name || '—'}${relation}${share}${dup}`;
     })
     .join('、');
 }
 
-/** 干系人明细（悬停可见）：逐人给证件、关系、账户，供审核与影像逐字核对。 */
+/**
+ * 干系人明细（悬停可见）：逐人给证件、关系、账户与受领约定，供审核与影像逐字核对。
+ *
+ * 关系三视角（与出险人/主被保人/受益人）分别列出：同一个人在不同基准下关系不同，压成一个值会丢事实。
+ * 份额只是合同权利的记录，明确标注「不参与分账」，避免审核员误以为系统已按份额拆好出金金额。
+ */
 function partyDetail(rows: ClaimStakeholder[], label: string): string {
   if (rows.length === 0) return `${label}：本案件未登记。`;
   return rows
     .map((r) => {
       const parts = [`${label}：${r.name || '—'}`];
       if (r.idNoMasked) parts.push(`证件 ${r.idNoMasked}`);
-      if (r.relation) parts.push(`关系 ${r.relation}`);
+      if (r.relation) parts.push(`关系（被保人）${r.relation}`);
+      if (r.relationToInsured) parts.push(`与出险人 ${r.relationToInsured}`);
+      if (r.relationToApplicant) parts.push(`与主被保人 ${r.relationToApplicant}`);
+      if (r.relationToBeneficiary) parts.push(`与受益人 ${r.relationToBeneficiary}`);
       if (r.accountMasked) parts.push(`账户 ${r.accountMasked}`);
+      if (r.benefitPercentage) parts.push(`受益份额 ${r.benefitPercentage}（仅登记，不参与分账）`);
+      if (r.businessName) parts.push(`对公主体 ${r.businessName}`);
+      if (r.businessLegalPerson) parts.push(`法定代表人 ${r.businessLegalPerson}`);
       return parts.join('｜');
     })
     .join('\n');
@@ -665,6 +678,11 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
   }, [augment.stakeholders]);
   const partiesPending = factsAt == null;
   const partiesLoaded = augment.stakeholdersLoaded;
+
+  /** 补录成功后用服务端清单替换缓存：版本与归一标签都来自后端，不在前端自行推算。 */
+  const onStakeholderUpdated = useCallback((rows: ClaimStakeholder[]) => {
+    setAugment((prev) => ({ ...prev, stakeholders: rows, stakeholdersLoaded: true }));
+  }, []);
 
   const goTab = useCallback((tab?: CaseTab) => {
     if (tab) onNavigateTab(tab);
@@ -1210,6 +1228,25 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                   : '费用行未回填诊断与科室'}
               />
             </div>
+            {/* 干系人扩展信息补录：只在已加载到人员时显示，避免把「读取失败」误做成可编辑的空白表单。 */}
+            {partiesLoaded && augment.stakeholders.length > 0 ? (
+              <div
+                data-testid="stakeholder-profile-list"
+                style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 }}
+              >
+                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                  人员扩展信息（关系 / 受益份额 / 对公主体）
+                </Typography.Text>
+                {augment.stakeholders.map((s) => (
+                  <StakeholderProfileModal
+                    key={s.stakeholderId}
+                    claimId={claimId}
+                    row={s}
+                    onUpdated={onStakeholderUpdated}
+                  />
+                ))}
+              </div>
+            ) : null}
             {/*
               紧凑阶段条：原 Steps 占约 60px 且留白多，审核员只关心「现在第几步、下一步是什么」。
               保留全部阶段名与当前态（不降级为圆点），单行显示，无障碍语义用 ol + aria-current。

@@ -31,11 +31,24 @@ public record ClaimStakeholderResp(
     @Schema(description = "手机号（前 3 后 4）") String phoneMasked,
     @Schema(description = "与被保人关系（归一中文；未知关系原样保留）") String relation,
     @Schema(description = "领款人类型（person/company；非领款人为空）") String collectType,
-    @Schema(description = "领款账户（银行 + 尾号；不返回完整卡号）") String accountMasked) {
+    @Schema(description = "领款账户（银行 + 尾号；不返回完整卡号）") String accountMasked,
+    @Schema(description = "干系人行ID（补录扩展信息时用；实名不可改）") Long stakeholderId,
+    @Schema(description = "乐观锁版本（补录时回传，不匹配 409）") Long version,
+    @Schema(description = "与出险人关系（归一中文；空=未登记，回落单列 relation）") String relationToInsured,
+    @Schema(description = "与主被保人/申请人关系（归一中文）") String relationToApplicant,
+    @Schema(description = "与受益人关系（归一中文）") String relationToBeneficiary,
+    @Schema(description = "受益份额百分比（0..100；null=未登记）") String benefitPercentage,
+    @Schema(description = "关联受益行ID（同一案件；null=不关联）") Long relatedBenefitId,
+    @Schema(description = "主体类型（person/company；空=未登记）") String businessType,
+    @Schema(description = "企业名称（对公登记时返回）") String businessName,
+    @Schema(description = "法定代表人（公开工商登记信息）") String businessLegalPerson) {
 
   public static ClaimStakeholderResp of(ClaimStakeholder s) {
     // 角色码归一到枚举：历史行大小写漂移时前端仍按同一组 key 分组，不会漏人。
     String role = s.role().map(StakeholderRole::name).orElse(s.getRole());
+    com.bone.claim.domain.model.stakeholder.RelationScope relations = s.relationScope();
+    com.bone.claim.domain.model.stakeholder.BenefitShare benefit = s.benefitShare();
+    com.bone.claim.domain.model.stakeholder.BusinessIdentity business = s.businessIdentity();
     return new ClaimStakeholderResp(
         role,
         StakeholderRole.labelOf(role),
@@ -44,6 +57,16 @@ public record ClaimStakeholderResp(
         DisplayMask.phone(s.getPhoneMasked()),
         RelationKind.labelOf(s.getRelation()),
         CollectType.codeOf(s.getCollectType()),
-        BankAccountRef.of(s.getBankRef()).masked());
+        BankAccountRef.of(s.getBankRef()).masked(),
+        s.getId(),
+        s.getVersion(),
+        relations.insuredLabel(),
+        relations.applicantLabel(),
+        relations.beneficiaryLabel(),
+        benefit.display(),
+        benefit.relatedBenefitId(),
+        CollectType.codeOf(business.type()),
+        business.displayName(),
+        business.legalRepresentative());
   }
 }

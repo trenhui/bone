@@ -448,4 +448,18 @@ public final class ClaimErrorCodes {
 
   /** 人员名单为空（422）。 */
   public static final String SC_CLAIM_SIGN_PARTICIPANTS_EMPTY = "SC_CLAIM_SIGN_PARTICIPANTS_EMPTY";
+
+  /** 干系人不存在或不属于该案件/租户（404，防枚举）。 */
+  public static final String SC_CLAIM_STAKEHOLDER_NOT_FOUND = "SC_CLAIM_STAKEHOLDER_NOT_FOUND";
+
+  /** 干系人补录请求形状非法（400）：值域越界、对公主体缺企业名/信用代码、试图覆盖实名/角色/账户。 */
+  public static final String SC_CLAIM_STAKEHOLDER_PROFILE_INVALID =
+      "SC_CLAIM_STAKEHOLDER_PROFILE_INVALID";
+
+  /** 受益份额业务前提不成立（422）：合计超过 100%、合计为 0、关联行跨案。 */
+  public static final String SC_CLAIM_BENEFIT_SHARE_INVALID = "SC_CLAIM_BENEFIT_SHARE_INVALID";
+
+  /** 干系人并发覆盖（409）：乐观锁版本不匹配，必须刷新后重试。 */
+  public static final String SC_CLAIM_STAKEHOLDER_VERSION_CONFLICT =
+      "SC_CLAIM_STAKEHOLDER_VERSION_CONFLICT";
 }

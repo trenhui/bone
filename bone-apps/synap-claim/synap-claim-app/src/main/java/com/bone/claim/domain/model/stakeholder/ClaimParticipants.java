@@ -120,6 +120,62 @@ public final class ClaimParticipants {
     return has(StakeholderRole.PAYEE);
   }
 
+  /**
+   * 受益份额合计校验：已经登记份额的受益人合计不得超过 100%。
+   *
+   * <p><b>未登记不参与</b>：存量历史行 percentage 全为 NULL，视为「没登记份额」而非
+   * 0%，直接放行——不能因为补了新列就把历史案件判成非法。只要有人登记了份额，就要求合计 ≤ 100%，防止多填导致后续按份额对账时出现 130% 这种不可能的事实。
+   *
+   * <p><b>只校验、不计算结果</b>：不提供按份额拆分金额的方法。份额是合同权利记录，出金金额由理算与核赔决定；不同保司口径不同，系统代算即错赔。
+   *
+   * @return 合计百分比（未登记任何份额时返回 null）
+   * @throws IllegalArgumentException 合计 > 100 或某条份额值域非法
+   */
+  public java.math.BigDecimal validateBenefitShares() {
+    java.math.BigDecimal total = java.math.BigDecimal.ZERO;
+    boolean anyRegistered = false;
+    for (ClaimStakeholder s : beneficiaries()) {
+      BenefitShare share = s.benefitShare();
+      if (share.unregistered()) {
+        continue;
+      }
+      if (!share.valid()) {
+        throw new IllegalArgumentException("受益人份额值域非法（须在 0..100）：" + s.getId());
+      }
+      anyRegistered = true;
+      total = total.add(share.percentage());
+    }
+    if (total.compareTo(java.math.BigDecimal.valueOf(100)) > 0) {
+      throw new IllegalArgumentException(
+          "受益人份额合计超过 100%（实际 " + total.toPlainString() + "%），请先核对合同受益约定");
+    }
+    if (anyRegistered && total.compareTo(java.math.BigDecimal.ZERO) == 0) {
+      throw new IllegalArgumentException("已登记受益人份额，但合计为 0%——无法据此判断受领主体");
+    }
+    return anyRegistered ? total.setScale(2, java.math.RoundingMode.HALF_UP) : null;
+  }
+
+  /** 关联受益行必须指向本案件内的另一受益人，防止跨案引用（改 A 案却挂到 B 案的人）。 */
+  public void validateRelatedBenefit() {
+    java.util.Set<Long> beneficiaryIds =
+        beneficiaries().stream()
+            .map(ClaimStakeholder::getId)
+            .filter(java.util.Objects::nonNull)
+            .collect(java.util.stream.Collectors.toSet());
+    for (ClaimStakeholder s : beneficiaries()) {
+      Long related = s.getRelatedBenefitId();
+      if (related == null) {
+        continue;
+      }
+      if (!beneficiaryIds.contains(related)) {
+        throw new IllegalArgumentException("关联受益行 " + related + " 不属于本案件的受益人清单");
+      }
+      if (related.equals(s.getId())) {
+        throw new IllegalArgumentException("受益人不能关联自己作为受益行：" + s.getId());
+      }
+    }
+  }
+
   public int size() {
     return ordered.size();
   }

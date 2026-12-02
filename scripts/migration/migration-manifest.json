@@ -3,7 +3,7 @@
   "frozenAt": "2026-10-30",
   "baseline": "bone-init.sql",
   "journalTable": "schema_migration_journal",
-  "executableCount": 161,
+  "executableCount": 162,
   "retired": [],
   "entries": [
     {
@@ -1017,6 +1017,12 @@
       "file": "0161_settle_order_payee_snapshot.sql",
       "kind": "ddl",
       "summary": "settle_order 增加 5 列收款人快照（干系人行ID/命中角色/姓名/领款类型/账户尾号）；建单时决议冻结，历史行不回填"
+    },
+    {
+      "order": 162,
+      "file": "0162_claim_stakeholder_profile.sql",
+      "kind": "ddl",
+      "summary": "t_claim_stakeholder 增加 9 列扩展信息：关系三视角（空则回落单列 relation，历史数据不丢）、受益份额（NULL=未登记，只校验不参与分账）、对公主体身份（企业名/信用代码/法人）；不改实名锚点与角色"
     }
   ],
   "ordinalConflicts": [

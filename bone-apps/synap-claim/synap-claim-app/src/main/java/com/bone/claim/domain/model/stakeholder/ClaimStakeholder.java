@@ -64,6 +64,40 @@ public class ClaimStakeholder extends TenantAbstractEntity<Long> {
   @Column(name = "bank_ref")
   private String bankRef;
 
+  /**
+   * 关系三视角（与出险人 / 与主被保人 / 与受益人）。空值不等于「没关系」，而是「未登记」——{@link RelationScope#of} 负责把历史单列 relation
+   * 作为兼容基线回落。
+   */
+  @Column(name = "relation_to_insured")
+  private String relationToInsured;
+
+  @Column(name = "relation_to_applicant")
+  private String relationToApplicant;
+
+  @Column(name = "relation_to_beneficiary")
+  private String relationToBeneficiary;
+
+  /** 受益份额（0..100 两位小数）；NULL = 未登记，与 0% 严格区分。 */
+  @Column(name = "benefit_percentage")
+  private java.math.BigDecimal benefitPercentage;
+
+  /** 关联受益行 ID：同一案件内另一受益干系人；NULL = 不依赖其他受益行。 */
+  @Column(name = "related_benefit_id")
+  private Long relatedBenefitId;
+
+  /** 主体类型编码（person/company）；空 = 未登记。与 collect_type 的分工：主体身份 vs 领款账户形态。 */
+  @Column(name = "business_type")
+  private String businessType;
+
+  @Column(name = "business_name")
+  private String businessName;
+
+  @Column(name = "business_license_no")
+  private String businessLicenseNo;
+
+  @Column(name = "business_legal_person")
+  private String businessLegalPerson;
+
   @Version
   @Column(name = "version", nullable = false)
   private Long version;
@@ -92,6 +126,53 @@ public class ClaimStakeholder extends TenantAbstractEntity<Long> {
   /** 领款账户的结构化视图：开户行、尾号、脱敏值；空账户返回空值对象（非 null）。 */
   public BankAccountRef bankAccountRef() {
     return BankAccountRef.of(bankRef);
+  }
+
+  /** 关系三视角：新列为空时回落历史单列 relation，旧数据一行不丢。 */
+  public RelationScope relationScope() {
+    return RelationScope.of(
+        relationToInsured, relationToApplicant, relationToBeneficiary, relation);
+  }
+
+  /** 受益份额值对象（合同权利记录，不参与分账计算）。 */
+  public BenefitShare benefitShare() {
+    return new BenefitShare(benefitPercentage, relatedBenefitId);
+  }
+
+  /** 对公主体身份值对象；个人主体返回空对象。 */
+  public BusinessIdentity businessIdentity() {
+    return new BusinessIdentity(businessType, businessName, businessLicenseNo, businessLegalPerson);
+  }
+
+  /**
+   * 富化扩展字段（关系三视角 / 受益份额 / 对公身份）。
+   *
+   * <p><b>不可修改的字段</b>：实名锚点（{@code personIdHash}/{@code nameMasked}）、角色、领款账户与单列 {@code relation}
+   * 一律不在本方法覆盖范围。富化是「补登记」而非「换人」——允许改实名等于允许把 A 的份额挂到 B 身上。旧 relation 保留为对账基线，只读。
+   *
+   * <p>值对象在构造时已归一编码；这里只做「写入前最后一道值域校验」，失败抛 {@link IllegalArgumentException} 由应用层转成 400。
+   */
+  public void enrich(RelationScope relations, BenefitShare benefit, BusinessIdentity business) {
+    if (relations == null || benefit == null || business == null) {
+      throw new IllegalArgumentException("关系/份额/主体身份值对象不得为 null");
+    }
+    if (!benefit.valid()) {
+      throw new IllegalArgumentException("受益份额必须在 0..100 之间（两位小数）");
+    }
+    if (!business.validForCompany()) {
+      throw new IllegalArgumentException("对公主体必须登记企业名称与统一社会信用代码");
+    }
+    // 关系归一落编码，避免「妻子/配偶」再写回库里；未知关系原样保留供对账。
+    this.relationToInsured = RelationKind.codeOf(relations.toInsured());
+    this.relationToApplicant = RelationKind.codeOf(relations.toApplicant());
+    this.relationToBeneficiary = RelationKind.codeOf(relations.toBeneficiary());
+    this.benefitPercentage = benefit.percentage();
+    this.relatedBenefitId = benefit.relatedBenefitId();
+    CollectType normalized = business.collectType().orElse(null);
+    this.businessType = normalized == null ? business.type() : normalized.code();
+    this.businessName = business.companyName();
+    this.businessLicenseNo = business.licenseNo();
+    this.businessLegalPerson = business.legalRepresentative();
   }
 
   /** 是否指定角色（字符串比较走枚举，大小写/空白差异不产生假阴性）。 */
@@ -155,6 +236,16 @@ public class ClaimStakeholder extends TenantAbstractEntity<Long> {
     // 个人/对公归一为领域编码；空值保持空，未知值保留原样供排查。
     stakeholder.collectType = CollectType.codeOf(collectType);
     stakeholder.bankRef = bankRef == null ? "" : bankRef;
+    // 新增列显式给空：SDK 按实体元数据生成 INSERT，null 会撞 NOT NULL 约束（ERROR 1048）。
+    stakeholder.relationToInsured = "";
+    stakeholder.relationToApplicant = "";
+    stakeholder.relationToBeneficiary = "";
+    stakeholder.benefitPercentage = null;
+    stakeholder.relatedBenefitId = null;
+    stakeholder.businessType = "";
+    stakeholder.businessName = "";
+    stakeholder.businessLicenseNo = "";
+    stakeholder.businessLegalPerson = "";
     stakeholder.version = 0L;
     Date nowDate = Date.from(now);
     stakeholder.setCreatedAt(nowDate);

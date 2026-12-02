@@ -9,8 +9,8 @@
     "AI_GATEWAY_REDLINE_BLOCKED": "Request blocked by cost redline before reaching the model",
     "SC_CLAIM_NOT_FOUND": "Claim not found or not visible (unified 404 under tenant isolation; prevents enumeration)",
     "SC_CLAIM_STATUS_CONFLICT": "Claim status conflict (current status does not allow this action)",
-    "SC_CLAIM_REPORT_NOT_FOUND": "Report not found or not visible",
-    "SC_CLAIM_REPORT_CLOSED": "Report is closed; no new claim can be added",
+    "SC_CLAIM_REPORT_NOT_FOUND": "Report not found or not visible: make sure you entered a report number (starting with RP), not a claim number",
+    "SC_CLAIM_REPORT_CLOSED": "This report is closed and cannot accept new claim cases; file a new report if further payment is needed",
     "SC_CLAIM_RECON_DIFF_NOT_FOUND": "Reconciliation difference not found or not visible (uniform 404 semantics under tenant isolation, prevents enumeration)",
     "SC_CLAIM_RECON_DIFF_CONFLICT": "Reconciliation difference state conflict (already disposed cannot be disposed again / illegal resolution; never silently idempotent)",
     "SC_CLAIM_EVAL_SAMPLE_QUERY_INVALID": "Invalid eval sample export parameters (time window required and must not exceed 31 days; limit must be 1..500)",
@@ -304,8 +304,6 @@
     "SC_CLAIM_INSPECTION_ACTION_INVALID": "Invalid inspection decision: it must be PASS/REJECT/BACK, and BACK requires a reason",
     "SC_CLAIM_EVIDENCE_UNCLEAR_BLOCKS_LOCK": "The evidence set contains unclear or incomplete images and cannot be locked for adjustment: re-upload or mark as clear first",
     "SC_CLAIM_AI_GATE_BLOCKED": "AI capability readiness gate not passed; auto-approval was blocked and routed to manual review (fail-closed, never release funds on a green display)",
-    "SC_CLAIM_REPORT_NOT_FOUND": "Report not found or not visible: make sure you entered a report number (starting with RP), not a claim number",
-    "SC_CLAIM_REPORT_CLOSED": "This report is closed and cannot accept new claim cases; file a new report if further payment is needed",
     "SC_CLAIM_REPORT_CONTEXT_MISMATCH": "An additional claim case cannot change the policy, plan, insured person, or loss time: these are inherited from the report, and the request carried fields it must not",
     "SC_CLAIM_REJECT_EVIDENCE_REF_INVALID": "Invalid rejection evidence locator: use a locatable reference (e.g. EV-001 or EV-001#p2, where #p is the image page), not free text",
     "SC_CLAIM_REJECT_REASON_INVALID": "Invalid controlled rejection reason code: pick one from the controlled list (01-13/20/30/40); free text or codes outside the dictionary are not allowed",
@@ -314,7 +312,11 @@
     "SC_CLAIM_SIGN_PUSH_INVALID": "Invalid online sign acknowledgement: businessKey is missing, or the Idempotency-Key exceeds 64 characters",
     "SC_CLAIM_SIGN_PARTICIPANTS_EMPTY": "Offline sign batch has no participants: import at least one claim case before proceeding",
     "SC_CLAIM_INSURED_BINDING_MISSING": "The current operator has no registered insured binding; the identity prerequisite is not met and claim creation was rejected (contact an administrator to configure a trusted binding)",
-    "SC_CLAIM_INSURED_HASH_CLIENT_CONFLICT": "The submitted insured identifier conflicts with the server-derived value; a client-supplied value cannot override the derived identity"
+    "SC_CLAIM_INSURED_HASH_CLIENT_CONFLICT": "The submitted insured identifier conflicts with the server-derived value; a client-supplied value cannot override the derived identity",
+    "SC_CLAIM_STAKEHOLDER_NOT_FOUND": "Stakeholder not found in this claim/tenant (treated as absent to prevent enumeration)",
+    "SC_CLAIM_STAKEHOLDER_PROFILE_INVALID": "Invalid stakeholder profile: check share range, company name/license; identity, role and account cannot be changed here",
+    "SC_CLAIM_BENEFIT_SHARE_INVALID": "Invalid benefit share: total must not exceed 100%, and the related beneficiary must belong to the same claim",
+    "SC_CLAIM_STAKEHOLDER_VERSION_CONFLICT": "Stakeholder was updated by another user; refresh and retry"
   },
   "enums": {
     "ORDER_STATUS": {

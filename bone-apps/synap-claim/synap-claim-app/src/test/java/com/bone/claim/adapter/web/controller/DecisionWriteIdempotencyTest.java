@@ -132,7 +132,8 @@ class DecisionWriteIdempotencyTest {
             idempotency,
             new ClaimIdempotencyProperties(),
             new ServerDerivedInsuredIdHash(),
-            mock(ClaimStakeholderQueryService.class));
+            mock(ClaimStakeholderQueryService.class),
+            mock(com.bone.claim.application.ClaimStakeholderProfileService.class));
     when(autoApprovalService.approveAndSettle(anyLong(), anyString()))
         .thenReturn(new AutoApprovalOutcome(true, null, "SO-1", BigDecimal.TEN));
     MockHttpServletRequest http = post("/api/v1/claims/1/auto-approve");

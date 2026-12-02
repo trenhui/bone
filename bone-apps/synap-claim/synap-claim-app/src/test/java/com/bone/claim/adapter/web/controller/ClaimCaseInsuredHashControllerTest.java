@@ -77,7 +77,8 @@ class ClaimCaseInsuredHashControllerTest {
             idempotencyService,
             new ClaimIdempotencyProperties(),
             resolver,
-            mock(ClaimStakeholderQueryService.class));
+            mock(ClaimStakeholderQueryService.class),
+            mock(com.bone.claim.application.ClaimStakeholderProfileService.class));
   }
 
   @AfterEach

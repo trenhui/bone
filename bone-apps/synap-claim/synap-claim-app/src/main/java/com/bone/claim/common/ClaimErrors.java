@@ -127,7 +127,15 @@ public final class ClaimErrors {
           Map.entry(ClaimErrorCodes.SC_CLAIM_SIGN_BATCH_NOT_FOUND, 404),
           Map.entry(ClaimErrorCodes.SC_CLAIM_SIGN_STATUS_CONFLICT, 409),
           Map.entry(ClaimErrorCodes.SC_CLAIM_SIGN_PUSH_INVALID, 400),
-          Map.entry(ClaimErrorCodes.SC_CLAIM_SIGN_PARTICIPANTS_EMPTY, 422));
+          Map.entry(ClaimErrorCodes.SC_CLAIM_SIGN_PARTICIPANTS_EMPTY, 422),
+          // 404：与案件同口径的租户隔离语义，防枚举
+          Map.entry(ClaimErrorCodes.SC_CLAIM_STAKEHOLDER_NOT_FOUND, 404),
+          // 400：请求形状非法（值域/禁改字段），不是业务前提问题
+          Map.entry(ClaimErrorCodes.SC_CLAIM_STAKEHOLDER_PROFILE_INVALID, 400),
+          // 422：份额合计/关联行业务前提不成立，请求本身合法
+          Map.entry(ClaimErrorCodes.SC_CLAIM_BENEFIT_SHARE_INVALID, 422),
+          // 409：乐观锁并发冲突，必须刷新重试
+          Map.entry(ClaimErrorCodes.SC_CLAIM_STAKEHOLDER_VERSION_CONFLICT, 409));
 
   static {
     checkEveryCodeRegistered();
