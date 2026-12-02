@@ -80,6 +80,20 @@ public class ClaimStakeholder extends TenantAbstractEntity<Long> {
     return CollectType.fromCode(collectType);
   }
 
+  /**
+   * 与被保人的关系（归一后的领域取值）。空值与枚举未覆盖的关系返回空 Optional，不猜成 OTHER。
+   *
+   * <p>原始 {@code relation} 仍原样保留在实体上，供对账追溯；这里只提供归一后的语义判定，避免各消费方各自做字符串比较。
+   */
+  public Optional<RelationKind> relationKind() {
+    return RelationKind.fromCode(relation);
+  }
+
+  /** 领款账户的结构化视图：开户行、尾号、脱敏值；空账户返回空值对象（非 null）。 */
+  public BankAccountRef bankAccountRef() {
+    return BankAccountRef.of(bankRef);
+  }
+
   /** 是否指定角色（字符串比较走枚举，大小写/空白差异不产生假阴性）。 */
   public boolean is(StakeholderRole target) {
     return target != null && role().filter(target::equals).isPresent();

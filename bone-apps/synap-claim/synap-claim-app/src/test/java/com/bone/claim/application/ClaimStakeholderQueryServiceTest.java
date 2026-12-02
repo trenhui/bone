@@ -118,7 +118,7 @@ class ClaimStakeholderQueryServiceTest {
   }
 
   @Test
-  @DisplayName("领款账户即使误存完整卡号，响应也只给后 4 位；类型编码统一")
+  @DisplayName("领款账户即使误存完整卡号，响应也只给后 4 位；类型编码与关系中文名统一")
   void masksFullBankAccountAndNormalizesCollectType() {
     when(claimCaseRepository.findById(CLAIM_ID)).thenReturn(caseOf(CLAIM_ID, TENANT));
     ClaimStakeholder payee =
@@ -140,6 +140,7 @@ class ClaimStakeholderQueryServiceTest {
     assertThat(row.accountMasked()).isEqualTo("中国银行 ***************0123");
     assertThat(row.accountMasked()).doesNotContain("622202123456");
     assertThat(row.collectType()).isEqualTo("person");
+    assertThat(row.relation()).isEqualTo("配偶");
   }
 
   private static ClaimCase caseOf(long id, long tenantId) {

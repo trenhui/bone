@@ -1,8 +1,10 @@
 package com.bone.claim.adapter.web.dto.response;
 
 import com.bone.claim.common.DisplayMask;
+import com.bone.claim.domain.model.stakeholder.BankAccountRef;
 import com.bone.claim.domain.model.stakeholder.ClaimStakeholder;
 import com.bone.claim.domain.model.stakeholder.CollectType;
+import com.bone.claim.domain.model.stakeholder.RelationKind;
 import com.bone.claim.domain.model.stakeholder.StakeholderRole;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -16,6 +18,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * 4、账号只给尾号，足够定位又不成完整凭据。口径与旧 TPA 审核详情页一致。
  *
  * <p><b>{@code roleLabel} 由服务端翻译</b>：前端各自维护一份中英映射，迟早与后端角色枚举漂移；枚举的权威在中台，故随响应下发。
+ *
+ * <p><b>{@code relation} 归一到标准中文</b>：库里「妻子」与「配偶」并存，前端按原值展示会让同一关系出现两种写法；服务端统一翻译，
+ * 未知关系原样保留（不冒充「其他」），空值仍为空串。
  */
 @Schema(description = "赔案干系人")
 public record ClaimStakeholderResp(
@@ -24,7 +29,7 @@ public record ClaimStakeholderResp(
     @Schema(description = "姓名（审核核对用明文）") String name,
     @Schema(description = "证件号（前 6 后 4）") String idNoMasked,
     @Schema(description = "手机号（前 3 后 4）") String phoneMasked,
-    @Schema(description = "与出险人关系") String relation,
+    @Schema(description = "与被保人关系（归一中文；未知关系原样保留）") String relation,
     @Schema(description = "领款人类型（person/company；非领款人为空）") String collectType,
     @Schema(description = "领款账户（银行 + 尾号；不返回完整卡号）") String accountMasked) {
 
@@ -37,8 +42,8 @@ public record ClaimStakeholderResp(
         s.displayName(),
         DisplayMask.idNo(s.getPersonIdHash()),
         DisplayMask.phone(s.getPhoneMasked()),
-        s.getRelation(),
+        RelationKind.labelOf(s.getRelation()),
         CollectType.codeOf(s.getCollectType()),
-        DisplayMask.bankAccount(s.getBankRef()));
+        BankAccountRef.of(s.getBankRef()).masked());
   }
 }
