@@ -103,6 +103,19 @@ class ClaimStakeholderQueryServiceTest {
     assertThat(service.list(CLAIM_ID)).isEmpty();
   }
 
+  @Test
+  @DisplayName("历史角色码大小写漂移时归一到枚举，前端不会因 key 不一致漏人")
+  void normalizesLegacyRoleCode() {
+    when(claimCaseRepository.findById(CLAIM_ID)).thenReturn(caseOf(CLAIM_ID, TENANT));
+    when(stakeholderRepository.findByClaimId(TENANT, CLAIM_ID))
+        .thenReturn(List.of(stakeholder("payee", "王一加", "2025-08921")));
+
+    ClaimStakeholderResp row = service.list(CLAIM_ID).get(0);
+
+    assertThat(row.role()).isEqualTo("PAYEE");
+    assertThat(row.roleLabel()).isEqualTo("领款人");
+  }
+
   private static ClaimCase caseOf(long id, long tenantId) {
     ClaimCase claim =
         ClaimCase.draft(

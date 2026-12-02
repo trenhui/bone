@@ -5,12 +5,11 @@ import com.bone.claim.application.port.out.TenantPort;
 import com.bone.claim.common.ClaimErrorCodes;
 import com.bone.claim.common.ClaimErrors;
 import com.bone.claim.domain.model.claim.ClaimCase;
+import com.bone.claim.domain.model.stakeholder.ClaimParticipants;
 import com.bone.claim.domain.model.stakeholder.ClaimStakeholder;
 import com.bone.claim.domain.repository.ClaimCaseRepository;
 import com.bone.claim.domain.repository.ClaimStakeholderRepository;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,21 +27,6 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class ClaimStakeholderQueryService {
 
-  /**
-   * 展示顺序 = 审核员核对顺序：先看「出险的是谁」，再看「钱付给谁」，最后看「谁在办」。
-   *
-   * <p>不按 id/创建顺序返回：角色顺序是业务事实，让前端再排一次等于把口径复制到第二处。
-   */
-  private static final List<String> ROLE_ORDER =
-      List.of(
-          ClaimStakeholder.ROLE_INSURED,
-          ClaimStakeholder.ROLE_PAYEE,
-          ClaimStakeholder.ROLE_BENEFICIARY,
-          ClaimStakeholder.ROLE_APPLICANT,
-          ClaimStakeholder.ROLE_REPORTER);
-
-  private static final Map<String, Integer> ROLE_RANK = rank();
-
   private final ClaimCaseRepository claimCaseRepository;
   private final ClaimStakeholderRepository stakeholderRepository;
   private final TenantPort tenantPort;
@@ -56,23 +40,7 @@ public class ClaimStakeholderQueryService {
       throw ClaimErrors.supplier(ClaimErrorCodes.CLAIM_NOT_FOUND, claimId).get();
     }
     List<ClaimStakeholder> rows = stakeholderRepository.findByClaimId(tenantId, claimId);
-    if (rows == null || rows.isEmpty()) {
-      return List.of();
-    }
-    return rows.stream()
-        .sorted(
-            Comparator.comparingInt(
-                    (ClaimStakeholder s) -> ROLE_RANK.getOrDefault(s.getRole(), Integer.MAX_VALUE))
-                .thenComparing(s -> s.getId() == null ? 0L : s.getId()))
-        .map(ClaimStakeholderResp::of)
-        .toList();
-  }
-
-  private static Map<String, Integer> rank() {
-    Map<String, Integer> map = new java.util.HashMap<>();
-    for (int i = 0; i < ROLE_ORDER.size(); i++) {
-      map.put(ROLE_ORDER.get(i), i);
-    }
-    return Map.copyOf(map);
+    // 顺序、分组、同案同租户校验都属于领域语义，收在 ClaimParticipants；应用层只做取数与可见性校验。
+    return ClaimParticipants.of(rows).ordered().stream().map(ClaimStakeholderResp::of).toList();
   }
 }

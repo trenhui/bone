@@ -2,8 +2,8 @@ package com.bone.claim.adapter.web.dto.response;
 
 import com.bone.claim.common.DisplayMask;
 import com.bone.claim.domain.model.stakeholder.ClaimStakeholder;
+import com.bone.claim.domain.model.stakeholder.StakeholderRole;
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.util.Map;
 
 /**
  * 赔案干系人响应（出险人 / 领款人 / 受益人 / 报案人 / 申请人）。
@@ -27,19 +27,13 @@ public record ClaimStakeholderResp(
     @Schema(description = "领款人类型（person/company；非领款人为空）") String collectType,
     @Schema(description = "领款账户（银行 + 尾号；不返回完整卡号）") String accountMasked) {
 
-  private static final Map<String, String> ROLE_LABEL =
-      Map.of(
-          ClaimStakeholder.ROLE_INSURED, "出险人",
-          ClaimStakeholder.ROLE_PAYEE, "领款人",
-          ClaimStakeholder.ROLE_BENEFICIARY, "受益人",
-          ClaimStakeholder.ROLE_APPLICANT, "申请人",
-          ClaimStakeholder.ROLE_REPORTER, "报案人");
-
   public static ClaimStakeholderResp of(ClaimStakeholder s) {
+    // 角色码归一到枚举：历史行大小写漂移时前端仍按同一组 key 分组，不会漏人。
+    String role = s.role().map(StakeholderRole::name).orElse(s.getRole());
     return new ClaimStakeholderResp(
-        s.getRole(),
-        ROLE_LABEL.getOrDefault(s.getRole(), s.getRole()),
-        s.getNameMasked(),
+        role,
+        StakeholderRole.labelOf(role),
+        s.displayName(),
         DisplayMask.idNo(s.getPersonIdHash()),
         DisplayMask.phone(s.getPhoneMasked()),
         s.getRelation(),

@@ -6,6 +6,7 @@ import com.bone.metadata.sdk.domain.annotation.Table;
 import com.bone.metadata.sdk.domain.annotation.Version;
 import java.time.Instant;
 import java.util.Date;
+import java.util.Optional;
 import lombok.Getter;
 
 /**
@@ -29,15 +30,15 @@ import lombok.Getter;
 @Table("t_claim_stakeholder")
 public class ClaimStakeholder extends TenantAbstractEntity<Long> {
 
-  /** 干系人角色。 */
-  public static final String ROLE_REPORTER = "REPORTER";
+  /** 干系人角色库值。保留 String 常量兼容既有调用方与 SQL 投影，权威定义（中文名/核对顺序）在 {@link StakeholderRole}，不得在这里另写一份角色列表。 */
+  public static final String ROLE_REPORTER = StakeholderRole.REPORTER.name();
 
-  public static final String ROLE_INSURED = "INSURED";
-  public static final String ROLE_APPLICANT = "APPLICANT";
-  public static final String ROLE_PAYEE = "PAYEE";
+  public static final String ROLE_INSURED = StakeholderRole.INSURED.name();
+  public static final String ROLE_APPLICANT = StakeholderRole.APPLICANT.name();
+  public static final String ROLE_PAYEE = StakeholderRole.PAYEE.name();
 
   /** 受益人（按份额受领保险金；与 PAYEE 的区别：受益人是合同权利主体，领款人是实际收款经办人）。 */
-  public static final String ROLE_BENEFICIARY = "BENEFICIARY";
+  public static final String ROLE_BENEFICIARY = StakeholderRole.BENEFICIARY.name();
 
   @Column(name = "claim_id", nullable = false)
   private Long claimId;
@@ -69,6 +70,21 @@ public class ClaimStakeholder extends TenantAbstractEntity<Long> {
 
   ClaimStakeholder() {}
 
+  /** 角色的领域语义。未知角色返回空 Optional——不猜成 INSURED，让上层看到「无法识别」而不是错误的人。 */
+  public Optional<StakeholderRole> role() {
+    return StakeholderRole.fromCode(role);
+  }
+
+  /** 是否指定角色（字符串比较走枚举，大小写/空白差异不产生假阴性）。 */
+  public boolean is(StakeholderRole target) {
+    return target != null && role().filter(target::equals).isPresent();
+  }
+
+  /** 审核展示用姓名：空姓名不显示成空白格，明确标记为未提供。 */
+  public String displayName() {
+    return nameMasked == null || nameMasked.isBlank() ? "—" : nameMasked;
+  }
+
   public static ClaimStakeholder create(
       Long tenantId,
       Long claimId,
@@ -83,7 +99,11 @@ public class ClaimStakeholder extends TenantAbstractEntity<Long> {
     ClaimStakeholder stakeholder = new ClaimStakeholder();
     stakeholder.setTenantId(tenantId);
     stakeholder.claimId = claimId;
-    stakeholder.role = role == null ? ROLE_INSURED : role;
+    // 已知角色统一落枚举 name（消除大小写/空白漂移）；未知角色原样保留，不静默改成 INSURED。
+    stakeholder.role =
+        StakeholderRole.fromCode(role)
+            .map(StakeholderRole::name)
+            .orElse(role == null || role.isBlank() ? ROLE_INSURED : role.trim());
     stakeholder.personIdHash = personIdHash == null ? "" : personIdHash;
     stakeholder.nameMasked = nameMasked == null ? "" : nameMasked;
     stakeholder.relation = relation == null ? "" : relation;

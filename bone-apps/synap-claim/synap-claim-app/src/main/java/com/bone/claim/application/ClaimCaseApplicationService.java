@@ -9,6 +9,7 @@ import com.bone.claim.common.PageBounds;
 import com.bone.claim.domain.model.claim.ClaimCase;
 import com.bone.claim.domain.model.claim.ClaimCaseQuery;
 import com.bone.claim.domain.model.claim.ClaimItem;
+import com.bone.claim.domain.model.claim.ClaimItemAllocation;
 import com.bone.claim.domain.model.claim.ClaimReport;
 import com.bone.claim.domain.model.claim.event.ClaimStatusChangedEvent;
 import com.bone.claim.domain.model.claim.projection.ClaimHeadProjection;
@@ -765,44 +766,18 @@ public class ClaimCaseApplicationService {
   /**
    * 初审核定金额按明细分摊回填 {@code valid_amount}（理算基准的数据来源）。
    *
-   * <p>为什么在应用层而不是聚合：聚合 {@code findById} 不回填明细（读侧投影约定），聚合内拿不到明细行。 分摊用**累计比例法**：每行目标 = round(核定 ×
-   * 累计金额 / 总金额)，行份额 = 相邻累计差—— 最后一行吸收全部舍入误差，保证 Σ valid == min(核定, Σ金额) 恒成立（不丢也不超），且单行不超过明细金额。
+   * <p>聚合 {@code findById} 不回填明细（读侧投影约定），故由应用层取行、领域规则分摊、应用层逐行保存。分摊口径（累计比例 + 尾差吸收） 收在 {@link
+   * ClaimItemAllocation}，初审与复核共用，避免两处各写一份而漂移。
    */
   private void backfillItemValidAmounts(long claimId, BigDecimal approvedAmount) {
     if (approvedAmount == null || approvedAmount.signum() <= 0) {
       return; // 未核定/零核定：明细保持初始 0，理算按零赔付归因，不越权替审核员定价
     }
     List<ClaimItem> items = claimItemRepository.findByClaimId(claimId);
-    if (items.isEmpty()) {
+    if (!ClaimItemAllocation.allocate(items, approvedAmount)) {
       return;
     }
-    BigDecimal total = BigDecimal.ZERO;
     for (ClaimItem item : items) {
-      total = total.add(item.getAmount());
-    }
-    if (total.signum() <= 0) {
-      return;
-    }
-    BigDecimal approved = approvedAmount.min(total);
-    BigDecimal amountCum = BigDecimal.ZERO;
-    BigDecimal assignedCum = BigDecimal.ZERO;
-    for (int i = 0; i < items.size(); i++) {
-      ClaimItem item = items.get(i);
-      amountCum = amountCum.add(item.getAmount());
-      boolean last = i == items.size() - 1;
-      BigDecimal targetCum =
-          last
-              ? approved
-              : approved.multiply(amountCum).divide(total, 2, java.math.RoundingMode.HALF_UP);
-      BigDecimal share = targetCum.subtract(assignedCum);
-      if (share.signum() < 0) {
-        share = BigDecimal.ZERO; // 前序四舍五入超拨时兜底，最后一行吸收
-      }
-      if (share.compareTo(item.getAmount()) > 0) {
-        share = item.getAmount();
-      }
-      item.approveValidAmount(share);
-      assignedCum = assignedCum.add(share);
       claimItemRepository.save(item);
     }
   }
