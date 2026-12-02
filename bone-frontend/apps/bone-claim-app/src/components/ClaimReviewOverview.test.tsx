@@ -331,6 +331,20 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
     expect(await screen.findByText(/时限尚未生成/)).toBeTruthy();
   });
 
+  it('事实区把阶段/计划翻成中文并标注上游原值，不把英文枚举直接上屏', async () => {
+    renderPage();
+    fireEvent.click(await screen.findByText('② 保单、责任与时限'));
+    // 阶段用与阶段条同源的阶段名；后端 stage=PRE_EXAM 不再直出
+    expect(await screen.findByText('当前阶段')).toBeTruthy();
+    expect(screen.getAllByText('核赔复核').length).toBeGreaterThan(1);
+    expect(screen.queryByText('PRE_EXAM')).toBeNull();
+    // 版本未登记时直说未登记，不用「计划已配置」这类不含有信息的填充语
+    expect(screen.getByText('版本未登记')).toBeTruthy();
+    // 上游码表不在本系统：保留原值但明确标注来源，不猜译
+    expect(screen.getByText('上游状态（TPA）')).toBeTruthy();
+    expect(screen.getByText('REVIEWING')).toBeTruthy();
+  });
+
   it('需核实项带处理顺序号，与「下一个未核对」同一套优先级口径', async () => {
     renderPage();
     await waitFor(() => {
@@ -372,6 +386,16 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
     expect(summary.textContent).toContain('test001');
     // 案件号已在页头展示，速览不重复；金额由金额链统一承载
     expect(summary.textContent).not.toContain('¥');
+  });
+
+  it('速览补齐「谁 / 什么病」：脱敏证件号与诊断同屏，且不展示明文证件', () => {
+    renderPage();
+    const summary = screen.getByTestId('claim-case-summary');
+    expect(summary.textContent).toContain('被保险人证件');
+    // 服务端已脱敏的值原样展示；前端不做二次裁切，也不补全
+    expect(summary.textContent).toContain('masked');
+    expect(summary.textContent).toContain('诊断 / 科室');
+    expect(summary.textContent).toContain('J38.001');
   });
 
   it('页内导航跳费用不改变筛选；仅异常只保留核减或未核定行', async () => {

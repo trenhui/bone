@@ -594,6 +594,11 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
     return {
       date: row.invoiceDate, hospital: row.hospitalCode,
       diagnosis: row.diagnosisCode, department: row.itemDepartment,
+      /* 缺科室时只显示诊断，不拼出「J38.001 · —」这种半截值 */
+      diagnosisLine: [row.diagnosisCode, row.itemDepartment]
+        .map((v) => (v && String(v).trim() ? String(v).trim() : ''))
+        .filter(Boolean)
+        .join(' · ') || '—',
     };
   }, [feeItems]);
 
@@ -784,7 +789,15 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
   const bannerColor = highestTone === 'block' ? token.colorError : highestTone === 'review' ? token.colorWarning : token.colorSuccess;
 
   return (
-    <Space className="claim-review-page" direction="vertical" size="middle" style={{ width: '100%' }}>
+    /*
+      根容器不用 antd Space：Space 会给每个子节点套一层 .ant-space-item（高度=自身），
+      而 position: sticky 只能在其包含块内滑动 —— 夹在 33px 高的 flex item 里，
+      页内锚点条滚过一屏就消失，「常驻」形同虚设。换成普通 flex 列后包含块是整页。
+    */
+    <div
+      className="claim-review-page"
+      style={{ display: 'flex', flexDirection: 'column', gap: 16, width: '100%' }}
+    >
       <style>{`
         /*
           WCAG 2.2 AA（1.4.3）：12–14px 正文需 ≥4.5:1。
@@ -827,13 +840,43 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
           0% { box-shadow: 0 0 0 3px ${token.colorWarning}; }
           100% { box-shadow: 0 0 0 0 transparent; }
         }
+        /*
+          事实区对齐参考实现的分区语言：每个小节左侧一条强调条 + 统一标题字重。
+          原折叠头与正文混在一条灰底里，三组事实（登记/保单/合规）看起来像一段连续文字，
+          审核员要读标题才知道换了话题。强调条把「换话题」变成看得见的分界。
+        */
+        .claim-facts .ant-collapse-item {
+          border-inline-start: 3px solid var(--claim-primary);
+          padding-inline-start: 10px;
+        }
+        .claim-facts .ant-collapse-header { padding-block: 6px !important; font-weight: 600; }
+        .claim-facts .ant-collapse-content-box { padding-block: 4px 10px !important; }
+        /* 字段表改横向三列：标签与值同排，比两列带框表格少一半边框噪声 */
+        .claim-facts .ant-descriptions-item { padding-bottom: 6px !important; }
+        /*
+          去掉边框后 antd 的标签色退回 colorTextTertiary（#8c8c8c，14px 仅 3.36:1）；
+          带框表格里它原本落在浅灰底上用的是 secondary。这里显式拉回 secondary。
+        */
+        .claim-facts .ant-descriptions-item-label { white-space: nowrap; color: var(--claim-text-secondary); }
         /* 页内锚点条：长页面里替代反复滚动 */
-        .claim-anchor-nav { position: sticky; top: 0; z-index: 6; }
+        .claim-anchor-nav {
+          position: sticky; top: 0; z-index: 6;
+          display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+          padding: 4px 0;
+          background: var(--claim-bg);
+          border-bottom: 1px solid var(--claim-border);
+        }
+        /* 常驻上下文与锚点之间留一条分隔，避免读成「第 7 个导航项」 */
+        .claim-anchor-context {
+          padding-inline-start: 10px;
+          border-inline-start: 1px solid var(--claim-border);
+        }
+        @media (max-width: 700px) { .claim-anchor-context { border-inline-start: none; padding-inline-start: 0; } }
         /* 锚点落位不被 sticky 导航遮住标题 */
         #claim-decision, #claim-ai-suggestion, #claim-risk, #claim-checklist,
         #claim-facts, #claim-fee-detail, #claim-related-cases { scroll-margin-top: 52px; }
-        /* 案件速览：四列等宽，信息项用标签+值，不用表格边框制造视觉噪声 */
-        .claim-case-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+        /* 案件速览：三列两行（6 项），信息项用标签+值，不用表格边框制造视觉噪声 */
+        .claim-case-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 16px; }
         @media (max-width: 1100px) { .claim-case-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 600px) { .claim-case-summary { grid-template-columns: minmax(0, 1fr); } }
         /*
@@ -912,6 +955,54 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
               </Button>
             ))}
           </Space>
+          {/*
+            参考实现（原 TPA 审核页）用「顶部信息栏 + 底部固定操作栏」保证滚到哪都看得见
+            赔案号/状态/时效和主操作。本页把它收敛成一条常驻条，只在滚离决策带后出现，
+            避免与决策卡里的同组信息上下重复；案号用于确认「我在看哪一单」，时效用于防止
+            长页面里把超期件当成新件处理。
+          */}
+          {activeSection !== 'claim-decision' ? (
+            <Space size={8} wrap align="center" className="claim-anchor-context">
+              <Typography.Text
+                strong
+                style={{ fontSize: 12.5, fontVariantNumeric: 'tabular-nums' }}
+                title={`赔案号：${head.claimNo}`}
+              >
+                {head.claimNo}
+              </Typography.Text>
+              <Tag color={claimStatusMeta(head.status).color} style={{ marginInlineEnd: 0 }}>
+                {claimStatusMeta(head.status).label}
+              </Tag>
+              <Tag color={sla.overdue ? 'red' : 'default'} style={{ marginInlineEnd: 0 }}>
+                {sla.text}
+              </Tag>
+              {/*
+                已经站在风险清单里时，再挂一个「处理待办」等于点了没反应（目标就是当前位置）。
+                这里改为推进到流程下一步，保证常驻条上的主操作永远是「真的会发生什么」。
+              */}
+              {activeSection === 'claim-risk' && primaryRisks.length > 0 ? (
+                <Button
+                  type="primary"
+                  size="small"
+                  style={A11Y_CLICK_TARGET}
+                  data-testid="claim-sticky-next"
+                  onClick={() => goTab(step.tab)}
+                >
+                  {step.label}
+                </Button>
+              ) : (
+                <Button
+                  type="primary"
+                  size="small"
+                  style={A11Y_CLICK_TARGET}
+                  data-testid="claim-sticky-primary"
+                  onClick={() => (primaryRisks.length > 0 ? goAnchor('claim-risk') : goTab(step.tab))}
+                >
+                  {primaryRisks.length > 0 ? `处理待办（${primaryRisks.length}）` : step.label}
+                </Button>
+              )}
+            </Space>
+          ) : null}
         </nav>
       ) : null}
 
@@ -972,7 +1063,8 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                   <Typography.Text
                     type={elapsed.stale ? 'warning' : 'secondary'}
                     strong={elapsed.stale}
-                    style={{ fontSize: 12 }}
+                    /* antd warning(#fa8c16)=2.38:1，12px 下不可读；用本页按底色调深后的语义色 */
+                    style={{ fontSize: 12, color: elapsed.stale ? 'var(--claim-warning)' : undefined }}
                   >
                     已停留 {elapsed.text}
                   </Typography.Text>
@@ -987,9 +1079,11 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
               {storyline}
             </Typography.Text>
             {/*
-              案件速览：报案号 / 保单 / 就诊上下文原本埋在第四张卡里，审核员要先展开才能确认
-              「这单是谁、哪天、哪家医院」。这里用四个同构字段前置，完整字段仍在下方事实区。
-              不重复案件号（页头已有）与金额（金额链已有），只补真正缺失的定位信息。
+              案件速览：对齐参考实现（原 TPA 审核页）顶部信息栏的「赔案号 / 状态 / 阶段 / 主体」诉求，
+              但按本页数据把「主体」落成可核对的脱敏证件号，把「阶段」交给下方阶段条，避免同屏重复。
+              六个字段按审核员的提问顺序排：哪张单（报案/保单）→ 是谁（证件）→ 什么类型（类型/来源）
+              → 什么时候在哪（就诊日期/医院）→ 什么病、哪个科（诊断/科室）。
+              不重复案件号（页头已有）与金额（金额链已有）。
             */}
             <div
               className="claim-case-summary"
@@ -1010,6 +1104,11 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                 detail={`保单号：${shortText(head.policyNo)}`}
               />
               <SummaryField
+                label="被保险人证件"
+                value={shortText(head.insuredIdHash)}
+                detail={`被保险人证件号：${shortText(head.insuredIdHash)}；服务端已脱敏（保留前 6 后 4），本页不展示明文。`}
+              />
+              <SummaryField
                 label="案件类型 / 来源"
                 value={`${claimTypeLabel(head.claimType)} · ${shortText(head.sourceSystem || head.sourceChannel)}`}
                 detail={`案件类型：${claimTypeLabel(head.claimType)}；来源渠道：${shortText(head.sourceChannel)}；来源系统：${shortText(head.sourceSystem)}`}
@@ -1022,6 +1121,13 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                 detail={visitContext
                   ? `就诊日期：${visitContext.date || '—'}；医院编码：${shortText(visitContext.hospital)}（本系统未回填医院名称）；诊断编码：${shortText(visitContext.diagnosis)}；科室：${shortText(visitContext.department)}`
                   : `出险时间：${formatDateTime(head.outInsureTime)}`}
+              />
+              <SummaryField
+                label="诊断 / 科室"
+                value={visitContext ? visitContext.diagnosisLine : '—'}
+                detail={visitContext
+                  ? `诊断编码：${shortText(visitContext.diagnosis)}（本系统未回填诊断名称）；科室：${shortText(visitContext.department)}`
+                  : '费用行未回填诊断与科室'}
               />
             </div>
             {/*
@@ -1215,83 +1321,86 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                   </Typography.Text>
                 ) : null}
                 {previewAllMissing ? null : (
-                <div
-                  data-testid="claim-doc-strip"
-                  style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'stretch' }}
-                >
-                  {previewDocs.map((doc) => {
-                    const label = doc.docType ? CORE_DOC_LABEL[doc.docType] ?? doc.docType : '未分类';
-                    const ocrOk = doc.ocrStatus === 'DONE' && doc.verifyValid === 'VALID';
-                    const lockText = doc.locked ? '已锁定' : '未锁定';
-                    const tier = ocrConfidenceTier(doc.ocrConfidence);
-                    // 个体异常；但若整条缩略图全部异常，逐张标橙等于没标，交给上方聚合行说
-                    const deviates = !ocrOk || !doc.locked;
-                    const markAbnormal = deviates && !allDocsDeviate;
-                    return (
-                      <button
-                        key={doc.id}
-                        type="button"
-                        onClick={() => goTab('material')}
-                        title={`${label} · ${ocrOk ? '已解析' : '待核验'} · ${lockText}${tier ? ` · ${tier.label}` : ' · 置信度未提供'}`}
-                        aria-label={`查看${label}（${ocrOk ? '已解析' : '待核验'}，${lockText}${tier ? `，${tier.label}` : '，置信度未提供'}）`}
-                        style={{
-                          display: 'flex', flexDirection: 'column', gap: 3, padding: 4,
-                          background: 'var(--claim-bg)', border: markAbnormal ? '1px solid var(--claim-warning)' : '1px solid var(--claim-border)',
-                          borderRadius: 6, cursor: 'pointer', width: 80,
-                        }}
-                      >
-                        {isPreviewableImage(doc.fileRef) && doc.fileRef && missingImageRefs.has(doc.fileRef) ? (
-                          <span                           style={{
-                            width: 76, height: 48, borderRadius: 4, background: 'var(--claim-fill)',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            color: 'var(--claim-text-secondary)', fontSize: 12,
-                          }}>对象缺失</span>
-                        ) : isPreviewableImage(doc.fileRef) ? (
-                          <EvidenceImage
-                            fileRef={doc.fileRef}
-                            alt={label}
-                            onFailure={(kind) => handleImageFailure(doc.fileRef, kind)}
-                            style={{
-                              width: 76, height: 48, objectFit: 'cover', borderRadius: 4,
-                              display: 'block', background: 'var(--claim-fill)',
-                            }}
-                          />
-                        ) : (
-                          <span                           style={{
-                            width: 76, height: 48, borderRadius: 4, background: 'var(--claim-fill)',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            color: 'var(--claim-text-secondary)', fontSize: 12,
-                          }}>{label.slice(0, 2)}</span>
-                        )}
-                        <span style={{
-                          fontSize: 12, color: 'var(--claim-text)', whiteSpace: 'nowrap',
-                          overflow: 'hidden', textOverflow: 'ellipsis',
-                        }}>{label}</span>
-                        {markAbnormal ? (
-                          <span style={{ fontSize: 10, color: ocrOk ? 'var(--claim-success)' : 'var(--claim-warning)' }}>
-                            {ocrOk ? '已解析' : '待核验'} · {lockText}
-                          </span>
-                        ) : null}
-                        {/* 置信度只在后端确实给出数值时成档；未提供改由上方聚合行统一说明，不再逐张挂灰标签 */}
-                        {tier ? (
-                          <Tag
-                            color={tier.color}
-                            style={{ marginInlineEnd: 0, padding: '0 4px', fontSize: 10, lineHeight: '16px' }}
-                          >
-                            {tier.label}
-                          </Tag>
-                        ) : null}
-                      </button>
-                    );
-                  })}
-                </div>
+                  <div
+                    data-testid="claim-doc-strip"
+                    style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'stretch' }}
+                  >
+                    {previewDocs.map((doc) => {
+                      const label = doc.docType ? CORE_DOC_LABEL[doc.docType] ?? doc.docType : '未分类';
+                      const ocrOk = doc.ocrStatus === 'DONE' && doc.verifyValid === 'VALID';
+                      const lockText = doc.locked ? '已锁定' : '未锁定';
+                      const tier = ocrConfidenceTier(doc.ocrConfidence);
+                      // 个体异常；但若整条缩略图全部异常，逐张标橙等于没标，交给上方聚合行说
+                      const deviates = !ocrOk || !doc.locked;
+                      const markAbnormal = deviates && !allDocsDeviate;
+                      return (
+                        <button
+                          key={doc.id}
+                          type="button"
+                          onClick={() => goTab('material')}
+                          title={`${label} · ${ocrOk ? '已解析' : '待核验'} · ${lockText}${tier ? ` · ${tier.label}` : ' · 置信度未提供'}`}
+                          aria-label={`查看${label}（${ocrOk ? '已解析' : '待核验'}，${lockText}${tier ? `，${tier.label}` : '，置信度未提供'}）`}
+                          style={{
+                            display: 'flex', flexDirection: 'column', gap: 3, padding: 4,
+                            background: 'var(--claim-bg)', border: markAbnormal ? '1px solid var(--claim-warning)' : '1px solid var(--claim-border)',
+                            borderRadius: 6, cursor: 'pointer', width: 80,
+                          }}
+                        >
+                          {isPreviewableImage(doc.fileRef) && doc.fileRef && missingImageRefs.has(doc.fileRef) ? (
+                            <span                           style={{
+                              width: 76, height: 48, borderRadius: 4, background: 'var(--claim-fill)',
+                              display: 'flex', alignItems: 'center', justifyContent: 'center',
+                              color: 'var(--claim-text-secondary)', fontSize: 12,
+                            }}>对象缺失</span>
+                          ) : isPreviewableImage(doc.fileRef) ? (
+                            <EvidenceImage
+                              fileRef={doc.fileRef}
+                              alt={label}
+                              onFailure={(kind) => handleImageFailure(doc.fileRef, kind)}
+                              style={{
+                                width: 76, height: 48, objectFit: 'cover', borderRadius: 4,
+                                display: 'block', background: 'var(--claim-fill)',
+                              }}
+                            />
+                          ) : (
+                            <span                           style={{
+                              width: 76, height: 48, borderRadius: 4, background: 'var(--claim-fill)',
+                              display: 'flex', alignItems: 'center', justifyContent: 'center',
+                              color: 'var(--claim-text-secondary)', fontSize: 12,
+                            }}>{label.slice(0, 2)}</span>
+                          )}
+                          <span style={{
+                            fontSize: 12, color: 'var(--claim-text)', whiteSpace: 'nowrap',
+                            overflow: 'hidden', textOverflow: 'ellipsis',
+                          }}>{label}</span>
+                          {markAbnormal ? (
+                            <span style={{ fontSize: 10, color: ocrOk ? 'var(--claim-success)' : 'var(--claim-warning)' }}>
+                              {ocrOk ? '已解析' : '待核验'} · {lockText}
+                            </span>
+                          ) : null}
+                          {/* 置信度只在后端确实给出数值时成档；未提供改由上方聚合行统一说明，不再逐张挂灰标签 */}
+                          {tier ? (
+                            <Tag
+                              color={tier.color}
+                              style={{ marginInlineEnd: 0, padding: '0 4px', fontSize: 10, lineHeight: '16px' }}
+                            >
+                              {tier.label}
+                            </Tag>
+                          ) : null}
+                        </button>
+                      );
+                    })}
+                  </div>
                 )}
               </div>
             ) : null}
             {/* 集合口径已在上方 claim-doc-digest 一次说完，这里不再重复「材料 N 份/已锁定」 */}
             <Space wrap size="middle">
+              {/*
+                一屏只留一个主按钮：卡头「处理待办（N）」才是当前该做的事，
+                这里是「办完之后去哪」，降为次按钮，避免两个主色按钮互相抢注意力。
+              */}
               <Button
-                type="primary"
                 disabled={step.readOnly}
                 onClick={() => goTab(step.tab)}
               >
@@ -1564,7 +1673,7 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
 
       {/* ⑤ 结构化事实：按审核顺序分组，默认展开身份组，其余按需展开 */}
       {head ? (
-        <div id="claim-facts">
+        <div id="claim-facts" className="claim-facts">
           <Collapse
             size="small"
             activeKey={factGroups}
@@ -1578,7 +1687,7 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                 */
                 label: '① 受理登记与就诊补充',
                 children: (
-                  <Descriptions size="small" column={2} bordered>
+                  <Descriptions size="small" column={{ xs: 1, sm: 2, lg: 3 }}>
                     <Descriptions.Item label="创建时间">{formatDateTime(head.createdAt)}</Descriptions.Item>
                     <Descriptions.Item label="发票号">
                       {head.invoiceCode ? `${head.invoiceCode} / ` : ''}{head.invoiceNo || '—'}
@@ -1605,18 +1714,28 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
               },
               {
                 key: 'policy',
-                label: '② 保单、责任与时限（看额度口径和剩余时间）',
+                label: '② 保单、责任与时限',
                 children: (
                   <div id="claim-policy">
-                    <Descriptions size="small" column={2} bordered>
+                    <Descriptions size="small" column={{ xs: 1, sm: 2, lg: 3 }}>
                       <Descriptions.Item label="保单号"><PolicyNoLink policyNo={head.policyNo} /></Descriptions.Item>
                       <Descriptions.Item label="计划 / 版本">
-                        <Tooltip title={`planId：${head.planId || '—'} · 版本：${head.planVersion || '—'}`}>
-                          <span>{head.planVersion ? `版本 ${head.planVersion}` : '计划已配置'}</span>
+                        <Tooltip title={`planId：${head.planId || '—'} · 版本：${head.planVersion || '未登记'}`}>
+                          <span>{head.planVersion ? `版本 ${head.planVersion}` : '版本未登记'}</span>
                         </Tooltip>
                       </Descriptions.Item>
-                      <Descriptions.Item label="事项阶段">{head.stage || '—'}</Descriptions.Item>
-                      <Descriptions.Item label="外部状态">{head.externalStatus || '—'}</Descriptions.Item>
+                      {/* 后端 stage 是英文枚举，审核员不该背码表；用同一套阶段名，原值留在 tooltip 供核对 */}
+                      <Descriptions.Item label="当前阶段">
+                        <Tooltip title={`后端 status：${head.status || '—'} · stage：${head.stage || '—'}`}>
+                          <span>{stage.label}</span>
+                        </Tooltip>
+                      </Descriptions.Item>
+                      <Descriptions.Item label="上游状态（TPA）">
+                        {/* 上游码表不在本系统，直说「原值」比猜一个中文名更安全 */}
+                        <Tooltip title="上游系统回传原值，本系统未维护其码表，不做翻译。">
+                          <span>{head.externalStatus || '—'}</span>
+                        </Tooltip>
+                      </Descriptions.Item>
                       <Descriptions.Item label="命中责任">
                         {augment.adjust?.liabilityUuid ? (
                           <Tooltip title={`责任 UUID：${augment.adjust.liabilityUuid}`}>
@@ -1652,10 +1771,10 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
               },
               {
                 key: 'compliance',
-                label: '③ 合规与挂起（处理动作的前置条件）',
+                label: '③ 合规与挂起',
                 children: (
                   <div id="claim-compliance">
-                    <Descriptions size="small" column={2} bordered>
+                    <Descriptions size="small" column={{ xs: 1, sm: 2, lg: 3 }}>
                       <Descriptions.Item label="同意状态">
                         <Space size={6} wrap>
                           <Tag color={head.consentWithdrawnFlag === 1 ? 'red' : head.consentRecordId ? 'green' : 'default'}>
@@ -1981,7 +2100,17 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                       title: '状态', dataIndex: 'status',
                       render: (v: string) => <Tag color={claimStatusMeta(v).color}>{claimStatusMeta(v).label}</Tag>,
                     },
-                    { title: '阶段', dataIndex: 'stage', render: (v: string) => v || '—' },
+                    {
+                      title: '阶段', dataIndex: 'stage',
+                      /*
+                        历史案件只用于「是否重复报案」的排查，阶段中文名与当前案无关；
+                        这里按状态映射到同一套阶段名，映射不到时保留原值，不猜译。
+                      */
+                      render: (v: string, row: { status?: string | null }) => {
+                        const label = stageProgress(row?.status ?? undefined, false).label;
+                        return label && label !== '未知阶段' && v ? label : (v || '—');
+                      },
+                    },
                     { title: '命中键', dataIndex: 'matchedKey', render: (v: string) => <Tag>{v || '—'}</Tag> },
                     {
                       title: '创建时间', dataIndex: 'createdAt',
@@ -2005,6 +2134,6 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
       <Typography.Text type="secondary">
         口径说明：本页只呈现事实与定位，审批在核赔工作台执行；所有金额以理算与资金台账为准。
       </Typography.Text>
-    </Space>
+    </div>
   );
 }
