@@ -24,6 +24,9 @@ class DisplayMaskTest {
     assertThat(DisplayMask.idNo("110101199001011234")).isEqualTo("110101********1234");
     assertThat(DisplayMask.idNo("11010119900101123X")).isEqualTo("110101********123X");
     assertThat(DisplayMask.idNo("1234")).isEqualTo("****");
+    // 军官证/护照类短证件：全遮等于没给（审核员无法与影像核对），保留后 4 位
+    assertThat(DisplayMask.idNo("2025-08921")).isEqualTo("******8921");
+    assertThat(DisplayMask.idNo("E12345678")).isEqualTo("*****5678");
     assertThat(DisplayMask.idNo(null)).isNull();
   }
 

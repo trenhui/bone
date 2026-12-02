@@ -20,7 +20,8 @@ import { AuthButton } from '@bone/ui';
 import { claimApi } from '../services/claimApi';
 import type { ClaimSearchHit } from '../services/aiFeedback';
 import type {
-  AdjustmentResult, ClaimWithItemsProjection, EvidenceResp, ItemCategory, QuotaSummary,
+  AdjustmentResult, ClaimStakeholder, ClaimWithItemsProjection, EvidenceResp, ItemCategory,
+  QuotaSummary,
 } from '../services/types';
 import { AsyncBoundary } from './AsyncBoundary';
 import { AiSuggestionCard } from './AiSuggestionCard';
@@ -107,6 +108,44 @@ function SummaryField({ label, value, detail }: {
   );
 }
 
+/**
+ * 干系人一行文本（出险人 / 领款人 / 受益人）。
+ *
+ * <p>三个状态必须分开：取数失败说「读取失败」、还在读取说「读取中」、确实是空才说「未登记」。
+ * 把前两者写成「未登记」，审核员会当成案件缺件去发起补件——这是最容易被忽略的假事实。
+ *
+ * <p>同名时补证件尾号：受益人清单里出现两个「受益人二」时，只显示姓名等于没区分（真实数据就有）。
+ */
+function partyText(rows: ClaimStakeholder[], loaded: boolean, pending: boolean): string {
+  if (!loaded) return pending ? '读取中…' : '读取失败';
+  if (rows.length === 0) return '未登记';
+  const nameCount = new Map<string, number>();
+  rows.forEach((r) => nameCount.set(r.name, (nameCount.get(r.name) ?? 0) + 1));
+  return rows
+    .map((r) => {
+      const dup = (nameCount.get(r.name) ?? 0) > 1 && r.idNoMasked
+        ? `（尾号${r.idNoMasked.slice(-4)}）`
+        : '';
+      const relation = r.relation ? `（${r.relation}）` : '';
+      return `${r.name || '—'}${relation}${dup}`;
+    })
+    .join('、');
+}
+
+/** 干系人明细（悬停可见）：逐人给证件、关系、账户，供审核与影像逐字核对。 */
+function partyDetail(rows: ClaimStakeholder[], label: string): string {
+  if (rows.length === 0) return `${label}：本案件未登记。`;
+  return rows
+    .map((r) => {
+      const parts = [`${label}：${r.name || '—'}`];
+      if (r.idNoMasked) parts.push(`证件 ${r.idNoMasked}`);
+      if (r.relation) parts.push(`关系 ${r.relation}`);
+      if (r.accountMasked) parts.push(`账户 ${r.accountMasked}`);
+      return parts.join('｜');
+    })
+    .join('\n');
+}
+
 /** 锚点 → 结构化事实分组 key：跳转前必须展开分组，否则 rc-collapse 未挂载子节点。 */
 const FACT_GROUP_BY_ANCHOR: Record<string, string> = {
   'claim-policy': 'policy',
@@ -156,14 +195,17 @@ interface AugmentData {
   adjust: AdjustmentResult | null;
   evidences: EvidenceResp[];
   quota: QuotaSummary | null;
+  /** 出险人 / 领款人 / 受益人：1:N，独立端点取数，不混进案件头投影。 */
+  stakeholders: ClaimStakeholder[];
   adjustLoaded: boolean;
   evidencesLoaded: boolean;
   quotaLoaded: boolean;
+  stakeholdersLoaded: boolean;
 }
 
 const EMPTY_AUGMENT: AugmentData = {
-  adjust: null, evidences: [], quota: null,
-  adjustLoaded: false, evidencesLoaded: false, quotaLoaded: false,
+  adjust: null, evidences: [], quota: null, stakeholders: [],
+  adjustLoaded: false, evidencesLoaded: false, quotaLoaded: false, stakeholdersLoaded: false,
 };
 
 /** 页面已掌握的 Tab 取数健康度；只报告真实观测到的状态，不猜测未取数的 Tab。 */
@@ -368,19 +410,23 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
     const latest = claimApi.adjustApi?.latest?.(claimId);
     const list = claimApi.evidenceApi?.list?.(claimId);
     const quota = claimApi.quotaApi?.get?.(claimId);
+    const parties = claimApi.stakeholderApi?.list?.(claimId);
     Promise.allSettled([
       latest ?? Promise.reject(new Error('理算接口不可用')),
       list ?? Promise.reject(new Error('影像接口不可用')),
       quota ?? Promise.reject(new Error('额度接口不可用')),
-    ]).then(([adjustRes, evidenceRes, quotaRes]) => {
+      parties ?? Promise.reject(new Error('干系人接口不可用')),
+    ]).then(([adjustRes, evidenceRes, quotaRes, partiesRes]) => {
       if (!alive) return;
       setAugment({
         adjust: unpack<AdjustmentResult>(adjustRes),
         evidences: unpack<EvidenceResp[]>(evidenceRes) ?? [],
         quota: unpack<QuotaSummary>(quotaRes),
+        stakeholders: unpack<ClaimStakeholder[]>(partiesRes) ?? [],
         adjustLoaded: adjustRes.status === 'fulfilled' && adjustRes.value?.code === 200,
         evidencesLoaded: evidenceRes.status === 'fulfilled' && evidenceRes.value?.code === 200,
         quotaLoaded: quotaRes.status === 'fulfilled' && quotaRes.value?.code === 200,
+        stakeholdersLoaded: partiesRes.status === 'fulfilled' && partiesRes.value?.code === 200,
       });
       setFactsAt(Date.now());
     });
@@ -420,6 +466,13 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
     }] : []),
     ...(historyError ? [{
       key: 'history', label: '关联案件', message: historyError, retry: onHistoryRetry,
+    }] : []),
+    // 干系人（出险人/领款人/受益人）取数失败：不能把「读不到」显示成「没有登记领款人」，
+    // 那会让审核员以为案件缺件而发起补件。
+    ...(factsAt != null && !augment.stakeholdersLoaded ? [{
+      key: 'stakeholders', label: '出险人 / 领款人 / 受益人',
+      message: '干系人清单读取失败，人员信息当前不可判断',
+      retry: () => setReloadKey((k) => k + 1),
     }] : []),
   ];
   const hasIncident = incidents.length > 0;
@@ -601,6 +654,17 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
         .join(' · ') || '—',
     };
   }, [feeItems]);
+
+  /**
+   * 干系人按角色分组。取数状态三态（读取中 / 读取失败 / 已加载）由 `factsAt` +
+   * `stakeholdersLoaded` 共同判定：factsAt 为空表示这一轮还没回来，不能用「未登记」冒充。
+   */
+  const parties = useMemo(() => {
+    const pick = (role: string) => augment.stakeholders.filter((s) => s.role === role);
+    return { insured: pick('INSURED'), payees: pick('PAYEE'), beneficiaries: pick('BENEFICIARY') };
+  }, [augment.stakeholders]);
+  const partiesPending = factsAt == null;
+  const partiesLoaded = augment.stakeholdersLoaded;
 
   const goTab = useCallback((tab?: CaseTab) => {
     if (tab) onNavigateTab(tab);
@@ -1093,6 +1157,27 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                 border: '1px solid var(--claim-border)', borderRadius: 8,
               }}
             >
+              {/* 人员三字段排最前：审核第一问是「赔给谁」，姓名与关系比编号更该先看到 */}
+              <SummaryField
+                label="出险人"
+                value={partyText(parties.insured, partiesLoaded, partiesPending)}
+                detail={partyDetail(parties.insured, '出险人')}
+              />
+              <SummaryField
+                label="出险人证件"
+                value={shortText(head.insuredIdHash)}
+                detail={`出险人证件号：${shortText(head.insuredIdHash)}；服务端已脱敏（保留前 6 后 4），本页不展示明文。`}
+              />
+              <SummaryField
+                label="领款人"
+                value={partyText(parties.payees, partiesLoaded, partiesPending)}
+                detail={partyDetail(parties.payees, '领款人')}
+              />
+              <SummaryField
+                label="受益人"
+                value={partyText(parties.beneficiaries, partiesLoaded, partiesPending)}
+                detail={partyDetail(parties.beneficiaries, '受益人')}
+              />
               <SummaryField
                 label="报案号"
                 value={shortText(head.reportNo)}
@@ -1102,11 +1187,6 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                 label="保单号"
                 value={head.policyNo ? <PolicyNoLink policyNo={head.policyNo} /> : '—'}
                 detail={`保单号：${shortText(head.policyNo)}`}
-              />
-              <SummaryField
-                label="被保险人证件"
-                value={shortText(head.insuredIdHash)}
-                detail={`被保险人证件号：${shortText(head.insuredIdHash)}；服务端已脱敏（保留前 6 后 4），本页不展示明文。`}
               />
               <SummaryField
                 label="案件类型 / 来源"

@@ -30,6 +30,7 @@ export {
   stableCreateSettlementKey,
 } from './settlement';
 export { quotaApi } from './quota';
+export { stakeholderApi } from './stakeholder';
 export { appealApi } from './appeal';
 export { inspectionApi, inspectionHandoffApi } from './inspection';
 export { reviewTaskApi } from './reviewTask';
@@ -46,6 +47,7 @@ import { adjustApi } from './adjustment';
 import { evidenceApi, attachmentApi } from './evidence';
 import { insurerPushApi, settlementApi } from './settlement';
 import { quotaApi } from './quota';
+import { stakeholderApi } from './stakeholder';
 import { appealApi } from './appeal';
 import { inspectionApi } from './inspection';
 import { reviewTaskApi } from './reviewTask';
@@ -59,6 +61,7 @@ export const claimApi = {
   settlementApi,
   insurerPushApi,
   quotaApi,
+  stakeholderApi,
   appealApi,
   inspectionApi,
   reviewTaskApi,

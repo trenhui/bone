@@ -16,6 +16,7 @@ import com.bone.claim.adapter.web.security.ServerDerivedInsuredIdHash;
 import com.bone.claim.application.AutoApprovalApplicationService;
 import com.bone.claim.application.ClaimCaseApplicationService;
 import com.bone.claim.application.ClaimCaseApplicationService.SubmitClaim;
+import com.bone.claim.application.ClaimStakeholderQueryService;
 import com.bone.claim.common.ClaimErrorCodes;
 import com.bone.core.exception.BizException;
 import com.bone.core.idempotency.IdempotencyService;
@@ -75,7 +76,8 @@ class ClaimCaseInsuredHashControllerTest {
             claimCaseAssembler,
             idempotencyService,
             new ClaimIdempotencyProperties(),
-            resolver);
+            resolver,
+            mock(ClaimStakeholderQueryService.class));
   }
 
   @AfterEach

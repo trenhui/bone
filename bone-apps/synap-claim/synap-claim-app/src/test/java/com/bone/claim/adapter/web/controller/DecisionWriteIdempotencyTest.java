@@ -16,6 +16,7 @@ import com.bone.claim.adapter.web.security.ServerDerivedInsuredIdHash;
 import com.bone.claim.application.AutoApprovalApplicationService;
 import com.bone.claim.application.AutoApprovalApplicationService.AutoApprovalOutcome;
 import com.bone.claim.application.ClaimCaseApplicationService;
+import com.bone.claim.application.ClaimStakeholderQueryService;
 import com.bone.claim.application.DecisionExecutionApplicationService;
 import com.bone.claim.application.SettlementApplicationService;
 import com.bone.claim.application.SettlementApplicationService.SettlementResult;
@@ -130,7 +131,8 @@ class DecisionWriteIdempotencyTest {
             mock(ClaimCaseAssembler.class),
             idempotency,
             new ClaimIdempotencyProperties(),
-            new ServerDerivedInsuredIdHash());
+            new ServerDerivedInsuredIdHash(),
+            mock(ClaimStakeholderQueryService.class));
     when(autoApprovalService.approveAndSettle(anyLong(), anyString()))
         .thenReturn(new AutoApprovalOutcome(true, null, "SO-1", BigDecimal.TEN));
     MockHttpServletRequest http = post("/api/v1/claims/1/auto-approve");

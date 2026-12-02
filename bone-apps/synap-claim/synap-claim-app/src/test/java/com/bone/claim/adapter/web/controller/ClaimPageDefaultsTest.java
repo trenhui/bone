@@ -51,7 +51,8 @@ class ClaimPageDefaultsTest {
                     ClaimCaseAssembler.INSTANCE,
                     null,
                     new ClaimIdempotencyProperties(),
-                    new ServerDerivedInsuredIdHash()))
+                    new ServerDerivedInsuredIdHash(),
+                    null))
             .build();
   }
 

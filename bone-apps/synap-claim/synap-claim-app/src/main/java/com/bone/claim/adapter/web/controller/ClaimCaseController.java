@@ -7,11 +7,13 @@ import com.bone.claim.adapter.web.dto.request.ClaimPageReq;
 import com.bone.claim.adapter.web.dto.request.ClaimQueryReq;
 import com.bone.claim.adapter.web.dto.request.SubmitClaimReq;
 import com.bone.claim.adapter.web.dto.response.ClaimCaseResp;
+import com.bone.claim.adapter.web.dto.response.ClaimStakeholderResp;
 import com.bone.claim.adapter.web.security.ServerDerivedInsuredIdHash;
 import com.bone.claim.application.AutoApprovalApplicationService;
 import com.bone.claim.application.AutoApprovalApplicationService.AutoApprovalOutcome;
 import com.bone.claim.application.ClaimCaseApplicationService;
 import com.bone.claim.application.ClaimCaseApplicationService.SubmitClaim;
+import com.bone.claim.application.ClaimStakeholderQueryService;
 import com.bone.claim.domain.model.claim.projection.ClaimHeadProjection;
 import com.bone.claim.domain.model.claim.projection.ClaimSearchHit;
 import com.bone.claim.domain.model.claim.projection.ClaimWithItemsProjection;
@@ -64,6 +66,7 @@ public class ClaimCaseController {
   private final IdempotencyService idempotencyService;
   private final ClaimIdempotencyProperties idempotencyProperties;
   private final ServerDerivedInsuredIdHash serverDerivedInsuredIdHash;
+  private final ClaimStakeholderQueryService claimStakeholderQueryService;
 
   @Operation(summary = "提交理赔申请", description = "报案建案并受理签收（DRAFT→7）；Idempotency-Key 必传（缺失 400）")
   @ApiResponses({
@@ -210,6 +213,22 @@ public class ClaimCaseController {
   public ApiResponse<List<ClaimWithItemsProjection>> detail(
       @Parameter(description = "案件ID") @PathVariable long id) {
     return ApiResponse.success(claimCaseApplicationService.getClaimWithItems(id));
+  }
+
+  @Operation(summary = "案件干系人", description = "出险人 / 领款人 / 受益人 / 申请人 / 报案人；姓名明文供审核核对，证件与账号已掩码")
+  @ApiResponses({
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "200",
+        description = "干系人清单（按核对顺序：出险人 → 领款人 → 受益人）"),
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "404",
+        description = "SC_CLAIM_NOT_FOUND")
+  })
+  @PreAuthorize("hasAuthority('claim:claims:read')")
+  @GetMapping("/{id}/stakeholders")
+  public ApiResponse<List<ClaimStakeholderResp>> stakeholders(
+      @Parameter(description = "案件ID") @PathVariable long id) {
+    return ApiResponse.success(claimStakeholderQueryService.list(id));
   }
 
   @Operation(summary = "同被保人历史案件", description = "按案件ID在服务端关联，响应不含证件号/姓名明文")

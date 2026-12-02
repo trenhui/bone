@@ -9,10 +9,17 @@ import java.util.Date;
 import lombok.Getter;
 
 /**
- * 赔案干系人（报案人 / 被保人 / 申请人 / 领款人，§9.5 A1）。
+ * 赔案干系人（报案人 / 出险人 / 申请人 / 领款人 / 受益人，§9.5 A1）。
+ *
+ * <p><b>受益人为什么也落这张表</b>：受益人与领款人同构——都是「赔给谁」的关系人，都有姓名/证件/关系，且都是 1:N（一张赔案可有多个受益人
+ * 按份额受领）。另建一张表只会把同一件事拆成两套口径；{@code role} 本来就是为区分人群而设，{@code BENEFICIARY}
+ * 只是新增一个取值，列宽（varchar(16)）与索引（{@code idx_claim}）均无需变更。
  *
  * <p><b>敏感字段处理</b>：{@code person_id_hash} 存真实证件号， {@code name_masked} 存真实姓名； {@code phone_masked} /
- * {@code bank_ref} 为遮蔽或加密值。响应展示时对证件号/姓名加星，明文不出后端。
+ * {@code bank_ref} 为遮蔽或加密值。响应展示时对证件号/账号加星，明文不出后端。
+ *
+ * <p><b>姓名为什么在审核详情里给明文</b>：审核员要拿姓名与身份证/银行卡影像逐字核对，掩成「张*」就失去了核对价值（旧 TPA 审核页同样是明文）。故 {@code
+ * ClaimStakeholderResp} 对姓名原样返回、证件号与账号掩码；如实名口径收紧，改一处 {@code DisplayMask.name} 即可，不影响调用方契约。
  *
  * <p><b>可变表</b>：带 {@code @Version} 乐观锁（SDK 要求 version 列 NOT NULL DEFAULT 0）。审计列由 {@link
  * TenantAbstractEntity} 框架注入，但 {@code created_at}/{@code updated_at} 无默认值， 落库前必须显式赋值（否则 INSERT 报
@@ -28,6 +35,9 @@ public class ClaimStakeholder extends TenantAbstractEntity<Long> {
   public static final String ROLE_INSURED = "INSURED";
   public static final String ROLE_APPLICANT = "APPLICANT";
   public static final String ROLE_PAYEE = "PAYEE";
+
+  /** 受益人（按份额受领保险金；与 PAYEE 的区别：受益人是合同权利主体，领款人是实际收款经办人）。 */
+  public static final String ROLE_BENEFICIARY = "BENEFICIARY";
 
   @Column(name = "claim_id", nullable = false)
   private Long claimId;

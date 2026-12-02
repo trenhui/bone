@@ -50,6 +50,18 @@ const evidenceData = [
   { id: 'e3', claimId: head.claimId, docType: 'MEDICAL_RECORD', ocrStatus: 'PENDING', verifyValid: 'UNKNOWN', locked: true },
 ];
 
+const stakeholderData = [
+  { role: 'INSURED', roleLabel: '出险人', name: '小米一', idNoMasked: '110101********3693',
+    phoneMasked: null, relation: '', collectType: 'person', accountMasked: '' },
+  { role: 'PAYEE', roleLabel: '领款人', name: '王一加', idNoMasked: '************8921',
+    phoneMasked: '191****1515', relation: '妻子', collectType: 'person',
+    accountMasked: '中国人民银行重庆市分行 尾号3805' },
+  { role: 'BENEFICIARY', roleLabel: '受益人', name: '受益人二', idNoMasked: '362332********8751',
+    phoneMasked: null, relation: '', collectType: '', accountMasked: '' },
+  { role: 'BENEFICIARY', roleLabel: '受益人', name: '受益人二', idNoMasked: '510622********4075',
+    phoneMasked: null, relation: '', collectType: '', accountMasked: '' },
+];
+
 const quotaData = {
   quotaYear: 2026, quotaYearBasis: 'CALENDAR', opened: true, initial: 100000,
   claimed: 0, frozen: 90, deductibleUsed: 0, capUsed: 0,
@@ -61,6 +73,7 @@ vi.mock('../services/claimApi', () => ({
     adjustApi: { latest: vi.fn(() => ok(adjustData)) },
     evidenceApi: { list: vi.fn(() => ok(evidenceData)) },
     quotaApi: { get: vi.fn(() => ok(quotaData)) },
+    stakeholderApi: { list: vi.fn(() => ok(stakeholderData)) },
   },
 }));
 vi.mock('@bone/ui', () => ({
@@ -391,11 +404,44 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
   it('速览补齐「谁 / 什么病」：脱敏证件号与诊断同屏，且不展示明文证件', () => {
     renderPage();
     const summary = screen.getByTestId('claim-case-summary');
-    expect(summary.textContent).toContain('被保险人证件');
+    expect(summary.textContent).toContain('出险人证件');
     // 服务端已脱敏的值原样展示；前端不做二次裁切，也不补全
     expect(summary.textContent).toContain('masked');
     expect(summary.textContent).toContain('诊断 / 科室');
     expect(summary.textContent).toContain('J38.001');
+  });
+
+  it('速览前置「赔给谁」：出险人姓名、领款人、受益人都取真实接口数据', async () => {
+    renderPage();
+    const summary = screen.getByTestId('claim-case-summary');
+    await waitFor(() => expect(summary.textContent).toContain('小米一'));
+    expect(summary.textContent).toContain('王一加');
+    // 领款人带关系，审核能据此判断是否为本人/亲属代领
+    expect(summary.textContent).toContain('妻子');
+    // 两个同名受益人靠证件尾号区分，不能出现「受益人二、受益人二」这种无法辨别的重复
+    expect(summary.textContent).toContain('受益人二');
+    expect(summary.textContent).toContain('尾号8751');
+    expect(summary.textContent).toContain('尾号4075');
+  });
+
+  it('干系人读取失败时显示「读取失败」而不是「未登记」', async () => {
+    const { claimApi } = await import('../services/claimApi');
+    const stakeholderApi = claimApi.stakeholderApi as unknown as { list: ReturnType<typeof vi.fn> };
+    stakeholderApi.list.mockImplementationOnce(() => Promise.reject(new Error('503')));
+    renderPage();
+    const summary = screen.getByTestId('claim-case-summary');
+    await waitFor(() => expect(summary.textContent).toContain('读取失败'));
+    // 读不到 ≠ 没登记：不能给出「未登记」这种会把审核员引向补件的假事实
+    expect(summary.textContent).not.toContain('未登记');
+  });
+
+  it('干系人确实为空才显示「未登记」', async () => {
+    const { claimApi } = await import('../services/claimApi');
+    const stakeholderApi = claimApi.stakeholderApi as unknown as { list: ReturnType<typeof vi.fn> };
+    stakeholderApi.list.mockImplementationOnce(() => ok([]));
+    renderPage();
+    const summary = screen.getByTestId('claim-case-summary');
+    await waitFor(() => expect(summary.textContent).toContain('未登记'));
   });
 
   it('页内导航跳费用不改变筛选；仅异常只保留核减或未核定行', async () => {

@@ -699,3 +699,27 @@ export interface InvoiceVerificationResult {
   reason: string;
   channel: string;
 }
+
+/* ===================== 案件干系人（出险人 / 领款人 / 受益人） ===================== */
+
+/**
+ * 案件干系人（`GET /api/v1/claims/{id}/stakeholders`）。
+ *
+ * <p>一张赔案可以有多个领款人和多个受益人，故这里是数组而不是案件头上的单值字段。
+ * `name` 是审核核对用的明文姓名（与身份证/银行卡影像逐字比对），证件号与账号已由服务端掩码——
+ * 页面不得自行拼凑完整证件号。
+ */
+export interface ClaimStakeholder {
+  /** INSURED / PAYEE / BENEFICIARY / APPLICANT / REPORTER */
+  role: string;
+  /** 服务端翻译的角色名（出险人 / 领款人 / 受益人 …），前端不另维护映射 */
+  roleLabel: string;
+  name: string;
+  idNoMasked: string | null;
+  phoneMasked: string | null;
+  relation: string;
+  /** person / company；非领款人为空 */
+  collectType: string;
+  /** 开户行 + 尾号，不含完整卡号 */
+  accountMasked: string;
+}
