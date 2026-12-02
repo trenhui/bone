@@ -41,13 +41,28 @@ class FulfillmentStatusMachineTest {
     // 997 只能 SUBMITTED → MATCH_PENDING
     assertThat(InvoiceStatus.transition(InvoiceStatus.SUBMITTED, InvoiceStatus.Event.finance_ack))
         .isEqualTo(InvoiceStatus.MATCH_PENDING);
-    // MATCH_PENDING 在通用迁移表无任何事件，无法越级到 MATCHED（M5-7）
-    assertThat(InvoiceStatus.allowedEvents(InvoiceStatus.MATCH_PENDING)).isEmpty();
-    assertThatThrownBy(
-            () ->
-                InvoiceStatus.transition(
-                    InvoiceStatus.MATCH_PENDING, InvoiceStatus.Event.invoice_matched))
-        .isInstanceOf(IllegalStateException.class);
+    // MATCH_PENDING 无 finance_ack 事件：997 语法回执无法越级到 MATCHED（M5-7）
+    assertThat(
+            InvoiceStatus.canTransition(
+                InvoiceStatus.MATCH_PENDING, InvoiceStatus.Event.finance_ack))
+        .isFalse();
+  }
+
+  @Test
+  void 发票匹配结果合法迁移且BLOCKED不可自行放行() {
+    // Finance 匹配结论经状态机迁移（application 专用方法调用，非采购侧接口）
+    assertThat(
+            InvoiceStatus.transition(
+                InvoiceStatus.MATCH_PENDING, InvoiceStatus.Event.invoice_matched))
+        .isEqualTo(InvoiceStatus.MATCHED);
+    assertThat(
+            InvoiceStatus.transition(
+                InvoiceStatus.MATCH_PENDING, InvoiceStatus.Event.exception_raised))
+        .isEqualTo(InvoiceStatus.BLOCKED);
+    // BLOCKED 无 invoice_matched 入口：采购域不可自行放行（M5-6）
+    assertThat(
+            InvoiceStatus.canTransition(InvoiceStatus.BLOCKED, InvoiceStatus.Event.invoice_matched))
+        .isFalse();
   }
 
   @Test

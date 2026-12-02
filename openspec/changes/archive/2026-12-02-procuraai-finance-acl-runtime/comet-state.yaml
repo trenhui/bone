@@ -1,0 +1,2132 @@
+# comet-execution: managed-run
+change_id: d8a4d3e8-bf42-4e4e-8060-37c01a260f2b
+workflow: full
+language: zh-CN
+phase: verify
+context_compression: off
+build_mode: executing-plans
+build_pause: null
+subagent_dispatch: null
+tdd_mode: tdd
+review_mode: standard
+isolation: current
+verify_mode: null
+auto_transition: true
+base_ref: 899dffb8b69096c5ca3a737554ac8ee2ce8004a7
+design_doc: openspec/changes/procuraai-finance-acl-runtime/design.md
+plan: docs/superpowers/plans/2026-12-01-procuraai-finance-acl-runtime.md
+verify_result: pending
+verify_failures: 0
+verification_report: docs/superpowers/reports/2026-12-01-procuraai-finance-acl-runtime-verify.md
+branch_status: pending
+created_at: 2026-11-30
+verified_at: null
+archive_confirmation: null
+archived: false
+bound_branch: dev
+direct_override: false
+handoff_context: openspec/changes/procuraai-finance-acl-runtime/.comet/handoff/design-context.json
+handoff_hash: 6d0870510b30a1277940e55af23833d757527968d80ea9dbb6282c37143d73d9
+classic_profile: null
+classic_migration: null
+run_checkpoint:
+  schema: comet.workflow-run-checkpoint.v2
+  hash: 03db83406fe261e89ac2c78b0046b5adff2d8af2fbc39559ade19576d7ced113
+  run:
+    protocolVersion: 1
+    schemaVersion: 1
+    runId: procuraai-finance-acl-runtime
+    revision: 1
+    workflow:
+      id: comet-classic-full
+      version: "1"
+      hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    definitionHashes:
+      '["comet-classic-full","1"]': ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    initialStateHash: cc2089d2ca63e83ae6c2bf78a379de9fdb6011e36ec7ffb24a51da9a2ab6e4ba
+    input:
+      change: procuraai-finance-acl-runtime
+      changeDir: openspec/changes/procuraai-finance-acl-runtime
+      workspaceBaseline:
+        ref: a08f9897-5b29-4040-9919-ce34fb68bd03
+    state:
+      archiveConfirmation: null
+      archived: false
+      autoTransition: true
+      baseRef: 899dffb8b69096c5ca3a737554ac8ee2ce8004a7
+      boundBranch: dev
+      branchStatus: pending
+      buildMode: executing-plans
+      buildPause: null
+      checkEpoch: 3
+      classicMigration: null
+      classicProfile: null
+      contextCompression: off
+      createdAt: 2026-11-30
+      designDoc: openspec/changes/procuraai-finance-acl-runtime/design.md
+      directOverride: false
+      handoffContext: openspec/changes/procuraai-finance-acl-runtime/.comet/handoff/design-context.json
+      handoffHash: 6d0870510b30a1277940e55af23833d757527968d80ea9dbb6282c37143d73d9
+      isolation: current
+      language: zh-CN
+      phase: verify
+      plan: docs/superpowers/plans/2026-12-01-procuraai-finance-acl-runtime.md
+      reviewMode: standard
+      subagentDispatch: null
+      tddMode: tdd
+      verificationReport: docs/superpowers/reports/2026-12-01-procuraai-finance-acl-runtime-verify.md
+      verifiedAt: null
+      verifyFailures: 0
+      verifyMode: null
+      verifyResult: pending
+      workflow: full
+    status: cancelled
+    sequence: 20
+    actions:
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-a8874dddd7d731d93aa171f47b1d2083e63e8fed0f3539d0b380057101d26171
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-acl-runtime:1
+        input:
+          input:
+            change: procuraai-finance-acl-runtime
+            changeDir: openspec/changes/procuraai-finance-acl-runtime
+            workspaceBaseline:
+              ref: a08f9897-5b29-4040-9919-ce34fb68bd03
+          outputs: {}
+        inputHash: 9e6a301fba5ce4ce06fdbeaf590bfcd42bfa513695d639814a3df8d96661f7b6
+        outcome:
+          actionId: procuraai-finance-acl-runtime:1
+          attempt: 1
+          claimToken: portable-a8874dddd7d731d93aa171f47b1d2083e63e8fed0f3539d0b380057101d26171
+          inputHash: 9e6a301fba5ce4ce06fdbeaf590bfcd42bfa513695d639814a3df8d96661f7b6
+          outcomeId: e9f89892-c062-4181-8364-a68c6d03e9c5
+          output:
+            event: open-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: f414b5666cb6079090e14761718241c2c3855e7805477ff6553ef0b1c3d05f06
+            outcomeId: e9f89892-c062-4181-8364-a68c6d03e9c5
+        reconciliations: []
+        ref: comet-open
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-acl-runtime
+        status: succeeded
+        stepId: full.open
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-open-revalidate
+          token: portable-add64d91d3b4d28562591017fe2ca23203287705febc225d69326cff1754953f
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-acl-runtime:4
+        input:
+          input:
+            change: procuraai-finance-acl-runtime
+            changeDir: openspec/changes/procuraai-finance-acl-runtime
+            workspaceBaseline:
+              ref: a08f9897-5b29-4040-9919-ce34fb68bd03
+          outputs: {}
+        inputHash: 8f829dab76d62b57fa30ffd240945a39a3e5797cb5337699debc31e59c1bcd90
+        outcome:
+          actionId: procuraai-finance-acl-runtime:4
+          attempt: 1
+          claimToken: portable-add64d91d3b4d28562591017fe2ca23203287705febc225d69326cff1754953f
+          inputHash: 8f829dab76d62b57fa30ffd240945a39a3e5797cb5337699debc31e59c1bcd90
+          outcomeId: procuraai-finance-acl-runtime:4:1:executor-result
+          output:
+            contentHash: 46f062a901a608e1a41e8572e3b859b96cb3d07c0e4ab1f59bff69c51c938134
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 35698608aee7a57347b8fb3f860bf04730c41ca1165814a766b1d15a4fd22bfe
+            outcomeId: procuraai-finance-acl-runtime:4:1:executor-result
+        reconciliations: []
+        ref: classic-open-revalidate
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-acl-runtime
+        status: succeeded
+        stepId: full.open.revalidate
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-aeded9d30f47a4630ef3f69de12945317eae45e6e468c2b9ce246a4aab562d22
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-acl-runtime:5
+        input:
+          input:
+            change: procuraai-finance-acl-runtime
+            changeDir: openspec/changes/procuraai-finance-acl-runtime
+            workspaceBaseline:
+              ref: a08f9897-5b29-4040-9919-ce34fb68bd03
+          outputs: {}
+        inputHash: 8c8e2c957722d3f699f702eccf3db87894bdae2b2723c4bb03e14af5d4846330
+        outcome:
+          actionId: procuraai-finance-acl-runtime:5
+          attempt: 1
+          claimToken: portable-aeded9d30f47a4630ef3f69de12945317eae45e6e468c2b9ce246a4aab562d22
+          inputHash: 8c8e2c957722d3f699f702eccf3db87894bdae2b2723c4bb03e14af5d4846330
+          outcomeId: 74570121-58dd-4cf1-ae4d-a016c53bee0c
+          output:
+            handoffContext: openspec/changes/procuraai-finance-acl-runtime/.comet/handoff/design-context.json
+            handoffHash: 6d0870510b30a1277940e55af23833d757527968d80ea9dbb6282c37143d73d9
+            proposal: |-
+              【方案】在 bone-procurement-fulfillment 增加 Finance INBOUND 签名 Webhook（默认关闭），运行期可触发 InvoiceMatched 结果回写，全程 fail-closed。五个决策：①入口=签名 Webhook（/api/v1/procurement/finance/inbound/invoice-match，HMAC-SHA256 + 租户头，配置 bone.procurement.finance-acl.enabled=false 默认关闭、secret 空则不可用）；不选轮询/直连 DB/生产 MQ（违反 ACL 边界或一期无 broker）。②验签与租户判定放基础设施层 FinanceAclPort.verifyAndDecode(rawBody,signature,expectedTenant) 返回 Optional<FinanceMatchEvent>，验签失败/租户不一致/字段未知/空报文一律 empty；不放 Controller 里验签（违反分层）。③幂等复用 InvoiceSubmission 现有 finance_event_id 字段，按 (tenant,event_id) 去重，不新增事件台账表（L3 DDL 超范围）。④状态迁移只由事件结论驱动：MATCHED→MATCHED、EXCEPTION/REVIEW→BLOCKED+生成/更新 IR 例外；补 InvoiceStatus 的 MATCH_PENDING→MATCHED/BLOCKED 迁移，保持 BLOCKED 表无 released 事件、采购侧无放行入口、语法回执只到 MATCH_PENDING。⑤测试分层：领域状态机+应用服务负向（无签名/错租户/重复/不可用/未知状态）+Controller 契约（请求体冒名 vendor/tenant 不采信）+架构测试，联调以采购 reactor test + procuraAI 主门禁 + 真实 HTTP 事件注入为证据。
+
+              【关键取舍】默认关闭是 fail-closed 设计不是未实现；HMAC 单密钥不轮换（另立 change）；不接生产 MQ/不加 DDL/不改 CI 判据集合/不做模型转正或法务财务结论。
+
+              【风险】Webhook 需部署显式开启并注入密钥（不入仓库/日志/响应）；幂等仅靠发票 finance_event_id，跨供应商由签名报文 invoiceNo+vendorPartyId 校验拒绝；重启后仍可去重。
+
+              【Spec Patch】无。delta spec（1 新增+1 修改需求、8 场景）已在 Open 阶段生成并经产物确认，本阶段不修改规格正文，仅按已批准规格实现。
+            requirementsEvidence:
+              contentHash: dafd997c111285bae944a4544a406c7c1b006b85e4264773c613602947d4876c
+              ref: openspec/changes/procuraai-finance-acl-runtime
+            sourceEvidence:
+              contentHash: eea588b1ff7c99b4d9b2080725947c444d766344f1f7d64e2d91fffaa91961b9
+              ref: openspec/changes/procuraai-finance-acl-runtime
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 2970da79c8b32117a43f12da4cf02efcd24602b76462f370f41a2b0fb06e94fa
+            outcomeId: 74570121-58dd-4cf1-ae4d-a016c53bee0c
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-acl-runtime
+        status: succeeded
+        stepId: full.design.handoff
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-c469f9524bd085fd72c4713eaa048a5b87ceebe8ca77cdb5abcfbca16ec10ab6
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-acl-runtime:7
+        input:
+          input:
+            change: procuraai-finance-acl-runtime
+            changeDir: openspec/changes/procuraai-finance-acl-runtime
+            workspaceBaseline:
+              ref: a08f9897-5b29-4040-9919-ce34fb68bd03
+          outputs: {}
+        inputHash: 3aa2379281d029f77e582b107982cff54f18b9e58469a2c709985dd634320823
+        outcome:
+          actionId: procuraai-finance-acl-runtime:7
+          attempt: 1
+          claimToken: portable-c469f9524bd085fd72c4713eaa048a5b87ceebe8ca77cdb5abcfbca16ec10ab6
+          inputHash: 3aa2379281d029f77e582b107982cff54f18b9e58469a2c709985dd634320823
+          outcomeId: dfe7225f-eddf-4941-a732-608d5a56961d
+          output:
+            designDoc: openspec/changes/procuraai-finance-acl-runtime/design.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 489a84c4107d9b344c559062fb3de4d0c7447de8a7a0f842f653c8613b8889f7
+            outcomeId: dfe7225f-eddf-4941-a732-608d5a56961d
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-acl-runtime
+        status: succeeded
+        stepId: full.design.document
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-c4f09601a672bfe6d63bf463b06aeec97df25c4af028bc6bb5d85598c2bc40e4
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-acl-runtime:9
+        input:
+          input:
+            change: procuraai-finance-acl-runtime
+            changeDir: openspec/changes/procuraai-finance-acl-runtime
+            workspaceBaseline:
+              ref: a08f9897-5b29-4040-9919-ce34fb68bd03
+          outputs: {}
+        inputHash: 0659aae8fb063ff586315fd4b6e6f47bd58e352544bd6f3751b2f1731ac2a231
+        outcome:
+          actionId: procuraai-finance-acl-runtime:9
+          attempt: 1
+          claimToken: portable-c4f09601a672bfe6d63bf463b06aeec97df25c4af028bc6bb5d85598c2bc40e4
+          inputHash: 0659aae8fb063ff586315fd4b6e6f47bd58e352544bd6f3751b2f1731ac2a231
+          outcomeId: d6956099-7ec5-47a6-86a2-f41dc33ef9e8
+          output:
+            boundBranch: dev
+            buildMode: executing-plans
+            directOverride: false
+            isolation: current
+            reviewMode: standard
+            subagentDispatch: null
+            tddMode: tdd
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 8da1028cdc236c01f0f67af1c84812e3bd5544002691fd8adbcd1ad75d3fc952
+            outcomeId: d6956099-7ec5-47a6-86a2-f41dc33ef9e8
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-acl-runtime
+        status: succeeded
+        stepId: full.build.configure
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-e82b71c6be35a306827ddaffa6c9b549588e68307d4634a0d92ceb2d65a115bc
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-acl-runtime:11
+        input:
+          input:
+            change: procuraai-finance-acl-runtime
+            changeDir: openspec/changes/procuraai-finance-acl-runtime
+            workspaceBaseline:
+              ref: a08f9897-5b29-4040-9919-ce34fb68bd03
+          outputs: {}
+        inputHash: 865864832bfc4b8ad8a261e3ac8a2b6b60b28e913e9587d5971d36840ba49434
+        outcome:
+          actionId: procuraai-finance-acl-runtime:11
+          attempt: 1
+          claimToken: portable-e82b71c6be35a306827ddaffa6c9b549588e68307d4634a0d92ceb2d65a115bc
+          inputHash: 865864832bfc4b8ad8a261e3ac8a2b6b60b28e913e9587d5971d36840ba49434
+          outcomeId: 4bd07e3c-06aa-4b58-a5e8-556e3e3b325d
+          output:
+            designEvidence:
+              contentHash: 4467f335851a962cbf5faa6ea58fb17c2162245375b6ae6e47ec902c7b9338f4
+              ref: openspec/changes/procuraai-finance-acl-runtime/design.md
+            plan: docs/superpowers/plans/2026-12-01-procuraai-finance-acl-runtime.md
+            planEvidence:
+              contentHash: 653d5fc8dbb0518497c5af2b5a607bcfaf8b6b70d67ac6d3ef7870f0ec2b7681
+              ref: docs/superpowers/plans/2026-12-01-procuraai-finance-acl-runtime.md
+            taskRevision: cb433cfbf32eabfd1cce05776d65295a3d9146195b49cc3fefa75a8ccd236cff
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 1861910333318386a4cbbe24c2205bf018847bcbb3aea6ba5abd8ce30f12dc67
+            outcomeId: 4bd07e3c-06aa-4b58-a5e8-556e3e3b325d
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-acl-runtime
+        status: succeeded
+        stepId: full.build.plan
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          sessionId: finance-acl-builder-2026-12-01
+          token: portable-1e87e2afdb49cad738a4be71f3a383f7dd6ae95b3beffb9010e7df309aed3a9f
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-acl-runtime:13
+        input:
+          input:
+            change: procuraai-finance-acl-runtime
+            changeDir: openspec/changes/procuraai-finance-acl-runtime
+            workspaceBaseline:
+              ref: a08f9897-5b29-4040-9919-ce34fb68bd03
+          outputs: {}
+        inputHash: aaa1727c61cbec16cf15ab3ff3aa6fdc9032b28e9c840369bc20e673d36b482e
+        outcome:
+          actionId: procuraai-finance-acl-runtime:13
+          attempt: 1
+          claimToken: portable-1e87e2afdb49cad738a4be71f3a383f7dd6ae95b3beffb9010e7df309aed3a9f
+          inputHash: aaa1727c61cbec16cf15ab3ff3aa6fdc9032b28e9c840369bc20e673d36b482e
+          outcomeId: 1688395e-c544-4c03-960e-49e4bdce4466
+          output:
+            event: build-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 325dd7f36230b085562e7b3648a883bfc7a3826758c9c6ce9b494caf2a0bd981
+            outcomeId: 1688395e-c544-4c03-960e-49e4bdce4466
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-acl-runtime
+        status: succeeded
+        stepId: full.build.execute
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-check
+          token: portable-b965629f53f9c11bd7669affdcb6b8813c7475ff0691a24eea14c15157ae1291
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-acl-runtime:14
+        input:
+          input:
+            change: procuraai-finance-acl-runtime
+            changeDir: openspec/changes/procuraai-finance-acl-runtime
+            workspaceBaseline:
+              ref: a08f9897-5b29-4040-9919-ce34fb68bd03
+          outputs: {}
+        inputHash: 81d6f2e5cf05ded6f279bbc2e738adf33fdb8512f52c770c970776d0ac52d17b
+        outcome:
+          actionId: procuraai-finance-acl-runtime:14
+          attempt: 1
+          claimToken: portable-b965629f53f9c11bd7669affdcb6b8813c7475ff0691a24eea14c15157ae1291
+          inputHash: 81d6f2e5cf05ded6f279bbc2e738adf33fdb8512f52c770c970776d0ac52d17b
+          outcomeId: 74f0b812-ff79-4a6b-8131-63806622068c
+          output:
+            argv:
+              - /Users/renhui.trh/.m2/wrapper/dists/apache-maven-3.6.3-bin/1iopthnavndlasol9gbrbg6bf2/apache-maven-3.6.3/bin/mvn
+                -o -f bone-apps/bone-procurement/pom.xml test
+            changedDuringExecution: []
+            checkEpoch: 2
+            contentHash: e57c4dbd5e20a7891ddaa6e0ccda3962538bb39d8981fcaddfb2f901d4d5ee0d
+            cwd: .
+            environment: 4c05ddbcf03394001946525eb585122b3a6fef64874788f7bdb0431bfa7965e2
+            exitCode: 1
+            inputAfter: 9fda552db556df3d66f9ef841ddd063b54ff26fe8de5d9df8131bc924177edc4
+            inputBefore: 9fda552db556df3d66f9ef841ddd063b54ff26fe8de5d9df8131bc924177edc4
+            manifestHash: 9860dfe9f454e5eef1037fd442007a382e040b1e242dcfa2aa2cfb6f4393be2e
+            manifestRef: .comet/runtime/classic-sdk-checks/9a2f52c0a2282c03f6bd594e92cd0b776824991469e9f39f12e3f8d419063c1d/b0abb4fa-8bb4-4cf1-a843-89093d76db91.manifest
+            receiptRef: .comet/runtime/classic-sdk-checks/9a2f52c0a2282c03f6bd594e92cd0b776824991469e9f39f12e3f8d419063c1d/a3e9610d-8ffc-4237-8770-6ccf80a97e77.log
+            reusable: false
+            reused: false
+            scope: build
+            tier: full
+            timeoutMs: 900000
+          status: failed
+        protocolVersion: 1
+        receipts:
+          - hash: 803a50da3a6bf9a06ffbfb833aaedee8e8e9bf1474f8275b7934935f12bffbd1
+            outcomeId: 74f0b812-ff79-4a6b-8131-63806622068c
+        reconciliations: []
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-acl-runtime
+        status: failed
+        stepId: full.build.check
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          sessionId: finance-acl-builder-2026-12-01
+          token: portable-447df1fa9fee2ab65fd88048ca32637069b0ddf9a70405fa6b7d35b3da711c98
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-acl-runtime:15
+        input:
+          input:
+            change: procuraai-finance-acl-runtime
+            changeDir: openspec/changes/procuraai-finance-acl-runtime
+            workspaceBaseline:
+              ref: a08f9897-5b29-4040-9919-ce34fb68bd03
+          outputs: {}
+        inputHash: 92ef8733d541622692a11e03412641538294fe75ad24df992333628a85e1d9b5
+        outcome:
+          actionId: procuraai-finance-acl-runtime:15
+          attempt: 1
+          claimToken: portable-447df1fa9fee2ab65fd88048ca32637069b0ddf9a70405fa6b7d35b3da711c98
+          inputHash: 92ef8733d541622692a11e03412641538294fe75ad24df992333628a85e1d9b5
+          outcomeId: a00c6ee0-f6a0-42e1-98ac-26cc09d24adc
+          output:
+            event: build-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 82e2d4df0e794b8417f6bb7666cdf37fd767497fb42bac53aa53799fc2519132
+            outcomeId: a00c6ee0-f6a0-42e1-98ac-26cc09d24adc
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-acl-runtime
+        status: succeeded
+        stepId: full.build.execute
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-check
+          token: portable-4a1a3101819982a93921fa9326f0305fb06154c324dcd8c2789ed73fcdb601cb
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-acl-runtime:16
+        input:
+          input:
+            change: procuraai-finance-acl-runtime
+            changeDir: openspec/changes/procuraai-finance-acl-runtime
+            workspaceBaseline:
+              ref: a08f9897-5b29-4040-9919-ce34fb68bd03
+          outputs: {}
+        inputHash: 92ef8733d541622692a11e03412641538294fe75ad24df992333628a85e1d9b5
+        outcome:
+          actionId: procuraai-finance-acl-runtime:16
+          attempt: 1
+          claimToken: portable-4a1a3101819982a93921fa9326f0305fb06154c324dcd8c2789ed73fcdb601cb
+          inputHash: 92ef8733d541622692a11e03412641538294fe75ad24df992333628a85e1d9b5
+          outcomeId: 89929867-db29-4fd3-bb2f-9d139ba12432
+          output:
+            argv:
+              - env
+              - JAVA_HOME=/Users/renhui.trh/tools/jdk/jdk-21.0.5.jdk/Contents/Home
+              - /Users/renhui.trh/.m2/wrapper/dists/apache-maven-3.6.3-bin/1iopthnavndlasol9gbrbg6bf2/apache-maven-3.6.3/bin/mvn
+              - -o
+              - -f
+              - bone-apps/bone-procurement/pom.xml
+              - test
+            changedDuringExecution: []
+            checkEpoch: 2
+            contentHash: 20f8302934b3bd26dfa7cbc6625118affa8b0970f77aa9f73478fc3efcf3fb50
+            cwd: .
+            environment: 9617236adbf5b35700b05a18a516ef2fc2fe675b642b2bc640e8727a449415cb
+            exitCode: 0
+            inputAfter: 9fda552db556df3d66f9ef841ddd063b54ff26fe8de5d9df8131bc924177edc4
+            inputBefore: 9fda552db556df3d66f9ef841ddd063b54ff26fe8de5d9df8131bc924177edc4
+            manifestHash: 9860dfe9f454e5eef1037fd442007a382e040b1e242dcfa2aa2cfb6f4393be2e
+            manifestRef: .comet/runtime/classic-sdk-checks/9a2f52c0a2282c03f6bd594e92cd0b776824991469e9f39f12e3f8d419063c1d/d2acecc6-3744-40c4-a5b1-2379b9734d70.manifest
+            receiptRef: .comet/runtime/classic-sdk-checks/9a2f52c0a2282c03f6bd594e92cd0b776824991469e9f39f12e3f8d419063c1d/99c38421-12c6-4e75-81c4-9a5d57f136ff.log
+            reusable: false
+            reused: false
+            scope: build
+            tier: full
+            timeoutMs: 900000
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 27d3cef9d1d3064a162c5ad489982582c6cf4d6fa4ecb946961d962031c823b1
+            outcomeId: 89929867-db29-4fd3-bb2f-9d139ba12432
+        reconciliations: []
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-acl-runtime
+        status: succeeded
+        stepId: full.build.check
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-f5b98bdaff5d9d76324f8507649bd71d9d3a43b1ec627b15e5eab93930511ae7
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-acl-runtime:18
+        input:
+          input:
+            change: procuraai-finance-acl-runtime
+            changeDir: openspec/changes/procuraai-finance-acl-runtime
+            workspaceBaseline:
+              ref: a08f9897-5b29-4040-9919-ce34fb68bd03
+          outputs: {}
+        inputHash: f423b93269b760a53fadb0f8f7270ca55f881e7a692aa6e5e4c61fc2b6c02242
+        outcome:
+          actionId: procuraai-finance-acl-runtime:18
+          attempt: 1
+          claimToken: portable-f5b98bdaff5d9d76324f8507649bd71d9d3a43b1ec627b15e5eab93930511ae7
+          inputHash: f423b93269b760a53fadb0f8f7270ca55f881e7a692aa6e5e4c61fc2b6c02242
+          outcomeId: 66abb651-3b7f-47b4-af38-6cce7422daee
+          output:
+            event: verification-ready
+            verificationReport: docs/superpowers/reports/2026-12-01-procuraai-finance-acl-runtime-verify.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 3180e5dd21c2cbb740c3921f3e22768043fd050b7d90588e269db831f4fe552b
+            outcomeId: 66abb651-3b7f-47b4-af38-6cce7422daee
+        reconciliations: []
+        ref: comet-verify
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-acl-runtime
+        status: succeeded
+        stepId: full.verify.run
+        type: invoke_skill
+      - attempt: 1
+        cancellation:
+          actionId: procuraai-finance-acl-runtime:20
+          attempt: 1
+          claimToken: portable-52a11605abf7bfe8637e5be47264e94fd39255fb5f2f19a9b741fb5dc77e03c8
+          evidence: 核实原检查进程树已全部停止：check-receipts/classic/.runtime-store-v2/8fc17e0e.../.write.lock.contenders
+            中记录的持有者 PID 39028 经 ps -p 确认已不存在（孤儿锁）；原 guard 进程已退出（RC=70）；未发现该
+            claim 的存活后代进程。来源：comet state check verify --recover 输出 + ps 探针 +
+            锁文件时间戳 23:26。
+          inputHash: 7940367fb0a12ef2af159e75edafe9ed895bdf612de7a090e225d1e082ecf968
+        claim:
+          executorId: comet-classic-check
+          token: portable-52a11605abf7bfe8637e5be47264e94fd39255fb5f2f19a9b741fb5dc77e03c8
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: procuraai-finance-acl-runtime:20
+        input:
+          input:
+            change: procuraai-finance-acl-runtime
+            changeDir: openspec/changes/procuraai-finance-acl-runtime
+            workspaceBaseline:
+              ref: a08f9897-5b29-4040-9919-ce34fb68bd03
+          outputs: {}
+        inputHash: 7940367fb0a12ef2af159e75edafe9ed895bdf612de7a090e225d1e082ecf968
+        protocolVersion: 1
+        reason: Verify 检查进程已退出（guard 返回 70）；环境 CODEBUDDY_SAFE_DELETE_BULK_THRESHOLD=50
+          打断结算原子写，Runtime 收据 alias 未落盘、action :20 停在 unknown。经核对 PID 39028
+          已不存在、check-receipts 仅剩孤儿写锁，原执行及其后代均已停止。检查本身产生完整 BUILD SUCCESS
+          收据，代码已提交并推送；此处仅按协议确认进程树停止以解除工作区占用，不声明任何未执行或伪造收据。
+        receipts: []
+        reconciliations: []
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-finance-acl-runtime
+        status: cancelled
+        stepId: full.verify.check
+        type: call_tool
+    actionContexts:
+      procuraai-finance-acl-runtime:1:
+        results: {}
+        sequence: 1
+      procuraai-finance-acl-runtime:11:
+        results: {}
+        sequence: 11
+      procuraai-finance-acl-runtime:13:
+        results: {}
+        sequence: 13
+      procuraai-finance-acl-runtime:14:
+        results: {}
+        sequence: 14
+      procuraai-finance-acl-runtime:15:
+        results: {}
+        sequence: 15
+      procuraai-finance-acl-runtime:16:
+        results: {}
+        sequence: 16
+      procuraai-finance-acl-runtime:18:
+        results: {}
+        sequence: 18
+      procuraai-finance-acl-runtime:20:
+        results: {}
+        sequence: 20
+      procuraai-finance-acl-runtime:4:
+        results: {}
+        sequence: 4
+      procuraai-finance-acl-runtime:5:
+        results: {}
+        sequence: 5
+      procuraai-finance-acl-runtime:7:
+        results: {}
+        sequence: 7
+      procuraai-finance-acl-runtime:9:
+        results: {}
+        sequence: 9
+    waits:
+      - id: procuraai-finance-acl-runtime:3
+        stepId: full.open.confirm
+        sequence: 3
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-finance-acl-runtime
+            changeDir: openspec/changes/procuraai-finance-acl-runtime
+            workspaceBaseline:
+              ref: a08f9897-5b29-4040-9919-ce34fb68bd03
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: 46f062a901a608e1a41e8572e3b859b96cb3d07c0e4ab1f59bff69c51c938134
+              ref: openspec/changes/procuraai-finance-acl-runtime
+        proposalHash: 1faf65328d00272b94dc3e09eeb4a57e4b84d3950ca23ba8b0aac83ba86a1b49
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-open-46f062a901a608e1a41e8572e3b859b96cb3d07c0e4ab1f59bff69c51c938134
+          choice: approved
+          proposalHash: 1faf65328d00272b94dc3e09eeb4a57e4b84d3950ca23ba8b0aac83ba86a1b49
+      - id: procuraai-finance-acl-runtime:6
+        stepId: full.design.confirm
+        sequence: 6
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-finance-acl-runtime
+            changeDir: openspec/changes/procuraai-finance-acl-runtime
+            workspaceBaseline:
+              ref: a08f9897-5b29-4040-9919-ce34fb68bd03
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-finance-acl-runtime/.comet/handoff/design-context.json
+              handoffHash: 6d0870510b30a1277940e55af23833d757527968d80ea9dbb6282c37143d73d9
+              proposal: |-
+                【方案】在 bone-procurement-fulfillment 增加 Finance INBOUND 签名 Webhook（默认关闭），运行期可触发 InvoiceMatched 结果回写，全程 fail-closed。五个决策：①入口=签名 Webhook（/api/v1/procurement/finance/inbound/invoice-match，HMAC-SHA256 + 租户头，配置 bone.procurement.finance-acl.enabled=false 默认关闭、secret 空则不可用）；不选轮询/直连 DB/生产 MQ（违反 ACL 边界或一期无 broker）。②验签与租户判定放基础设施层 FinanceAclPort.verifyAndDecode(rawBody,signature,expectedTenant) 返回 Optional<FinanceMatchEvent>，验签失败/租户不一致/字段未知/空报文一律 empty；不放 Controller 里验签（违反分层）。③幂等复用 InvoiceSubmission 现有 finance_event_id 字段，按 (tenant,event_id) 去重，不新增事件台账表（L3 DDL 超范围）。④状态迁移只由事件结论驱动：MATCHED→MATCHED、EXCEPTION/REVIEW→BLOCKED+生成/更新 IR 例外；补 InvoiceStatus 的 MATCH_PENDING→MATCHED/BLOCKED 迁移，保持 BLOCKED 表无 released 事件、采购侧无放行入口、语法回执只到 MATCH_PENDING。⑤测试分层：领域状态机+应用服务负向（无签名/错租户/重复/不可用/未知状态）+Controller 契约（请求体冒名 vendor/tenant 不采信）+架构测试，联调以采购 reactor test + procuraAI 主门禁 + 真实 HTTP 事件注入为证据。
+
+                【关键取舍】默认关闭是 fail-closed 设计不是未实现；HMAC 单密钥不轮换（另立 change）；不接生产 MQ/不加 DDL/不改 CI 判据集合/不做模型转正或法务财务结论。
+
+                【风险】Webhook 需部署显式开启并注入密钥（不入仓库/日志/响应）；幂等仅靠发票 finance_event_id，跨供应商由签名报文 invoiceNo+vendorPartyId 校验拒绝；重启后仍可去重。
+
+                【Spec Patch】无。delta spec（1 新增+1 修改需求、8 场景）已在 Open 阶段生成并经产物确认，本阶段不修改规格正文，仅按已批准规格实现。
+              requirementsEvidence:
+                contentHash: dafd997c111285bae944a4544a406c7c1b006b85e4264773c613602947d4876c
+                ref: openspec/changes/procuraai-finance-acl-runtime
+              sourceEvidence:
+                contentHash: eea588b1ff7c99b4d9b2080725947c444d766344f1f7d64e2d91fffaa91961b9
+                ref: openspec/changes/procuraai-finance-acl-runtime
+        proposalHash: 1929db69fb300547f090485780f959cc205e8c4d8d8b42e3595d043631f34a42
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-design-1929db69fb300547f090485780f959cc205e8c4d8d8b42e3595d043631f34a42-approved
+          choice: approved
+          proposalHash: 1929db69fb300547f090485780f959cc205e8c4d8d8b42e3595d043631f34a42
+      - id: procuraai-finance-acl-runtime:10
+        stepId: full.build.confirm
+        sequence: 10
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-finance-acl-runtime
+            changeDir: openspec/changes/procuraai-finance-acl-runtime
+            workspaceBaseline:
+              ref: a08f9897-5b29-4040-9919-ce34fb68bd03
+          outputs:
+            full.build.configure:
+              boundBranch: dev
+              buildMode: executing-plans
+              directOverride: false
+              isolation: current
+              reviewMode: standard
+              subagentDispatch: null
+              tddMode: tdd
+        proposalHash: 934a26697058e8a5d075ba05a473fb9224bb4fab99ea940f98f62155a6b69302
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: 2ddea142-8bb0-4c17-9103-abdb809d69bd
+          choice: approved
+          proposalHash: 934a26697058e8a5d075ba05a473fb9224bb4fab99ea940f98f62155a6b69302
+    evidenceWaits:
+      - id: procuraai-finance-acl-runtime:2
+        stepId: full.open.evidence
+        sequence: 2
+        kind: classic-open-artifacts
+        status: resolved
+        results: {}
+        receipt:
+          ref: openspec/changes/procuraai-finance-acl-runtime
+          contentHash: 46f062a901a608e1a41e8572e3b859b96cb3d07c0e4ab1f59bff69c51c938134
+          submissionId: d8cbd68b-a9e2-4148-ba71-9e965005453a
+      - id: procuraai-finance-acl-runtime:8
+        stepId: full.design.evidence
+        sequence: 8
+        kind: classic-design-document
+        status: resolved
+        results: {}
+        receipt:
+          ref: openspec/changes/procuraai-finance-acl-runtime/design.md
+          contentHash: 4467f335851a962cbf5faa6ea58fb17c2162245375b6ae6e47ec902c7b9338f4
+          submissionId: 7ebaea49-30a5-42cc-8c1d-f2f5f5a720dc
+      - id: procuraai-finance-acl-runtime:12
+        stepId: full.build.plan.evidence
+        sequence: 12
+        kind: classic-build-plan
+        status: resolved
+        results: {}
+        receipt:
+          ref: docs/superpowers/plans/2026-12-01-procuraai-finance-acl-runtime.md
+          contentHash: 653d5fc8dbb0518497c5af2b5a607bcfaf8b6b70d67ac6d3ef7870f0ec2b7681
+          submissionId: 70b1115b-ded0-408d-9d3c-62ae5d6780de
+      - id: procuraai-finance-acl-runtime:17
+        stepId: full.build.check.evidence
+        sequence: 17
+        kind: classic-build-check
+        status: resolved
+        results: {}
+        receipt:
+          ref: .comet/runtime/classic-sdk-checks/9a2f52c0a2282c03f6bd594e92cd0b776824991469e9f39f12e3f8d419063c1d/99c38421-12c6-4e75-81c4-9a5d57f136ff.log
+          contentHash: 20f8302934b3bd26dfa7cbc6625118affa8b0970f77aa9f73478fc3efcf3fb50
+          submissionId: 4da2b92c-307d-4ba7-817d-29504173fcbc
+      - id: procuraai-finance-acl-runtime:19
+        stepId: full.verify.report.evidence
+        sequence: 19
+        kind: classic-verification-report
+        status: resolved
+        results: {}
+        receipt:
+          ref: docs/superpowers/reports/2026-12-01-procuraai-finance-acl-runtime-verify.md
+          contentHash: aaedcbad0682ea6360d054f8edc8d4f1a4e9bd8dfc0515cd68fced671e758675
+          submissionId: 8dc4ec3d-8dfc-4748-9829-5eac747373ed
+    ready: []
+    joins: {}
+    outputs: {}
+    children: []
+    lineage: []
+    reason: Verify 检查进程已退出（guard 返回 70）；环境 CODEBUDDY_SAFE_DELETE_BULK_THRESHOLD=50
+      打断结算原子写，Runtime 收据 alias 未落盘、action :20 停在 unknown。经核对 PID 39028
+      已不存在、check-receipts 仅剩孤儿写锁，原执行及其后代均已停止。检查本身产生完整 BUILD SUCCESS
+      收据，代码已提交并推送；此处仅按协议确认进程树停止以解除工作区占用，不声明任何未执行或伪造收据。
+  sourceRevision: 34
+  sourceHash: b747b0889fbeed7f50d56576d8a8f26271838d60b6cd20d29fc484b2db96c540
+  pool:
+    version: 3
+    values:
+      - event: open-complete
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-finance-acl-runtime
+            changeDir: openspec/changes/procuraai-finance-acl-runtime
+            workspaceBaseline:
+              ref: a08f9897-5b29-4040-9919-ce34fb68bd03
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: 46f062a901a608e1a41e8572e3b859b96cb3d07c0e4ab1f59bff69c51c938134
+              ref: openspec/changes/procuraai-finance-acl-runtime
+      - contentHash: 46f062a901a608e1a41e8572e3b859b96cb3d07c0e4ab1f59bff69c51c938134
+        ref: openspec/changes/procuraai-finance-acl-runtime
+      - contentHash: 46f062a901a608e1a41e8572e3b859b96cb3d07c0e4ab1f59bff69c51c938134
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-finance-acl-runtime
+            changeDir: openspec/changes/procuraai-finance-acl-runtime
+            workspaceBaseline:
+              ref: a08f9897-5b29-4040-9919-ce34fb68bd03
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-finance-acl-runtime/.comet/handoff/design-context.json
+              handoffHash: 6d0870510b30a1277940e55af23833d757527968d80ea9dbb6282c37143d73d9
+              proposal: |-
+                【方案】在 bone-procurement-fulfillment 增加 Finance INBOUND 签名 Webhook（默认关闭），运行期可触发 InvoiceMatched 结果回写，全程 fail-closed。五个决策：①入口=签名 Webhook（/api/v1/procurement/finance/inbound/invoice-match，HMAC-SHA256 + 租户头，配置 bone.procurement.finance-acl.enabled=false 默认关闭、secret 空则不可用）；不选轮询/直连 DB/生产 MQ（违反 ACL 边界或一期无 broker）。②验签与租户判定放基础设施层 FinanceAclPort.verifyAndDecode(rawBody,signature,expectedTenant) 返回 Optional<FinanceMatchEvent>，验签失败/租户不一致/字段未知/空报文一律 empty；不放 Controller 里验签（违反分层）。③幂等复用 InvoiceSubmission 现有 finance_event_id 字段，按 (tenant,event_id) 去重，不新增事件台账表（L3 DDL 超范围）。④状态迁移只由事件结论驱动：MATCHED→MATCHED、EXCEPTION/REVIEW→BLOCKED+生成/更新 IR 例外；补 InvoiceStatus 的 MATCH_PENDING→MATCHED/BLOCKED 迁移，保持 BLOCKED 表无 released 事件、采购侧无放行入口、语法回执只到 MATCH_PENDING。⑤测试分层：领域状态机+应用服务负向（无签名/错租户/重复/不可用/未知状态）+Controller 契约（请求体冒名 vendor/tenant 不采信）+架构测试，联调以采购 reactor test + procuraAI 主门禁 + 真实 HTTP 事件注入为证据。
+
+                【关键取舍】默认关闭是 fail-closed 设计不是未实现；HMAC 单密钥不轮换（另立 change）；不接生产 MQ/不加 DDL/不改 CI 判据集合/不做模型转正或法务财务结论。
+
+                【风险】Webhook 需部署显式开启并注入密钥（不入仓库/日志/响应）；幂等仅靠发票 finance_event_id，跨供应商由签名报文 invoiceNo+vendorPartyId 校验拒绝；重启后仍可去重。
+
+                【Spec Patch】无。delta spec（1 新增+1 修改需求、8 场景）已在 Open 阶段生成并经产物确认，本阶段不修改规格正文，仅按已批准规格实现。
+              requirementsEvidence:
+                contentHash: dafd997c111285bae944a4544a406c7c1b006b85e4264773c613602947d4876c
+                ref: openspec/changes/procuraai-finance-acl-runtime
+              sourceEvidence:
+                contentHash: eea588b1ff7c99b4d9b2080725947c444d766344f1f7d64e2d91fffaa91961b9
+                ref: openspec/changes/procuraai-finance-acl-runtime
+      - handoffContext: openspec/changes/procuraai-finance-acl-runtime/.comet/handoff/design-context.json
+        handoffHash: 6d0870510b30a1277940e55af23833d757527968d80ea9dbb6282c37143d73d9
+        proposal: >-
+          【方案】在 bone-procurement-fulfillment 增加 Finance INBOUND 签名
+          Webhook（默认关闭），运行期可触发 InvoiceMatched 结果回写，全程 fail-closed。五个决策：①入口=签名
+          Webhook（/api/v1/procurement/finance/inbound/invoice-match，HMAC-SHA256
+          + 租户头，配置 bone.procurement.finance-acl.enabled=false 默认关闭、secret
+          空则不可用）；不选轮询/直连 DB/生产 MQ（违反 ACL 边界或一期无 broker）。②验签与租户判定放基础设施层
+          FinanceAclPort.verifyAndDecode(rawBody,signature,expectedTenant) 返回
+          Optional<FinanceMatchEvent>，验签失败/租户不一致/字段未知/空报文一律 empty；不放 Controller
+          里验签（违反分层）。③幂等复用 InvoiceSubmission 现有 finance_event_id 字段，按
+          (tenant,event_id) 去重，不新增事件台账表（L3 DDL
+          超范围）。④状态迁移只由事件结论驱动：MATCHED→MATCHED、EXCEPTION/REVIEW→BLOCKED+生成/更新 IR
+          例外；补 InvoiceStatus 的 MATCH_PENDING→MATCHED/BLOCKED 迁移，保持 BLOCKED 表无
+          released 事件、采购侧无放行入口、语法回执只到
+          MATCH_PENDING。⑤测试分层：领域状态机+应用服务负向（无签名/错租户/重复/不可用/未知状态）+Controller
+          契约（请求体冒名 vendor/tenant 不采信）+架构测试，联调以采购 reactor test + procuraAI 主门禁 +
+          真实 HTTP 事件注入为证据。
+
+
+          【关键取舍】默认关闭是 fail-closed 设计不是未实现；HMAC 单密钥不轮换（另立 change）；不接生产 MQ/不加
+          DDL/不改 CI 判据集合/不做模型转正或法务财务结论。
+
+
+          【风险】Webhook 需部署显式开启并注入密钥（不入仓库/日志/响应）；幂等仅靠发票 finance_event_id，跨供应商由签名报文
+          invoiceNo+vendorPartyId 校验拒绝；重启后仍可去重。
+
+
+          【Spec Patch】无。delta spec（1 新增+1 修改需求、8 场景）已在 Open
+          阶段生成并经产物确认，本阶段不修改规格正文，仅按已批准规格实现。
+        requirementsEvidence:
+          contentHash: dafd997c111285bae944a4544a406c7c1b006b85e4264773c613602947d4876c
+          ref: openspec/changes/procuraai-finance-acl-runtime
+        sourceEvidence:
+          contentHash: eea588b1ff7c99b4d9b2080725947c444d766344f1f7d64e2d91fffaa91961b9
+          ref: openspec/changes/procuraai-finance-acl-runtime
+      - designDoc: openspec/changes/procuraai-finance-acl-runtime/design.md
+      - contentHash: 4467f335851a962cbf5faa6ea58fb17c2162245375b6ae6e47ec902c7b9338f4
+        ref: openspec/changes/procuraai-finance-acl-runtime/design.md
+      - boundBranch: dev
+        buildMode: executing-plans
+        directOverride: false
+        isolation: current
+        reviewMode: standard
+        subagentDispatch: null
+        tddMode: tdd
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-finance-acl-runtime
+            changeDir: openspec/changes/procuraai-finance-acl-runtime
+            workspaceBaseline:
+              ref: a08f9897-5b29-4040-9919-ce34fb68bd03
+          outputs:
+            full.build.configure:
+              boundBranch: dev
+              buildMode: executing-plans
+              directOverride: false
+              isolation: current
+              reviewMode: standard
+              subagentDispatch: null
+              tddMode: tdd
+      - designEvidence:
+          contentHash: 4467f335851a962cbf5faa6ea58fb17c2162245375b6ae6e47ec902c7b9338f4
+          ref: openspec/changes/procuraai-finance-acl-runtime/design.md
+        plan: docs/superpowers/plans/2026-12-01-procuraai-finance-acl-runtime.md
+        planEvidence:
+          contentHash: 653d5fc8dbb0518497c5af2b5a607bcfaf8b6b70d67ac6d3ef7870f0ec2b7681
+          ref: docs/superpowers/plans/2026-12-01-procuraai-finance-acl-runtime.md
+        taskRevision: cb433cfbf32eabfd1cce05776d65295a3d9146195b49cc3fefa75a8ccd236cff
+      - contentHash: 653d5fc8dbb0518497c5af2b5a607bcfaf8b6b70d67ac6d3ef7870f0ec2b7681
+        ref: docs/superpowers/plans/2026-12-01-procuraai-finance-acl-runtime.md
+      - event: build-complete
+      - argv:
+          - /Users/renhui.trh/.m2/wrapper/dists/apache-maven-3.6.3-bin/1iopthnavndlasol9gbrbg6bf2/apache-maven-3.6.3/bin/mvn
+            -o -f bone-apps/bone-procurement/pom.xml test
+        changedDuringExecution: []
+        checkEpoch: 2
+        contentHash: e57c4dbd5e20a7891ddaa6e0ccda3962538bb39d8981fcaddfb2f901d4d5ee0d
+        cwd: .
+        environment: 4c05ddbcf03394001946525eb585122b3a6fef64874788f7bdb0431bfa7965e2
+        exitCode: 1
+        inputAfter: 9fda552db556df3d66f9ef841ddd063b54ff26fe8de5d9df8131bc924177edc4
+        inputBefore: 9fda552db556df3d66f9ef841ddd063b54ff26fe8de5d9df8131bc924177edc4
+        manifestHash: 9860dfe9f454e5eef1037fd442007a382e040b1e242dcfa2aa2cfb6f4393be2e
+        manifestRef: .comet/runtime/classic-sdk-checks/9a2f52c0a2282c03f6bd594e92cd0b776824991469e9f39f12e3f8d419063c1d/b0abb4fa-8bb4-4cf1-a843-89093d76db91.manifest
+        receiptRef: .comet/runtime/classic-sdk-checks/9a2f52c0a2282c03f6bd594e92cd0b776824991469e9f39f12e3f8d419063c1d/a3e9610d-8ffc-4237-8770-6ccf80a97e77.log
+        reusable: false
+        reused: false
+        scope: build
+        tier: full
+        timeoutMs: 900000
+      - argv:
+          - env
+          - JAVA_HOME=/Users/renhui.trh/tools/jdk/jdk-21.0.5.jdk/Contents/Home
+          - /Users/renhui.trh/.m2/wrapper/dists/apache-maven-3.6.3-bin/1iopthnavndlasol9gbrbg6bf2/apache-maven-3.6.3/bin/mvn
+          - -o
+          - -f
+          - bone-apps/bone-procurement/pom.xml
+          - test
+        changedDuringExecution: []
+        checkEpoch: 2
+        contentHash: 20f8302934b3bd26dfa7cbc6625118affa8b0970f77aa9f73478fc3efcf3fb50
+        cwd: .
+        environment: 9617236adbf5b35700b05a18a516ef2fc2fe675b642b2bc640e8727a449415cb
+        exitCode: 0
+        inputAfter: 9fda552db556df3d66f9ef841ddd063b54ff26fe8de5d9df8131bc924177edc4
+        inputBefore: 9fda552db556df3d66f9ef841ddd063b54ff26fe8de5d9df8131bc924177edc4
+        manifestHash: 9860dfe9f454e5eef1037fd442007a382e040b1e242dcfa2aa2cfb6f4393be2e
+        manifestRef: .comet/runtime/classic-sdk-checks/9a2f52c0a2282c03f6bd594e92cd0b776824991469e9f39f12e3f8d419063c1d/d2acecc6-3744-40c4-a5b1-2379b9734d70.manifest
+        receiptRef: .comet/runtime/classic-sdk-checks/9a2f52c0a2282c03f6bd594e92cd0b776824991469e9f39f12e3f8d419063c1d/99c38421-12c6-4e75-81c4-9a5d57f136ff.log
+        reusable: false
+        reused: false
+        scope: build
+        tier: full
+        timeoutMs: 900000
+      - contentHash: 20f8302934b3bd26dfa7cbc6625118affa8b0970f77aa9f73478fc3efcf3fb50
+        ref: .comet/runtime/classic-sdk-checks/9a2f52c0a2282c03f6bd594e92cd0b776824991469e9f39f12e3f8d419063c1d/99c38421-12c6-4e75-81c4-9a5d57f136ff.log
+      - contentHash: aaedcbad0682ea6360d054f8edc8d4f1a4e9bd8dfc0515cd68fced671e758675
+        ref: docs/superpowers/reports/2026-12-01-procuraai-finance-acl-runtime-verify.md
+      - event: verification-ready
+        verificationReport: docs/superpowers/reports/2026-12-01-procuraai-finance-acl-runtime-verify.md
+      - sequence: 9
+        value:
+          boundBranch: dev
+          buildMode: executing-plans
+          directOverride: false
+          isolation: current
+          reviewMode: standard
+          subagentDispatch: null
+          tddMode: tdd
+      - sequence: 10
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-finance-acl-runtime
+              changeDir: openspec/changes/procuraai-finance-acl-runtime
+              workspaceBaseline:
+                ref: a08f9897-5b29-4040-9919-ce34fb68bd03
+            outputs:
+              full.build.configure:
+                boundBranch: dev
+                buildMode: executing-plans
+                directOverride: false
+                isolation: current
+                reviewMode: standard
+                subagentDispatch: null
+                tddMode: tdd
+      - sequence: 6
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-finance-acl-runtime
+              changeDir: openspec/changes/procuraai-finance-acl-runtime
+              workspaceBaseline:
+                ref: a08f9897-5b29-4040-9919-ce34fb68bd03
+            outputs:
+              full.design.handoff:
+                handoffContext: openspec/changes/procuraai-finance-acl-runtime/.comet/handoff/design-context.json
+                handoffHash: 6d0870510b30a1277940e55af23833d757527968d80ea9dbb6282c37143d73d9
+                proposal: |-
+                  【方案】在 bone-procurement-fulfillment 增加 Finance INBOUND 签名 Webhook（默认关闭），运行期可触发 InvoiceMatched 结果回写，全程 fail-closed。五个决策：①入口=签名 Webhook（/api/v1/procurement/finance/inbound/invoice-match，HMAC-SHA256 + 租户头，配置 bone.procurement.finance-acl.enabled=false 默认关闭、secret 空则不可用）；不选轮询/直连 DB/生产 MQ（违反 ACL 边界或一期无 broker）。②验签与租户判定放基础设施层 FinanceAclPort.verifyAndDecode(rawBody,signature,expectedTenant) 返回 Optional<FinanceMatchEvent>，验签失败/租户不一致/字段未知/空报文一律 empty；不放 Controller 里验签（违反分层）。③幂等复用 InvoiceSubmission 现有 finance_event_id 字段，按 (tenant,event_id) 去重，不新增事件台账表（L3 DDL 超范围）。④状态迁移只由事件结论驱动：MATCHED→MATCHED、EXCEPTION/REVIEW→BLOCKED+生成/更新 IR 例外；补 InvoiceStatus 的 MATCH_PENDING→MATCHED/BLOCKED 迁移，保持 BLOCKED 表无 released 事件、采购侧无放行入口、语法回执只到 MATCH_PENDING。⑤测试分层：领域状态机+应用服务负向（无签名/错租户/重复/不可用/未知状态）+Controller 契约（请求体冒名 vendor/tenant 不采信）+架构测试，联调以采购 reactor test + procuraAI 主门禁 + 真实 HTTP 事件注入为证据。
+
+                  【关键取舍】默认关闭是 fail-closed 设计不是未实现；HMAC 单密钥不轮换（另立 change）；不接生产 MQ/不加 DDL/不改 CI 判据集合/不做模型转正或法务财务结论。
+
+                  【风险】Webhook 需部署显式开启并注入密钥（不入仓库/日志/响应）；幂等仅靠发票 finance_event_id，跨供应商由签名报文 invoiceNo+vendorPartyId 校验拒绝；重启后仍可去重。
+
+                  【Spec Patch】无。delta spec（1 新增+1 修改需求、8 场景）已在 Open 阶段生成并经产物确认，本阶段不修改规格正文，仅按已批准规格实现。
+                requirementsEvidence:
+                  contentHash: dafd997c111285bae944a4544a406c7c1b006b85e4264773c613602947d4876c
+                  ref: openspec/changes/procuraai-finance-acl-runtime
+                sourceEvidence:
+                  contentHash: eea588b1ff7c99b4d9b2080725947c444d766344f1f7d64e2d91fffaa91961b9
+                  ref: openspec/changes/procuraai-finance-acl-runtime
+      - sequence: 7
+        value:
+          designDoc: openspec/changes/procuraai-finance-acl-runtime/design.md
+      - sequence: 8
+        value:
+          contentHash: 4467f335851a962cbf5faa6ea58fb17c2162245375b6ae6e47ec902c7b9338f4
+          ref: openspec/changes/procuraai-finance-acl-runtime/design.md
+      - sequence: 5
+        value:
+          handoffContext: openspec/changes/procuraai-finance-acl-runtime/.comet/handoff/design-context.json
+          handoffHash: 6d0870510b30a1277940e55af23833d757527968d80ea9dbb6282c37143d73d9
+          proposal: |-
+            【方案】在 bone-procurement-fulfillment 增加 Finance INBOUND 签名 Webhook（默认关闭），运行期可触发 InvoiceMatched 结果回写，全程 fail-closed。五个决策：①入口=签名 Webhook（/api/v1/procurement/finance/inbound/invoice-match，HMAC-SHA256 + 租户头，配置 bone.procurement.finance-acl.enabled=false 默认关闭、secret 空则不可用）；不选轮询/直连 DB/生产 MQ（违反 ACL 边界或一期无 broker）。②验签与租户判定放基础设施层 FinanceAclPort.verifyAndDecode(rawBody,signature,expectedTenant) 返回 Optional<FinanceMatchEvent>，验签失败/租户不一致/字段未知/空报文一律 empty；不放 Controller 里验签（违反分层）。③幂等复用 InvoiceSubmission 现有 finance_event_id 字段，按 (tenant,event_id) 去重，不新增事件台账表（L3 DDL 超范围）。④状态迁移只由事件结论驱动：MATCHED→MATCHED、EXCEPTION/REVIEW→BLOCKED+生成/更新 IR 例外；补 InvoiceStatus 的 MATCH_PENDING→MATCHED/BLOCKED 迁移，保持 BLOCKED 表无 released 事件、采购侧无放行入口、语法回执只到 MATCH_PENDING。⑤测试分层：领域状态机+应用服务负向（无签名/错租户/重复/不可用/未知状态）+Controller 契约（请求体冒名 vendor/tenant 不采信）+架构测试，联调以采购 reactor test + procuraAI 主门禁 + 真实 HTTP 事件注入为证据。
+
+            【关键取舍】默认关闭是 fail-closed 设计不是未实现；HMAC 单密钥不轮换（另立 change）；不接生产 MQ/不加 DDL/不改 CI 判据集合/不做模型转正或法务财务结论。
+
+            【风险】Webhook 需部署显式开启并注入密钥（不入仓库/日志/响应）；幂等仅靠发票 finance_event_id，跨供应商由签名报文 invoiceNo+vendorPartyId 校验拒绝；重启后仍可去重。
+
+            【Spec Patch】无。delta spec（1 新增+1 修改需求、8 场景）已在 Open 阶段生成并经产物确认，本阶段不修改规格正文，仅按已批准规格实现。
+          requirementsEvidence:
+            contentHash: dafd997c111285bae944a4544a406c7c1b006b85e4264773c613602947d4876c
+            ref: openspec/changes/procuraai-finance-acl-runtime
+          sourceEvidence:
+            contentHash: eea588b1ff7c99b4d9b2080725947c444d766344f1f7d64e2d91fffaa91961b9
+            ref: openspec/changes/procuraai-finance-acl-runtime
+      - sequence: 1
+        value:
+          event: open-complete
+      - sequence: 3
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-finance-acl-runtime
+              changeDir: openspec/changes/procuraai-finance-acl-runtime
+              workspaceBaseline:
+                ref: a08f9897-5b29-4040-9919-ce34fb68bd03
+            outputs:
+              full.open:
+                event: open-complete
+              full.open.evidence:
+                contentHash: 46f062a901a608e1a41e8572e3b859b96cb3d07c0e4ab1f59bff69c51c938134
+                ref: openspec/changes/procuraai-finance-acl-runtime
+      - sequence: 2
+        value:
+          contentHash: 46f062a901a608e1a41e8572e3b859b96cb3d07c0e4ab1f59bff69c51c938134
+          ref: openspec/changes/procuraai-finance-acl-runtime
+      - sequence: 4
+        value:
+          contentHash: 46f062a901a608e1a41e8572e3b859b96cb3d07c0e4ab1f59bff69c51c938134
+      - sequence: 11
+        value:
+          designEvidence:
+            contentHash: 4467f335851a962cbf5faa6ea58fb17c2162245375b6ae6e47ec902c7b9338f4
+            ref: openspec/changes/procuraai-finance-acl-runtime/design.md
+          plan: docs/superpowers/plans/2026-12-01-procuraai-finance-acl-runtime.md
+          planEvidence:
+            contentHash: 653d5fc8dbb0518497c5af2b5a607bcfaf8b6b70d67ac6d3ef7870f0ec2b7681
+            ref: docs/superpowers/plans/2026-12-01-procuraai-finance-acl-runtime.md
+          taskRevision: cb433cfbf32eabfd1cce05776d65295a3d9146195b49cc3fefa75a8ccd236cff
+      - sequence: 12
+        value:
+          contentHash: 653d5fc8dbb0518497c5af2b5a607bcfaf8b6b70d67ac6d3ef7870f0ec2b7681
+          ref: docs/superpowers/plans/2026-12-01-procuraai-finance-acl-runtime.md
+      - sequence: 13
+        value:
+          event: build-complete
+      - sequence: 14
+        value:
+          argv:
+            - /Users/renhui.trh/.m2/wrapper/dists/apache-maven-3.6.3-bin/1iopthnavndlasol9gbrbg6bf2/apache-maven-3.6.3/bin/mvn
+              -o -f bone-apps/bone-procurement/pom.xml test
+          changedDuringExecution: []
+          checkEpoch: 2
+          contentHash: e57c4dbd5e20a7891ddaa6e0ccda3962538bb39d8981fcaddfb2f901d4d5ee0d
+          cwd: .
+          environment: 4c05ddbcf03394001946525eb585122b3a6fef64874788f7bdb0431bfa7965e2
+          exitCode: 1
+          inputAfter: 9fda552db556df3d66f9ef841ddd063b54ff26fe8de5d9df8131bc924177edc4
+          inputBefore: 9fda552db556df3d66f9ef841ddd063b54ff26fe8de5d9df8131bc924177edc4
+          manifestHash: 9860dfe9f454e5eef1037fd442007a382e040b1e242dcfa2aa2cfb6f4393be2e
+          manifestRef: .comet/runtime/classic-sdk-checks/9a2f52c0a2282c03f6bd594e92cd0b776824991469e9f39f12e3f8d419063c1d/b0abb4fa-8bb4-4cf1-a843-89093d76db91.manifest
+          receiptRef: .comet/runtime/classic-sdk-checks/9a2f52c0a2282c03f6bd594e92cd0b776824991469e9f39f12e3f8d419063c1d/a3e9610d-8ffc-4237-8770-6ccf80a97e77.log
+          reusable: false
+          reused: false
+          scope: build
+          tier: full
+          timeoutMs: 900000
+      - sequence: 15
+        value:
+          event: build-complete
+      - sequence: 16
+        value:
+          argv:
+            - env
+            - JAVA_HOME=/Users/renhui.trh/tools/jdk/jdk-21.0.5.jdk/Contents/Home
+            - /Users/renhui.trh/.m2/wrapper/dists/apache-maven-3.6.3-bin/1iopthnavndlasol9gbrbg6bf2/apache-maven-3.6.3/bin/mvn
+            - -o
+            - -f
+            - bone-apps/bone-procurement/pom.xml
+            - test
+          changedDuringExecution: []
+          checkEpoch: 2
+          contentHash: 20f8302934b3bd26dfa7cbc6625118affa8b0970f77aa9f73478fc3efcf3fb50
+          cwd: .
+          environment: 9617236adbf5b35700b05a18a516ef2fc2fe675b642b2bc640e8727a449415cb
+          exitCode: 0
+          inputAfter: 9fda552db556df3d66f9ef841ddd063b54ff26fe8de5d9df8131bc924177edc4
+          inputBefore: 9fda552db556df3d66f9ef841ddd063b54ff26fe8de5d9df8131bc924177edc4
+          manifestHash: 9860dfe9f454e5eef1037fd442007a382e040b1e242dcfa2aa2cfb6f4393be2e
+          manifestRef: .comet/runtime/classic-sdk-checks/9a2f52c0a2282c03f6bd594e92cd0b776824991469e9f39f12e3f8d419063c1d/d2acecc6-3744-40c4-a5b1-2379b9734d70.manifest
+          receiptRef: .comet/runtime/classic-sdk-checks/9a2f52c0a2282c03f6bd594e92cd0b776824991469e9f39f12e3f8d419063c1d/99c38421-12c6-4e75-81c4-9a5d57f136ff.log
+          reusable: false
+          reused: false
+          scope: build
+          tier: full
+          timeoutMs: 900000
+      - sequence: 17
+        value:
+          contentHash: 20f8302934b3bd26dfa7cbc6625118affa8b0970f77aa9f73478fc3efcf3fb50
+          ref: .comet/runtime/classic-sdk-checks/9a2f52c0a2282c03f6bd594e92cd0b776824991469e9f39f12e3f8d419063c1d/99c38421-12c6-4e75-81c4-9a5d57f136ff.log
+      - sequence: 19
+        value:
+          contentHash: aaedcbad0682ea6360d054f8edc8d4f1a4e9bd8dfc0515cd68fced671e758675
+          ref: docs/superpowers/reports/2026-12-01-procuraai-finance-acl-runtime-verify.md
+      - sequence: 18
+        value:
+          event: verification-ready
+          verificationReport: docs/superpowers/reports/2026-12-01-procuraai-finance-acl-runtime-verify.md
+    nodes:
+      - key: full.open
+        value: 0
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 1
+        left: 0
+        right: 1
+        height: 2
+      - key: full.open.revalidate
+        value: 3
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: 3
+        height: 2
+      - key: full.open.confirm
+        value: 1
+        left: 0
+        right: 4
+        height: 3
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 0
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 5
+        left: 6
+        right: 7
+        height: 2
+      - key: full.open.confirm
+        value: 1
+        left: 8
+        right: 4
+        height: 3
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 7
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 6
+        left: 10
+        right: 11
+        height: 2
+      - key: full.design.handoff
+        value: 5
+        left: 12
+        right: 7
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 13
+        right: 4
+        height: 4
+      - key: full.build.configure
+        value: 8
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 16
+        height: 2
+      - key: full.design.handoff
+        value: 5
+        left: 11
+        right: 7
+        height: 2
+      - key: full.design.document
+        value: 6
+        left: 17
+        right: 18
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 19
+        right: 4
+        height: 4
+      - key: full.build.plan
+        value: 10
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 11
+        left: 21
+        right: 22
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 23
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 4
+        height: 3
+      - key: full.design.document
+        value: 6
+        left: 24
+        right: 25
+        height: 4
+      - key: full.build.execute
+        value: 12
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 27
+        height: 2
+      - key: full.build.plan.evidence
+        value: 11
+        left: null
+        right: 22
+        height: 2
+      - key: full.build.plan
+        value: 10
+        left: 28
+        right: 29
+        height: 3
+      - key: full.design.document
+        value: 6
+        left: 30
+        right: 25
+        height: 4
+      - key: full.build.check
+        value: 13
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 8
+        left: 32
+        right: null
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 33
+        right: 27
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 34
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 35
+        right: 25
+        height: 5
+      - key: full.build.check
+        value: 14
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 8
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 15
+        left: 37
+        right: 38
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 39
+        right: 27
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 40
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 41
+        right: 25
+        height: 5
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 17
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 16
+        left: null
+        right: 44
+        height: 2
+      - key: full.open.revalidate
+        value: 3
+        left: 43
+        right: 45
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 46
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 41
+        right: 47
+        height: 5
+      - key: full.build.configure
+        value: 18
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 20
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 19
+        left: 49
+        right: 50
+        height: 2
+      - key: full.design.evidence
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 23
+        left: 52
+        right: 53
+        height: 2
+      - key: full.open.revalidate
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 26
+        left: null
+        right: 55
+        height: 2
+      - key: full.open.confirm
+        value: 25
+        left: 54
+        right: 56
+        height: 3
+      - key: full.design.document
+        value: 21
+        left: 51
+        right: 57
+        height: 4
+      - key: full.build.plan
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 20
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 29
+        left: 59
+        right: 60
+        height: 2
+      - key: full.build.confirm
+        value: 19
+        left: 49
+        right: 61
+        height: 3
+      - key: full.design.document
+        value: 21
+        left: 62
+        right: 57
+        height: 4
+      - key: full.build.execute
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 19
+        left: 49
+        right: 64
+        height: 2
+      - key: full.build.plan.evidence
+        value: 29
+        left: null
+        right: 60
+        height: 2
+      - key: full.build.plan
+        value: 28
+        left: 65
+        right: 66
+        height: 3
+      - key: full.design.document
+        value: 21
+        left: 67
+        right: 57
+        height: 4
+      - key: full.build.check
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 18
+        left: 69
+        right: null
+        height: 2
+      - key: full.build.confirm
+        value: 19
+        left: 70
+        right: 64
+        height: 3
+      - key: full.build.plan
+        value: 28
+        left: 71
+        right: 66
+        height: 4
+      - key: full.design.document
+        value: 21
+        left: 72
+        right: 57
+        height: 5
+      - key: full.build.execute
+        value: 32
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 19
+        left: 70
+        right: 74
+        height: 3
+      - key: full.build.plan
+        value: 28
+        left: 75
+        right: 66
+        height: 4
+      - key: full.design.document
+        value: 21
+        left: 76
+        right: 57
+        height: 5
+      - key: full.build.check
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 18
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 34
+        left: 78
+        right: 79
+        height: 2
+      - key: full.build.confirm
+        value: 19
+        left: 80
+        right: 74
+        height: 3
+      - key: full.build.plan
+        value: 28
+        left: 81
+        right: 66
+        height: 4
+      - key: full.design.document
+        value: 21
+        left: 82
+        right: 57
+        height: 5
+      - key: full.open.evidence
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 36
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 35
+        left: null
+        right: 85
+        height: 2
+      - key: full.open.revalidate
+        value: 27
+        left: 84
+        right: 86
+        height: 3
+      - key: full.open.confirm
+        value: 25
+        left: 54
+        right: 87
+        height: 4
+      - key: full.design.document
+        value: 21
+        left: 82
+        right: 88
+        height: 5
+      - key: full.open
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 25
+        left: 90
+        right: 91
+        height: 2
+      - key: full.open.revalidate
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 26
+        left: null
+        right: 93
+        height: 2
+      - key: full.open.confirm
+        value: 25
+        left: 90
+        right: 94
+        height: 3
+      - key: full.design.confirm
+        value: 20
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 23
+        left: 96
+        right: 97
+        height: 2
+      - key: full.open.confirm
+        value: 25
+        left: 98
+        right: 94
+        height: 3
+      - key: full.design.confirm
+        value: 20
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 21
+        left: 100
+        right: 101
+        height: 2
+      - key: full.design.handoff
+        value: 23
+        left: 102
+        right: 97
+        height: 3
+      - key: full.open.confirm
+        value: 25
+        left: 103
+        right: 94
+        height: 4
+      - key: full.open.evidence
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 24
+        left: null
+        right: 105
+        height: 2
+      - key: full.design.handoff
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 26
+        left: 108
+        right: 109
+        height: 2
+      - key: full.open
+        value: 24
+        left: 107
+        right: 110
+        height: 3
+      - key: full.build.configure
+        value: 18
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 22
+        left: 113
+        right: 114
+        height: 2
+      - key: full.design.confirm
+        value: 20
+        left: 112
+        right: 115
+        height: 3
+      - key: full.open
+        value: 24
+        left: 116
+        right: 110
+        height: 4
+      - key: full.open
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 20
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 21
+        left: 119
+        right: 120
+        height: 2
+      - key: full.open.confirm
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 26
+        left: 122
+        right: 123
+        height: 2
+      - key: full.open
+        value: 24
+        left: 121
+        right: 124
+        height: 3
+      - key: full.build.configure
+        value: 18
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 19
+        left: 126
+        right: 127
+        height: 2
+      - key: full.design.document
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 22
+        left: 129
+        right: 130
+        height: 2
+      - key: full.design.confirm
+        value: 20
+        left: 128
+        right: 131
+        height: 3
+      - key: full.open
+        value: 24
+        left: 132
+        right: 124
+        height: 4
+      - key: full.build.check
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 18
+        left: 134
+        right: null
+        height: 2
+      - key: full.build.execute
+        value: 32
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 28
+        left: 136
+        right: 137
+        height: 2
+      - key: full.build.confirm
+        value: 19
+        left: 135
+        right: 138
+        height: 3
+      - key: full.open
+        value: 24
+        left: 131
+        right: 124
+        height: 3
+      - key: full.design.confirm
+        value: 20
+        left: 139
+        right: 140
+        height: 4
+      - key: full.build.check
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 18
+        left: null
+        right: null
+        height: 1
+      - key: full.build.check.evidence
+        value: 34
+        left: 142
+        right: 143
+        height: 2
+      - key: full.build.confirm
+        value: 19
+        left: 144
+        right: 138
+        height: 3
+      - key: full.verify.run
+        value: 36
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 27
+        left: null
+        right: 146
+        height: 2
+      - key: full.open.evidence
+        value: 26
+        left: 122
+        right: 147
+        height: 3
+      - key: full.open
+        value: 24
+        left: 131
+        right: 148
+        height: 4
+      - key: full.design.confirm
+        value: 20
+        left: 145
+        right: 149
+        height: 5
+    maps:
+      - null
+      - 2
+      - 5
+      - 9
+      - 14
+      - 20
+      - 26
+      - 31
+      - 36
+      - 42
+      - 48
+      - 58
+      - 63
+      - 68
+      - 73
+      - 77
+      - 83
+      - 89
+      - 92
+      - 95
+      - 99
+      - 104
+      - 106
+      - 111
+      - 117
+      - 118
+      - 125
+      - 133
+      - 141
+      - 150
+    bindings:
+      - path:
+          - actions
+          - "0"
+          - input
+          - outputs
+        map: 0
+      - path:
+          - actions
+          - "1"
+          - input
+          - outputs
+        map: 1
+      - path:
+          - actions
+          - "2"
+          - input
+          - outputs
+        map: 2
+      - path:
+          - actions
+          - "3"
+          - input
+          - outputs
+        map: 3
+      - path:
+          - actions
+          - "4"
+          - input
+          - outputs
+        map: 4
+      - path:
+          - actions
+          - "5"
+          - input
+          - outputs
+        map: 5
+      - path:
+          - actions
+          - "6"
+          - input
+          - outputs
+        map: 6
+      - path:
+          - actions
+          - "7"
+          - input
+          - outputs
+        map: 7
+      - path:
+          - actions
+          - "8"
+          - input
+          - outputs
+        map: 8
+      - path:
+          - actions
+          - "9"
+          - input
+          - outputs
+        map: 8
+      - path:
+          - actions
+          - "10"
+          - input
+          - outputs
+        map: 9
+      - path:
+          - actions
+          - "11"
+          - input
+          - outputs
+        map: 10
+      - path:
+          - actionContexts
+          - procuraai-finance-acl-runtime:1
+          - results
+        map: 0
+      - path:
+          - actionContexts
+          - procuraai-finance-acl-runtime:11
+          - results
+        map: 11
+      - path:
+          - actionContexts
+          - procuraai-finance-acl-runtime:13
+          - results
+        map: 12
+      - path:
+          - actionContexts
+          - procuraai-finance-acl-runtime:14
+          - results
+        map: 13
+      - path:
+          - actionContexts
+          - procuraai-finance-acl-runtime:15
+          - results
+        map: 14
+      - path:
+          - actionContexts
+          - procuraai-finance-acl-runtime:16
+          - results
+        map: 15
+      - path:
+          - actionContexts
+          - procuraai-finance-acl-runtime:18
+          - results
+        map: 16
+      - path:
+          - actionContexts
+          - procuraai-finance-acl-runtime:20
+          - results
+        map: 17
+      - path:
+          - actionContexts
+          - procuraai-finance-acl-runtime:4
+          - results
+        map: 18
+      - path:
+          - actionContexts
+          - procuraai-finance-acl-runtime:5
+          - results
+        map: 19
+      - path:
+          - actionContexts
+          - procuraai-finance-acl-runtime:7
+          - results
+        map: 20
+      - path:
+          - actionContexts
+          - procuraai-finance-acl-runtime:9
+          - results
+        map: 21
+      - path:
+          - outputs
+        map: 17
+      - path:
+          - waits
+          - "0"
+          - results
+        map: 22
+      - path:
+          - waits
+          - "1"
+          - results
+        map: 23
+      - path:
+          - waits
+          - "2"
+          - results
+        map: 24
+      - path:
+          - evidenceWaits
+          - "0"
+          - results
+        map: 25
+      - path:
+          - evidenceWaits
+          - "1"
+          - results
+        map: 26
+      - path:
+          - evidenceWaits
+          - "2"
+          - results
+        map: 27
+      - path:
+          - evidenceWaits
+          - "3"
+          - results
+        map: 28
+      - path:
+          - evidenceWaits
+          - "4"
+          - results
+        map: 29
+  storageHash: 0f8171a96ea93db09f15d0643e2d4f3f4d575008a10e2542bf1c8808e3d772d0
+check_epoch: 3

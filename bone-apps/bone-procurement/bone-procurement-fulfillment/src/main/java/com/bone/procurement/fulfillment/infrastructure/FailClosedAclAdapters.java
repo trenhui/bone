@@ -4,6 +4,7 @@ import com.bone.procurement.fulfillment.domain.port.FinanceAclPort;
 import com.bone.procurement.fulfillment.domain.port.InventoryAclPort;
 import com.bone.procurement.fulfillment.domain.port.ToleranceConfigPort;
 import java.math.BigDecimal;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 /**
@@ -22,6 +23,11 @@ public final class FailClosedAclAdapters {
   }
 
   @Component
+  @ConditionalOnProperty(
+      prefix = "bone.procurement.finance-acl",
+      name = "enabled",
+      havingValue = "false",
+      matchIfMissing = true)
   public static class FinanceStub implements FinanceAclPort {
     @Override
     public boolean isAvailable() {
