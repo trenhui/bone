@@ -41,6 +41,8 @@ public class ClaimStakeholderQueryService {
     }
     List<ClaimStakeholder> rows = stakeholderRepository.findByClaimId(tenantId, claimId);
     // 顺序、分组、同案同租户校验都属于领域语义，收在 ClaimParticipants；应用层只做取数与可见性校验。
-    return ClaimParticipants.of(rows).ordered().stream().map(ClaimStakeholderResp::of).toList();
+    return ClaimParticipants.of(claimId, tenantId, rows).ordered().stream()
+        .map(ClaimStakeholderResp::of)
+        .toList();
   }
 }

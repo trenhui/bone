@@ -2,6 +2,7 @@ package com.bone.claim.adapter.web.dto.response;
 
 import com.bone.claim.common.DisplayMask;
 import com.bone.claim.domain.model.stakeholder.ClaimStakeholder;
+import com.bone.claim.domain.model.stakeholder.CollectType;
 import com.bone.claim.domain.model.stakeholder.StakeholderRole;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -37,7 +38,7 @@ public record ClaimStakeholderResp(
         DisplayMask.idNo(s.getPersonIdHash()),
         DisplayMask.phone(s.getPhoneMasked()),
         s.getRelation(),
-        s.getCollectType(),
-        s.getBankRef());
+        CollectType.codeOf(s.getCollectType()),
+        DisplayMask.bankAccount(s.getBankRef()));
   }
 }

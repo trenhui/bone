@@ -71,6 +71,20 @@ class ClaimParticipantsTest {
   }
 
   @Test
+  @DisplayName("带期望归属构造：整份清单属于别的案件/租户也拒绝，不只校验内部一致")
+  void rejectsWrongExpectedOwner() {
+    List<ClaimStakeholder> rows = List.of(row(1L, ClaimStakeholder.ROLE_INSURED, "小米一", CLAIM));
+
+    assertThat(ClaimParticipants.of(CLAIM, TENANT, rows).size()).isEqualTo(1);
+    assertThatThrownBy(() -> ClaimParticipants.of(CLAIM + 1, TENANT, rows))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("不属于目标案件");
+    assertThatThrownBy(() -> ClaimParticipants.of(CLAIM, TENANT + 1, rows))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("不属于目标租户");
+  }
+
+  @Test
   @DisplayName("返回的清单只读；空清单是真实空，不是读取失败")
   void immutableAndEmpty() {
     ClaimParticipants parties =

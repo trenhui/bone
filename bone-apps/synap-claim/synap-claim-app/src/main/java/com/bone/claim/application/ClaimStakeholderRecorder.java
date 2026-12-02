@@ -3,6 +3,7 @@ package com.bone.claim.application;
 import com.bone.claim.domain.model.claim.ClaimCase;
 import com.bone.claim.domain.model.claim.event.ClaimSubmittedEvent;
 import com.bone.claim.domain.model.stakeholder.ClaimStakeholder;
+import com.bone.claim.domain.model.stakeholder.StakeholderRole;
 import com.bone.claim.domain.repository.ClaimCaseRepository;
 import com.bone.claim.domain.repository.ClaimStakeholderRepository;
 import com.bone.core.annotation.NoDomainEvent;
@@ -65,7 +66,7 @@ public class ClaimStakeholderRecorder {
                 ClaimStakeholder.create(
                     event.tenantId(),
                     event.claimId(),
-                    ClaimStakeholder.ROLE_INSURED,
+                    StakeholderRole.INSURED,
                     claim.getInsuredIdHash(),
                     "",
                     "",

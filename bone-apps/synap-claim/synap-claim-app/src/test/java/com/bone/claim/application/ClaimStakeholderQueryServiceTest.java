@@ -9,6 +9,7 @@ import com.bone.claim.application.port.out.TenantPort;
 import com.bone.claim.common.ClaimErrorCodes;
 import com.bone.claim.domain.model.claim.ClaimCase;
 import com.bone.claim.domain.model.stakeholder.ClaimStakeholder;
+import com.bone.claim.domain.model.stakeholder.StakeholderRole;
 import com.bone.claim.domain.repository.ClaimCaseRepository;
 import com.bone.claim.domain.repository.ClaimStakeholderRepository;
 import com.bone.core.exception.BizException;
@@ -114,6 +115,31 @@ class ClaimStakeholderQueryServiceTest {
 
     assertThat(row.role()).isEqualTo("PAYEE");
     assertThat(row.roleLabel()).isEqualTo("领款人");
+  }
+
+  @Test
+  @DisplayName("领款账户即使误存完整卡号，响应也只给后 4 位；类型编码统一")
+  void masksFullBankAccountAndNormalizesCollectType() {
+    when(claimCaseRepository.findById(CLAIM_ID)).thenReturn(caseOf(CLAIM_ID, TENANT));
+    ClaimStakeholder payee =
+        ClaimStakeholder.create(
+            TENANT,
+            CLAIM_ID,
+            StakeholderRole.PAYEE,
+            "2025-08921",
+            "王一加",
+            "妻子",
+            "",
+            "PERSON",
+            "中国银行 6222021234567890123",
+            Instant.now());
+    when(stakeholderRepository.findByClaimId(TENANT, CLAIM_ID)).thenReturn(List.of(payee));
+
+    ClaimStakeholderResp row = service.list(CLAIM_ID).get(0);
+
+    assertThat(row.accountMasked()).isEqualTo("中国银行 ***************0123");
+    assertThat(row.accountMasked()).doesNotContain("622202123456");
+    assertThat(row.collectType()).isEqualTo("person");
   }
 
   private static ClaimCase caseOf(long id, long tenantId) {

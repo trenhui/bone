@@ -32,6 +32,28 @@ public final class ClaimParticipants {
    *
    * @throws IllegalArgumentException 行里有 null、混入别的案件或别的租户时抛出（fail-closed）
    */
+  /**
+   * 带期望归属的构造：除清单内部一致外，还要求每一行都属于给定案件与租户。
+   *
+   * <p>调用方已经知道「我要查哪个案件」，却只校验清单内部彼此一致是不够的——仓储/缓存张冠李戴时， 一份整齐的「别的案件」清单也能通过内部校验。把期望值传进来，错配即失败。
+   */
+  public static ClaimParticipants of(
+      Long expectedClaimId, Long expectedTenantId, List<ClaimStakeholder> rows) {
+    ClaimParticipants parties = of(rows);
+    for (ClaimStakeholder row : parties.ordered()) {
+      if (!Objects.equals(expectedClaimId, row.getClaimId())) {
+        throw new IllegalArgumentException(
+            "干系人不属于目标案件：expected=" + expectedClaimId + " / " + row.getClaimId());
+      }
+      if (expectedTenantId != null
+          && row.getTenantId() != null
+          && !expectedTenantId.equals(row.getTenantId())) {
+        throw new IllegalArgumentException("干系人不属于目标租户");
+      }
+    }
+    return parties;
+  }
+
   public static ClaimParticipants of(List<ClaimStakeholder> rows) {
     if (rows == null || rows.isEmpty()) {
       return empty();

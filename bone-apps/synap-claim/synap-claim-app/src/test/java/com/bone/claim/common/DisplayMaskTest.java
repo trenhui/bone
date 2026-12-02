@@ -31,6 +31,17 @@ class DisplayMaskTest {
   }
 
   @Test
+  @DisplayName("银行账号只留后 4 位；开户行+尾号原样，不误伤")
+  void masksBankAccount() {
+    assertThat(DisplayMask.bankAccount("6222021234567890123")).isEqualTo("***************0123");
+    // 带空格/横线的完整卡号同样按数字位遮蔽
+    assertThat(DisplayMask.bankAccount("6222 0212 3456 7890")).isEqualTo("**** **** **** 7890");
+    assertThat(DisplayMask.bankAccount("中国银行 尾号3805")).isEqualTo("中国银行 尾号3805");
+    assertThat(DisplayMask.bankAccount("")).isEmpty();
+    assertThat(DisplayMask.bankAccount(null)).isNull();
+  }
+
+  @Test
   @DisplayName("手机号保留前 3 后 4")
   void masksPhone() {
     assertThat(DisplayMask.phone("13812345678")).isEqualTo("138****5678");

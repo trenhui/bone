@@ -75,6 +75,11 @@ public class ClaimStakeholder extends TenantAbstractEntity<Long> {
     return StakeholderRole.fromCode(role);
   }
 
+  /** 领款类型：个人 / 对公；非领款人通常为空。未知值返回空 Optional，不猜成个人。 */
+  public Optional<CollectType> collectType() {
+    return CollectType.fromCode(collectType);
+  }
+
   /** 是否指定角色（字符串比较走枚举，大小写/空白差异不产生假阴性）。 */
   public boolean is(StakeholderRole target) {
     return target != null && role().filter(target::equals).isPresent();
@@ -83,6 +88,31 @@ public class ClaimStakeholder extends TenantAbstractEntity<Long> {
   /** 审核展示用姓名：空姓名不显示成空白格，明确标记为未提供。 */
   public String displayName() {
     return nameMasked == null || nameMasked.isBlank() ? "—" : nameMasked;
+  }
+
+  /** 角色已确定时的重载：调用方不可能再传错角色码。 */
+  public static ClaimStakeholder create(
+      Long tenantId,
+      Long claimId,
+      StakeholderRole role,
+      String personIdHash,
+      String nameMasked,
+      String relation,
+      String phoneMasked,
+      String collectType,
+      String bankRef,
+      Instant now) {
+    return create(
+        tenantId,
+        claimId,
+        role == null ? null : role.name(),
+        personIdHash,
+        nameMasked,
+        relation,
+        phoneMasked,
+        collectType,
+        bankRef,
+        now);
   }
 
   public static ClaimStakeholder create(
@@ -108,7 +138,8 @@ public class ClaimStakeholder extends TenantAbstractEntity<Long> {
     stakeholder.nameMasked = nameMasked == null ? "" : nameMasked;
     stakeholder.relation = relation == null ? "" : relation;
     stakeholder.phoneMasked = phoneMasked == null ? "" : phoneMasked;
-    stakeholder.collectType = collectType == null ? "" : collectType;
+    // 个人/对公归一为领域编码；空值保持空，未知值保留原样供排查。
+    stakeholder.collectType = CollectType.codeOf(collectType);
     stakeholder.bankRef = bankRef == null ? "" : bankRef;
     stakeholder.version = 0L;
     Date nowDate = Date.from(now);
