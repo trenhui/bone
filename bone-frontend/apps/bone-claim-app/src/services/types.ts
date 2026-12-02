@@ -221,6 +221,12 @@ export interface ClaimWithItemsProjection {
   claimType: string;
   status: ClaimStatusName;
   externalStatus: string;
+  /**
+   * 当前环节责任岗位（后端按 status 从领域枚举派生，不落库）。
+   * 缺口表展示「谁负责处理」时消费此字段；后端未返回时前端降级为按阶段推导，不臆造具体处理人。
+   * 取值：INTAKE / PRE_EXAM / ADJUST / REVIEW / FUND / COMPLIANCE / NONE。
+   */
+  currentOwnerRole?: string | null;
   stage: string;
   hangUpStatus: number;
   invoiceCode: string;

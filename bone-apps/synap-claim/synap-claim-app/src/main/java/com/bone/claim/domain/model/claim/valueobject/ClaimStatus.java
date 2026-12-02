@@ -96,6 +96,25 @@ public enum ClaimStatus {
     return pendingEvidence() ? "PENDING_EVIDENCE" : "REVIEWING";
   }
 
+  /**
+   * 当前环节的责任岗位（读侧派生，不落库）。
+   *
+   * <p>状态 → 岗位的唯一真源。审核详情页缺口表据此展示「谁负责处理」，前端不再按 status 重算一份 （前端 stageProgress 与后端 16 个状态曾出现 14 vs 16
+   * 漂移，正是分散维护的反面教材）。 终态返回 {@link ClaimOwnerRole#NONE}：无在办环节可派，不臆造一个责任岗。
+   */
+  public ClaimOwnerRole ownerRole() {
+    return switch (this) {
+      case DRAFT, ACCEPTED, EVIDENCE_SUBMITTING -> ClaimOwnerRole.INTAKE;
+      case PENDING_PRE_EXAM, PRE_EXAMINING, AUTO_PRE_EXAMINING, PRE_EXAMINED -> ClaimOwnerRole
+          .PRE_EXAM;
+      case PENDING_ADJUST, ADJUSTING, ADJUSTED -> ClaimOwnerRole.ADJUST;
+      case REVIEWING, RE_REVIEW_PENDING, RE_REVIEW_PASSED -> ClaimOwnerRole.REVIEW;
+      case FINISHED -> ClaimOwnerRole.FUND;
+      case APPEALING -> ClaimOwnerRole.APPEAL;
+      case CLOSED_REJECTED -> ClaimOwnerRole.NONE;
+    };
+  }
+
   /** DB name → 枚举（SDK String 持久化口径）。 */
   public static ClaimStatus ofName(String name) {
     for (ClaimStatus s : values()) {

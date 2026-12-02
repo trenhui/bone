@@ -5134,6 +5134,13 @@
   },
   {
    "http": "POST",
+   "path": "/api/v1/procurement/finance/inbound",
+   "controller": "FinanceMatchWebhookController",
+   "file": "bone-apps/bone-procurement/bone-procurement-fulfillment/src/main/java/com/bone/procurement/fulfillment/adapter/web/controller/FinanceMatchWebhookController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
    "path": "/api/v1/procurement/purchase-orders/{no}/ack",
    "controller": "FulfillmentController",
    "file": "bone-apps/bone-procurement/bone-procurement-fulfillment/src/main/java/com/bone/procurement/fulfillment/adapter/web/controller/FulfillmentController.java",
@@ -5442,8 +5449,8 @@
   }
  ],
  "summary": {
-  "endpoints": 655,
+  "endpoints": 656,
   "covered": 271,
-  "uncovered": 384
+  "uncovered": 385
  }
 }

@@ -15,6 +15,13 @@ import type { ClaimStakeholder, StakeholderProfileReq } from '../services/types'
 interface Props {
   claimId: string;
   row: ClaimStakeholder;
+  /**
+   * 触发按钮上的人名标识（由父层按同案重名加证件尾号后传入）。
+   *
+   * <p>真实案件里存在两个同名「受益人二」，若所有按钮都只写「补录」，
+   * 审核员无法判断点开的是谁——这不是文案偏好，是把错份额挂到错人身上的操作风险。
+   */
+  buttonLabel?: string;
   /** 成功后用服务端返回清单替换本地缓存：不复用旧行，避免乐观锁版本滞后。 */
   onUpdated: (rows: ClaimStakeholder[]) => void;
 }
@@ -43,7 +50,7 @@ function initialValues(row: ClaimStakeholder): StakeholderProfileReq {
   };
 }
 
-export function StakeholderProfileModal({ claimId, row, onUpdated }: Props): ReactElement {
+export function StakeholderProfileModal({ claimId, row, buttonLabel, onUpdated }: Props): ReactElement {
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -88,8 +95,9 @@ export function StakeholderProfileModal({ claimId, row, onUpdated }: Props): Rea
         size="small"
         onClick={() => setOpen(true)}
         data-testid="stakeholder-profile-edit"
+        aria-label={`补录 ${buttonLabel || row.name || '干系人'} 的扩展信息`}
       >
-        补录
+        补录 {buttonLabel || row.name || '干系人'}
       </AuthButton>
       <Modal
         open={open}

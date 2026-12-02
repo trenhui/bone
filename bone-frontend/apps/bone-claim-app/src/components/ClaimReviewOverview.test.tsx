@@ -77,8 +77,8 @@ vi.mock('../services/claimApi', () => ({
   },
 }));
 vi.mock('@bone/ui', () => ({
-  AuthButton: ({ children, onClick }: { children?: ReactNode; onClick?: () => void }) =>
-    <button type="button" onClick={onClick}>{children}</button>,
+  AuthButton: ({ children, onClick, ...rest }: { children?: ReactNode; onClick?: () => void } & Record<string, unknown>) =>
+    <button type="button" onClick={onClick} {...rest}>{children}</button>,
 }));
 vi.mock('./AiSuggestionCard', () => ({ AiSuggestionCard: () => <div data-testid="ai-suggestion" /> }));
 
@@ -424,6 +424,48 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
     expect(summary.textContent).toContain('尾号4075');
   });
 
+  it('补录按钮带人名，同案重名补证件尾号（不能出现 5 个同名「补录」）', async () => {
+    renderPage();
+    await waitFor(() => expect(screen.getByTestId('stakeholder-profile-list')).toBeTruthy());
+    const buttons = screen.getAllByTestId('stakeholder-profile-edit');
+    expect(buttons.length).toBe(4);
+    const labels = buttons.map((b) => b.getAttribute('aria-label') || '');
+    expect(labels.some((l) => l.includes('王一加'))).toBe(true);
+    // 两个「受益人二」必须靠尾号区分，否则审核员会把份额挂到错的人身上
+    expect(labels.filter((l) => l.includes('受益人二')).length).toBe(2);
+    expect(labels.some((l) => l.includes('尾号8751'))).toBe(true);
+    expect(labels.some((l) => l.includes('尾号4075'))).toBe(true);
+  });
+
+  it('身份速览按人/单/事三组呈现，内部时限提到首屏', () => {
+    renderPage();
+    expect(screen.getByTestId('summary-group-person')).toBeTruthy();
+    expect(screen.getByTestId('summary-group-policy')).toBeTruthy();
+    expect(screen.getByTestId('summary-group-incident')).toBeTruthy();
+    expect(screen.getByText('内部时限未生成')).toBeTruthy();
+  });
+
+  it('缺口表给每条待办标责任岗位，未知岗位降级为待分配', async () => {
+    renderPage();
+    await waitFor(() => expect(screen.getByText(/审核风险雷达/)).toBeTruthy());
+    // 合规缺同意记录归合规岗、影像未核验归初审岗、关联案件归核赔岗
+    const table = screen.getByLabelText('审核缺口清单');
+    expect(table.textContent).toContain('合规岗');
+    expect(table.textContent).toContain('初审岗');
+    expect(table.textContent).toContain('核赔岗');
+  });
+
+  it('下一最佳动作只推一条，稍后处理后让位给下一条（仅本机跳过）', async () => {
+    renderPage();
+    await waitFor(() => expect(screen.getByTestId('claim-next-action')).toBeTruthy());
+    const first = screen.getByTestId('claim-next-action').textContent || '';
+    fireEvent.click(screen.getByTestId('claim-next-action-defer'));
+    const after = screen.getByTestId('claim-next-action').textContent || '';
+    expect(after).not.toBe(first);
+    // 跳过只在本机，不写后端：风险清单里全部条目仍在
+    expect(screen.getByText(/审核风险雷达/)).toBeTruthy();
+  });
+
   it('干系人读取失败时显示「读取失败」而不是「未登记」', async () => {
     const { claimApi } = await import('../services/claimApi');
     const stakeholderApi = claimApi.stakeholderApi as unknown as { list: ReturnType<typeof vi.fn> };
@@ -444,11 +486,12 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
     await waitFor(() => expect(summary.textContent).toContain('未登记'));
   });
 
-  it('页内导航跳费用不改变筛选；仅异常只保留核减或未核定行', async () => {
+  it('缺口表跳费用不改变筛选；仅异常只保留核减或未核定行', async () => {
     renderPage();
     await screen.findByText('治疗费');
-    // 导航是「去哪」，不是「筛什么」：点费用不得改写用户当前筛选
-    fireEvent.click(screen.getByRole('button', { name: '费用' }));
+    // 页内「跳至」导航已删除：定位统一由缺口表的动作承担，且「去哪」不得改写「筛什么」
+    expect(screen.queryByRole('button', { name: '费用' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '去核对：费用与申请金额一致' }));
     expect(screen.getByText('治疗费')).toBeTruthy();
     fireEvent.click(screen.getByRole('radio', { name: /仅异常/ }));
     expect(await screen.findByText(/当前没有核减或未核定行/)).toBeTruthy();

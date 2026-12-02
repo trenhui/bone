@@ -159,4 +159,22 @@ public class ClaimWithItemsProjection {
       return null;
     }
   }
+
+  /**
+   * 当前环节责任岗位（读侧派生，不落库、非具体处理人）。
+   *
+   * <p>映射真源在 {@link ClaimStatus#ownerRole()}；status 非枚举名时返回 null，与 {@link #externalStatus()} 同样的
+   * fail-soft 口径——异常数据不应污染读链路，前端据此降级为「待分配」。
+   */
+  @JsonProperty("currentOwnerRole")
+  public String currentOwnerRole() {
+    if (status == null) {
+      return null;
+    }
+    try {
+      return ClaimStatus.valueOf(status).ownerRole().name();
+    } catch (IllegalArgumentException ex) {
+      return null;
+    }
+  }
 }
