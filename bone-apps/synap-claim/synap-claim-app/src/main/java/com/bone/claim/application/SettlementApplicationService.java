@@ -1,18 +1,26 @@
 package com.bone.claim.application;
 
+import com.bone.claim.application.port.out.PayeeResolutionPort;
 import com.bone.claim.application.port.out.TenantPort;
 import com.bone.claim.application.port.out.TriageLimitsPort;
 import com.bone.claim.common.ClaimErrorCodes;
 import com.bone.claim.common.ClaimErrors;
+import com.bone.claim.common.DisplayMask;
 import com.bone.claim.domain.model.adjustment.Adjustment;
 import com.bone.claim.domain.model.claim.projection.ClaimWithItemsProjection;
 import com.bone.claim.domain.model.policy.ClaimPolicy;
 import com.bone.claim.domain.model.settlement.AccountType;
+import com.bone.claim.domain.model.settlement.PayeeSnapshot;
 import com.bone.claim.domain.model.settlement.SettlementOrder;
+import com.bone.claim.domain.model.stakeholder.ClaimParticipants;
+import com.bone.claim.domain.model.stakeholder.CollectType;
+import com.bone.claim.domain.model.stakeholder.PayeePolicy;
 import com.bone.claim.domain.repository.AdjustmentRepository;
 import com.bone.claim.domain.repository.ClaimPolicyRepository;
+import com.bone.claim.domain.repository.ClaimStakeholderRepository;
 import com.bone.claim.domain.repository.SettlementRepository;
 import com.bone.core.domain.event.DomainEventPublisher;
+import com.bone.core.exception.DomainException;
 import com.bone.core.util.DistributedIdGenerator;
 import java.math.BigDecimal;
 import lombok.RequiredArgsConstructor;
@@ -46,9 +54,25 @@ public class SettlementApplicationService {
   private final TriageLimitsPort triageLimitsPort;
   private final ClaimPolicyRepository claimPolicyRepository;
   private final InsurerPushWriter insurerPushWriter;
+  private final ClaimStakeholderRepository claimStakeholderRepository;
+  private final PayeeResolutionPort payeeResolutionPort;
 
+  /**
+   * 结算单响应（沿用既有 5 字段，追加收款人快照字段；老客户端忽略新字段即可）。
+   *
+   * <p>账号字段走掩码口径：即便历史行的 {@code payee_account_ref} 有完整卡号，出响应前仍再收敛一次。
+   */
   public record SettlementResult(
-      String settlementNo, Long claimId, BigDecimal amount, String fundingStage, Integer attempt) {}
+      String settlementNo,
+      Long claimId,
+      BigDecimal amount,
+      String fundingStage,
+      Integer attempt,
+      Long payeeStakeholderId,
+      String payeeRole,
+      String payeeName,
+      String payeeCollectType,
+      String payeeAccountMasked) {}
 
   /**
    * 建结算单 + 软占额度（幂等：同 claim+attempt 已存在且未终态 → 返回首次结果）。
@@ -90,6 +114,29 @@ public class SettlementApplicationService {
 
     BigDecimal amount = adj.totalAmount();
     ClaimWithItemsProjection ctx = claimCaseApplicationService.getClaimWithItems(claimId).get(0);
+
+    // 收款人决议：顺序来自租户配置（不同保司口径不同），人选来自已校验归属的干系人清单。
+    // 多候选不按 id 猜一个——按份额受领的对象由系统代选就是错赔；此处 fail-closed，先于任何写入。
+    PayeePolicy policy = payeeResolutionPort.payeePolicy(tenantId);
+    ClaimParticipants participants =
+        ClaimParticipants.of(
+            claimId, tenantId, claimStakeholderRepository.findByClaimId(tenantId, claimId));
+    PayeePolicy.Resolution resolution = policy.resolve(participants);
+    if (resolution.ambiguous()) {
+      throw new DomainException(
+          "收款人无法唯一决议（claimId="
+              + claimId
+              + "，策略顺序="
+              + policy.order()
+              + "）："
+              + resolution.reason()
+              + "；本单未创建，也未占用额度");
+    }
+    PayeeSnapshot payee =
+        resolution.resolved()
+            ? PayeeSnapshot.of(resolution.stakeholder(), resolution.sourceRole())
+            : null;
+
     String settlementNo = "SO" + claimId + "-" + attempt;
     // 额度年度由理算侧单点裁决（同一方法，读写两侧不会各算一次）：年度是账户行键的一部分，
     // 读侧看 A 年、写侧记 B 年，等于同一笔钱存在两本账。
@@ -104,7 +151,8 @@ public class SettlementApplicationService {
             ctx.getClaimNo(),
             amount,
             accountType,
-            attempt);
+            attempt,
+            payee);
     settlementRepository.insert(order);
 
     // ① 个人账软占（与结算单同事务）
@@ -399,6 +447,11 @@ public class SettlementApplicationService {
         order.getClaimId(),
         order.getAmount(),
         order.getFundingStage(),
-        order.getAttempt());
+        order.getAttempt(),
+        order.getPayeeStakeholderId(),
+        order.getPayeeRole(),
+        order.getPayeeName(),
+        CollectType.codeOf(order.getPayeeCollectType()),
+        DisplayMask.bankAccount(order.getPayeeAccountRef()));
   }
 }

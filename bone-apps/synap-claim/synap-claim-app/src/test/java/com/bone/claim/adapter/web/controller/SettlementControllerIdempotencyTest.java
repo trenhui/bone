@@ -74,7 +74,8 @@ class SettlementControllerIdempotencyTest {
   @DisplayName("支付幂等：同 Idempotency-Key 重放首次结果，且不二次出金")
   void payReplaysSameKeyWithoutSecondExecution() {
     SettlementResult paid =
-        new SettlementResult("SO1-1", CLAIM_ID, new BigDecimal("100.00"), "PAID", 1);
+        new SettlementResult(
+            "SO1-1", CLAIM_ID, new BigDecimal("100.00"), "PAID", 1, null, null, null, null, null);
     when(settlementService.pay(anyLong(), anyString())).thenReturn(paid);
     MockHttpServletRequest request = post("/api/v1/claims/1/settlement/pay");
 
@@ -96,7 +97,18 @@ class SettlementControllerIdempotencyTest {
   @DisplayName("不同 Idempotency-Key 各自执行（幂等不被过度应用）")
   void payWithDifferentKeysExecutesEachTime() {
     when(settlementService.pay(anyLong(), anyString()))
-        .thenReturn(new SettlementResult("SO1-1", CLAIM_ID, new BigDecimal("100.00"), "PAID", 1));
+        .thenReturn(
+            new SettlementResult(
+                "SO1-1",
+                CLAIM_ID,
+                new BigDecimal("100.00"),
+                "PAID",
+                1,
+                null,
+                null,
+                null,
+                null,
+                null));
     MockHttpServletRequest request = post("/api/v1/claims/1/settlement/pay");
 
     controller.pay(CLAIM_ID, "key-a", request);
@@ -109,7 +121,17 @@ class SettlementControllerIdempotencyTest {
   @DisplayName("退款幂等：同 Idempotency-Key 重放首次结果，且不重复红冲")
   void refundReplaysSameKeyWithoutSecondExecution() {
     SettlementResult refunded =
-        new SettlementResult("SO1-1", CLAIM_ID, new BigDecimal("100.00"), "RELEASED", 1);
+        new SettlementResult(
+            "SO1-1",
+            CLAIM_ID,
+            new BigDecimal("100.00"),
+            "RELEASED",
+            1,
+            null,
+            null,
+            null,
+            null,
+            null);
     when(settlementService.refund(anyLong(), anyString())).thenReturn(refunded);
     MockHttpServletRequest request = post("/api/v1/claims/1/settlement/refund");
 

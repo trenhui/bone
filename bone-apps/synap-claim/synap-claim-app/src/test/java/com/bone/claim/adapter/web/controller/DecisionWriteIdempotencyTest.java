@@ -150,7 +150,9 @@ class DecisionWriteIdempotencyTest {
         new SettlementController(settlementService, idempotency, new ClaimIdempotencyProperties());
     when(settlementService.cancel(
             anyLong(), anyString(), org.mockito.ArgumentMatchers.anyBoolean()))
-        .thenReturn(new SettlementResult("SO-1", CLAIM_ID, BigDecimal.TEN, "RELEASED", 1));
+        .thenReturn(
+            new SettlementResult(
+                "SO-1", CLAIM_ID, BigDecimal.TEN, "RELEASED", 1, null, null, null, null, null));
     MockHttpServletRequest http = post("/api/v1/claims/1/settlement/cancel");
 
     controller.cancel(CLAIM_ID, "cancel-key-1", new SettlementController.CancelReq(false), http);

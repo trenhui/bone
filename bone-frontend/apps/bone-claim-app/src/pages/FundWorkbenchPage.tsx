@@ -57,6 +57,13 @@ import { useCaseSectionHealth, type CaseTabHealthStatus } from '../cases/caseHea
 /** 结算单状态机关键节点（用于 Steps 展示）。 */
 const STAGE_STEPS = ['建单(软占)', '硬预占/复核', '支付'];
 
+/** 收款人来源角色：与后端 StakeholderRole 编码逐字一致，未知值原样显示不猜测。 */
+const PAYEE_ROLE_LABEL: Record<string, string> = {
+  PAYEE: '领款人',
+  BENEFICIARY: '受益人',
+  INSURED: '出险人',
+};
+
 const STAGE_META: Record<string, { color: string; label: string }> = {
   SOFT_RESERVED: { color: 'blue', label: '软预占' },
   HARD_RESERVED: { color: 'geekblue', label: '硬预占' },
@@ -487,6 +494,21 @@ export function FundWorkbenchPage({ embeddedClaimId, onDataHealthChange }: CaseP
                   valueStyle={{ fontSize: 14 }}
                 />
               </Space>
+            )}
+
+            {settlement?.payeeName && (
+              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                收款人快照（建单时冻结）：
+                {settlement.payeeRole
+                  ? (PAYEE_ROLE_LABEL[settlement.payeeRole] ?? settlement.payeeRole)
+                  : '未决议'}
+                {' · '}
+                {settlement.payeeName}
+                {settlement.payeeCollectType
+                  ? `（${settlement.payeeCollectType === 'company' ? '对公' : '个人'}）`
+                  : ''}
+                {settlement.payeeAccountMasked ? ` · 账户 ${settlement.payeeAccountMasked}` : ''}
+              </Typography.Text>
             )}
 
             <Card type="inner" title="额度账户（A5 三值模型）" loading={loading}>

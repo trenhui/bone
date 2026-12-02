@@ -392,6 +392,6 @@ class AutoApprovalApplicationServiceTest {
 
   private static SettlementApplicationService.SettlementResult settlement() {
     return new SettlementApplicationService.SettlementResult(
-        "SO" + CLAIM + "-1", CLAIM, AMOUNT, "SOFT_RESERVED", 1);
+        "SO" + CLAIM + "-1", CLAIM, AMOUNT, "SOFT_RESERVED", 1, null, null, null, null, null);
   }
 }

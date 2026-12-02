@@ -71,6 +71,14 @@ public class FeatureToggle extends TenantAbstractEntity<Long> {
    */
   public static final String FEATURE_REVIEW_FATIGUE_GUARD = "REVIEW_FATIGUE_GUARD";
 
+  /**
+   * 赔付收款人顺序特性键（不同保司受领口径不同，顺序必须可配而非写死）。
+   *
+   * <p><code>config_json</code> 的键见 {@code PayeePolicy.CONFIG_KEY_ORDER}；值可为逗号分隔字符串或字符串数组，
+   * 元素接受枚举名/中文名。无记录 / 未开启 / 非法配置一律回落 PayeePolicy 默认顺序（领款人 → 受益人 → 出险人），与未引入本策略前的行为一致。
+   */
+  public static final String FEATURE_PAYEE_RESOLUTION = "PAYEE_RESOLUTION";
+
   public static final String STATE_ENABLED = "ENABLED";
   public static final String STATE_DISABLED = "DISABLED";
 

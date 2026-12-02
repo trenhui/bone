@@ -3,6 +3,7 @@ package com.bone.claim.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -15,16 +16,22 @@ import com.bone.claim.domain.model.claim.projection.ClaimWithItemsProjection;
 import com.bone.claim.domain.model.decision.TriageLimits;
 import com.bone.claim.domain.model.settlement.AccountType;
 import com.bone.claim.domain.model.settlement.SettlementOrder;
+import com.bone.claim.domain.model.stakeholder.ClaimStakeholder;
+import com.bone.claim.domain.model.stakeholder.StakeholderRole;
 import com.bone.claim.domain.repository.AdjustmentRepository;
+import com.bone.claim.domain.repository.ClaimStakeholderRepository;
 import com.bone.claim.domain.repository.SettlementRepository;
 import com.bone.core.domain.event.DomainEventPublisher;
 import com.bone.core.exception.BizException;
+import com.bone.core.exception.DomainException;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 /**
  * 结算建单的「出金依据状态闸」用例。
@@ -49,6 +56,7 @@ class SettlementSettleableGuardTest {
   private AdjustmentRepository adjustmentRepository;
   private com.bone.claim.domain.repository.ClaimPolicyRepository claimPolicyRepository;
   private InsurerPushWriter insurerPushWriter;
+  private ClaimStakeholderRepository claimStakeholderRepository;
 
   private SettlementApplicationService service;
 
@@ -63,6 +71,7 @@ class SettlementSettleableGuardTest {
     adjustmentRepository = mock(AdjustmentRepository.class);
     claimPolicyRepository = mock(com.bone.claim.domain.repository.ClaimPolicyRepository.class);
     insurerPushWriter = mock(InsurerPushWriter.class);
+    claimStakeholderRepository = mock(ClaimStakeholderRepository.class);
 
     service =
         new SettlementApplicationService(
@@ -75,7 +84,9 @@ class SettlementSettleableGuardTest {
             adjustmentRepository,
             tenantId -> TriageLimits.defaultResolution(),
             claimPolicyRepository,
-            insurerPushWriter);
+            insurerPushWriter,
+            claimStakeholderRepository,
+            tenantId -> com.bone.claim.domain.model.stakeholder.PayeePolicy.defaults());
   }
 
   @Test
@@ -133,6 +144,66 @@ class SettlementSettleableGuardTest {
     verify(settlementRepository).insert(any(SettlementOrder.class));
   }
 
+  @Test
+  @DisplayName("建单时决议并冻结收款人快照；完整卡号不落结算单、不出响应")
+  void freezesPayeeSnapshotAtCreate() {
+    stubReadableAdjustment();
+    Adjustment adjustment = adjustmentWith(Adjustment.ResultStatus.FROZEN);
+    when(adjustmentRepository.findLatestByClaimId(CLAIM_ID)).thenReturn(adjustment);
+    when(claimStakeholderRepository.findByClaimId(TENANT_ID, CLAIM_ID))
+        .thenReturn(
+            List.of(
+                row(11L, StakeholderRole.INSURED, "出险人甲", "", "招商银行(7890)"),
+                row(12L, StakeholderRole.PAYEE, "领款人乙", "PERSON", "6222 0212 3456 7890")));
+
+    SettlementApplicationService.SettlementResult result = doCreate();
+
+    assertThat(result.payeeRole()).isEqualTo(StakeholderRole.PAYEE.name());
+    assertThat(result.payeeName()).isEqualTo("领款人乙");
+    assertThat(result.payeeCollectType()).isEqualTo("person");
+    assertThat(result.payeeAccountMasked()).endsWith("7890").doesNotContain("3456");
+    ArgumentCaptor<SettlementOrder> captor = ArgumentCaptor.forClass(SettlementOrder.class);
+    verify(settlementRepository).insert(captor.capture());
+    assertThat(captor.getValue().getPayeeStakeholderId()).isEqualTo(12L);
+    assertThat(captor.getValue().getPayeeRole()).isEqualTo(StakeholderRole.PAYEE.name());
+  }
+
+  @Test
+  @DisplayName("同一优先级多个领款人：建单前 fail-closed，不落单不占额")
+  void rejectsAmbiguousPayee() {
+    stubReadableAdjustment();
+    Adjustment adjustment = adjustmentWith(Adjustment.ResultStatus.FROZEN);
+    when(adjustmentRepository.findLatestByClaimId(CLAIM_ID)).thenReturn(adjustment);
+    when(claimStakeholderRepository.findByClaimId(TENANT_ID, CLAIM_ID))
+        .thenReturn(
+            List.of(
+                row(11L, StakeholderRole.PAYEE, "领款人甲", "person", "招商银行(1234)"),
+                row(12L, StakeholderRole.PAYEE, "领款人乙", "person", "招商银行(5678)")));
+
+    assertThatThrownBy(this::doCreate)
+        .isInstanceOf(DomainException.class)
+        .hasMessageContaining("无法唯一决议")
+        .hasMessageContaining("本单未创建");
+
+    verify(settlementRepository, never()).insert(any());
+  }
+
+  @Test
+  @DisplayName("未登记干系人：仍可建单但快照留空（历史数据兼容，不伪造收款人）")
+  void allowsEmptyPayeeSnapshot() {
+    stubReadableAdjustment();
+    Adjustment adjustment = adjustmentWith(Adjustment.ResultStatus.FROZEN);
+    when(adjustmentRepository.findLatestByClaimId(CLAIM_ID)).thenReturn(adjustment);
+    when(claimStakeholderRepository.findByClaimId(anyLong(), anyLong())).thenReturn(List.of());
+
+    SettlementApplicationService.SettlementResult result = doCreate();
+
+    assertThat(result.payeeRole()).isNull();
+    assertThat(result.payeeName()).isNull();
+    assertThat(result.payeeAccountMasked()).isNull();
+    verify(settlementRepository).insert(any(SettlementOrder.class));
+  }
+
   // ===================== 夹具 =====================
 
   private SettlementApplicationService.SettlementResult doCreate() {
@@ -164,5 +235,23 @@ class SettlementSettleableGuardTest {
     Adjustment adjustment = mock(Adjustment.class);
     when(adjustment.resultStatusEnum()).thenReturn(status);
     return adjustment;
+  }
+
+  private static ClaimStakeholder row(
+      long id, StakeholderRole role, String name, String collectType, String bankRef) {
+    ClaimStakeholder stakeholder =
+        ClaimStakeholder.create(
+            TENANT_ID,
+            CLAIM_ID,
+            role,
+            "110101198203073693",
+            name,
+            "",
+            "",
+            collectType,
+            bankRef,
+            Instant.now());
+    stakeholder.setId(id);
+    return stakeholder;
   }
 }

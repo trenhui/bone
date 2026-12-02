@@ -82,6 +82,26 @@ public class SettlementOrder extends TenantAggregateRoot<Long> {
   private String reviewFirstApprover;
 
   /**
+   * 收款人快照（建单时决议一次后冻结，互不依赖后续干系人变更）。
+   *
+   * <p>五列全部 nullable：NULL 表示本列加入前的历史单，或建单时案件确实没有可受领角色； 不回填历史行——当时的决议事实没有留下，猜一个名字比留空更危险。
+   */
+  @Column(name = "payee_stakeholder_id")
+  private Long payeeStakeholderId;
+
+  @Column(name = "payee_role")
+  private String payeeRole;
+
+  @Column(name = "payee_name")
+  private String payeeName;
+
+  @Column(name = "payee_collect_type")
+  private String payeeCollectType;
+
+  @Column(name = "payee_account_ref")
+  private String payeeAccountRef;
+
+  /**
    * 审计时间戳。
    *
    * <p>必须<b>显式声明</b>并赋值：持久化层按 {@code @Column} 组装 INSERT 列，未声明的列会被整列省略， 而 DDL 里 {@code
@@ -109,7 +129,8 @@ public class SettlementOrder extends TenantAggregateRoot<Long> {
       String claimNo,
       BigDecimal amount,
       AccountType accountType,
-      Integer attempt) {
+      Integer attempt,
+      PayeeSnapshot payee) {
     setId(id);
     setTenantId(tenantId);
     this.settlementNo = settlementNo;
@@ -118,6 +139,11 @@ public class SettlementOrder extends TenantAggregateRoot<Long> {
     this.amount = amount.setScale(2, RoundingMode.HALF_UP);
     this.accountType = accountType == null ? AccountType.NO_ACCOUNT.name() : accountType.name();
     this.attempt = attempt;
+    this.payeeStakeholderId = payee == null ? null : payee.stakeholderId();
+    this.payeeRole = payee == null ? null : payee.sourceRole().name();
+    this.payeeName = payee == null ? null : payee.displayName();
+    this.payeeCollectType = payee == null ? null : payee.collectType();
+    this.payeeAccountRef = payee == null ? null : payee.accountRef();
     this.fundingStage = FundingStage.SOFT_RESERVED.name();
     this.status = "OPEN";
     Instant now = Instant.now();
@@ -135,12 +161,26 @@ public class SettlementOrder extends TenantAggregateRoot<Long> {
       BigDecimal amount,
       AccountType accountType,
       Integer attempt) {
+    return create(id, tenantId, settlementNo, claimId, claimNo, amount, accountType, attempt, null);
+  }
+
+  /** 建单并冻结收款人快照。{@code payee == null} 表示案件无可受领角色（历史兼容，不伪造人选）。 */
+  public static SettlementOrder create(
+      Long id,
+      Long tenantId,
+      String settlementNo,
+      Long claimId,
+      String claimNo,
+      BigDecimal amount,
+      AccountType accountType,
+      Integer attempt,
+      PayeeSnapshot payee) {
     if (amount == null || amount.signum() <= 0) {
       throw new DomainException("结算金额必须大于 0");
     }
     SettlementOrder order =
         new SettlementOrder(
-            id, tenantId, settlementNo, claimId, claimNo, amount, accountType, attempt);
+            id, tenantId, settlementNo, claimId, claimNo, amount, accountType, attempt, payee);
     order.appendEvent(FundingStage.SOFT_RESERVED, "system", null);
     return order;
   }

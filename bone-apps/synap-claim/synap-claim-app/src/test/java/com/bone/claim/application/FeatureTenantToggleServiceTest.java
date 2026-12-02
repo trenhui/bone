@@ -11,6 +11,8 @@ import com.bone.claim.domain.model.decision.DecisionResult;
 import com.bone.claim.domain.model.decision.DecisionTriage;
 import com.bone.claim.domain.model.decision.TriageLimits;
 import com.bone.claim.domain.model.inspection.InspectionConfig;
+import com.bone.claim.domain.model.stakeholder.PayeePolicy;
+import com.bone.claim.domain.model.stakeholder.StakeholderRole;
 import com.bone.claim.domain.repository.FeatureToggleRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
@@ -316,5 +318,48 @@ class FeatureTenantToggleServiceTest {
     assertThat(cfg.fullyApplied()).isFalse();
     assertThat(cfg.rejected()).containsKey(FeatureTenantToggleService.JSON_SENTINEL);
     assertThat(cfg.rejected().get(FeatureTenantToggleService.JSON_SENTINEL)).contains("db down");
+  }
+
+  private FeatureToggle payeeToggle(String state, String configJson) {
+    return FeatureToggle.create(
+        TENANT, FeatureToggle.FEATURE_PAYEE_RESOLUTION, state, 100, "", configJson, Instant.now());
+  }
+
+  @Test
+  @DisplayName("收款人策略：无记录 ⇒ 默认顺序（领款人→受益人→出险人）")
+  void payeePolicyNoRecordUsesDefaults() {
+    when(repository.findByFeatureKey(TENANT, FeatureToggle.FEATURE_PAYEE_RESOLUTION))
+        .thenReturn(null);
+    assertThat(service.payeePolicy(TENANT).order())
+        .containsExactlyElementsOf(PayeePolicy.DEFAULT_ORDER);
+  }
+
+  @Test
+  @DisplayName("收款人策略：租户显式配置生效，不同保司可各自口径")
+  void payeePolicyTenantOverrideTakesEffect() {
+    when(repository.findByFeatureKey(TENANT, FeatureToggle.FEATURE_PAYEE_RESOLUTION))
+        .thenReturn(payeeToggle(FeatureToggle.STATE_ENABLED, "{\"order\":\"BENEFICIARY,PAYEE\"}"));
+    PayeePolicy policy = service.payeePolicy(TENANT);
+    assertThat(policy.order()).containsExactly(StakeholderRole.BENEFICIARY, StakeholderRole.PAYEE);
+    assertThat(policy.fullyApplied()).isTrue();
+  }
+
+  @Test
+  @DisplayName("收款人策略：关闭/坏 JSON/仓储故障一律回落默认且不抛（配置坏了不是出金失败）")
+  void payeePolicyFailureModesFallBack() {
+    when(repository.findByFeatureKey(TENANT, FeatureToggle.FEATURE_PAYEE_RESOLUTION))
+        .thenReturn(payeeToggle(FeatureToggle.STATE_DISABLED, "{\"order\":\"BENEFICIARY\"}"));
+    assertThat(service.payeePolicy(TENANT).order())
+        .containsExactlyElementsOf(PayeePolicy.DEFAULT_ORDER);
+
+    when(repository.findByFeatureKey(TENANT, FeatureToggle.FEATURE_PAYEE_RESOLUTION))
+        .thenReturn(payeeToggle(FeatureToggle.STATE_ENABLED, "{not-json"));
+    assertThat(service.payeePolicy(TENANT).order())
+        .containsExactlyElementsOf(PayeePolicy.DEFAULT_ORDER);
+
+    when(repository.findByFeatureKey(TENANT, FeatureToggle.FEATURE_PAYEE_RESOLUTION))
+        .thenThrow(new RuntimeException("db down"));
+    assertThat(service.payeePolicy(TENANT).order())
+        .containsExactlyElementsOf(PayeePolicy.DEFAULT_ORDER);
   }
 }

@@ -467,6 +467,12 @@ export interface SettlementResult {
   amount: number;
   fundingStage: string;
   attempt: number;
+  /** 建单时冻结的收款人快照；历史单/未登记角色为 undefined，页面不得据此推测人选。 */
+  payeeRole?: 'PAYEE' | 'BENEFICIARY' | 'INSURED';
+  payeeName?: string;
+  payeeCollectType?: 'person' | 'company';
+  /** 已收敛到尾号的账户，不可能是完整卡号。 */
+  payeeAccountMasked?: string;
 }
 
 export interface QuotaTxn {

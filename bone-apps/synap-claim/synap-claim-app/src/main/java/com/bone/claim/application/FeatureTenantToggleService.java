@@ -1,10 +1,12 @@
 package com.bone.claim.application;
 
+import com.bone.claim.application.port.out.PayeeResolutionPort;
 import com.bone.claim.application.port.out.TriageLimitsPort;
 import com.bone.claim.domain.model.config.FeatureToggle;
 import com.bone.claim.domain.model.config.ReviewFatigueConfig;
 import com.bone.claim.domain.model.decision.TriageLimits;
 import com.bone.claim.domain.model.inspection.InspectionConfig;
+import com.bone.claim.domain.model.stakeholder.PayeePolicy;
 import com.bone.claim.domain.repository.FeatureToggleRepository;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -28,7 +30,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class FeatureTenantToggleService implements TriageLimitsPort {
+public class FeatureTenantToggleService implements TriageLimitsPort, PayeeResolutionPort {
 
   /** 非法 JSON 的伪键（便于日志与拒绝摘要里定位到「整段配置坏了」而非某个字段）。 */
   static final String JSON_SENTINEL = "$json";
@@ -237,6 +239,43 @@ public class FeatureTenantToggleService implements TriageLimitsPort {
           ReviewFatigueConfig.DEFAULT_SHIFT_END_EXCLUSION_MINUTES,
           ReviewFatigueConfig.DEFAULT_SENSITIVE_AMOUNT_YUAN,
           Map.of(JSON_SENTINEL, "不是合法的 JSON 对象（" + e.getMessage() + "）；已回落代码基线"));
+    }
+  }
+
+  /**
+   * 租户的收款人顺序（无记录 / 未开启 / 非法 JSON 一律回落默认顺序）。
+   *
+   * <p><b>为什么失败方向是「回落默认」而不是「拒绝出金」</b>：默认顺序就是本策略引入前的业务口径——领款人优先； 配置坏了不该让所有案件都建不了单，但被拒绝的非法项会通过 {@link
+   * PayeePolicy#rejected()} 与 WARN 日志暴露，避免「配了不生效且无人知晓」。
+   */
+  @Override
+  public PayeePolicy payeePolicy(long tenantId) {
+    if (featureToggleRepository == null) {
+      return PayeePolicy.defaults();
+    }
+    try {
+      FeatureToggle toggle =
+          featureToggleRepository.findByFeatureKey(
+              tenantId, FeatureToggle.FEATURE_PAYEE_RESOLUTION);
+      if (toggle == null || !toggle.isOn(tenantId)) {
+        return PayeePolicy.defaults();
+      }
+      String raw = toggle.getConfigJson();
+      if (raw == null || raw.isBlank()) {
+        return PayeePolicy.defaults();
+      }
+      Map<String, Object> parsed =
+          objectMapper.readValue(raw, new TypeReference<Map<String, Object>>() {});
+      PayeePolicy policy = PayeePolicy.from(parsed);
+      if (!policy.fullyApplied()) {
+        log.warn(
+            "[收款人策略] 部分配置未生效，已按有效项/默认顺序执行：tenantId={}, rejected={}", tenantId, policy.rejected());
+      }
+      return policy;
+    } catch (Exception e) {
+      log.warn(
+          "[收款人策略] 配置读取/解析失败，回落默认顺序（领款人→受益人→出险人）：tenantId={}, err={}", tenantId, e.getMessage());
+      return PayeePolicy.defaults();
     }
   }
 }

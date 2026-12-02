@@ -3,7 +3,7 @@
   "frozenAt": "2026-10-30",
   "baseline": "bone-init.sql",
   "journalTable": "schema_migration_journal",
-  "executableCount": 160,
+  "executableCount": 161,
   "retired": [],
   "entries": [
     {
@@ -1011,6 +1011,12 @@
       "file": "0152_seed_claim_case_query_menu.sql",
       "kind": "mixed",
       "summary": "案件查询从 hidden 速查页提升为正式侧栏菜单：/sclaim/claim/case-query，名称「案件查询」与 routes.tsx 逐字一致，接入查询组 /progress 之后；id=目录+30，order_no=11（保单管理让位到空槽 12），permission=claim:claims:read，icon=SearchOutlined 同批加入 shell 白名单。幂等 + 临时表快照 + 存储过程 SIGNAL(1644) 终态断言。"
+    },
+    {
+      "order": 161,
+      "file": "0161_settle_order_payee_snapshot.sql",
+      "kind": "ddl",
+      "summary": "settle_order 增加 5 列收款人快照（干系人行ID/命中角色/姓名/领款类型/账户尾号）；建单时决议冻结，历史行不回填"
     }
   ],
   "ordinalConflicts": [

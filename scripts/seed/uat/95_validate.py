@@ -96,6 +96,8 @@ def main():
          "SELECT COUNT(*) FROM t_claim_evidence WHERE tenant_id=%d AND claim_id NOT IN (SELECT id FROM t_claim_case)" % TENANT),
         ("settle_order.claim_id -> t_claim_case",
          "SELECT COUNT(*) FROM settle_order WHERE tenant_id=%d AND claim_id NOT IN (SELECT id FROM t_claim_case)" % TENANT),
+        ("settle_order.payee_stakeholder_id -> t_claim_stakeholder",
+         "SELECT COUNT(*) FROM settle_order WHERE tenant_id=%d AND payee_stakeholder_id IS NOT NULL AND payee_stakeholder_id NOT IN (SELECT id FROM t_claim_stakeholder)" % TENANT),
         ("t_quota_transaction.quota_account_id -> t_quota_account",
          "SELECT COUNT(*) FROM t_quota_transaction WHERE tenant_id=%d AND quota_account_id NOT IN (SELECT id FROM t_quota_account)" % TENANT),
         ("settle_funding_event.settlement_id -> settle_order",
@@ -165,6 +167,7 @@ def main():
         ("wf_instance.phase", ["RUNNING", "APPROVED", "REJECTED", "WITHDRAWN", "SUSPENDED"]),
         ("wf_task.status", ["PENDING", "APPROVED", "REJECTED", "TRANSFERRED", "CANCELLED"]),
         ("settle_order.funding_stage", ["SOFT_RESERVED", "HARD_RESERVED", "REVIEW_FREEZE", "PAID", "RELEASED", "FAILED", "REFUNDED"]),
+        ("settle_order.payee_role", ["PAYEE", "BENEFICIARY", "INSURED"]),
         ("appeal_record.status", ["SUBMITTED", "DECIDED"]),
     ]
     for col, allowed in enums:
@@ -178,6 +181,10 @@ def main():
     check("G4-ENUM", "t_claim_case.status",
           "SELECT COUNT(*) FROM t_claim_case WHERE tenant_id=%d AND status NOT IN (%s)"
           % (TENANT, ",".join("'%s'" % x for x in CLAIM_ST)))
+    # 收款人账号快照只留尾号：数字总量 >4 说明完整卡号进了结算单（凭据落库，必须拦）。
+    check("G4-ENUM", "settle_order.payee_account_ref 仅留尾号",
+          """SELECT COUNT(*) FROM settle_order WHERE tenant_id=%d AND payee_account_ref IS NOT NULL
+             AND CHAR_LENGTH(REGEXP_REPLACE(payee_account_ref,'[^0-9]','')) > 4""" % TENANT)
 
     # ---------- G5 计数下限 ----------
     print("\n[G5] 体量下限")
