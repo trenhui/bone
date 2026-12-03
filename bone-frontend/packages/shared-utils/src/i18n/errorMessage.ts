@@ -72,6 +72,18 @@ function extractErrorDetail(error: unknown): string {
  * 只弹「保存质量规则失败」，而 400 里写着「规则表达式无法解析: 片段不是 k=v 形式」）。
  * 取后端消息比通用文案更有信息量，且与通用文案同为中文，不引入新的语言问题。
  */
+/**
+ * axios / fetch 自己生成的机械英文文案——不是后端 message，绝不能展示给用户。
+ *
+ * <p>实证：网关未启动时代理返回 500 且无响应体，axios 抛出
+ * `Request failed with status code 500`，`resolveErrorMessage` 把它当"后端明细"原样弹出，
+ * 用户看到英文错误而没有中文兜底。同理还有 `Network Error`、`timeout of Nms exceeded`。
+ * 这些只表达"链路不通"，用调用方的中文 fallback（如「材料列表加载失败」）替代更准确。
+ * 注意只过滤机械串，后端真实英文 message 不受影响（本系统后端 message 恒为中文）。
+ */
+const MECHANICAL_CLIENT_ERROR =
+  /^(Request failed with status code \d+|Network Error|timeout of \d+ms exceeded|Failed to fetch|Load failed)$/i;
+
 function extractBackendMessage(error: unknown): string {
   const err = error as {
     displayMessage?: unknown;
@@ -80,7 +92,11 @@ function extractBackendMessage(error: unknown): string {
   } | null;
   const candidates = [err?.displayMessage, err?.response?.data?.message, err?.message];
   for (const c of candidates) {
-    if (typeof c === 'string' && c.trim().length > 0) return c.trim();
+    if (typeof c === 'string' && c.trim().length > 0) {
+      const text = c.trim();
+      if (MECHANICAL_CLIENT_ERROR.test(text)) continue;
+      return text;
+    }
   }
   return '';
 }

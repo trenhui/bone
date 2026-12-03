@@ -89,6 +89,18 @@ function claimTypeLabel(value: string | null | undefined): string {
   return CLAIM_TYPE_LABEL[value.trim().toUpperCase()] ?? value.trim();
 }
 
+/** 来源系统码 → 业务名。未登记码原样显示，不猜业务名。 */
+const SOURCE_SYSTEM_LABEL: Record<string, string> = {
+  PK_TPA: 'TPA 直连',
+  PK_TPA_SAAS: 'TPA 直连',
+};
+
+function sourceSystemLabel(value: string | null | undefined): string {
+  const raw = shortText(value);
+  if (raw === '—') return raw;
+  return SOURCE_SYSTEM_LABEL[raw.toUpperCase()] ?? raw;
+}
+
 /** 案件速览字段：标签固定、值可截断，完整值保留在 title 供审计核对。 */
 function SummaryField({ label, value, detail }: {
   label: string; value: ReactElement | string; detail?: string;
@@ -132,6 +144,22 @@ function partyText(rows: ClaimStakeholder[], loaded: boolean, pending: boolean):
       return `${r.name || '—'}${relation}${share}${dup}`;
     })
     .join('、');
+}
+
+/**
+ * TPA 上游状态码 → 业务语。只登记已确认的码；未登记的原值原样返回，禁止猜测中文名。
+ * 原值始终保留在 tooltip，供与上游系统逐字核对。
+ */
+const EXTERNAL_STATUS_LABELS: Record<string, string> = {
+  REVIEWING: '待复核',
+  APPROVED: '已通过',
+  REJECTED: '已拒赔',
+  PENDING: '待处理',
+};
+
+function externalStatusLabel(raw?: string | null): string {
+  if (!raw) return '—';
+  return EXTERNAL_STATUS_LABELS[raw] ?? raw;
 }
 
 /**
@@ -653,7 +681,7 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
     [checked],
   );
   const snap = useMemo(() => parseFormulaSnapshot(augment.adjust?.snapshot), [augment.adjust?.snapshot]);
-  /** 理算四步核对：复用核赔页的可读模型，口径只有一份，避免概览与核赔页各算一套。 */
+  /** 理算结论：复用核赔页的可读模型，口径只有一份；概览只取「一句话 + 例外项」，不复制四步与明细。 */
   const adjustModel = useMemo(
     () => (augment.adjust ? buildReadableAdjustment(augment.adjust) : null),
     [augment.adjust],
@@ -765,7 +793,9 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
    * 结构化事实分组受控展开：风险项要跳到「合规」「时限」时必须先把对应分组展开，
    * 否则 rc-collapse 未挂载子节点，scrollIntoView 找不到目标（表现为「点了没反应」）。
    */
-  const [factGroups, setFactGroups] = useState<string[]>(['identity']);
+  /* 责任、时限、同意/挂起决定「能不能赔」，属于决策必读；默认全部展开。
+     只有明细类（费用逐行、关联案逐条、完整归因）才折叠，避免审核员为核对一条规则反复展开。 */
+  const [factGroups, setFactGroups] = useState<string[]>(['identity', 'policy', 'compliance']);
   /** 口径提示默认收起但**始终存在**：计数与可见内容必须一致，否则等同于丢数据。 */
   const [noticeOpen, setNoticeOpen] = useState<string[]>([]);
   /** 费用表过滤：「仅异常」= 有核减 + 未核定，直接回答「有没有被砍、还有多少没核」。 */
@@ -1043,6 +1073,15 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
     )) ?? null,
     [primaryRisks, deferred, dispositions, claimId],
   );
+
+  /**
+   * 已处置计数只用于文案说明，不参与风险事实计数：
+   * 审计要求「处置只调整推荐顺序、不改变风险事实」，故缺口表保留全部条目；
+   * 标题若只写「N 项待处理」会与行内「已处理」标记自相矛盾，拆成「共 N 项 · 已处置 M 项」。
+   */
+  const disposedCount = primaryRisks.filter(
+    (s) => dispositions[`${claimId}:signal:${s.id}`]?.disposition === 'DONE',
+  ).length;
   const currentOwnerRole = head?.currentOwnerRole;
 
   const highestTone: ReviewSignal['tone'] = signals.counts.block > 0
@@ -1388,52 +1427,40 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                 hint="已软预占的额度，仅用于防止超额赔付，不代表资金已支付。"
               />
             </div>
-            {/* 理算四步核对：把「为什么赔这个数」压进一屏，免赔/比例/限额可逐项核对 */}
+            {/*
+              理算结论层，不是明细层：概览只回答「赔多少 / 一句话为什么 / 有没有异常」。
+              四步拆解与 7 列归因明细由「理算归因」页签单一呈现——同一笔钱两套讲法（旧的
+              四宫格 vs 结算单式算式）会让人以为两个数对不上。这里只保留例外项：快照缺失、
+              明细合计≠总额、口径提示，因为它们属于「现在就该知道」，不能藏到下一页。
+            */}
             {adjustModel ? (
-              <Collapse
-                size="small"
-                items={[{
-                  key: 'adjust-steps',
-                  label: `理算四步核对（免赔 / 比例 / 限额）${adjustModel.snapshotParsed ? '' : ' · 复算快照缺失'}`,
-                  children: (
-                    <Space direction="vertical" size={8} style={{ width: '100%' }}>
-                      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                        {adjustModel.steps.map((stepItem) => (
-                          <div
-                            key={stepItem.no}
-                            style={{
-                              flex: '1 1 170px', minWidth: 160, padding: '8px 10px',
-                              background: 'var(--claim-fill)', border: '1px solid var(--claim-border)', borderRadius: 8,
-                            }}
-                          >
-                            <Tooltip title={stepItem.detail}>
-                              <div style={{ fontSize: 12, color: 'var(--claim-text-secondary)', cursor: 'help' }}>
-                                {stepItem.no}. {stepItem.title}
-                              </div>
-                            </Tooltip>
-                            <div style={{ fontSize: 17, fontWeight: 600, marginTop: 2 }}>{stepItem.amount}</div>
-                          </div>
-                        ))}
-                      </div>
-                      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                        计算式：{adjustModel.formula}
-                      </Typography.Text>
-                      <Space size={8} wrap>
-                        <Button type="link" size="small" style={{ padding: 0 }} onClick={() => goTab('adjust')}>
-                          查看完整归因明细 <ArrowRightOutlined />
-                        </Button>
-                        {adjustModel.warnings.length > 0 ? (
-                          <Tooltip title={adjustModel.warnings.join('；')}>
-                            <Typography.Text style={{ fontSize: 12, fontWeight: 600 }}>
-                              {adjustModel.warnings.length} 条口径提示
-                            </Typography.Text>
-                          </Tooltip>
-                        ) : null}
-                      </Space>
-                    </Space>
-                  ),
-                }]}
-              />
+              <div
+                data-testid="overview-adjust-conclusion"
+                style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 10px' }}
+              >
+                <Typography.Text style={{ fontSize: 13 }}>{adjustModel.reason}</Typography.Text>
+                {!adjustModel.snapshotParsed ? (
+                  <Tag color="warning">复算快照缺失，按明细行汇总</Tag>
+                ) : null}
+                {!adjustModel.reconciled && adjustModel.rows.length > 0 ? (
+                  <Tag color="error">明细合计与总额不一致</Tag>
+                ) : null}
+                {adjustModel.warnings.length > 0 ? (
+                  <Tooltip title={adjustModel.warnings.join('；')}>
+                    <Tag color="warning" style={{ cursor: 'help', marginInlineEnd: 0 }}>
+                      {adjustModel.warnings.length} 条口径提示
+                    </Tag>
+                  </Tooltip>
+                ) : null}
+                <Button
+                  type="link"
+                  size="small"
+                  style={{ padding: 0, height: 'auto' }}
+                  onClick={() => goTab('adjust')}
+                >
+                  核对计算过程与归因明细 <ArrowRightOutlined />
+                </Button>
+              </div>
             ) : null}
             {/* 集合口径已在右栏 claim-doc-digest 一次说完，这里不再重复「材料 N 份/已锁定」 */}
             <Space wrap size="middle">
@@ -1530,9 +1557,9 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
             </Space>
           </div>
           {primaryRisks.length > 1 ? (
-            <Tooltip title="「稍后」写入服务端，换设备或交接后仍然生效；它只调整推荐顺序，不改变风险事实。">
+            <Tooltip title="风险事实共 N 项不因处置而减少（审计要求全量留痕）；「稍后」只调整推荐顺序，并写入服务端供换设备/交接后继续。">
               <Typography.Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 8, cursor: 'help' }}>
-                还有 {primaryRisks.length - 1} 项在下方缺口表 · 稍后状态服务端保存
+                风险事实共 {primaryRisks.length} 项 · 下方另有 {primaryRisks.length - 1} 项（含已处置留痕）
               </Typography.Text>
             </Tooltip>
           ) : null}
@@ -1552,8 +1579,9 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
           id="claim-risk"
           size="small"
           /*
-          标题只报「待处理」条数：原来写「· 6 项」把提示也算进去，正文只列 3 条待办时，
-          标题与正文永远对不上。分级计数交给右侧 Tag，标题只回答「有几件事要做」。
+          标题报「风险事实条数 + 已处置数」：风险事实不因作业处置而改变（审计要求全量留痕），
+          但只写「3 项待处理」会与行内「已处理」标记矛盾。分级计数交给右侧 Tag，
+          标题回答「共几项、其中几项已处置」，待办推荐交给下一步卡。
         */
           title={(
             <span>
@@ -1561,7 +1589,7 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                 ? '读取中…'
                 : headLoadFailed
                   ? '待处理不可判断'
-                  : `${primaryRisks.length} 项待处理`}
+                  : `共 ${primaryRisks.length} 项${disposedCount > 0 ? ` · 已处置 ${disposedCount} 项` : ''}`}
               {/* 数据源缺口不能被读成「0 项 = 无风险」：单独在标题上声明不可判断 */}
               {/* 不用浅橙字（12px 仅 2.4:1）：语义交给图标，正文保持可读对比度 */}
               {sourceGaps.length > 0 ? (
@@ -1628,7 +1656,7 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                 <Space direction="vertical" size="small" style={{ width: '100%' }}>
                   {primaryRisks.length > 0 ? (
                     <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                    按处理优先级排列 · j / k 切换，Enter 执行
+                    按处理优先级排列
                     </Typography.Text>
                   ) : null}
                   {/* 任务归属：优先服务端任务，无任务时只显示环节岗位，不伪造处理人姓名 */}
@@ -1768,7 +1796,7 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                 style={{ marginTop: 10 }}
                 items={[{
                   key: 'pass',
-                  label: `已核对通过（${signals.passes.length}）`,
+                  label: `服务端风险信号已通过（${signals.passes.length}）`,
                   children: (
                     <Space direction="vertical" size={4} style={{ width: '100%' }}>
                       {signals.passes.map((p) => (
@@ -1948,7 +1976,7 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                 />
                 <SummaryField
                   label="案件类型 / 来源"
-                  value={`${claimTypeLabel(head.claimType)} · ${shortText(head.sourceSystem || head.sourceChannel)}`}
+                  value={`${claimTypeLabel(head.claimType)} · ${sourceSystemLabel(head.sourceSystem || head.sourceChannel)}`}
                   detail={`案件类型：${claimTypeLabel(head.claimType)}；来源渠道：${shortText(head.sourceChannel)}；来源系统：${shortText(head.sourceSystem)}`}
                 />
               </div>
@@ -2160,9 +2188,9 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                       <Descriptions.Item label="第一审核人">{head.firstReviewerId || '未登记'}</Descriptions.Item>
                       <Descriptions.Item label="第二审核人">{head.secondReviewerId || '未登记'}</Descriptions.Item>
                       <Descriptions.Item label="来源渠道 / 系统" span={2}>
-                        {head.sourceChannel || '—'} / {head.sourceSystem || '—'}
-                        {/* 渠道码由上游登记，本系统没有中文名字典：直说，别让审核员以为漏了翻译 */}
-                        <Tooltip title="渠道与系统编码由上游登记，本系统未维护中文名称字典；可据此回溯来源系统。">
+                        {sourceSystemLabel(head.sourceChannel)} / {sourceSystemLabel(head.sourceSystem)}
+                        {/* 已登记码翻译为业务名；未登记码保留原值，原值始终在 tooltip 可核对 */}
+                        <Tooltip title={`来源原值：${shortText(head.sourceChannel)} / ${shortText(head.sourceSystem)}；未登记码不翻译。`}>
                           <InfoCircleOutlined style={{ marginLeft: 6, color: 'var(--claim-text-secondary)', fontSize: 12 }} />
                         </Tooltip>
                       </Descriptions.Item>
@@ -2196,9 +2224,9 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                           </Tooltip>
                         </Descriptions.Item>
                         <Descriptions.Item label="上游状态（TPA）">
-                          {/* 上游码表不在本系统，直说「原值」比猜一个中文名更安全 */}
-                          <Tooltip title="上游系统回传原值，本系统未维护其码表，不做翻译。">
-                            <span>{head.externalStatus || '—'}</span>
+                          {/* 只翻译已确认的码表项；未登记的原值不猜中文名，保留原值并标明未维护码表。 */}
+                          <Tooltip title={`上游系统回传原值：${head.externalStatus || '—'}；未登记项不做翻译。`}>
+                            <span>{externalStatusLabel(head.externalStatus)}</span>
                           </Tooltip>
                         </Descriptions.Item>
                         <Descriptions.Item label="命中责任">

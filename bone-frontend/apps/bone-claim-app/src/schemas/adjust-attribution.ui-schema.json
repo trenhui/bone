@@ -65,9 +65,32 @@
     }
   },
   "actionBar": [
-    { "actionCode": "execute", "sortOrder": 1, "label": "执行理算" },
-    { "actionCode": "recalculate", "sortOrder": 2, "label": "重算" },
-    { "actionCode": "confirm", "sortOrder": 3, "label": "核赔确认", "confirm": { "title": "确认核赔", "content": "确认后理算结果锁定，是否继续？" } }
+    {
+      "actionCode": "execute",
+      "sortOrder": 1,
+      "label": "执行理算",
+      "visibleWhen": { "fieldCode": "has_result", "operator": "eq", "value": false }
+    },
+    {
+      "actionCode": "recalculate",
+      "sortOrder": 2,
+      "label": "重新计算",
+      "visibleWhen": { "fieldCode": "has_result", "operator": "eq", "value": true },
+      "confirm": {
+        "title": "重新计算理算结果",
+        "content": "重算会覆盖当前已落库结果并生成新公式哈希，是否继续？"
+      }
+    },
+    {
+      "actionCode": "confirm",
+      "sortOrder": 3,
+      "label": "核赔确认",
+      "visibleWhen": { "fieldCode": "has_result", "operator": "eq", "value": true },
+      "confirm": {
+        "title": "确认核赔",
+        "content": "确认后理算结果锁定，后续需走受控重算，是否继续？"
+      }
+    }
   ],
   "footer": {
     "disclaimer": "理算金额由确定性规则引擎计算，AI 不参与；结果以复核确认为准。",

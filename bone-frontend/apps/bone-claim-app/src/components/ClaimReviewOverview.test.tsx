@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ClaimWithItemsProjection } from '../services/types';
+import type { AdjustmentResult, ClaimWithItemsProjection } from '../services/types';
+import { claimApi } from '../services/claimApi';
 import { ClaimReviewOverview, type ClaimReviewOverviewProps } from './ClaimReviewOverview';
 
 const ok = (data: unknown) => Promise.resolve({ code: 200, message: 'ok', data });
@@ -216,7 +217,7 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
       expect(screen.getAllByText(/影像尚未完成解析\/核验/).length).toBeGreaterThan(0);
     });
     expect(screen.getAllByText(/同被保人命中 3 件历史案件/).length).toBeGreaterThan(0);
-    expect(screen.getByText(/已核对通过/)).toBeTruthy();
+    expect(screen.getByText(/服务端风险信号已通过/)).toBeTruthy();
   });
 
   it('金额只展示后端事实，理算应付与资金冻结分别标注来源', async () => {
@@ -226,6 +227,28 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
     });
     expect(screen.getAllByText('核定合理费用').length).toBeGreaterThan(0);
     expect(screen.getByText('资金已冻结')).toBeTruthy();
+  });
+
+  it('理算在概览只留结论层，四步与明细交给理算归因页签', async () => {
+    renderPage();
+    const conclusion = await screen.findByTestId('overview-adjust-conclusion');
+    // 只说原因，不复述上方金额链已显示的「核定合理费用 ¥100.00」，避免同一个数字上屏两次
+    expect(conclusion.textContent).toContain('未触发免赔');
+    expect(conclusion.textContent).not.toContain('核定合理费用');
+    // 旧的四宫格「理算四步核对」已移除：同一笔钱不能有两套讲法
+    expect(screen.queryByText(/理算四步核对/)).toBeNull();
+    expect(within(conclusion).getByText(/核对计算过程与归因明细/)).toBeTruthy();
+  });
+
+  it('复算快照缺失时结论层显式提示，不把明细口径冒充完整结论', async () => {
+    vi.mocked(claimApi.adjustApi.latest).mockImplementationOnce(async () => ({
+      code: 200,
+      message: 'ok',
+      data: { ...adjustData, snapshot: '{bad json' } as unknown as AdjustmentResult,
+    }));
+    renderPage();
+    const conclusion = await screen.findByTestId('overview-adjust-conclusion');
+    expect(within(conclusion).getByText(/复算快照缺失/)).toBeTruthy();
   });
 
   it('签收导入占位行不混入真实费用表，折叠区保留审计追溯', () => {
@@ -376,9 +399,9 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
     expect(screen.queryByText('PRE_EXAM')).toBeNull();
     // 版本未登记时直说未登记，不用「计划已配置」这类不含有信息的填充语
     expect(screen.getByText('版本未登记')).toBeTruthy();
-    // 上游码表不在本系统：保留原值但明确标注来源，不猜译
+    // 已登记的上游码翻成业务语（REVIEWING → 待复核），原值只在 tooltip 供逐字核对
     expect(screen.getByText('上游状态（TPA）')).toBeTruthy();
-    expect(screen.getByText('REVIEWING')).toBeTruthy();
+    expect(screen.getByText('待复核')).toBeTruthy();
   });
 
   it('需核实项带处理顺序号，与「下一个未核对」同一套优先级口径', async () => {
@@ -523,8 +546,34 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
       const table = screen.getByLabelText('审核缺口清单');
       expect(table.textContent).toContain('已处理 · 处理人 u-1');
     });
+    // 标题必须与行内「已处理」标记口径一致：不能说「3 项待处理」却有 1 项已处置
+    await waitFor(() => {
+      expect(screen.getByText(/审核风险雷达/).textContent).toMatch(/共 \d+ 项 · 已处置 1 项/);
+    });
+    // 风险事实不因处置而减少（审计要求全量留痕），缺口表仍列全部条目
+    expect(screen.getByLabelText('审核缺口清单').textContent).not.toContain('项待处理');
     // 处置只写作业状态：金额链路一个字段都不能变
     expect(screen.getByTestId('claim-money-flow').textContent).toContain('90');
+  });
+
+  it('风险雷达标题与清单口径分离：服务端已处置项计入「已处置」而非从风险事实里扣掉', async () => {
+    const { claimApi } = await import('../services/claimApi');
+    const gapApi = claimApi.gapDispositionApi as unknown as { list: ReturnType<typeof vi.fn> };
+    // 预置一条服务端 DONE 记录（gapKey 用本案前缀 + 真实信号 id）
+    gapApi.list.mockImplementationOnce((claimId: string) => ok([
+      {
+        gapKey: `${claimId}:signal:consent-missing`,
+        gapSource: '案件头 consentRecordId',
+        disposition: 'DONE', handlerId: 'u-9', handlerRole: 'COMPLIANCE',
+        note: null, handledAt: '2026-12-03T09:09:00Z', version: '1',
+      },
+    ]));
+    renderPage();
+    await waitFor(() => {
+      expect(screen.getByText(/审核风险雷达/).textContent).toMatch(/共 \d+ 项 · 已处置 1 项/);
+    });
+    // 「已核对通过」是服务端风险信号通过，不是本地自查勾选——两者口径必须分开
+    expect(screen.getByText(/服务端风险信号已通过/)).toBeTruthy();
   });
 
   it('处置接口不可用时退回本机并在页头显式标注未同步，不假装已保存', async () => {

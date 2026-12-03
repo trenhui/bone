@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactElement } from 'react';
-import { Alert, Button, Card, Collapse, Space, Statistic, Tag, Tooltip, Typography, message } from 'antd';
+import { Alert, Button, Card, Collapse, Modal, Space, Statistic, Tag, Tooltip, Typography, message } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
 import {
   adjustApi,
@@ -11,7 +11,7 @@ import { CaseIdBar, CaseNotSelected } from '../components/CaseIdBar';
 import { useClaimIdParam } from '../hooks/useClaimIdParam';
 import { adjustmentLineTypeLabel, rejectReasonLabel, zeroReasonLabel } from '../services/rejectReason';
 import { SchemaRenderer, resolveVisibleActions } from '@bone/ui-schema';
-import type { BoneUiSchema } from '@bone/ui-schema';
+import type { ActionBarItem, BoneUiSchema } from '@bone/ui-schema';
 import adjustSchema from '../schemas/adjust-attribution.ui-schema.json';
 import { resolveErrorCode, resolveErrorMessage } from '@bone/shared-utils';
 import { AuthButton } from '@bone/ui';
@@ -39,8 +39,9 @@ export { formatRatioPercent };
  * `resolveVisibleActions` 裁决可见性，再由页面层走 action 通道（受控幂等）执行——
  * 展示与动作均 schema 驱动，单一真源在 `adjust-attribution.ui-schema.json`。
  *
- * <p><b>可解释性分层</b>：业务首屏由 `AdjustmentReadableSummary` 呈现「结论 → 四步计算 → 归因明细 →
- * 规则约束」；原 schema 全字段（含六归因原始列、公式快照 JSON、复算哈希）下沉为默认折叠的审计区，
+ * <p><b>可解释性分层</b>：业务首屏由 `AdjustmentReadableSummary` 呈现「结论金额 → 一句话白话解释 →
+ * 结算单式金额链路 → 额度占用」；四步详解、归因明细、规则口径收进同一处折叠；
+ * 原 schema 全字段（含六归因原始列、公式快照 JSON、复算哈希）下沉为默认折叠的审计区，
  * 排障时仍逐字段可追溯。累计账缺失、明细合计与总额不一致等硬告警保持首屏可见。
  *
  * <p>受控码（zero_reason / reject_type / bucket）统一转中文；行快照解析出费用池/医保内外/赔付比例。
@@ -50,7 +51,7 @@ export { formatRatioPercent };
 /** actionBar 动作码 → 展示标签（展示层映射，判定逻辑由 schema + 引擎单一真源负责）。 */
 const ACTION_LABELS: Record<string, string> = {
   execute: '执行理算',
-  recalculate: '重算',
+  recalculate: '重新计算',
   confirm: '核赔确认',
 };
 
@@ -67,6 +68,8 @@ const num = (v?: number | null): number => (v == null ? 0 : Number(v));
 /** 后端 DTO（camelCase）→ schema fieldCode（snake_case）适配层。 */
 function toSchemaData(r: AdjustmentResult): Record<string, unknown> {
   return {
+    // 动作可见性的唯一真源字段：由 schema.visibleWhen 判定，页面不另写一套 if/else。
+    has_result: true,
     total_amount: r.totalAmount,
     formula_hash: r.formulaHash,
     snapshot: r.snapshot,
@@ -134,6 +137,7 @@ export function AdjustmentAttributionPage({ embeddedClaimId, onDataHealthChange 
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [acting, setActing] = useState(false);
+  const [pendingAction, setPendingAction] = useState<ActionBarItem | null>(null);
 
   const load = useCallback(async () => {
     // 未指定案件：保持空态（引导选择），不发请求、不报「加载失败」。
@@ -216,17 +220,42 @@ export function AdjustmentAttributionPage({ embeddedClaimId, onDataHealthChange 
   };
 
   // 动作由 schema.actionBar 声明、共享引擎裁决可见性（单一真源）；页面仅按码执行 action 通道。
-  // 无 visibleWhen 时全部可见；若后续按状态门控（如 REJECTING 才显拒绝动作），只改 schema 即可。
-  const schemaData = useMemo(() => (result ? toSchemaData(result) : {}), [result]);
+  // has_result 让「尚无结果只能执行 / 已有结果只能重算确认」由 schema.visibleWhen 决定，
+  // 避免页面里再写一套 if/else 与 schema 漂移。
+  const schemaData = useMemo(
+    () => (result ? toSchemaData(result) : { has_result: false }),
+    [result],
+  );
   const visibleActions = useMemo(
-    () => resolveVisibleActions(schemaData, adjustSchema.actionBar ?? [], {}),
+    () =>
+      resolveVisibleActions(
+        schemaData,
+        (adjustSchema.actionBar ?? []) as unknown as ActionBarItem[],
+        {},
+      ),
     [schemaData],
   );
 
-  const handleAction = (code: string) => {
-    if (code === 'execute') void runCalculate('calculate');
-    else if (code === 'recalculate') void runCalculate('recalculate');
-    else if (code === 'confirm') void runConfirm();
+  const executeAction = (action: ActionBarItem) => {
+    if (action.actionCode === 'execute') void runCalculate('calculate');
+    else if (action.actionCode === 'recalculate') void runCalculate('recalculate');
+    else if (action.actionCode === 'confirm') void runConfirm();
+  };
+
+  const handleAction = (action: ActionBarItem) => {
+    // schema 已声明 confirm 的动作必须二次确认；此前页面忽略该字段，核赔确认一点即锁定。
+    // 用受控 Modal 而非 Modal.confirm 静态函数：后者脱离 ConfigProvider 主题上下文。
+    if (action.confirm) {
+      setPendingAction(action);
+      return;
+    }
+    executeAction(action);
+  };
+
+  const confirmPendingAction = () => {
+    const action = pendingAction;
+    setPendingAction(null);
+    if (action) executeAction(action);
   };
 
   const summary = useMemo(() => summarize(result?.lines ?? []), [result]);
@@ -252,7 +281,7 @@ export function AdjustmentAttributionPage({ embeddedClaimId, onDataHealthChange 
       {embedded ? null : (
         <PageHeader
           title="理算归因"
-          description="逐行拆解「赔付金额怎么算出来的」：合理费用 → 免赔扣减 → 按比例应付 → 占额 → 实付 → 剩余额度。"
+          description="先看赔多少、为什么；需要核对时再展开「计算依据与归因明细」。"
         />
       )}
       <Card
@@ -273,7 +302,7 @@ export function AdjustmentAttributionPage({ embeddedClaimId, onDataHealthChange 
                 loading={acting}
                 // 未选案件时禁用：理算/确认都针对具体案件，点了只会白跑一次请求再报错。
                 disabled={acting || !claimId || Boolean(loadError)}
-                onClick={() => void handleAction(a.actionCode)}
+                onClick={() => handleAction(a)}
               >
                 {ACTION_LABELS[a.actionCode] ?? a.actionCode}
               </AuthButton>
@@ -300,7 +329,7 @@ export function AdjustmentAttributionPage({ embeddedClaimId, onDataHealthChange 
           />
         ) : (
           <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-            {/* 业务可读主视图：结论 → 四步计算 → 归因明细 → 规则约束；原字段下沉到折叠审计区。 */}
+            {/* 业务首屏：结论金额 + 白话解释 + 结算单；四步/明细/规则在该组件内一处折叠。 */}
             <AdjustmentReadableSummary result={result} />
             {/*
               累计账不可用 = 跨案累计（年度免赔/额度）没读到。理算结果仍可看，但资金阶段会 fail-closed
@@ -387,9 +416,27 @@ export function AdjustmentAttributionPage({ embeddedClaimId, onDataHealthChange 
                 },
               ]}
             />
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              金额保留两位小数；精确复算以审计明细中的公式哈希与快照原文为准。理算由确定性规则引擎完成，
+              AI 不参与；结果以复核确认为准。
+            </Typography.Text>
           </Space>
         )}
       </Card>
+      <Modal
+        title={pendingAction?.confirm?.title ?? '操作确认'}
+        open={Boolean(pendingAction)}
+        okText="确认"
+        cancelText="取消"
+        centered
+        maskClosable={false}
+        onCancel={() => setPendingAction(null)}
+        onOk={confirmPendingAction}
+      >
+        <Typography.Paragraph style={{ marginBottom: 0 }}>
+          {pendingAction?.confirm?.content ?? '确认继续执行？'}
+        </Typography.Paragraph>
+      </Modal>
     </div>
   );
 }

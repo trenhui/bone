@@ -10,6 +10,7 @@ import {
   Space,
   Table,
   Tag,
+  Tooltip,
   Typography,
   Upload,
   message,
@@ -23,6 +24,7 @@ import {
   FileSearchOutlined,
   ZoomInOutlined,
   ZoomOutOutlined,
+  RotateLeftOutlined,
   RotateRightOutlined,
   ArrowLeftOutlined,
   ArrowRightOutlined,
@@ -41,7 +43,9 @@ import { resolveErrorCode, resolveErrorMessage } from '@bone/shared-utils';
 import { AuthButton } from '@bone/ui';
 import { PERMISSIONS } from '../constants/permissions';
 import { FILE_NAME_INVALID_HINT, isSafeFileName } from '../utils/fileName';
-import { EvidenceImage } from '../components/EvidenceImage';
+import { EvidenceImage, downloadEvidenceFile, isPreviewableImage } from '../components/EvidenceImage';
+import { EvidenceThumbnail } from '../components/EvidenceThumbnail';
+import { EvidenceCaseStrip } from '../components/EvidenceCaseStrip';
 import { EvidenceBatchActions } from '../components/EvidenceBatchActions';
 import { useEvidenceWorkbench } from '../hooks/useEvidenceWorkbench';
 import {
@@ -51,7 +55,13 @@ import {
   parseEvidenceFields,
   type EvidenceReasonCode,
 } from '../services/evidenceWorkbench';
-import { DOC_TYPES, DOC_TYPE_UPLOAD_OPTIONS, docTypeLabel } from '../services/docTypes';
+import {
+  DOC_TYPES,
+  DOC_TYPE_GROUPS,
+  DOC_TYPE_UPLOAD_OPTIONS,
+  docTypeGroupOf,
+  docTypeLabel,
+} from '../services/docTypes';
 import { extractDocTypeSignals } from '../services/docTypeSignals';
 import { useCaseSectionHealth, type CaseTabHealthStatus } from '../cases/caseHealth';
 
@@ -117,6 +127,82 @@ const clearTypeMeta = (v?: string) =>
   v ? (CLEAR_TYPE[v] ?? { color: 'default', label: v }) : { color: 'default', label: '未标注' };
 
 /**
+ * 验真状态口径来自后端 Evidence.verifyValid：UNKNOWN/PASS/FAIL/UNVERIFIABLE。
+ * UNKNOWN 只表示"没有验真结论"，既不是通过也不是失败；非发票材料根本不参与验真。
+ */
+const VERIFY_VALID_META: Record<string, { color: string; label: string; tip: string }> = {
+  PASS: { color: 'green', label: '验真通过', tip: '服务端票面核验通过；不等同于税局查验结果。' },
+  FAIL: { color: 'red', label: '验真不通过', tip: '服务端判定不通过，按风控规则禁止进入快赔。' },
+  UNVERIFIABLE: {
+    color: 'orange',
+    label: '无法判定',
+    tip: '核验通道未给出确定结论，必须人工复核，不得视为通过。',
+  },
+  UNKNOWN: {
+    color: 'default',
+    label: '未核验',
+    tip: '尚未执行票面核验；UNKNOWN 既不是通过，也不是不通过。',
+  },
+};
+
+const LOCKED_HINT = '当前材料已锁定，页面不提供补解析/补验真入口；请按审计流程处理。';
+const withLockHint = (tip: string, row: EvidenceResp): string =>
+  row.locked ? `${tip} ${LOCKED_HINT}` : tip;
+
+/**
+ * 置信度 null 绝不能画成 0 分：前者是"未产生/不可比"，后者是"已解析且极低"。
+ * 0.7 是后端 R-MAN-01 的人工补录阈值；展示层据此分色，避免低分被误读为通过。
+ */
+function ocrConfidenceMeta(row: EvidenceResp): { color: string; label: string; tip: string } {
+  const c = row.ocrConfidence;
+  if (c != null && Number.isFinite(c)) {
+    const label = `${(c * 100).toFixed(1)}%`;
+    if (c < 0.7) {
+      return {
+        color: 'red',
+        label,
+        tip: withLockHint(`低于 70% 人工补录阈值（R-MAN-01），必须转人工复核。`, row),
+      };
+    }
+    if (c < 0.9) {
+      return {
+        color: 'blue',
+        label,
+        tip: withLockHint(`已解析，置信度 ${label}；低于 90% 建议人工复核。`, row),
+      };
+    }
+    return { color: 'green', label, tip: withLockHint(`已解析，置信度 ${label}。`, row) };
+  }
+  if (row.ocrStatus === 'FAILED') {
+    return { color: 'red', label: '不适用', tip: withLockHint('解析失败，未产生置信度；不是 0 分。', row) };
+  }
+  if (row.ocrStatus === 'MANUAL') {
+    return { color: 'orange', label: '未填分值', tip: withLockHint('人工补录未填写置信度；不等于 OCR 低分。', row) };
+  }
+  if (row.ocrStatus === 'DONE') {
+    return { color: 'orange', label: '未记录分值', tip: withLockHint('解析完成但服务端未记录置信度，请核对解析结果。', row) };
+  }
+  return { color: 'default', label: '未产生', tip: withLockHint('尚未执行 OCR；置信度不是 0。', row) };
+}
+
+function verifyValidMeta(row: EvidenceResp): { color: string; label: string; tip: string } {
+  const value = row.verifyValid ?? 'UNKNOWN';
+  if (value === 'UNKNOWN' && row.docType !== 'INVOICE') {
+    return {
+      color: 'default',
+      label: '不适用',
+      tip: withLockHint('仅发票类材料参与票面验真；非发票材料的 UNKNOWN 不是异常。', row),
+    };
+  }
+  const meta = VERIFY_VALID_META[value] ?? {
+    color: 'default',
+    label: value,
+    tip: `未识别的验真状态 ${value}，请核对服务端枚举。`,
+  };
+  return { ...meta, tip: withLockHint(meta.tip, row) };
+}
+
+/**
  * 从 ProblemDetail 里取后端 detail（如不清晰证据 ID + 补传/标注引导）。
  * 锁定失败的 SC_CLAIM_EVIDENCE_UNCLEAR_BLOCKS_LOCK 若走通用 resolveErrorMessage，
  * 就只剩一句码表译文，用户看不到该补传哪几张，故单独按码取 detail。
@@ -146,7 +232,16 @@ const columns: TableColumnsType<EvidenceResp> = [
     ellipsis: true,
     render: (v?: string) =>
       v ? (
-        <a onClick={() => window.open(attachmentApi.downloadUrl(v), '_blank')}>
+        <a
+          aria-label={`下载影像 ${v}`}
+          onClick={() => {
+            // 不能用 window.open(downloadUrl)：bone-file 下载端点要求 Bearer token，
+            // 裸 URL 必然 401。复用与 EvidenceImage 同口径的带 JWT blob 下载。
+            void downloadEvidenceFile(v).catch((err: unknown) =>
+              message.error(resolveErrorMessage(err, '影像下载失败')),
+            );
+          }}
+        >
           <DownloadOutlined /> {v.length > 24 ? `${v.slice(0, 12)}…${v.slice(-8)}` : v}
         </a>
       ) : (
@@ -173,14 +268,29 @@ const columns: TableColumnsType<EvidenceResp> = [
     title: 'OCR 置信度',
     dataIndex: 'ocrConfidence',
     key: 'ocrConfidence',
-    render: (v?: number) => (v == null ? '-' : `${(v * 100).toFixed(1)}%`),
+    width: 112,
+    render: (_v: number | undefined, row: EvidenceResp) => {
+      const meta = ocrConfidenceMeta(row);
+      return (
+        <Tooltip title={meta.tip}>
+          <Tag color={meta.color}>{meta.label}</Tag>
+        </Tooltip>
+      );
+    },
   },
   {
     title: '校验有效性',
     dataIndex: 'verifyValid',
     key: 'verifyValid',
-    ellipsis: true,
-    render: (v?: string) => v ?? '-',
+    width: 112,
+    render: (_v: string | undefined, row: EvidenceResp) => {
+      const meta = verifyValidMeta(row);
+      return (
+        <Tooltip title={meta.tip}>
+          <Tag color={meta.color}>{meta.label}</Tag>
+        </Tooltip>
+      );
+    },
   },
   {
     title: '已锁定',
@@ -252,7 +362,8 @@ export function EvidenceUploadPage({ embeddedClaimId, onDataHealthChange }: Case
   const [jobs, setJobs] = useState<Record<string, UploadJob>>({});
   /** 卸载后不再 setState（上传/哈希是长任务，用户可能中途切页） */
   const mounted = useRef(true);
-  /** 影像作业台状态：分类树筛选、当前影像、缩放/旋转与快捷键帮助。 */
+  /** 影像作业台状态：分组/分类筛选、当前影像、缩放/旋转与快捷键帮助。 */
+  const [activeGroup, setActiveGroup] = useState('ALL');
   const [activeDocType, setActiveDocType] = useState('ALL');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -392,11 +503,26 @@ export function EvidenceUploadPage({ embeddedClaimId, onDataHealthChange }: Case
   const allLocked = rows.length > 0 && rows.every((r) => r.locked);
   const embedded = Boolean(embeddedClaimId);
 
-  // 分类树计数来自服务端返回的证据清单，不另造一份 mock 分类数据。
-  const filteredRows = activeDocType === 'ALL' ? rows : rows.filter((r) => r.docType === activeDocType);
+  // 分组 → 分类两级筛选，计数都来自服务端清单，不另造 mock 数据。
+  // 切分组时把分类重置为 ALL，避免「选了费用凭证组却还留着身份证分类」得到空列表的错觉。
+  // 归属判定必须用 docTypeGroupOf（未知类型落 OTHER），不能用 groupDocTypes.has：
+  // 后端新增 DocType 而前端分组表未同步时，has 会让该影像从所有分组视图「消失」。
+  const groupDocTypes = new Set(
+    DOC_TYPE_GROUPS.find((g) => g.key === activeGroup)?.types ?? DOC_TYPES.map((d) => d.value),
+  );
+  const groupRows =
+    activeGroup === 'ALL' ? rows : rows.filter((r) => docTypeGroupOf(r.docType) === activeGroup);
+  const filteredRows = activeDocType === 'ALL' ? groupRows : groupRows.filter((r) => r.docType === activeDocType);
   const selected = filteredRows.find((r) => r.id === selectedId) ?? filteredRows[0] ?? null;
+  const selectedIndex = selected ? filteredRows.findIndex((r) => r.id === selected.id) : -1;
   const invoiceRows = rows.filter((r) => r.docType === 'INVOICE');
   const diffFields = parseEvidenceFields(selected?.extractedJson);
+
+  /** 切分组：分类联动回退到全部，避免两级筛选叠加出空列表。 */
+  const switchGroup = (key: string) => {
+    setActiveGroup(key);
+    setActiveDocType('ALL');
+  };
 
   const openDiff = () => {
     if (!selected) return;
@@ -441,6 +567,22 @@ export function EvidenceUploadPage({ embeddedClaimId, onDataHealthChange }: Case
     if (saved) setInvoiceTarget(null);
   };
 
+  /**
+   * 切换影像时把缩放/旋转复位。
+   * 否则第 1 张旋转 90° 后翻到第 2 张，审核员看到的是被旋转的正常单据，会误判为影像方向错误。
+   * 只对「已选中 A → 改选 B」复位：初次选中（null → 首张）不算切换，否则用户刚点完旋转就被
+   * 初始化 effect 清零，属典型竞态。筛选本身不重置视图状态（切分类回到同类第一张仍算切换）。
+   */
+  const previousSelectedId = useRef<string | null>(null);
+  useEffect(() => {
+    const prev = previousSelectedId.current;
+    if (prev !== null && prev !== selectedId) {
+      setZoom(1);
+      setRotation(0);
+    }
+    previousSelectedId.current = selectedId;
+  }, [selectedId]);
+
   useEffect(() => {
     if (filteredRows.length > 0 && !filteredRows.some((r) => r.id === selectedId)) {
       setSelectedId(filteredRows[0].id);
@@ -449,12 +591,16 @@ export function EvidenceUploadPage({ embeddedClaimId, onDataHealthChange }: Case
 
   /**
    * 影像键盘流转（旧系统十年打磨的效率核心）。
-   * 焦点在输入控件时不触发——否则在备注里打 "r" 会旋转影像，属典型键盘劫持。
+   * 两级防劫持：① 焦点在输入控件 / 可编辑区时不触发（否则在备注里打 "r" 会旋转影像）；
+   * ② 任一弹窗（Modal / Drawer / Popover）打开时整个快捷键系统停用——否则在人工补录弹窗里
+   *    按 ArrowLeft 会先把背景影像翻页，弹窗里的光标跟着跳，属典型的全局监听越界。
    */
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      if (target?.isContentEditable) return;
+      if (document.querySelector('.ant-modal-wrap:not([style*="display: none"]), .ant-drawer-open')) return;
       if (!filteredRows.length) return;
       const index = filteredRows.findIndex((r) => r.id === selected?.id);
       if (event.key === 'ArrowLeft') setSelectedId(filteredRows[Math.max(0, index - 1)].id);
@@ -462,14 +608,16 @@ export function EvidenceUploadPage({ embeddedClaimId, onDataHealthChange }: Case
         setSelectedId(filteredRows[Math.min(filteredRows.length - 1, index + 1)].id);
       else if (event.key === '+' || event.key === '=') setZoom((z) => Math.min(3, Number((z + 0.25).toFixed(2))));
       else if (event.key === '-' || event.key === '_') setZoom((z) => Math.max(0.5, Number((z - 0.25).toFixed(2))));
+      else if (event.key.toLowerCase() === 'q') setRotation((r) => (r - 30 + 360) % 360);
       else if (event.key.toLowerCase() === 'r') setRotation((r) => (r + 90) % 360);
+      else if (event.key === '0') { setZoom(1); setRotation(0); }
       else if (event.key.toLowerCase() === 'f') void previewRef.current?.requestFullscreen?.();
       else return;
       event.preventDefault();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [filteredRows, selected?.id]);
+  }, [filteredRows, selected?.id, selectedIndex]);
 
   const onManualParsed = async () => {
     if (!manualTarget) return;
@@ -581,6 +729,7 @@ export function EvidenceUploadPage({ embeddedClaimId, onDataHealthChange }: Case
           <CaseNotSelected hint="材料按案件归集，输入案件ID后即可上传与查看" />
         ) : (
           <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+            {embedded ? <EvidenceCaseStrip claimId={claimId} /> : null}
             <Space wrap align="center">
               <Select
                 data-testid="evidence-doc-type"
@@ -666,71 +815,164 @@ export function EvidenceUploadPage({ embeddedClaimId, onDataHealthChange }: Case
                 </Button>
               }
             >
-              <div style={{ display: 'grid', gridTemplateColumns: '170px minmax(300px, 1fr) 250px', gap: 12, minHeight: 340 }}>
-                {/* 左：分类树（计数取服务端清单，不写死 mock） */}
-                <div role="tree" aria-label="影像分类" style={{ borderRight: '1px solid #f0f0f0', paddingRight: 8 }}>
-                  <button
-                    type="button"
-                    role="treeitem"
-                    aria-selected={activeDocType === 'ALL'}
-                    data-testid="evidence-cat-all"
-                    onClick={() => setActiveDocType('ALL')}
-                    style={{ display: 'block', width: '100%', textAlign: 'left', border: 0, background: activeDocType === 'ALL' ? '#e6f4ff' : 'transparent', padding: '6px 8px', borderRadius: 4, cursor: 'pointer' }}
-                  >
-                    全部影像（{rows.length}）
-                  </button>
-                  {DOC_TYPES.map((d) => (
+              <div style={{ display: 'grid', gridTemplateColumns: '210px minmax(300px, 1fr) 250px', gap: 12, minHeight: 340 }}>
+                {/* 左：分组 + 分类筛选 + 缩略图（对齐 TPA 影像详情页左栏；计数取服务端清单） */}
+                <div style={{ borderRight: '1px solid #f0f0f0', paddingRight: 8 }}>
+                  <div role="tree" aria-label="影像分组" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 4px', marginBottom: 10, padding: 6, background: '#f7f9fc', borderRadius: 6 }}>
                     <button
-                      key={d.value}
                       type="button"
                       role="treeitem"
-                      aria-selected={activeDocType === d.value}
-                      data-testid={`evidence-cat-${d.value}`}
-                      onClick={() => setActiveDocType(d.value)}
-                      style={{ display: 'block', width: '100%', textAlign: 'left', border: 0, background: activeDocType === d.value ? '#e6f4ff' : 'transparent', padding: '6px 8px', borderRadius: 4, cursor: 'pointer' }}
+                      aria-selected={activeGroup === 'ALL'}
+                      data-testid="evidence-group-all"
+                      onClick={() => switchGroup('ALL')}
+                      style={{ border: 0, background: activeGroup === 'ALL' ? '#e6f4ff' : 'transparent', color: activeGroup === 'ALL' ? '#1677ff' : undefined, padding: '3px 6px', borderRadius: 4, cursor: 'pointer', fontSize: 12 }}
                     >
-                      {d.label}（{rows.filter((r) => r.docType === d.value).length}）
+                      全部影像（{rows.length}）
                     </button>
-                  ))}
-                  <Typography.Text type="secondary" style={{ display: 'block', marginTop: 12, fontSize: 12 }}>
-                    分类用于作业筛选，不改变已登记材料类型。
+                    {DOC_TYPE_GROUPS.map((g) => (
+                      <button
+                        key={g.key}
+                        type="button"
+                        role="treeitem"
+                        aria-selected={activeGroup === g.key}
+                        data-testid={`evidence-group-${g.key}`}
+                        onClick={() => switchGroup(g.key)}
+                        style={{ border: 0, background: activeGroup === g.key ? '#e6f4ff' : 'transparent', color: activeGroup === g.key ? '#1677ff' : undefined, padding: '3px 6px', borderRadius: 4, cursor: 'pointer', fontSize: 12 }}
+                      >
+                        {g.label}
+                      </button>
+                    ))}
+                    {/*
+                      个人影像库：参考站点有该分区，但本系统后端 t_claim_evidence 尚无
+                      from_personal_image / image_pk_type 字段，属架构审批范围（L4）。
+                      这里只暴露扩展点、明确标注未接入，绝不用假数据填充让审核员误判。
+                    */}
+                    <Typography.Text
+                      type="secondary"
+                      data-testid="evidence-group-personal-placeholder"
+                      title="需后端接入个人影像库字段后才能启用"
+                      style={{ padding: '3px 6px', fontSize: 12, color: '#bfbfbf' }}
+                    >
+                      个人影像库（待接入）
+                    </Typography.Text>
+                  </div>
+                  <div role="tree" aria-label="影像分类" style={{ display: 'flex', flexWrap: 'wrap', gap: '5px 4px', marginBottom: 8, borderBottom: '1px dashed #f0f0f0', paddingBottom: 8 }}>
+                    <button
+                      type="button"
+                      role="treeitem"
+                      aria-selected={activeDocType === 'ALL'}
+                      data-testid="evidence-cat-all"
+                      onClick={() => setActiveDocType('ALL')}
+                      style={{ border: 0, background: activeDocType === 'ALL' ? '#f5f5f5' : 'transparent', padding: '2px 6px', borderRadius: 4, cursor: 'pointer', fontSize: 12 }}
+                    >
+                      全部分类
+                    </button>
+                    {DOC_TYPES.filter((d) => activeGroup === 'ALL' || groupDocTypes.has(d.value)).map((d) => (
+                      <button
+                        key={d.value}
+                        type="button"
+                        role="treeitem"
+                        aria-selected={activeDocType === d.value}
+                        data-testid={`evidence-cat-${d.value}`}
+                        onClick={() => setActiveDocType(d.value)}
+                        style={{ border: 0, background: activeDocType === d.value ? '#f5f5f5' : 'transparent', padding: '2px 6px', borderRadius: 4, cursor: 'pointer', fontSize: 12 }}
+                      >
+                        {d.label}（{groupRows.filter((r) => r.docType === d.value).length}）
+                      </button>
+                    ))}
+                  </div>
+                  <div data-testid="evidence-thumb-list" aria-label="影像缩略图列表" style={{ maxHeight: 300, overflowY: 'auto' }}>
+                    {filteredRows.length === 0 ? (
+                      loadError ? (
+                        // 加载失败绝不能显示「该案件暂无影像」——那会让审核员以为材料被删了。
+                        <Space direction="vertical" size={2}>
+                          <Typography.Text type="danger" style={{ fontSize: 12 }} data-testid="evidence-load-error-hint">
+                            影像清单加载失败，未能判断是否真的没有材料
+                          </Typography.Text>
+                          <Button type="link" size="small" icon={<ReloadOutlined />} onClick={() => void load()}>
+                            重新加载
+                          </Button>
+                        </Space>
+                      ) : loading ? (
+                        <Typography.Text type="secondary" style={{ fontSize: 12 }}>影像清单加载中…</Typography.Text>
+                      ) : (
+                        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                          {rows.length === 0 ? '该案件暂无影像' : '当前筛选下无影像'}
+                        </Typography.Text>
+                      )
+                    ) : (
+                      filteredRows.map((r, i) => (
+                        <EvidenceThumbnail
+                          key={r.id}
+                          row={r}
+                          index={i}
+                          selected={selected?.id === r.id}
+                          onSelect={setSelectedId}
+                          clearTypeMeta={clearTypeMeta}
+                        />
+                      ))
+                    )}
+                  </div>
+                  <Typography.Text type="secondary" style={{ display: 'block', marginTop: 6, fontSize: 12 }}>
+                    共 {filteredRows.length} 张 · 分类仅用于作业筛选，不改变已登记材料类型。
                   </Typography.Text>
                 </div>
 
                 {/* 中：影像预览与缩放/旋转 */}
                 <div>
                   <Space size={4} wrap style={{ marginBottom: 8 }}>
+                    <Typography.Text type="secondary" data-testid="evidence-page-indicator" style={{ fontSize: 12, minWidth: 62 }}>
+                      {selected ? `${selectedIndex + 1} / ${filteredRows.length}` : '0 / 0'}
+                    </Typography.Text>
                     <Button size="small" icon={<ArrowLeftOutlined />} aria-label="上一张" aria-keyshortcuts="ArrowLeft" onClick={() => {
-                      const i = filteredRows.findIndex((r) => r.id === selected?.id);
-                      if (i > 0) setSelectedId(filteredRows[i - 1].id);
+                      if (selectedIndex > 0) setSelectedId(filteredRows[selectedIndex - 1].id);
                     }} />
                     <Button size="small" icon={<ArrowRightOutlined />} aria-label="下一张" aria-keyshortcuts="ArrowRight" onClick={() => {
-                      const i = filteredRows.findIndex((r) => r.id === selected?.id);
-                      if (i >= 0 && i < filteredRows.length - 1) setSelectedId(filteredRows[i + 1].id);
+                      if (selectedIndex >= 0 && selectedIndex < filteredRows.length - 1) setSelectedId(filteredRows[selectedIndex + 1].id);
                     }} />
-                    <Button size="small" icon={<ZoomInOutlined />} aria-label="放大" aria-keyshortcuts="+" onClick={() => setZoom((z) => Math.min(3, z + 0.25))} />
-                    <Button size="small" icon={<ZoomOutOutlined />} aria-label="缩小" aria-keyshortcuts="-" onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))} />
-                    <Button size="small" icon={<RotateRightOutlined />} aria-label="旋转" aria-keyshortcuts="R" onClick={() => setRotation((r) => (r + 90) % 360)} />
+                    <Button size="small" icon={<ZoomInOutlined />} aria-label="放大" aria-keyshortcuts="+" onClick={() => setZoom((z) => Math.min(3, Number((z + 0.25).toFixed(2))))} />
+                    <Button size="small" icon={<ZoomOutOutlined />} aria-label="缩小" aria-keyshortcuts="-" onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.25).toFixed(2))))} />
+                    <Button
+                      size="small"
+                      icon={<RotateLeftOutlined />}
+                      aria-label="向左旋转30度"
+                      aria-keyshortcuts="Q"
+                      title="向左旋转30° (Q)"
+                      onClick={() => setRotation((r) => (r - 30 + 360) % 360)}
+                    />
+                    <Button
+                      size="small"
+                      icon={<RotateRightOutlined />}
+                      aria-label="向右旋转90度"
+                      aria-keyshortcuts="R"
+                      title="向右旋转90° (R)"
+                      onClick={() => setRotation((r) => (r + 90) % 360)}
+                    />
+                    <Button size="small" icon={<ReloadOutlined />} aria-label="重置" aria-keyshortcuts="0" title="重置缩放与旋转 (0)" onClick={() => { setZoom(1); setRotation(0); }} />
                     <Button size="small" icon={<FullscreenOutlined />} aria-label="全屏" aria-keyshortcuts="F" onClick={() => void previewRef.current?.requestFullscreen?.()} />
                     <Typography.Text type="secondary">{selected ? `${zoom.toFixed(2)}× · ${rotation}°` : '未选择影像'}</Typography.Text>
                   </Space>
                   <div
                     ref={previewRef}
                     data-testid="evidence-preview"
-                    style={{ height: 250, border: '1px dashed #d9d9d9', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', background: '#fafafa' }}
+                    style={{ height: 250, border: '1px dashed #d9d9d9', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'auto', background: '#fafafa' }}
                   >
-                    {selected?.fileRef && /\.(png|jpe?g|webp)$/i.test(selected.fileRef) ? (
+                    {isPreviewableImage(selected?.fileRef) ? (
                       <EvidenceImage
                         fileRef={selected.fileRef}
                         alt={`影像 ${selected.id}`}
-                        style={{ maxHeight: '100%', maxWidth: '100%', transform: `scale(${zoom}) rotate(${rotation}deg)` }}
+                        style={{ maxHeight: '100%', maxWidth: '100%', transform: `scale(${zoom}) rotate(${rotation}deg)`, flexShrink: 0 }}
                         testId="evidence-preview-image"
                       />
                     ) : (
                       <Space direction="vertical" align="center">
                         <FileSearchOutlined style={{ fontSize: 32, color: '#bfbfbf' }} />
-                        <Typography.Text type="secondary">
-                          {selected ? '该材料暂无可直接内嵌预览的图片地址（PDF 请下载查看）' : '点击左侧分类或右侧发票定位影像'}
+                        <Typography.Text type={loadError ? 'danger' : 'secondary'} style={{ textAlign: 'center', padding: '0 16px' }}>
+                          {loadError
+                            ? '影像清单加载失败，暂无法预览；请在上方事故条点击「重试」'
+                            : selected
+                              ? '该材料暂无可直接内嵌预览的图片地址（PDF 请下载查看）'
+                              : '点击左侧分类或右侧发票定位影像'}
                         </Typography.Text>
                       </Space>
                     )}
@@ -830,7 +1072,7 @@ export function EvidenceUploadPage({ embeddedClaimId, onDataHealthChange }: Case
                             {r.fileRef ?? r.id}
                           </Typography.Text>
                           <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                            {ocrStatus(r.ocrStatus).label} · {r.ocrConfidence == null ? '置信度未知' : `${(r.ocrConfidence * 100).toFixed(1)}%`}
+                            {ocrStatus(r.ocrStatus).label} · {ocrConfidenceMeta(r).label}
                           </Typography.Text>
                         </button>
                       ))
@@ -950,7 +1192,8 @@ export function EvidenceUploadPage({ embeddedClaimId, onDataHealthChange }: Case
         <Space direction="vertical">
           <Typography.Text>← / →：上一张 / 下一张影像</Typography.Text>
           <Typography.Text>+ / -：放大 / 缩小（0.5×–3×）</Typography.Text>
-          <Typography.Text>R：旋转 90° · F：全屏预览</Typography.Text>
+          <Typography.Text>Q：向左旋转 30° · R：向右旋转 90°</Typography.Text>
+          <Typography.Text>0：重置缩放与旋转 · F：全屏预览</Typography.Text>
           <Typography.Text type="secondary">焦点在输入框、下拉框或文本域时不触发快捷键，避免打断录入。</Typography.Text>
         </Space>
       </Modal>

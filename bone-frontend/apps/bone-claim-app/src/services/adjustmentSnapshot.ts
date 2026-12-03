@@ -136,3 +136,31 @@ export function deductibleLabel(kind: keyof typeof DEDUCTIBLE_LABELS, code?: str
 export function formatRatioPercent(value?: number | null): string {
   return value == null ? '-' : `${Number(value).toFixed(2)}%`;
 }
+
+/** 费用池英文码 → 业务中文；未知码保留原码，避免把新池名吞掉。 */
+const BUCKET_LABEL: Record<string, string> = {
+  REASONABLE: '合理金额',
+  SELF_PAY_2: '自付二',
+  TOTAL_SELF_PAY: '总自费',
+  CUSTOM: '自定义费用',
+};
+
+/**
+ * 引擎 `ratioHits` 形如 `REASONABLE=90%(统一比例)`；原样上屏是英文码，业务读不懂。
+ * 转成「合理金额 按 90.00%（统一比例）」；未知格式原样返回，保持可追溯。
+ */
+export function formatRatioHits(hits?: string[] | null): string {
+  if (!hits?.length) return '';
+  return hits
+    .map((hit) => {
+      const matched = /^([A-Z][A-Z0-9_]*)=(-?[\d.]+)%(?:\((.*)\))?$/.exec(hit);
+      if (!matched) return hit;
+      const [, bucket, percent, note] = matched;
+      const bucketLabel = BUCKET_LABEL[bucket] ?? bucket;
+      const percentText = Number.isFinite(Number(percent))
+        ? `${Number(percent).toFixed(2)}%`
+        : `${percent}%`;
+      return `${bucketLabel} 按 ${percentText}${note ? `（${note}）` : ''}`;
+    })
+    .join('；');
+}
