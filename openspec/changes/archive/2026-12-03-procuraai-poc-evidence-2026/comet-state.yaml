@@ -1,0 +1,2206 @@
+# comet-execution: managed-run
+change_id: 34ed9fca-4037-49a9-9ba7-a386d8bce14a
+workflow: full
+language: zh-CN
+phase: archive
+context_compression: off
+build_mode: autonomous
+build_pause: null
+subagent_dispatch: null
+tdd_mode: tdd
+review_mode: standard
+isolation: current
+verify_mode: null
+auto_transition: true
+base_ref: 43d39969fd043403f26a90bcbdac4136b2ddbb0b
+design_doc: openspec/changes/archive/2026-12-03-procuraai-poc-evidence-2026/design.md
+plan: docs/superpowers/plans/2026-12-03-procuraai-poc-evidence-completion.md
+verify_result: pass
+verify_failures: 0
+verification_report: docs/superpowers/reports/2026-12-03-procuraai-poc-evidence-verify.md
+branch_status: pending
+created_at: 2026-12-03
+verified_at: 2026-12-03
+archive_confirmation: confirmed
+archived: true
+bound_branch: dev
+run_checkpoint:
+  schema: comet.workflow-run-checkpoint.v2
+  hash: 6d11da7be108ab568d5a4667626adfc77e62e53816ed1c288c323661990e2b2e
+  run:
+    protocolVersion: 1
+    schemaVersion: 1
+    runId: procuraai-poc-evidence-2026
+    revision: 1
+    workflow:
+      id: comet-classic-full
+      version: "2"
+      hash: 7ce8fdaf0677ac46e6ccb70901eeb1f45a032d4eac90d4af3ffd9a5d906f5bbe
+    definitionHashes:
+      '["comet-classic-full","2"]': 7ce8fdaf0677ac46e6ccb70901eeb1f45a032d4eac90d4af3ffd9a5d906f5bbe
+    initialStateHash: 9acf0f9d15b5ae4aeee50fba61d739cba36fe02f49d3be5674500734ad133973
+    input:
+      change: procuraai-poc-evidence-2026
+      changeDir: openspec/changes/procuraai-poc-evidence-2026
+      workspaceBaseline:
+        ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+    state:
+      archiveConfirmation: confirmed
+      archived: true
+      autoTransition: true
+      baseRef: 43d39969fd043403f26a90bcbdac4136b2ddbb0b
+      boundBranch: dev
+      branchStatus: pending
+      buildMode: autonomous
+      buildPause: null
+      checkEpoch: 6
+      classicMigration: null
+      classicProfile: null
+      contextCompression: off
+      createdAt: 2026-12-03
+      designDoc: openspec/changes/archive/2026-12-03-procuraai-poc-evidence-2026/design.md
+      directOverride: false
+      handoffContext: openspec/changes/archive/2026-12-03-procuraai-poc-evidence-2026/proposal.md
+      handoffHash: f3c5f9c831eb7427996d8f83aab0307d772a380eb0043f9d92cd2a5c3e5b19ad
+      isolation: current
+      language: zh-CN
+      phase: archive
+      plan: docs/superpowers/plans/2026-12-03-procuraai-poc-evidence-completion.md
+      reviewMode: standard
+      subagentDispatch: null
+      tddMode: tdd
+      verificationReport: docs/superpowers/reports/2026-12-03-procuraai-poc-evidence-verify.md
+      verifiedAt: 2026-12-03
+      verifyFailures: 0
+      verifyMode: null
+      verifyResult: pass
+      workflow: full
+    status: running
+    sequence: 20
+    actions:
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-93821f64b2ff4fb407e6171d52d392c0a26e444bbdb562f7903acdb6e0a001cf
+        executionOrigin:
+          workflow:
+            hash: 7ce8fdaf0677ac46e6ccb70901eeb1f45a032d4eac90d4af3ffd9a5d906f5bbe
+            id: comet-classic-full
+            version: "2"
+        id: procuraai-poc-evidence-2026:1
+        input:
+          input:
+            change: procuraai-poc-evidence-2026
+            changeDir: openspec/changes/procuraai-poc-evidence-2026
+            workspaceBaseline:
+              ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+          outputs: {}
+        inputHash: 4e11ac242957974b5a159c4263323f0cfcea18be6b4bc7e7a5d71c100a684ce4
+        outcome:
+          actionId: procuraai-poc-evidence-2026:1
+          attempt: 1
+          claimToken: portable-93821f64b2ff4fb407e6171d52d392c0a26e444bbdb562f7903acdb6e0a001cf
+          inputHash: 4e11ac242957974b5a159c4263323f0cfcea18be6b4bc7e7a5d71c100a684ce4
+          outcomeId: 4adb06d0-8f3e-4d0e-a254-de9052a7349d
+          output:
+            event: open-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: a7f10bc212bcc1c19cc01da10de803de65656b865ba794653040a6e0353cdc6b
+            outcomeId: 4adb06d0-8f3e-4d0e-a254-de9052a7349d
+        reconciliations: []
+        ref: comet-open
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-poc-evidence-2026
+        status: succeeded
+        stepId: full.open
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-open-revalidate
+          token: portable-8419a2f07a66c1ff0d01edefc4d4a4143f41f3f485c1162adf9c45906ea84557
+        executionOrigin:
+          workflow:
+            hash: 7ce8fdaf0677ac46e6ccb70901eeb1f45a032d4eac90d4af3ffd9a5d906f5bbe
+            id: comet-classic-full
+            version: "2"
+        id: procuraai-poc-evidence-2026:4
+        input:
+          input:
+            change: procuraai-poc-evidence-2026
+            changeDir: openspec/changes/procuraai-poc-evidence-2026
+            workspaceBaseline:
+              ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+          outputs: {}
+        inputHash: 78e203ba0b4f23ce8e74bc8ae11cd16b9a11eba70a38e263b0264a099fa1d91f
+        outcome:
+          actionId: procuraai-poc-evidence-2026:4
+          attempt: 1
+          claimToken: portable-8419a2f07a66c1ff0d01edefc4d4a4143f41f3f485c1162adf9c45906ea84557
+          inputHash: 78e203ba0b4f23ce8e74bc8ae11cd16b9a11eba70a38e263b0264a099fa1d91f
+          outcomeId: procuraai-poc-evidence-2026:4:1:executor-result
+          output:
+            contentHash: 78e203ba0b4f23ce8e74bc8ae11cd16b9a11eba70a38e263b0264a099fa1d91f
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 0a77942f371848c5918928f6cb42bf26af4141d4faa04e8cb72d3334ea5ee944
+            outcomeId: procuraai-poc-evidence-2026:4:1:executor-result
+        reconciliations: []
+        ref: classic-open-revalidate
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-poc-evidence-2026
+        status: succeeded
+        stepId: full.open.revalidate
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-3ba3a5243fc71bf3e1f35c27297589d2a4ff1fe91209a4a216e1b66252204d32
+        executionOrigin:
+          workflow:
+            hash: 7ce8fdaf0677ac46e6ccb70901eeb1f45a032d4eac90d4af3ffd9a5d906f5bbe
+            id: comet-classic-full
+            version: "2"
+        id: procuraai-poc-evidence-2026:5
+        input:
+          input:
+            change: procuraai-poc-evidence-2026
+            changeDir: openspec/changes/procuraai-poc-evidence-2026
+            workspaceBaseline:
+              ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+          outputs: {}
+        inputHash: f3c5f9c831eb7427996d8f83aab0307d772a380eb0043f9d92cd2a5c3e5b19ad
+        outcome:
+          actionId: procuraai-poc-evidence-2026:5
+          attempt: 1
+          claimToken: portable-3ba3a5243fc71bf3e1f35c27297589d2a4ff1fe91209a4a216e1b66252204d32
+          inputHash: f3c5f9c831eb7427996d8f83aab0307d772a380eb0043f9d92cd2a5c3e5b19ad
+          outcomeId: 30a200e9-214f-4acb-bccd-61e867513119
+          output:
+            handoffContext: openspec/changes/procuraai-poc-evidence-2026/proposal.md
+            handoffHash: f3c5f9c831eb7427996d8f83aab0307d772a380eb0043f9d92cd2a5c3e5b19ad
+            proposal: 技术方案：①G10 品类分类落地为 bone-procurement-ai-advisory 的纯 domain
+              规则骨架（CategorySuggestion 三态值对象 + CategoryClassificationRules 纯规则），仅
+              domain 层、不挂能力码、不进 evalset/CI、不接模型、不新增 REST 端点；②POC 证据矩阵与 18
+              项外部依赖材料包落 docs/superpowers/reports/，逐决策三态登记、HTTP+MySQL
+              双证据、fail-closed 负向探针如实标注；③交付 Comet 0.5.2→0.5.8 工具链升级 3
+              文件。关键取舍：三态显式建模（对齐 AiAvailability，不可判定不压布尔）；双标识（规则标识+证据引用）才出域；报告落
+              reports/ 规避 A10.27。风险：骨架测试不得 import 能力码枚举（否则 A14 转红），仅用纯
+              JUnit；外部依赖不伪造完成。Spec Patch：无。用户已在 Open 确认覆盖本方案，按 approved 决定。
+            requirementsEvidence:
+              ref: openspec/changes/procuraai-poc-evidence-2026
+            sourceEvidence:
+              ref: openspec/changes/procuraai-poc-evidence-2026
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 1ca6fc5c07e3a75623ce179a7fb7d7301bbb5ea33db308d8b099b95c949d62d7
+            outcomeId: 30a200e9-214f-4acb-bccd-61e867513119
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-poc-evidence-2026
+        status: succeeded
+        stepId: full.design.handoff
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-35752a6f69fbd8ae3773124dd157760b2a161a368997d56196a314d227965dc0
+        executionOrigin:
+          workflow:
+            hash: 7ce8fdaf0677ac46e6ccb70901eeb1f45a032d4eac90d4af3ffd9a5d906f5bbe
+            id: comet-classic-full
+            version: "2"
+        id: procuraai-poc-evidence-2026:7
+        input:
+          input:
+            change: procuraai-poc-evidence-2026
+            changeDir: openspec/changes/procuraai-poc-evidence-2026
+            workspaceBaseline:
+              ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+          outputs: {}
+        inputHash: 4a2505ed65a4f05262e55d6eca7391a61912a756b05840f93a988197cea1bf95
+        outcome:
+          actionId: procuraai-poc-evidence-2026:7
+          attempt: 1
+          claimToken: portable-35752a6f69fbd8ae3773124dd157760b2a161a368997d56196a314d227965dc0
+          inputHash: 4a2505ed65a4f05262e55d6eca7391a61912a756b05840f93a988197cea1bf95
+          outcomeId: ececc130-dc3a-4976-bead-0472414bdd6a
+          output:
+            designDoc: openspec/changes/procuraai-poc-evidence-2026/design.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 63aeca0c54696ca0c7fb5ac08df45c6fd399cee4d5098afdad21eb7c77c38ad6
+            outcomeId: ececc130-dc3a-4976-bead-0472414bdd6a
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-poc-evidence-2026
+        status: succeeded
+        stepId: full.design.document
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-cfd1b117111b13ef99717a0f86b3e852461b824d2ff85111fdf01812af66f375
+        executionOrigin:
+          workflow:
+            hash: 7ce8fdaf0677ac46e6ccb70901eeb1f45a032d4eac90d4af3ffd9a5d906f5bbe
+            id: comet-classic-full
+            version: "2"
+        id: procuraai-poc-evidence-2026:9
+        input:
+          input:
+            change: procuraai-poc-evidence-2026
+            changeDir: openspec/changes/procuraai-poc-evidence-2026
+            workspaceBaseline:
+              ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+          outputs: {}
+        inputHash: 5074343aff1c91c0f2d4367135ebe9c3d0a568fe0a8164fc4ad811a425e75800
+        outcome:
+          actionId: procuraai-poc-evidence-2026:9
+          attempt: 1
+          claimToken: portable-cfd1b117111b13ef99717a0f86b3e852461b824d2ff85111fdf01812af66f375
+          inputHash: 5074343aff1c91c0f2d4367135ebe9c3d0a568fe0a8164fc4ad811a425e75800
+          outcomeId: 1deba965-cd2a-4ab5-b62e-1dcf135180bb
+          output:
+            boundBranch: dev
+            buildMode: autonomous
+            directOverride: false
+            isolation: current
+            reviewMode: standard
+            subagentDispatch: null
+            tddMode: tdd
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 972287c45ccaac865ff205b3a4ae64b9596da5c33b0d3a729c3e04123d484d0f
+            outcomeId: 1deba965-cd2a-4ab5-b62e-1dcf135180bb
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-poc-evidence-2026
+        status: succeeded
+        stepId: full.build.configure
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-17532866c91725dfd57e0b47f4e310a2a9c7b83de08e2e6b88d9769cd880d50b
+        executionOrigin:
+          workflow:
+            hash: 7ce8fdaf0677ac46e6ccb70901eeb1f45a032d4eac90d4af3ffd9a5d906f5bbe
+            id: comet-classic-full
+            version: "2"
+        id: procuraai-poc-evidence-2026:11
+        input:
+          input:
+            change: procuraai-poc-evidence-2026
+            changeDir: openspec/changes/procuraai-poc-evidence-2026
+            workspaceBaseline:
+              ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+          outputs: {}
+        inputHash: 5fad4a711362061992a55a66148b732c96600460a3fa2d2d49e7d26af18e93f2
+        outcome:
+          actionId: procuraai-poc-evidence-2026:11
+          attempt: 1
+          claimToken: portable-17532866c91725dfd57e0b47f4e310a2a9c7b83de08e2e6b88d9769cd880d50b
+          inputHash: 5fad4a711362061992a55a66148b732c96600460a3fa2d2d49e7d26af18e93f2
+          outcomeId: 08ff125a-62e4-41dc-ac3c-4a34fe01ee06
+          output:
+            designEvidence:
+              contentHash: 4a2505ed65a4f05262e55d6eca7391a61912a756b05840f93a988197cea1bf95
+              ref: openspec/changes/procuraai-poc-evidence-2026/design.md
+            plan: docs/superpowers/plans/2026-12-03-procuraai-poc-evidence-completion.md
+            planEvidence:
+              contentHash: 5fad4a711362061992a55a66148b732c96600460a3fa2d2d49e7d26af18e93f2
+              ref: docs/superpowers/plans/2026-12-03-procuraai-poc-evidence-completion.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: c6935e3fc12841a40342f3cf0d11f4a7ee5f9037cae399e7bc1071df95865872
+            outcomeId: 08ff125a-62e4-41dc-ac3c-4a34fe01ee06
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-poc-evidence-2026
+        status: succeeded
+        stepId: full.build.plan
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          sessionId: classic-builder/procuraai-poc-evidence-2026:13/1
+          token: portable-d784bdcbaccb59164e871bb7493b90ee5cf46551ea25b7952d7ac46003174dcd
+        executionOrigin:
+          workflow:
+            hash: 7ce8fdaf0677ac46e6ccb70901eeb1f45a032d4eac90d4af3ffd9a5d906f5bbe
+            id: comet-classic-full
+            version: "2"
+        id: procuraai-poc-evidence-2026:13
+        input:
+          input:
+            change: procuraai-poc-evidence-2026
+            changeDir: openspec/changes/procuraai-poc-evidence-2026
+            workspaceBaseline:
+              ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+          outputs: {}
+        inputHash: 63013ae4293f57ad09118491ca63bd3788265cb6573f32cb51bd9b733add4814
+        outcome:
+          actionId: procuraai-poc-evidence-2026:13
+          attempt: 1
+          claimToken: portable-d784bdcbaccb59164e871bb7493b90ee5cf46551ea25b7952d7ac46003174dcd
+          inputHash: 63013ae4293f57ad09118491ca63bd3788265cb6573f32cb51bd9b733add4814
+          outcomeId: dd1af055-8a75-4f42-b2f2-dfefa699964e
+          output:
+            checks:
+              - name: 采购 reactor 全量测试
+                note: mvn -o -f bone-apps/bone-procurement/pom.xml test; REACTOR_EXIT=0, BUILD
+                  SUCCESS, 11 模块, 592 例 0 失败/0 错误/0 跳过 (2026-12-03
+                  /tmp/deliver-reactor.log)
+                result: passed
+              - name: procuraAI 主门禁对齐
+                note: python3 tools/check_procura_alignment.py; === 全部通过 (10/10) ===, exit=0
+                  (2026-12-03 复跑)
+                result: passed
+              - name: OpenSpec validate 本 change
+                note: openspec validate procuraai-poc-evidence-2026; Change is valid, exit=0 (2
+                  条 delta 前言 warning 非错误)
+                result: passed
+              - name: G10 骨架边界与单测
+                note: CategorySuggestionTest 6/6 绿; 源码仅注释提及 G10, 无 CapabilityCode/evalset/CI
+                  判据引用
+                result: passed
+            event: build-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 5d99dabaebd13a146222cecffe910a0269576066b1fa5edb4937dc688ce07997
+            outcomeId: dd1af055-8a75-4f42-b2f2-dfefa699964e
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-poc-evidence-2026
+        status: succeeded
+        stepId: full.build.execute
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-0e41d30e953d04a24d47d1c05f563eb3aee9aa59433bb57c1535a7db3b26d89a
+        executionOrigin:
+          workflow:
+            hash: 7ce8fdaf0677ac46e6ccb70901eeb1f45a032d4eac90d4af3ffd9a5d906f5bbe
+            id: comet-classic-full
+            version: "2"
+        id: procuraai-poc-evidence-2026:14
+        input:
+          input:
+            change: procuraai-poc-evidence-2026
+            changeDir: openspec/changes/procuraai-poc-evidence-2026
+            workspaceBaseline:
+              ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+          outputs: {}
+        inputHash: becb2485b6103007b6e44b653b4139d31609abfabdff87de91cfff0ff68ee6c4
+        outcome:
+          actionId: procuraai-poc-evidence-2026:14
+          attempt: 1
+          claimToken: portable-0e41d30e953d04a24d47d1c05f563eb3aee9aa59433bb57c1535a7db3b26d89a
+          inputHash: becb2485b6103007b6e44b653b4139d31609abfabdff87de91cfff0ff68ee6c4
+          outcomeId: 6b4a3047-f0b7-47d4-8b06-ea12c44d87cc
+          output:
+            checks:
+              - name: 采购 reactor 全量测试（Verify 复核）
+                note: mvn -o -f bone-apps/bone-procurement/pom.xml test; REACTOR_EXIT=0, BUILD
+                  SUCCESS, 11 模块, 592 例 0 失败/0 错误/0 跳过
+                result: passed
+              - name: procuraAI 主门禁对齐（Verify 复核）
+                note: python3 tools/check_procura_alignment.py; === 全部通过 (10/10) ===, exit=0
+                result: passed
+              - name: OpenSpec validate 本 change 与 main spec
+                note: openspec validate procuraai-poc-evidence-2026 → valid; openspec validate
+                  --specs 全量通过
+                result: passed
+              - name: 双证据链与 fail-closed 负向探针复核
+                note: risk-alert HTTP 200 ID=783186998578905088 == MySQL 同 ID 逐字段一致;
+                  401/跨租户空数据/未知码404/供应商缺失400 有原始输出; 只读 token 403 缺原始输出已如实标待复核
+                result: passed
+            event: verification-ready
+            verificationReport: docs/superpowers/reports/2026-12-03-procuraai-poc-evidence-verify.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 73efe034331b49ce87749abc2827386d0afb1aa5348edac5e8be0453c544ab4e
+            outcomeId: 6b4a3047-f0b7-47d4-8b06-ea12c44d87cc
+        reconciliations: []
+        ref: comet-verify
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-poc-evidence-2026
+        status: succeeded
+        stepId: full.verify.run
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-4a237f0e119e326fa3892ead0749bbf4b83040ca47923a7785a17eb702c00b81
+        executionOrigin:
+          workflow:
+            hash: 7ce8fdaf0677ac46e6ccb70901eeb1f45a032d4eac90d4af3ffd9a5d906f5bbe
+            id: comet-classic-full
+            version: "2"
+        id: procuraai-poc-evidence-2026:16
+        input:
+          input:
+            change: procuraai-poc-evidence-2026
+            changeDir: openspec/changes/procuraai-poc-evidence-2026
+            workspaceBaseline:
+              ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+          outputs: {}
+        inputHash: 5d42df3d422acf261b9674f125471eef968134c79cafe8f8561de6d4f238c48a
+        outcome:
+          actionId: procuraai-poc-evidence-2026:16
+          attempt: 1
+          claimToken: portable-4a237f0e119e326fa3892ead0749bbf4b83040ca47923a7785a17eb702c00b81
+          inputHash: 5d42df3d422acf261b9674f125471eef968134c79cafe8f8561de6d4f238c48a
+          outcomeId: c9cbb3ae-3278-463b-8e1a-e51ba06a9e10
+          output:
+            remote: origin
+            summary: 交付 ProcuraAI POC 证据矩阵、18 项外部依赖材料包、G10 rules_only 纯 domain 骨架（TDD
+              6/6）、Comet 0.5.8 工具链修复；reactor 592 例/门禁 10/10/双证据链，未验证项如实标注
+            targetBranch: dev
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: d1f377bdfb7cb5513a6531fec8e3adadfad701bce04bd89e54921e3bbf030186
+            outcomeId: c9cbb3ae-3278-463b-8e1a-e51ba06a9e10
+        reconciliations: []
+        ref: comet-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-poc-evidence-2026
+        status: succeeded
+        stepId: full.archive.prepare
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-archive-preflight
+          token: portable-ed8ee889d6c0163db644bba1524f8276bdd4b46eb76858284bf57e77e4124835
+        executionOrigin:
+          workflow:
+            hash: 7ce8fdaf0677ac46e6ccb70901eeb1f45a032d4eac90d4af3ffd9a5d906f5bbe
+            id: comet-classic-full
+            version: "2"
+        id: procuraai-poc-evidence-2026:18
+        input:
+          input:
+            change: procuraai-poc-evidence-2026
+            changeDir: openspec/changes/procuraai-poc-evidence-2026
+            workspaceBaseline:
+              ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+          outputs: {}
+        inputHash: 16c83d76cbc8bebe63d9917e8c041317bff5083e735522b2221c694fc576ea00
+        outcome:
+          actionId: procuraai-poc-evidence-2026:18
+          attempt: 1
+          claimToken: portable-ed8ee889d6c0163db644bba1524f8276bdd4b46eb76858284bf57e77e4124835
+          inputHash: 16c83d76cbc8bebe63d9917e8c041317bff5083e735522b2221c694fc576ea00
+          outcomeId: 26b92ccb-0e85-4e69-b304-a40b428d5cfd
+          output:
+            baseCommit: 43d39969fd043403f26a90bcbdac4136b2ddbb0b
+            deliveryAction: push
+            deliveryPaths:
+              - bone-apps/bone-procurement/bone-procurement-ai-advisory/src/main/java/com/bone/procurement/advisory/domain/model/categoryclassification/CategoryClassificationRules.java
+              - bone-apps/bone-procurement/bone-procurement-ai-advisory/src/main/java/com/bone/procurement/advisory/domain/model/categoryclassification/CategorySuggestion.java
+              - bone-apps/bone-procurement/bone-procurement-ai-advisory/src/test/java/com/bone/procurement/advisory/domain/model/categoryclassification/CategorySuggestionTest.java
+              - docs/evidence/2026-12-03-procuraai-external-dependencies.md
+              - docs/evidence/2026-12-03-procuraai-poc-evidence-matrix.md
+            remote: origin
+            remoteIdentity: 89d0b3e237b940fdfadda68c1caf8025fdf8340162c1d76960f6e3e67397c1b9
+            targetBranch: dev
+            verifiedBranch: dev
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 032a15441dcf9ed6260d898fbe432a3d784ab4fc97af9c5c12590bfccb4d232a
+            outcomeId: 26b92ccb-0e85-4e69-b304-a40b428d5cfd
+        reconciliations: []
+        ref: classic-archive-preflight
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-poc-evidence-2026
+        status: succeeded
+        stepId: full.archive.preflight
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-archive
+          token: portable-a4e29d65387d46c607d8bc95fa5c0ac5414ebfd9f29f41c44c01ef1b24dc4a96
+        executionOrigin:
+          workflow:
+            hash: 7ce8fdaf0677ac46e6ccb70901eeb1f45a032d4eac90d4af3ffd9a5d906f5bbe
+            id: comet-classic-full
+            version: "2"
+        id: procuraai-poc-evidence-2026:19
+        input:
+          input:
+            change: procuraai-poc-evidence-2026
+            changeDir: openspec/changes/procuraai-poc-evidence-2026
+            workspaceBaseline:
+              ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+          outputs: {}
+        inputHash: 1fcceda0b0d4c65c85905cf433de26da063d121592c213a35ea41e88175a7867
+        outcome:
+          actionId: procuraai-poc-evidence-2026:19
+          artifacts: []
+          attempt: 1
+          claimToken: portable-a4e29d65387d46c607d8bc95fa5c0ac5414ebfd9f29f41c44c01ef1b24dc4a96
+          inputHash: 1fcceda0b0d4c65c85905cf433de26da063d121592c213a35ea41e88175a7867
+          outcomeId: 97300d15-7087-4af3-9949-2b627a922da9
+          output:
+            archiveDirectory: openspec/changes/archive/2026-12-03-procuraai-poc-evidence-2026
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: f9be524eb3083caccd6e124bc9399d083ebe439623658ca629bf9f06f54624ef
+            outcomeId: 97300d15-7087-4af3-9949-2b627a922da9
+        reconciliations: []
+        ref: classic-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-poc-evidence-2026
+        status: succeeded
+        stepId: full.archive.execute
+        type: call_tool
+      - attempt: 1
+        id: procuraai-poc-evidence-2026:20
+        input:
+          input:
+            change: procuraai-poc-evidence-2026
+            changeDir: openspec/changes/procuraai-poc-evidence-2026
+            workspaceBaseline:
+              ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+          outputs: {}
+        inputHash: 921221ee2bfa8dff78af11d6d504cef180bea9a5bf823dd1e63b026bd2f63721
+        protocolVersion: 1
+        receipts: []
+        reconciliations: []
+        ref: comet-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: procuraai-poc-evidence-2026
+        status: pending
+        stepId: full.archive.deliver
+        type: invoke_skill
+    actionContexts:
+      procuraai-poc-evidence-2026:1:
+        results: {}
+        sequence: 1
+      procuraai-poc-evidence-2026:11:
+        results: {}
+        sequence: 11
+      procuraai-poc-evidence-2026:13:
+        results: {}
+        sequence: 13
+      procuraai-poc-evidence-2026:14:
+        results: {}
+        sequence: 14
+      procuraai-poc-evidence-2026:16:
+        results: {}
+        sequence: 16
+      procuraai-poc-evidence-2026:18:
+        results: {}
+        sequence: 18
+      procuraai-poc-evidence-2026:19:
+        results: {}
+        sequence: 19
+      procuraai-poc-evidence-2026:20:
+        results: {}
+        sequence: 20
+      procuraai-poc-evidence-2026:4:
+        results: {}
+        sequence: 4
+      procuraai-poc-evidence-2026:5:
+        results: {}
+        sequence: 5
+      procuraai-poc-evidence-2026:7:
+        results: {}
+        sequence: 7
+      procuraai-poc-evidence-2026:9:
+        results: {}
+        sequence: 9
+    waits:
+      - id: procuraai-poc-evidence-2026:3
+        stepId: full.open.confirm
+        sequence: 3
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-poc-evidence-2026
+            changeDir: openspec/changes/procuraai-poc-evidence-2026
+            workspaceBaseline:
+              ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: 4e11ac242957974b5a159c4263323f0cfcea18be6b4bc7e7a5d71c100a684ce4
+              ref: openspec/changes/procuraai-poc-evidence-2026
+        proposalHash: fc4fec53120db38e2e70a8c769b0218b5b731d5450ea42daf734fcf002eadd21
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-open-4e11ac242957974b5a159c4263323f0cfcea18be6b4bc7e7a5d71c100a684ce4
+          choice: approved
+          proposalHash: fc4fec53120db38e2e70a8c769b0218b5b731d5450ea42daf734fcf002eadd21
+      - id: procuraai-poc-evidence-2026:6
+        stepId: full.design.confirm
+        sequence: 6
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-poc-evidence-2026
+            changeDir: openspec/changes/procuraai-poc-evidence-2026
+            workspaceBaseline:
+              ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-poc-evidence-2026/proposal.md
+              handoffHash: f3c5f9c831eb7427996d8f83aab0307d772a380eb0043f9d92cd2a5c3e5b19ad
+              proposal: 技术方案：①G10 品类分类落地为 bone-procurement-ai-advisory 的纯 domain
+                规则骨架（CategorySuggestion 三态值对象 + CategoryClassificationRules
+                纯规则），仅 domain 层、不挂能力码、不进 evalset/CI、不接模型、不新增 REST 端点；②POC 证据矩阵与
+                18 项外部依赖材料包落 docs/superpowers/reports/，逐决策三态登记、HTTP+MySQL
+                双证据、fail-closed 负向探针如实标注；③交付 Comet 0.5.2→0.5.8 工具链升级 3
+                文件。关键取舍：三态显式建模（对齐 AiAvailability，不可判定不压布尔）；双标识（规则标识+证据引用）才出域；报告落
+                reports/ 规避 A10.27。风险：骨架测试不得 import 能力码枚举（否则 A14 转红），仅用纯
+                JUnit；外部依赖不伪造完成。Spec Patch：无。用户已在 Open 确认覆盖本方案，按 approved 决定。
+              requirementsEvidence:
+                ref: openspec/changes/procuraai-poc-evidence-2026
+              sourceEvidence:
+                ref: openspec/changes/procuraai-poc-evidence-2026
+        proposalHash: 2f604d52d597d94f24ef04258b299f2b059af2f6aca093d757bf4ba9b89aeb78
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: classic-design-2f604d52d597d94f24ef04258b299f2b059af2f6aca093d757bf4ba9b89aeb78-approved
+          choice: approved
+          proposalHash: 2f604d52d597d94f24ef04258b299f2b059af2f6aca093d757bf4ba9b89aeb78
+      - id: procuraai-poc-evidence-2026:10
+        stepId: full.build.confirm
+        sequence: 10
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-poc-evidence-2026
+            changeDir: openspec/changes/procuraai-poc-evidence-2026
+            workspaceBaseline:
+              ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+          outputs:
+            full.build.configure:
+              boundBranch: dev
+              buildMode: autonomous
+              directOverride: false
+              isolation: current
+              reviewMode: standard
+              subagentDispatch: null
+              tddMode: tdd
+        proposalHash: 34382de2e6a7e1c1a27202dff47b43afe764a9c46f62150846386b79454473fa
+        choices:
+          - approved
+          - rejected
+        results: {}
+        decision:
+          id: 3ab029ea-9353-413d-8282-30d8ecb481cd
+          choice: approved
+          proposalHash: 34382de2e6a7e1c1a27202dff47b43afe764a9c46f62150846386b79454473fa
+      - id: procuraai-poc-evidence-2026:17
+        stepId: full.archive.confirm
+        sequence: 17
+        status: resolved
+        proposal:
+          input:
+            change: procuraai-poc-evidence-2026
+            changeDir: openspec/changes/procuraai-poc-evidence-2026
+            workspaceBaseline:
+              ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+          outputs:
+            full.archive.prepare:
+              remote: origin
+              summary: 交付 ProcuraAI POC 证据矩阵、18 项外部依赖材料包、G10 rules_only 纯 domain 骨架（TDD
+                6/6）、Comet 0.5.8 工具链修复；reactor 592 例/门禁 10/10/双证据链，未验证项如实标注
+              targetBranch: dev
+        proposalHash: 444f2c58b3f1dad1277da4efe22c34613e9e3416139618867c08f28e04724599
+        choices:
+          - local
+          - push
+          - pr
+          - reverify
+          - later
+        results: {}
+        decision:
+          id: classic-archive-444f2c58b3f1dad1277da4efe22c34613e9e3416139618867c08f28e04724599-push
+          choice: push
+          proposalHash: 444f2c58b3f1dad1277da4efe22c34613e9e3416139618867c08f28e04724599
+    evidenceWaits:
+      - id: procuraai-poc-evidence-2026:2
+        stepId: full.open.evidence
+        sequence: 2
+        kind: classic-open-artifacts
+        status: resolved
+        results: {}
+        receipt:
+          ref: openspec/changes/procuraai-poc-evidence-2026
+          contentHash: 4e11ac242957974b5a159c4263323f0cfcea18be6b4bc7e7a5d71c100a684ce4
+          submissionId: 6be4f4eb-e5d6-41b1-b446-b951a5736294
+      - id: procuraai-poc-evidence-2026:8
+        stepId: full.design.evidence
+        sequence: 8
+        kind: classic-design-document
+        status: resolved
+        results: {}
+        receipt:
+          ref: openspec/changes/procuraai-poc-evidence-2026/design.md
+          contentHash: 4a2505ed65a4f05262e55d6eca7391a61912a756b05840f93a988197cea1bf95
+          submissionId: 3f7a65bf-afc1-4577-90a8-edbd7360fced
+      - id: procuraai-poc-evidence-2026:12
+        stepId: full.build.plan.evidence
+        sequence: 12
+        kind: classic-build-plan
+        status: resolved
+        results: {}
+        receipt:
+          ref: docs/superpowers/plans/2026-12-03-procuraai-poc-evidence-completion.md
+          contentHash: 5fad4a711362061992a55a66148b732c96600460a3fa2d2d49e7d26af18e93f2
+          submissionId: 339bf894-a8c1-4866-bda6-c1e50f5b2926
+      - id: procuraai-poc-evidence-2026:15
+        stepId: full.verify.report.evidence
+        sequence: 15
+        kind: classic-verification-report
+        status: resolved
+        results: {}
+        receipt:
+          ref: docs/superpowers/reports/2026-12-03-procuraai-poc-evidence-verify.md
+          contentHash: becb2485b6103007b6e44b653b4139d31609abfabdff87de91cfff0ff68ee6c4
+          submissionId: eee476ee-5655-45a2-9bed-c9bd4f781129
+    ready: []
+    joins: {}
+    outputs: {}
+    children: []
+    lineage: []
+  sourceRevision: 31
+  sourceHash: a89bd0a0b9289fd78568f5f76a214c76587b72a787bc294d9f27ea8173afff8b
+  pool:
+    version: 3
+    values:
+      - event: open-complete
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-poc-evidence-2026
+            changeDir: openspec/changes/procuraai-poc-evidence-2026
+            workspaceBaseline:
+              ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: 4e11ac242957974b5a159c4263323f0cfcea18be6b4bc7e7a5d71c100a684ce4
+              ref: openspec/changes/procuraai-poc-evidence-2026
+      - contentHash: 4e11ac242957974b5a159c4263323f0cfcea18be6b4bc7e7a5d71c100a684ce4
+        ref: openspec/changes/procuraai-poc-evidence-2026
+      - contentHash: 78e203ba0b4f23ce8e74bc8ae11cd16b9a11eba70a38e263b0264a099fa1d91f
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-poc-evidence-2026
+            changeDir: openspec/changes/procuraai-poc-evidence-2026
+            workspaceBaseline:
+              ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/procuraai-poc-evidence-2026/proposal.md
+              handoffHash: f3c5f9c831eb7427996d8f83aab0307d772a380eb0043f9d92cd2a5c3e5b19ad
+              proposal: 技术方案：①G10 品类分类落地为 bone-procurement-ai-advisory 的纯 domain
+                规则骨架（CategorySuggestion 三态值对象 + CategoryClassificationRules
+                纯规则），仅 domain 层、不挂能力码、不进 evalset/CI、不接模型、不新增 REST 端点；②POC 证据矩阵与
+                18 项外部依赖材料包落 docs/superpowers/reports/，逐决策三态登记、HTTP+MySQL
+                双证据、fail-closed 负向探针如实标注；③交付 Comet 0.5.2→0.5.8 工具链升级 3
+                文件。关键取舍：三态显式建模（对齐 AiAvailability，不可判定不压布尔）；双标识（规则标识+证据引用）才出域；报告落
+                reports/ 规避 A10.27。风险：骨架测试不得 import 能力码枚举（否则 A14 转红），仅用纯
+                JUnit；外部依赖不伪造完成。Spec Patch：无。用户已在 Open 确认覆盖本方案，按 approved 决定。
+              requirementsEvidence:
+                ref: openspec/changes/procuraai-poc-evidence-2026
+              sourceEvidence:
+                ref: openspec/changes/procuraai-poc-evidence-2026
+      - handoffContext: openspec/changes/procuraai-poc-evidence-2026/proposal.md
+        handoffHash: f3c5f9c831eb7427996d8f83aab0307d772a380eb0043f9d92cd2a5c3e5b19ad
+        proposal: 技术方案：①G10 品类分类落地为 bone-procurement-ai-advisory 的纯 domain
+          规则骨架（CategorySuggestion 三态值对象 + CategoryClassificationRules 纯规则），仅
+          domain 层、不挂能力码、不进 evalset/CI、不接模型、不新增 REST 端点；②POC 证据矩阵与 18 项外部依赖材料包落
+          docs/superpowers/reports/，逐决策三态登记、HTTP+MySQL 双证据、fail-closed
+          负向探针如实标注；③交付 Comet 0.5.2→0.5.8 工具链升级 3 文件。关键取舍：三态显式建模（对齐
+          AiAvailability，不可判定不压布尔）；双标识（规则标识+证据引用）才出域；报告落 reports/ 规避
+          A10.27。风险：骨架测试不得 import 能力码枚举（否则 A14 转红），仅用纯 JUnit；外部依赖不伪造完成。Spec
+          Patch：无。用户已在 Open 确认覆盖本方案，按 approved 决定。
+        requirementsEvidence:
+          ref: openspec/changes/procuraai-poc-evidence-2026
+        sourceEvidence:
+          ref: openspec/changes/procuraai-poc-evidence-2026
+      - designDoc: openspec/changes/procuraai-poc-evidence-2026/design.md
+      - contentHash: 4a2505ed65a4f05262e55d6eca7391a61912a756b05840f93a988197cea1bf95
+        ref: openspec/changes/procuraai-poc-evidence-2026/design.md
+      - boundBranch: dev
+        buildMode: autonomous
+        directOverride: false
+        isolation: current
+        reviewMode: standard
+        subagentDispatch: null
+        tddMode: tdd
+      - choice: approved
+        proposal:
+          input:
+            change: procuraai-poc-evidence-2026
+            changeDir: openspec/changes/procuraai-poc-evidence-2026
+            workspaceBaseline:
+              ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+          outputs:
+            full.build.configure:
+              boundBranch: dev
+              buildMode: autonomous
+              directOverride: false
+              isolation: current
+              reviewMode: standard
+              subagentDispatch: null
+              tddMode: tdd
+      - designEvidence:
+          contentHash: 4a2505ed65a4f05262e55d6eca7391a61912a756b05840f93a988197cea1bf95
+          ref: openspec/changes/procuraai-poc-evidence-2026/design.md
+        plan: docs/superpowers/plans/2026-12-03-procuraai-poc-evidence-completion.md
+        planEvidence:
+          contentHash: 5fad4a711362061992a55a66148b732c96600460a3fa2d2d49e7d26af18e93f2
+          ref: docs/superpowers/plans/2026-12-03-procuraai-poc-evidence-completion.md
+      - contentHash: 5fad4a711362061992a55a66148b732c96600460a3fa2d2d49e7d26af18e93f2
+        ref: docs/superpowers/plans/2026-12-03-procuraai-poc-evidence-completion.md
+      - checks:
+          - name: 采购 reactor 全量测试
+            note: mvn -o -f bone-apps/bone-procurement/pom.xml test; REACTOR_EXIT=0, BUILD
+              SUCCESS, 11 模块, 592 例 0 失败/0 错误/0 跳过 (2026-12-03
+              /tmp/deliver-reactor.log)
+            result: passed
+          - name: procuraAI 主门禁对齐
+            note: python3 tools/check_procura_alignment.py; === 全部通过 (10/10) ===, exit=0
+              (2026-12-03 复跑)
+            result: passed
+          - name: OpenSpec validate 本 change
+            note: openspec validate procuraai-poc-evidence-2026; Change is valid, exit=0 (2
+              条 delta 前言 warning 非错误)
+            result: passed
+          - name: G10 骨架边界与单测
+            note: CategorySuggestionTest 6/6 绿; 源码仅注释提及 G10, 无 CapabilityCode/evalset/CI
+              判据引用
+            result: passed
+        event: build-complete
+      - contentHash: becb2485b6103007b6e44b653b4139d31609abfabdff87de91cfff0ff68ee6c4
+        ref: docs/superpowers/reports/2026-12-03-procuraai-poc-evidence-verify.md
+      - checks:
+          - name: 采购 reactor 全量测试（Verify 复核）
+            note: mvn -o -f bone-apps/bone-procurement/pom.xml test; REACTOR_EXIT=0, BUILD
+              SUCCESS, 11 模块, 592 例 0 失败/0 错误/0 跳过
+            result: passed
+          - name: procuraAI 主门禁对齐（Verify 复核）
+            note: python3 tools/check_procura_alignment.py; === 全部通过 (10/10) ===, exit=0
+            result: passed
+          - name: OpenSpec validate 本 change 与 main spec
+            note: openspec validate procuraai-poc-evidence-2026 → valid; openspec validate
+              --specs 全量通过
+            result: passed
+          - name: 双证据链与 fail-closed 负向探针复核
+            note: risk-alert HTTP 200 ID=783186998578905088 == MySQL 同 ID 逐字段一致;
+              401/跨租户空数据/未知码404/供应商缺失400 有原始输出; 只读 token 403 缺原始输出已如实标待复核
+            result: passed
+        event: verification-ready
+        verificationReport: docs/superpowers/reports/2026-12-03-procuraai-poc-evidence-verify.md
+      - choice: push
+        proposal:
+          input:
+            change: procuraai-poc-evidence-2026
+            changeDir: openspec/changes/procuraai-poc-evidence-2026
+            workspaceBaseline:
+              ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+          outputs:
+            full.archive.prepare:
+              remote: origin
+              summary: 交付 ProcuraAI POC 证据矩阵、18 项外部依赖材料包、G10 rules_only 纯 domain 骨架（TDD
+                6/6）、Comet 0.5.8 工具链修复；reactor 592 例/门禁 10/10/双证据链，未验证项如实标注
+              targetBranch: dev
+      - remote: origin
+        summary: 交付 ProcuraAI POC 证据矩阵、18 项外部依赖材料包、G10 rules_only 纯 domain 骨架（TDD
+          6/6）、Comet 0.5.8 工具链修复；reactor 592 例/门禁 10/10/双证据链，未验证项如实标注
+        targetBranch: dev
+      - baseCommit: 43d39969fd043403f26a90bcbdac4136b2ddbb0b
+        deliveryAction: push
+        deliveryPaths:
+          - bone-apps/bone-procurement/bone-procurement-ai-advisory/src/main/java/com/bone/procurement/advisory/domain/model/categoryclassification/CategoryClassificationRules.java
+          - bone-apps/bone-procurement/bone-procurement-ai-advisory/src/main/java/com/bone/procurement/advisory/domain/model/categoryclassification/CategorySuggestion.java
+          - bone-apps/bone-procurement/bone-procurement-ai-advisory/src/test/java/com/bone/procurement/advisory/domain/model/categoryclassification/CategorySuggestionTest.java
+          - docs/evidence/2026-12-03-procuraai-external-dependencies.md
+          - docs/evidence/2026-12-03-procuraai-poc-evidence-matrix.md
+        remote: origin
+        remoteIdentity: 89d0b3e237b940fdfadda68c1caf8025fdf8340162c1d76960f6e3e67397c1b9
+        targetBranch: dev
+        verifiedBranch: dev
+      - archiveDirectory: openspec/changes/archive/2026-12-03-procuraai-poc-evidence-2026
+      - sequence: 9
+        value:
+          boundBranch: dev
+          buildMode: autonomous
+          directOverride: false
+          isolation: current
+          reviewMode: standard
+          subagentDispatch: null
+          tddMode: tdd
+      - sequence: 10
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-poc-evidence-2026
+              changeDir: openspec/changes/procuraai-poc-evidence-2026
+              workspaceBaseline:
+                ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+            outputs:
+              full.build.configure:
+                boundBranch: dev
+                buildMode: autonomous
+                directOverride: false
+                isolation: current
+                reviewMode: standard
+                subagentDispatch: null
+                tddMode: tdd
+      - sequence: 6
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-poc-evidence-2026
+              changeDir: openspec/changes/procuraai-poc-evidence-2026
+              workspaceBaseline:
+                ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+            outputs:
+              full.design.handoff:
+                handoffContext: openspec/changes/procuraai-poc-evidence-2026/proposal.md
+                handoffHash: f3c5f9c831eb7427996d8f83aab0307d772a380eb0043f9d92cd2a5c3e5b19ad
+                proposal: 技术方案：①G10 品类分类落地为 bone-procurement-ai-advisory 的纯 domain
+                  规则骨架（CategorySuggestion 三态值对象 + CategoryClassificationRules
+                  纯规则），仅 domain 层、不挂能力码、不进 evalset/CI、不接模型、不新增 REST 端点；②POC
+                  证据矩阵与 18 项外部依赖材料包落
+                  docs/superpowers/reports/，逐决策三态登记、HTTP+MySQL 双证据、fail-closed
+                  负向探针如实标注；③交付 Comet 0.5.2→0.5.8 工具链升级 3 文件。关键取舍：三态显式建模（对齐
+                  AiAvailability，不可判定不压布尔）；双标识（规则标识+证据引用）才出域；报告落 reports/ 规避
+                  A10.27。风险：骨架测试不得 import 能力码枚举（否则 A14 转红），仅用纯
+                  JUnit；外部依赖不伪造完成。Spec Patch：无。用户已在 Open 确认覆盖本方案，按 approved 决定。
+                requirementsEvidence:
+                  ref: openspec/changes/procuraai-poc-evidence-2026
+                sourceEvidence:
+                  ref: openspec/changes/procuraai-poc-evidence-2026
+      - sequence: 7
+        value:
+          designDoc: openspec/changes/procuraai-poc-evidence-2026/design.md
+      - sequence: 8
+        value:
+          contentHash: 4a2505ed65a4f05262e55d6eca7391a61912a756b05840f93a988197cea1bf95
+          ref: openspec/changes/procuraai-poc-evidence-2026/design.md
+      - sequence: 5
+        value:
+          handoffContext: openspec/changes/procuraai-poc-evidence-2026/proposal.md
+          handoffHash: f3c5f9c831eb7427996d8f83aab0307d772a380eb0043f9d92cd2a5c3e5b19ad
+          proposal: 技术方案：①G10 品类分类落地为 bone-procurement-ai-advisory 的纯 domain
+            规则骨架（CategorySuggestion 三态值对象 + CategoryClassificationRules 纯规则），仅
+            domain 层、不挂能力码、不进 evalset/CI、不接模型、不新增 REST 端点；②POC 证据矩阵与 18
+            项外部依赖材料包落 docs/superpowers/reports/，逐决策三态登记、HTTP+MySQL
+            双证据、fail-closed 负向探针如实标注；③交付 Comet 0.5.2→0.5.8 工具链升级 3
+            文件。关键取舍：三态显式建模（对齐 AiAvailability，不可判定不压布尔）；双标识（规则标识+证据引用）才出域；报告落
+            reports/ 规避 A10.27。风险：骨架测试不得 import 能力码枚举（否则 A14 转红），仅用纯
+            JUnit；外部依赖不伪造完成。Spec Patch：无。用户已在 Open 确认覆盖本方案，按 approved 决定。
+          requirementsEvidence:
+            ref: openspec/changes/procuraai-poc-evidence-2026
+          sourceEvidence:
+            ref: openspec/changes/procuraai-poc-evidence-2026
+      - sequence: 1
+        value:
+          event: open-complete
+      - sequence: 3
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: procuraai-poc-evidence-2026
+              changeDir: openspec/changes/procuraai-poc-evidence-2026
+              workspaceBaseline:
+                ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+            outputs:
+              full.open:
+                event: open-complete
+              full.open.evidence:
+                contentHash: 4e11ac242957974b5a159c4263323f0cfcea18be6b4bc7e7a5d71c100a684ce4
+                ref: openspec/changes/procuraai-poc-evidence-2026
+      - sequence: 2
+        value:
+          contentHash: 4e11ac242957974b5a159c4263323f0cfcea18be6b4bc7e7a5d71c100a684ce4
+          ref: openspec/changes/procuraai-poc-evidence-2026
+      - sequence: 4
+        value:
+          contentHash: 78e203ba0b4f23ce8e74bc8ae11cd16b9a11eba70a38e263b0264a099fa1d91f
+      - sequence: 11
+        value:
+          designEvidence:
+            contentHash: 4a2505ed65a4f05262e55d6eca7391a61912a756b05840f93a988197cea1bf95
+            ref: openspec/changes/procuraai-poc-evidence-2026/design.md
+          plan: docs/superpowers/plans/2026-12-03-procuraai-poc-evidence-completion.md
+          planEvidence:
+            contentHash: 5fad4a711362061992a55a66148b732c96600460a3fa2d2d49e7d26af18e93f2
+            ref: docs/superpowers/plans/2026-12-03-procuraai-poc-evidence-completion.md
+      - sequence: 12
+        value:
+          contentHash: 5fad4a711362061992a55a66148b732c96600460a3fa2d2d49e7d26af18e93f2
+          ref: docs/superpowers/plans/2026-12-03-procuraai-poc-evidence-completion.md
+      - sequence: 13
+        value:
+          checks:
+            - name: 采购 reactor 全量测试
+              note: mvn -o -f bone-apps/bone-procurement/pom.xml test; REACTOR_EXIT=0, BUILD
+                SUCCESS, 11 模块, 592 例 0 失败/0 错误/0 跳过 (2026-12-03
+                /tmp/deliver-reactor.log)
+              result: passed
+            - name: procuraAI 主门禁对齐
+              note: python3 tools/check_procura_alignment.py; === 全部通过 (10/10) ===, exit=0
+                (2026-12-03 复跑)
+              result: passed
+            - name: OpenSpec validate 本 change
+              note: openspec validate procuraai-poc-evidence-2026; Change is valid, exit=0 (2
+                条 delta 前言 warning 非错误)
+              result: passed
+            - name: G10 骨架边界与单测
+              note: CategorySuggestionTest 6/6 绿; 源码仅注释提及 G10, 无 CapabilityCode/evalset/CI
+                判据引用
+              result: passed
+          event: build-complete
+      - sequence: 15
+        value:
+          contentHash: becb2485b6103007b6e44b653b4139d31609abfabdff87de91cfff0ff68ee6c4
+          ref: docs/superpowers/reports/2026-12-03-procuraai-poc-evidence-verify.md
+      - sequence: 14
+        value:
+          checks:
+            - name: 采购 reactor 全量测试（Verify 复核）
+              note: mvn -o -f bone-apps/bone-procurement/pom.xml test; REACTOR_EXIT=0, BUILD
+                SUCCESS, 11 模块, 592 例 0 失败/0 错误/0 跳过
+              result: passed
+            - name: procuraAI 主门禁对齐（Verify 复核）
+              note: python3 tools/check_procura_alignment.py; === 全部通过 (10/10) ===, exit=0
+              result: passed
+            - name: OpenSpec validate 本 change 与 main spec
+              note: openspec validate procuraai-poc-evidence-2026 → valid; openspec validate
+                --specs 全量通过
+              result: passed
+            - name: 双证据链与 fail-closed 负向探针复核
+              note: risk-alert HTTP 200 ID=783186998578905088 == MySQL 同 ID 逐字段一致;
+                401/跨租户空数据/未知码404/供应商缺失400 有原始输出; 只读 token 403 缺原始输出已如实标待复核
+              result: passed
+          event: verification-ready
+          verificationReport: docs/superpowers/reports/2026-12-03-procuraai-poc-evidence-verify.md
+      - sequence: 17
+        value:
+          choice: push
+          proposal:
+            input:
+              change: procuraai-poc-evidence-2026
+              changeDir: openspec/changes/procuraai-poc-evidence-2026
+              workspaceBaseline:
+                ref: 739ecd39-83f6-4f80-850b-c501567fbf55
+            outputs:
+              full.archive.prepare:
+                remote: origin
+                summary: 交付 ProcuraAI POC 证据矩阵、18 项外部依赖材料包、G10 rules_only 纯 domain 骨架（TDD
+                  6/6）、Comet 0.5.8 工具链修复；reactor 592 例/门禁 10/10/双证据链，未验证项如实标注
+                targetBranch: dev
+      - sequence: 16
+        value:
+          remote: origin
+          summary: 交付 ProcuraAI POC 证据矩阵、18 项外部依赖材料包、G10 rules_only 纯 domain 骨架（TDD
+            6/6）、Comet 0.5.8 工具链修复；reactor 592 例/门禁 10/10/双证据链，未验证项如实标注
+          targetBranch: dev
+      - sequence: 18
+        value:
+          baseCommit: 43d39969fd043403f26a90bcbdac4136b2ddbb0b
+          deliveryAction: push
+          deliveryPaths:
+            - bone-apps/bone-procurement/bone-procurement-ai-advisory/src/main/java/com/bone/procurement/advisory/domain/model/categoryclassification/CategoryClassificationRules.java
+            - bone-apps/bone-procurement/bone-procurement-ai-advisory/src/main/java/com/bone/procurement/advisory/domain/model/categoryclassification/CategorySuggestion.java
+            - bone-apps/bone-procurement/bone-procurement-ai-advisory/src/test/java/com/bone/procurement/advisory/domain/model/categoryclassification/CategorySuggestionTest.java
+            - docs/evidence/2026-12-03-procuraai-external-dependencies.md
+            - docs/evidence/2026-12-03-procuraai-poc-evidence-matrix.md
+          remote: origin
+          remoteIdentity: 89d0b3e237b940fdfadda68c1caf8025fdf8340162c1d76960f6e3e67397c1b9
+          targetBranch: dev
+          verifiedBranch: dev
+      - sequence: 19
+        value:
+          archiveDirectory: openspec/changes/archive/2026-12-03-procuraai-poc-evidence-2026
+    nodes:
+      - key: full.open
+        value: 0
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 1
+        left: 0
+        right: 1
+        height: 2
+      - key: full.open.revalidate
+        value: 3
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: 3
+        height: 2
+      - key: full.open.confirm
+        value: 1
+        left: 0
+        right: 4
+        height: 3
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 0
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 5
+        left: 6
+        right: 7
+        height: 2
+      - key: full.open.confirm
+        value: 1
+        left: 8
+        right: 4
+        height: 3
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 7
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 6
+        left: 10
+        right: 11
+        height: 2
+      - key: full.design.handoff
+        value: 5
+        left: 12
+        right: 7
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 13
+        right: 4
+        height: 4
+      - key: full.build.configure
+        value: 8
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 16
+        height: 2
+      - key: full.design.handoff
+        value: 5
+        left: 11
+        right: 7
+        height: 2
+      - key: full.design.document
+        value: 6
+        left: 17
+        right: 18
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 19
+        right: 4
+        height: 4
+      - key: full.build.plan
+        value: 10
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 4
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 11
+        left: 21
+        right: 22
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 23
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 4
+        height: 3
+      - key: full.design.document
+        value: 6
+        left: 24
+        right: 25
+        height: 4
+      - key: full.build.execute
+        value: 12
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 9
+        left: 15
+        right: 27
+        height: 2
+      - key: full.build.plan.evidence
+        value: 11
+        left: null
+        right: 22
+        height: 2
+      - key: full.build.plan
+        value: 10
+        left: 28
+        right: 29
+        height: 3
+      - key: full.design.document
+        value: 6
+        left: 30
+        right: 25
+        height: 4
+      - key: full.open.evidence
+        value: 2
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 14
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 13
+        left: null
+        right: 33
+        height: 2
+      - key: full.open.revalidate
+        value: 3
+        left: 32
+        right: 34
+        height: 3
+      - key: full.open.confirm
+        value: 1
+        left: 18
+        right: 35
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 30
+        right: 36
+        height: 5
+      - key: full.archive.confirm
+        value: 15
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 8
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.prepare
+        value: 16
+        left: 38
+        right: 39
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 40
+        right: 27
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 41
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 42
+        right: 36
+        height: 5
+      - key: full.archive.preflight
+        value: 17
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.confirm
+        value: 15
+        left: null
+        right: 44
+        height: 2
+      - key: full.build.confirm
+        value: 9
+        left: 39
+        right: 27
+        height: 2
+      - key: full.archive.prepare
+        value: 16
+        left: 45
+        right: 46
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 47
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 48
+        right: 36
+        height: 5
+      - key: full.archive.confirm
+        value: 15
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.preflight
+        value: 17
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.execute
+        value: 18
+        left: 50
+        right: 51
+        height: 2
+      - key: full.archive.prepare
+        value: 16
+        left: 52
+        right: 46
+        height: 3
+      - key: full.build.plan
+        value: 10
+        left: 53
+        right: 29
+        height: 4
+      - key: full.design.document
+        value: 6
+        left: 54
+        right: 36
+        height: 5
+      - key: full.build.configure
+        value: 19
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 20
+        left: 56
+        right: 57
+        height: 2
+      - key: full.design.evidence
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 24
+        left: 59
+        right: 60
+        height: 2
+      - key: full.open.revalidate
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 27
+        left: null
+        right: 62
+        height: 2
+      - key: full.open.confirm
+        value: 26
+        left: 61
+        right: 63
+        height: 3
+      - key: full.design.document
+        value: 22
+        left: 58
+        right: 64
+        height: 4
+      - key: full.build.plan
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 30
+        left: 66
+        right: 67
+        height: 2
+      - key: full.build.confirm
+        value: 20
+        left: 56
+        right: 68
+        height: 3
+      - key: full.design.document
+        value: 22
+        left: 69
+        right: 64
+        height: 4
+      - key: full.build.execute
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 20
+        left: 56
+        right: 71
+        height: 2
+      - key: full.build.plan.evidence
+        value: 30
+        left: null
+        right: 67
+        height: 2
+      - key: full.build.plan
+        value: 29
+        left: 72
+        right: 73
+        height: 3
+      - key: full.design.document
+        value: 22
+        left: 74
+        right: 64
+        height: 4
+      - key: full.open.evidence
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 32
+        left: null
+        right: 77
+        height: 2
+      - key: full.open.revalidate
+        value: 28
+        left: 76
+        right: 78
+        height: 3
+      - key: full.open.confirm
+        value: 26
+        left: 61
+        right: 79
+        height: 4
+      - key: full.design.document
+        value: 22
+        left: 74
+        right: 80
+        height: 5
+      - key: full.archive.confirm
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 19
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.prepare
+        value: 35
+        left: 82
+        right: 83
+        height: 2
+      - key: full.build.confirm
+        value: 20
+        left: 84
+        right: 71
+        height: 3
+      - key: full.build.plan
+        value: 29
+        left: 85
+        right: 73
+        height: 4
+      - key: full.design.document
+        value: 22
+        left: 86
+        right: 80
+        height: 5
+      - key: full.archive.preflight
+        value: 36
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.confirm
+        value: 34
+        left: null
+        right: 88
+        height: 2
+      - key: full.build.confirm
+        value: 20
+        left: 83
+        right: 71
+        height: 2
+      - key: full.archive.prepare
+        value: 35
+        left: 89
+        right: 90
+        height: 3
+      - key: full.build.plan
+        value: 29
+        left: 91
+        right: 73
+        height: 4
+      - key: full.design.document
+        value: 22
+        left: 92
+        right: 80
+        height: 5
+      - key: full.archive.confirm
+        value: 34
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.preflight
+        value: 36
+        left: null
+        right: null
+        height: 1
+      - key: full.archive.execute
+        value: 37
+        left: 94
+        right: 95
+        height: 2
+      - key: full.archive.prepare
+        value: 35
+        left: 96
+        right: 90
+        height: 3
+      - key: full.build.plan
+        value: 29
+        left: 97
+        right: 73
+        height: 4
+      - key: full.design.document
+        value: 22
+        left: 98
+        right: 80
+        height: 5
+      - key: full.open
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 26
+        left: 100
+        right: 101
+        height: 2
+      - key: full.open.revalidate
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 27
+        left: null
+        right: 103
+        height: 2
+      - key: full.open.confirm
+        value: 26
+        left: 100
+        right: 104
+        height: 3
+      - key: full.design.confirm
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 24
+        left: 106
+        right: 107
+        height: 2
+      - key: full.open.confirm
+        value: 26
+        left: 108
+        right: 104
+        height: 3
+      - key: full.design.confirm
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 23
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 22
+        left: 110
+        right: 111
+        height: 2
+      - key: full.design.handoff
+        value: 24
+        left: 112
+        right: 107
+        height: 3
+      - key: full.open.confirm
+        value: 26
+        left: 113
+        right: 104
+        height: 4
+      - key: full.open.evidence
+        value: 27
+        left: null
+        right: null
+        height: 1
+      - key: full.open
+        value: 25
+        left: null
+        right: 115
+        height: 2
+      - key: full.design.handoff
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.open.confirm
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 27
+        left: 118
+        right: 119
+        height: 2
+      - key: full.open
+        value: 25
+        left: 117
+        right: 120
+        height: 3
+      - key: full.build.configure
+        value: 19
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 23
+        left: 123
+        right: 124
+        height: 2
+      - key: full.design.confirm
+        value: 21
+        left: 122
+        right: 125
+        height: 3
+      - key: full.open
+        value: 25
+        left: 126
+        right: 120
+        height: 4
+      - key: full.archive.prepare
+        value: 35
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 20
+        left: null
+        right: null
+        height: 1
+      - key: full.build.configure
+        value: 19
+        left: 128
+        right: 129
+        height: 2
+      - key: full.build.plan.evidence
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 29
+        left: null
+        right: 131
+        height: 2
+      - key: full.build.execute
+        value: 31
+        left: 130
+        right: 132
+        height: 3
+      - key: full.open.revalidate
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.run
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.verify.report.evidence
+        value: 32
+        left: 134
+        right: 135
+        height: 2
+      - key: full.open.evidence
+        value: 27
+        left: 118
+        right: 136
+        height: 3
+      - key: full.open
+        value: 25
+        left: 125
+        right: 137
+        height: 4
+      - key: full.design.confirm
+        value: 21
+        left: 133
+        right: 138
+        height: 5
+      - key: full.open
+        value: 25
+        left: null
+        right: null
+        height: 1
+      - key: full.design.confirm
+        value: 21
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.document
+        value: 22
+        left: 141
+        right: 142
+        height: 2
+      - key: full.open.confirm
+        value: 26
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 28
+        left: null
+        right: null
+        height: 1
+      - key: full.open.evidence
+        value: 27
+        left: 144
+        right: 145
+        height: 2
+      - key: full.open
+        value: 25
+        left: 143
+        right: 146
+        height: 3
+      - key: full.build.configure
+        value: 19
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 29
+        left: null
+        right: null
+        height: 1
+      - key: full.build.confirm
+        value: 20
+        left: 148
+        right: 149
+        height: 2
+      - key: full.design.document
+        value: 22
+        left: null
+        right: null
+        height: 1
+      - key: full.design.handoff
+        value: 24
+        left: null
+        right: null
+        height: 1
+      - key: full.design.evidence
+        value: 23
+        left: 151
+        right: 152
+        height: 2
+      - key: full.design.confirm
+        value: 21
+        left: 150
+        right: 153
+        height: 3
+      - key: full.open
+        value: 25
+        left: 154
+        right: 146
+        height: 4
+      - key: full.build.execute
+        value: 31
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan.evidence
+        value: 30
+        left: null
+        right: null
+        height: 1
+      - key: full.build.plan
+        value: 29
+        left: 156
+        right: 157
+        height: 2
+      - key: full.build.confirm
+        value: 20
+        left: 148
+        right: 158
+        height: 3
+      - key: full.verify.run
+        value: 33
+        left: null
+        right: null
+        height: 1
+      - key: full.open.revalidate
+        value: 28
+        left: null
+        right: 160
+        height: 2
+      - key: full.open.evidence
+        value: 27
+        left: 144
+        right: 161
+        height: 3
+      - key: full.open
+        value: 25
+        left: 153
+        right: 162
+        height: 4
+      - key: full.design.confirm
+        value: 21
+        left: 159
+        right: 163
+        height: 5
+    maps:
+      - null
+      - 2
+      - 5
+      - 9
+      - 14
+      - 20
+      - 26
+      - 31
+      - 37
+      - 43
+      - 49
+      - 55
+      - 65
+      - 70
+      - 75
+      - 81
+      - 87
+      - 93
+      - 99
+      - 102
+      - 105
+      - 109
+      - 114
+      - 116
+      - 121
+      - 127
+      - 139
+      - 140
+      - 147
+      - 155
+      - 164
+    bindings:
+      - path:
+          - actions
+          - "0"
+          - input
+          - outputs
+        map: 0
+      - path:
+          - actions
+          - "1"
+          - input
+          - outputs
+        map: 1
+      - path:
+          - actions
+          - "2"
+          - input
+          - outputs
+        map: 2
+      - path:
+          - actions
+          - "3"
+          - input
+          - outputs
+        map: 3
+      - path:
+          - actions
+          - "4"
+          - input
+          - outputs
+        map: 4
+      - path:
+          - actions
+          - "5"
+          - input
+          - outputs
+        map: 5
+      - path:
+          - actions
+          - "6"
+          - input
+          - outputs
+        map: 6
+      - path:
+          - actions
+          - "7"
+          - input
+          - outputs
+        map: 7
+      - path:
+          - actions
+          - "8"
+          - input
+          - outputs
+        map: 8
+      - path:
+          - actions
+          - "9"
+          - input
+          - outputs
+        map: 9
+      - path:
+          - actions
+          - "10"
+          - input
+          - outputs
+        map: 10
+      - path:
+          - actions
+          - "11"
+          - input
+          - outputs
+        map: 11
+      - path:
+          - actionContexts
+          - procuraai-poc-evidence-2026:1
+          - results
+        map: 0
+      - path:
+          - actionContexts
+          - procuraai-poc-evidence-2026:11
+          - results
+        map: 12
+      - path:
+          - actionContexts
+          - procuraai-poc-evidence-2026:13
+          - results
+        map: 13
+      - path:
+          - actionContexts
+          - procuraai-poc-evidence-2026:14
+          - results
+        map: 14
+      - path:
+          - actionContexts
+          - procuraai-poc-evidence-2026:16
+          - results
+        map: 15
+      - path:
+          - actionContexts
+          - procuraai-poc-evidence-2026:18
+          - results
+        map: 16
+      - path:
+          - actionContexts
+          - procuraai-poc-evidence-2026:19
+          - results
+        map: 17
+      - path:
+          - actionContexts
+          - procuraai-poc-evidence-2026:20
+          - results
+        map: 18
+      - path:
+          - actionContexts
+          - procuraai-poc-evidence-2026:4
+          - results
+        map: 19
+      - path:
+          - actionContexts
+          - procuraai-poc-evidence-2026:5
+          - results
+        map: 20
+      - path:
+          - actionContexts
+          - procuraai-poc-evidence-2026:7
+          - results
+        map: 21
+      - path:
+          - actionContexts
+          - procuraai-poc-evidence-2026:9
+          - results
+        map: 22
+      - path:
+          - outputs
+        map: 18
+      - path:
+          - waits
+          - "0"
+          - results
+        map: 23
+      - path:
+          - waits
+          - "1"
+          - results
+        map: 24
+      - path:
+          - waits
+          - "2"
+          - results
+        map: 25
+      - path:
+          - waits
+          - "3"
+          - results
+        map: 26
+      - path:
+          - evidenceWaits
+          - "0"
+          - results
+        map: 27
+      - path:
+          - evidenceWaits
+          - "1"
+          - results
+        map: 28
+      - path:
+          - evidenceWaits
+          - "2"
+          - results
+        map: 29
+      - path:
+          - evidenceWaits
+          - "3"
+          - results
+        map: 30
+  storageHash: 8c78c5b549198b272586152f14943c7450e040bbf469535ade8a9c74ffeada4b
+direct_override: false
+handoff_context: openspec/changes/archive/2026-12-03-procuraai-poc-evidence-2026/proposal.md
+handoff_hash: f3c5f9c831eb7427996d8f83aab0307d772a380eb0043f9d92cd2a5c3e5b19ad
+classic_profile: null
+classic_migration: null
+check_epoch: 6

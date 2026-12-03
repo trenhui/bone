@@ -2,60 +2,68 @@
 applyTo: "**"
 ---
 
-# Comet 当前需求阶段规则
+# Comet Current-Change Phase Rule
 
-本规则确定 Native、Classic 与 SDK Skill 应用的当前归属和写入约束。项目可以启用多种 workflow，但一个需求只能由一个 workflow/change 或应用 Run 管理；不得同时套用不同流程的规则。
+This Rule determines current ownership and write constraints for Native, Classic, and SDK Skill applications. A project may enable multiple workflows, but one request must be owned by exactly one workflow/change or application Run. Never apply rules from different workflows at the same time.
 
-## 先确定当前需求
+## Resolve the current request first
 
-当前 selection 的 `workflow` 为 `application` 时，使用它的 `applicationId` 与原 Run ID，恢复对应 SDK Skill 应用。读取平台 Skill 入口指向的固定包和应用 Rule；进度、批准、写入范围与恢复以同一 SDK Run 为准，不套用下方 Native/Classic 阶段表。先确认当前提案并领取 Action，再执行声明范围内的工作；SDK 状态、固定包和宿主配置由正式 Runtime/安装入口维护。平台 Rule、Hook 配置、实际 Hook 事件与业务验收分别核对；平台需要启用或信任 Hook 时按其要求处理。
+When `ambient_resume` is disabled, an existing change does not route an ordinary new request into Comet; explicit invocations and ongoing workflows continue normally. The ownership reads below identify the original workflow and write constraints; they do not replace confirmation to resume this request.
 
-每轮开始、恢复工作或怀疑上下文被压缩后，每轮只执行以下轻量所有权读取：
+When the current selection's `workflow` is `application`, use its `applicationId` and original Run ID to resume the corresponding SDK Skill application. Read the fixed package selected by the platform Skill entry and its application Rule. The same SDK Run owns progress, approval, write scope, and recovery; do not apply the Native/Classic phase table below. Confirm the current proposal and claim the Action before performing work within its declared scope. Formal Runtime and installation entry points maintain SDK state, fixed packages, and host configuration. Check the platform Rule, Hook configuration, actual Hook events, and business acceptance separately; follow the platform's activation or trust requirements.
 
-1. 读取 `.comet/config.yaml`：`workflows` 表示项目启用的能力，`default_workflow` 只决定 `/comet` 的默认入口。
-2. 读取 `.comet/current-change.json`：其中的 `workflow + change` 才是当前需求所有者。
-   selection 仍然有效且继续指向同一 workflow/change 时，正常 continuation 直接沿用当前响应中的状态；这两次轻量读取不运行 `resume-probe`、不查询 `status`，也不枚举全部 change。
-3. 只有 selection 缺失、失效、目标 change 已不存在或已归档，或所有权不明确时，才重新枚举全项目的 Comet 活跃 change：零个表示当前没有 Comet 需求；恰好一个时只读推断；多个候选时暂停并让用户选择。
-4. selection 文件不可读、格式或 schema 无效、workflow 未启用、跨分支失效或 change 状态不可安全读取时停止，不得回退到 `default_workflow` 猜测。
+Before this session enters Native or Classic, treat a change found by Ambient Resume as a candidate. Even when only one change is semantically related or the project has a valid selection, show its name and phase, ask whether this request should continue that workflow, and wait for confirmation before loading the entry or advancing. Enter directly when the user explicitly invokes a Comet Skill or explicitly requests continuing, verifying, archiving, or committing a specified change, including an explicit reference to the current change. Mentioning a name or asking for verification in general does not confirm recovery. An ongoing session reuses its confirmation without asking again for ordinary continuation, replies, or context recovery. When the user explicitly requests independent edits outside Comet in a Native workspace, run `comet native select --none` and proceed with ordinary edits after success. This choice applies to the entire current workspace, including other sessions in the same directory; the original change and approvals remain available for later recovery. When the user explicitly resumes, run `comet native select <name>` before continuing the workflow. Questions, read-only tasks, and `already-in-comet-flow` do not request deselection.
 
-Classic 旧项目没有新版配置时只按 Classic legacy fallback 处理，不得因此启用 Native。
+Read ownership at task start, after context recovery, or when switching repositories, branches, or changes. Reuse the current response during ordinary progression:
 
-## 只应用选中的阶段规则
+1. Read `.comet/config.yaml`: `workflows` lists enabled capabilities, while `default_workflow` only selects the default `/comet` entry.
+2. Read `.comet/current-change.json`: its `workflow + change` identifies the current request owner. `workflow: none` explicitly deselects Comet in this workspace. Ordinary edits are allowed and formal artifacts and Runtime data remain protected. Wait for an explicit user request to resume and select a change again; do not enumerate or infer active changes.
+   When the selection remains valid and still points to the same workflow/change, reuse the current continuation response; these two lightweight reads do not run `resume-probe`, query `status`, or enumerate every change.
+3. Only when the selection is missing or invalid, its target change is missing or archived, or ownership is unclear, enumerate active Comet changes across the project again: zero means there is no current Comet request, exactly one permits read-only inference, and multiple candidates require an explicit user selection.
+4. Stop when the selection file is unreadable, its format or schema is invalid, its workflow is disabled, its branch is invalid, or change state cannot be read safely. Never fall back to `default_workflow` to guess ownership.
 
-| Workflow | 禁止普通实现写入              | 允许普通实现写入 |
-| -------- | ----------------------------- | ---------------- |
-| Native   | Shape、Verify、Archive        | Build            |
-| Classic  | Open、Design、Verify、Archive | Build            |
+A legacy Classic project without the current project schema uses only the Classic legacy fallback; that fallback never enables Native.
 
-- Native 的 Verify 保持只读：Runtime 执行必要检查，新的 Verifier execution 独立验收全部条目；发现实现问题时，先记录失败并通过 Native Runtime 回到 Build，再修改实现。点号开头的普通项目文件不因名称而自动成为跨阶段白名单。
-- Classic 的 Verify 只写验证报告和状态等阶段产物，不修改 tasks 或普通项目实现；需要更新任务状态或修复实现时，先执行 `verify-fail` 回到 Build。
-- Native Build 的普通写入权限不覆盖 brief 中未解决的 `[blocking]` 用户决定；出现新决定时按 Native Skill 暂停实现并重新确认。
-- Native 状态包含 `children` 时，Build 的普通写入权限只属于 Runtime `readyChildren` 中列出的子任务工作区；不得运行 Supervisor Change Builder，也不得在父级工作区实现子任务。
-- Classic full workflow 只有在状态已记录 Design Doc 且实施计划存在并可用后，才允许在 Build 进行普通实现写入；hotfix 和 tweak 继续服从各自的 preset 阶段协议。
-- 当前 workflow 是 Native：恢复 `/comet-native`，由可携带状态中的 Loop、blocker 和下一动作继续；本机 execution 缺失不代表 change 损坏。
-- 当前 workflow 是 Classic：恢复 `/comet-classic`，由 Classic 状态、确认点和阶段协议继续。
-- 不要把 Native change 转换成 Classic change，或反向转换；切换 workflow 必须选择另一个独立 change。
+## Apply only the selected phase model
 
-## Hook 约束
+| Workflow | Ordinary implementation writes blocked | Ordinary implementation writes allowed |
+| -------- | -------------------------------------- | -------------------------------------- |
+| Native   | Shape, Verify, Archive                 | Build                                  |
+| Classic  | Open, Design, Verify, Archive          | Build                                  |
 
-平台只应安装一个 Comet Hook Router。它按当前 selection 路由 Native、Classic 或 SDK 应用，一次写入事件最多进入一个 Guard；不得分别安装或运行多套 Comet Hook。
+- Native Verify remains read-only: for new and existing Runs, the Agent uses platform tools for necessary checks and reports actual results; the platform owns timeouts, cancellation and process cleanup. Older business data is adapted automatically, preserving original approvals and tasks. The reviewer covers every acceptance item. For new Runs, the Agent chooses the current session or a separate read-only session according to the task. Preserve requireIndependentReview when the user explicitly requires independent review, and use a different actual session. Existing Runs follow their current sessionRequirements. When it exposes an implementation problem, record the failed result and use the Native Runtime to return to Build before modifying the implementation. Ordinary dot-prefixed project files do not become cross-phase allowlisted paths merely because of their names.
+  The Native table governs implementation or repair performed by the reviewer. Ordinary user edits follow the current native.document_writes policy. When edits are retained, the current Agent judges their actual impact before advancing: reconfirm changed requirements, revise changed implementations, and refresh invalidated checks. With the revert policy, follow the Hook denial and recovery instructions.
 
-Hook 会对多文件和 patch 目标整体裁决。无法归因的事件和仅位于项目外的目标保持中立；一旦写入已归属于本项目，当前阶段不允许普通项目写入、存在多个所有权候选，或 selection、状态与目标范围无法安全读取时会失败关闭。不要绕过 Hook；按拒绝信息恢复对应 workflow，只有所有权不明确时才重新选择当前 change。
+- Classic Verify writes only the verification report and state. It does not modify tasks or ordinary project implementation; run `verify-fail` to return to Build before updating task state or repairing implementation.
+- Ordinary write permission in Native Build does not override unresolved `[blocking]` user decisions in the brief. When a new decision appears, follow the Native Skill to pause implementation and reconfirm.
+- Built-in Native v4 Shapes may share a planning workspace and branch while retaining separate artifacts, Runs, and approvals. One Agent writes in each directory and switches the current change with `native select <change>`; people may review different changes concurrently. Agents writing or implementing concurrently use separate worktrees.
+- When the user approves a Shape and asks to queue implementation, append `--defer-build` to the returned confirmation command. To start implementation, execute the original change's `native next` so Runtime prepares the Build workspace while retaining the original Run and approval. Read `executionCwd` or `workspace.projectRoot` from the response, enter that workspace, and check its configuration and selection before claiming or continuing the original task. When other active changes remain in the planning workspace, Build phase alone does not authorize implementation writes there; complete the Runtime workspace handoff first. Read-only status for a transferred change points to its actual execution location; use that location and the original Action for implementation writes and task reports.
+- When Native state contains `children`, ordinary Build write permission belongs only to child worktrees listed in Runtime `readyChildren`; do not run a Supervisor Change Builder or implement child work in the parent worktree.
+- A Classic full workflow allows ordinary implementation writes in Build only after state records a Design Doc and its implementation plan exists and is ready. Hotfix and tweak continue to follow their preset phase protocols.
+- After this session has confirmed entry, if the workflow is Native, resume `/comet-native`. New ordinary SDK tasks use the returned `native next --session` business entry, which submits results and advances authorized internal steps. The local SDK Run is authoritative, with Portable checkpoints at recovery boundaries. Existing Runs and Supervisor tasks use their returned protocols.
+- After this session has confirmed entry, if the workflow is Classic, resume `/comet-classic` and continue from Classic state, decision points, and phase rules.
+- Never convert a Native change into a Classic change or vice versa. Switching workflows means selecting a separate change.
 
-阶段表只约束普通实现写入。Classic Hook 在阶段判断前固定放行 `.comet` 配置、`.superpowers` 工作区、中性文档和 `hook.allow_paths`；中性文档指根目录与 `docs/`、`doc/`、`documentation/`、`.github/` 下的 Markdown/text 文档及 LICENSE 类文件（OpenSpec 与 Superpowers 流程产物除外）。这些是显式控制或配置白名单，不扩大阶段权限，也不允许在 Verify 更新 tasks。在 `.comet/config.yaml` 设置 `classic.document_evidence: strict` 时，白名单回退为仅根目录 Markdown。
+## Hook constraint
 
-Native 正式产物位于配置解析出的 `<artifact-root>/comet/changes/<change>/`。本机 Runtime 数据位于用户 Comet 数据目录，按 checkout 和 Git worktree 隔离，以命令返回的 `runtimeDir` 为准；项目 `.comet/runtime/native/` 是旧版本布局，不用它推断当前 Run 位置。仅凭文件名、`comet/changes/<name>` 片段或当前存在 active change 不能推断其他目录归属；普通同名 Markdown、非 Comet 工作和明确配置的用户 Hook 输出保持放行。需要写 Native 正式产物时先用 CLI 创建 change，并按拒绝信息给出的完整命令或正确绝对路径修正后重试，不手工改 Runtime 文件或迁移遗留文件。
+Each platform must install exactly one Comet Hook Router. It routes Native, Classic, or SDK applications according to the current selection, invoking at most one Guard per write event. Do not install or run multiple sets of Comet Hooks.
 
-拒绝信息中的诊断动作只用于查看状态，不能代替恢复命令。存在 Runtime 返回的恢复命令时，在指定工作目录执行后重试原操作；如果 `continuation.commandArgs` 已给出下一动作，直接按其参数执行。Native Archive 完成阶段失败时，先处理消息列出的 Git 问题或用户决定，再重试 `comet native archive <change> --confirmed`；不要以运行 `git status` 结束恢复。
+The Hook evaluates multi-file and patch targets atomically. Unattributable events and targets that are entirely outside the project remain neutral. Once a write is attributed to this project, it fails closed when the current phase blocks ordinary project writes, multiple ownership candidates exist, or the selection, state, or target scope cannot be read safely. Never bypass the Hook; follow its denial message to resume the owning workflow, and select a current change only when ownership is ambiguous.
 
-## 个人记忆和项目知识上下文
+The phase table governs only ordinary implementation writes. Before phase evaluation, the Classic Hook always allows `.comet` configuration, the `.superpowers` workspace, neutral documents, and `hook.allow_paths`. Neutral documents are Markdown/text files and LICENSE-style files at the repository root or under `docs/`, `doc/`, `documentation/`, and `.github/`, excluding OpenSpec and Superpowers workflow artifacts. These are explicit control or configuration allowlists: they do not widen phase permissions or permit task updates during Verify. Setting `classic.document_evidence: strict` in `.comet/config.yaml` narrows the allowlist back to root Markdown only.
 
-只有当前仓库存在 `.comet/config.yaml` 且用户正在使用 Comet 时，才执行以下投递；普通未启用 Comet 的仓库保持中立，不创建文件、不阻止工具调用：
+Native formal artifacts belong to the configured `<artifact-root>/comet/changes/<change>/`. Machine-local Runtime data is stored in the user Comet data directory, isolated by checkout and Git worktree; use the `runtimeDir` returned by the command. The project-local `.comet/runtime/native/` is a legacy layout and must not be used to infer the current Run location. A filename, a `comet/changes/<name>` fragment, or the mere presence of an active change is not enough to attribute another directory to Comet; ordinary same-named Markdown, non-Comet work, and explicitly configured user Hook output remain neutral. Register a Native change through the CLI first, then follow the complete command or absolute target in a denial and retry. Never edit Runtime files or migrate leftovers by hand.
 
-- 任务开始或目标路径明确后运行 `comet task <project-root> --task "<task>" --phase "<phase>" --session "<本次任务稳定标识>" --json`。只使用返回的 `text`；Context Manifest（`manifest` / `<context_manifest>`）中的摘要不是完整规则，需要正文、来源或验证方式时用同一任务参数和 `--expand-context "<id>"` 展开。路径、操作或阶段变化时以同一 `--session` 重新选择，未变化内容不重复投递。
-- `<active_policies>` 中的 `<verification command="...">` 必须加入当前 Verify 的实际检查并记录真实结果；未成功执行的命令不得把策略视为强制执行。
-- 用户明确要求长期记住偏好或项目约定时使用 `comet memory remember`，使显式内容立即生效；只有隐式但可跨任务复用的稳定协作方式才使用 `comet memory observe`。不得把任务摘要、实现进展、命令输出或测试结果作为个人记忆。
-- 任务结束前把本次验证过、后续可复用的项目经验写入项目记忆：`comet knowledge remember <project-root> --title "<简明标题>" --text "<现象、做法、验证结果>" --type <fact|decision|pattern|procedure|constraint|failure-resolution> --json`。同一标题默认更新同一条记忆，不重复建新条目；没有可复用经验时跳过，任务摘要、一次性命令输出和未验证的猜测不得写入。项目记忆索引会随任务上下文注入，需要某条完整内容时用同一任务参数追加 `--expand-context "project-memory:<slug>"` 展开。
-- 每次任务结束前必须记录学习检查：提交了合格观察后在 `comet task --complete` 传 `--learning-check submitted`，确认没有合格观察时传 `--learning-check no-observation`，没有执行检查时传 `--learning-check not-run`。观察结果以 JSON 的 `learning.result` 和 `status.learning.lastCheck` 为准；首次观察是 `trial` 候选，不能把一次任务成功直接当成长期偏好。
-- 实际使用某条上下文且结果明确后，以 JSON 的 `applications[].applicationId` 或 Hook 文本中的 `application_id` 运行 `comet task <project-root> --task "<task>" --application "<application-id>" --outcome used-successfully|ignored|overridden|corrected|contributed-to-failure --json`；不得为未使用条目回写成功。编译器、测试或 linter 失败时遵循工作流读取诊断并修复代码。
-- 任务上下文命令不可用、项目未初始化或没有匹配片段时保持中立；插件失败不得伪装成项目检查失败。
+A diagnostic action in a denial only inspects state; it does not replace a recovery command. When Runtime returns a recovery command, run it in the specified working directory and retry the original operation. When `continuation.commandArgs` provides the next action, execute those arguments directly. If Native Archive fails, resolve the actual blockers and execute the command returned by the current response. SDK recovery continues the original Run and accepted results. Compat uses `--confirmed` or finish options only when its returned command includes them, for example the returned `comet native archive <change> --confirmed`. The SDK follows its own returned command.
+
+## Personal memory and project knowledge context
+
+Only perform the following when `.comet/config.yaml` exists and the user is using Comet. An ordinary repository without an enabled Comet project remains neutral: do not create files and do not change tool-call results.
+
+- Reuse context already supplied through `contextDelivery`. When delivery is absent and the current task needs context, run `comet task <project-root> --task "<task>" --phase "<phase>" --session "<stable task id>" --json` for personal memory and project knowledge context. Use only returned `text`; summaries in the Context Manifest (`manifest` / `<context_manifest>`) are not complete rules. Use the same task selectors with `--expand-context "<id>"` when full content, sources, or verification is needed. Re-select with the same `--session` after path, operation, or phase changes; unchanged content is not redelivered.
+- Add every `<verification command="...">` from `<active_policies>` to the current Verify checks and record the real result. A command that did not pass must not make its policy enforced.
+- Use `comet memory remember` when the user explicitly asks to retain a long-term preference or project convention, so explicit content applies immediately. Use `comet memory observe` only for an implicit but reusable stable collaboration habit. Never save task summaries, implementation progress, command output, or test results as personal memory.
+- Before task completion, record every verified and reusable project lesson with `comet knowledge remember <project-root> --title "<concise title>" --text "<symptom, approach, verification>" --type <fact|decision|pattern|procedure|constraint|failure-resolution> --json`. The same title updates the existing entry instead of creating a duplicate; skip the write when nothing is reusable, and never save task summaries, one-off command output, or unverified guesses. The project memory index is injected with task context; expand a single entry with the same task arguments plus `--expand-context "project-memory:<slug>"`.
+- For Native, submit learning only for an explicit user correction, memory request, or verified reusable observation. When submitting through `comet task --complete`, fill `--learning-check submitted|no-observation|not-run` honestly. Ordinary completion skips empty learning checks, empty queue queries, and unrelated pending reviews. Classic follows its own Skill learning protocol. Use JSON `learning.result` and `status.learning.lastCheck` as the diagnostic evidence; a first observation is only a `trial` candidate and one successful task must not be treated as a durable preference.
+- After actually using an item and learning its result, take `applications[].applicationId` from JSON or `application_id` from Hook context and run `comet task <project-root> --task "<task>" --application "<application-id>" --outcome used-successfully|ignored|overridden|corrected|contributed-to-failure --json`; never report success for an unused item. Follow workflow diagnostics to fix compiler, test, or linter failures.
+- If the task-context command is unavailable, the project is not initialized, or no snippet matches, remain neutral; a plugin failure must not be presented as a project-check failure.
