@@ -26,6 +26,7 @@ import com.bone.core.util.DistributedIdGenerator;
 import com.bone.metadata.sdk.domain.exception.OptimisticLockingFailureException;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -187,6 +188,53 @@ public class ClaimTaskApplicationService {
     return claimTaskRepository.findByClaimId(claimId).stream()
         .map(ClaimTaskApplicationService::toRow)
         .toList();
+  }
+
+  /**
+   * 案件当前生效任务的归属摘要（案件详情页责任列用，只读）。
+   *
+   * <p>只取生效态（PENDING_CLAIM / ASSIGNED / PROCESSING）中优先级最高的一条：终态任务不代表当前责任，
+   * 多条生效任务时以处理顺序最靠前的为准。无生效任务返回 {@code null}，调用方回落到环节岗位。
+   *
+   * <p>此方法不修改任务、不触发派单，也不改变既有自动分配与池化规则。
+   */
+  public record TaskSummary(
+      String taskId,
+      String taskNo,
+      String taskType,
+      String status,
+      String assigneeId,
+      String assigneeType,
+      boolean pooled,
+      Instant assignedAt) {}
+
+  /**
+   * 按案件读取「现在指派给谁」的摘要（详情页读侧）。
+   *
+   * <p><b>必须先验证案件存在</b>：任务表为空既可能是「案件确实没有生效任务」，也可能是「这个案件 根本不存在」。只查任务表就把后者返回成 200 +
+   * null，等于告诉调用方「案件存在但没有任务」—— 既是假事实，也让详情页无法区分「无任务」与「查错 id」。与详情端点同口径按 404 处理（防枚举）。
+   */
+  @Transactional(readOnly = true)
+  public TaskSummary summaryOfClaim(long claimId) {
+    ClaimCase claim = claimCaseRepository.findById(claimId);
+    if (claim == null || !Long.valueOf(tenantPort.currentTenantId()).equals(claim.getTenantId())) {
+      throw ClaimErrors.of(ClaimErrorCodes.CLAIM_NOT_FOUND, claimId);
+    }
+    return claimTaskRepository.findByClaimId(claimId).stream()
+        .filter(task -> ClaimTaskStatus.activeNames().contains(task.getStatus()))
+        .min(Comparator.comparingInt(ClaimTask::getPriority).thenComparing(ClaimTask::getCreatedAt))
+        .map(
+            task ->
+                new TaskSummary(
+                    String.valueOf(task.getId()),
+                    task.getTaskNo(),
+                    task.getTaskType(),
+                    task.getStatus(),
+                    task.getAssigneeId(),
+                    task.getAssigneeType(),
+                    task.getAssigneeId() == null || task.getAssigneeId().isBlank(),
+                    task.getAssignedAt()))
+        .orElse(null);
   }
 
   /**

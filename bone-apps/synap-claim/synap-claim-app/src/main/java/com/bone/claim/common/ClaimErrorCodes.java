@@ -462,4 +462,13 @@ public final class ClaimErrorCodes {
   /** 干系人并发覆盖（409）：乐观锁版本不匹配，必须刷新后重试。 */
   public static final String SC_CLAIM_STAKEHOLDER_VERSION_CONFLICT =
       "SC_CLAIM_STAKEHOLDER_VERSION_CONFLICT";
+
+  /** 缺口不属于该案件或案件不存在（404，防枚举）。 */
+  public static final String SC_CLAIM_GAP_NOT_FOUND = "SC_CLAIM_GAP_NOT_FOUND";
+
+  /** 缺口处置请求形状非法（400）：结论值域、标识前缀、说明长度不合法。 */
+  public static final String SC_CLAIM_GAP_DISPOSITION_INVALID = "SC_CLAIM_GAP_DISPOSITION_INVALID";
+
+  /** 缺口处置并发冲突（409）：库中最新记录已变，需刷新后重试。 */
+  public static final String SC_CLAIM_GAP_VERSION_CONFLICT = "SC_CLAIM_GAP_VERSION_CONFLICT";
 }

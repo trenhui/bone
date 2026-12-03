@@ -686,6 +686,9 @@ throw BlueprintErrors.of(BlueprintErrorCodes.ORDER_NOT_FOUND, orderId);
 | `SC_CLAIM_STAKEHOLDER_PROFILE_INVALID` | 400 | 干系人扩展信息补录形状非法：份额越界、对公主体缺企业名/信用代码、或请求试图覆盖实名/角色/账户等禁改字段（禁改字段命中即拒，不静默忽略） |
 | `SC_CLAIM_BENEFIT_SHARE_INVALID` | 422 | 受益份额业务前提不成立：已登记份额合计超过 100%、合计为 0、或关联受益行跨案/自关联；请求本身合法，是合同事实不自洽 |
 | `SC_CLAIM_STAKEHOLDER_VERSION_CONFLICT` | 409 | 干系人补录并发覆盖：@Version 乐观锁不匹配；必须刷新后重试，不静默覆盖他人的补录 |
+| `SC_CLAIM_GAP_NOT_FOUND` | 404 | 审核缺口不存在于路径案件：gapKey 必须以路径 claimId 开头，跨案写入按不存在处理（不用 400/403，避免用它案缺口探测他案是否存在） |
+| `SC_CLAIM_GAP_DISPOSITION_INVALID` | 400 | 缺口处置入参非法：处置结论越界（只允许 DEFERRED/DONE）、缺少处置人或来源、说明超长；值域由领域对象守，服务端不猜意图 |
+| `SC_CLAIM_GAP_VERSION_CONFLICT` | 409 | 缺口处置并发覆盖：客户端带回的 expectedVersion 与库中最新一条不一致（他人已改）；刷新后重试，不静默覆盖他人的判断 |
 
 ---
 

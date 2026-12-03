@@ -13,8 +13,12 @@ export function isPreviewableImage(fileRef?: string): boolean {
   return Boolean(fileRef && /\.(png|jpe?g|webp)$/i.test(fileRef));
 }
 
-/** 404 = 对象本体缺失（数据问题）；其他 = 文件服务/网络异常（链路问题）。二者处置完全不同。 */
-export type EvidenceImageFailure = 'missing' | 'service';
+/**
+ * 404 = 对象本体缺失（数据问题）；500 + FILE_DOWNLOAD_FAILED = 文件服务读不到该对象
+ * （存储侧对象缺失或不可用，重试通常无效）；其余 = 文件服务/网络异常（链路问题，可重试）。
+ * 三者处置完全不同，不能都写成「稍后重试」——那会让审核员反复点一个永远不会成功的按钮。
+ */
+export type EvidenceImageFailure = 'missing' | 'unreadable' | 'service';
 
 export interface EvidenceImageProps {
   fileRef?: string;
@@ -42,12 +46,28 @@ export function EvidenceImage({ fileRef, alt = '影像预览', style, testId, on
       attachmentApi.downloadUrl(fileRef as string),
       token ? { headers: { Authorization: `Bearer ${token}` } } : undefined,
     )
-      .then((resp) => {
+      .then(async (resp) => {
         if (!resp.ok) {
           // 这里是原生 fetch Response（不是解包后的 axios body），status 有效；用局部变量避免与解包契约门禁的正则误撞
           const httpStatus = resp.status;
+          // 500 内部还分两类：FILE_DOWNLOAD_FAILED 是「这个对象读不到」（数据问题，重试无效），
+          // 其余 5xx 才是链路问题。不读 body 就只能一律提示「稍后重试」，把人引向死循环。
+          let errorCode = '';
+          if (httpStatus >= 500 && typeof resp.text === 'function') {
+            errorCode = await resp.text().then((t) => {
+              try {
+                return String((JSON.parse(t) as { data?: { errorCode?: string } }).data?.errorCode ?? '');
+              } catch {
+                return '';
+              }
+            }).catch(() => '');
+          }
           const err = new Error(`HTTP ${httpStatus}`) as Error & { kind?: EvidenceImageFailure };
-          err.kind = httpStatus === 404 ? 'missing' : 'service';
+          err.kind = httpStatus === 404
+            ? 'missing'
+            : errorCode === 'FILE_DOWNLOAD_FAILED'
+              ? 'unreadable'
+              : 'service';
           throw err;
         }
         return resp.blob();
@@ -75,10 +95,18 @@ export function EvidenceImage({ fileRef, alt = '影像预览', style, testId, on
   if (!src) {
     const title = failure === 'missing'
       ? '对象本体不存在（可能已被清理）；文件服务本身正常，请在材料页核对来源'
-      : failure === 'service'
-        ? '文件服务或网络异常，稍后重试'
-        : undefined;
-    const text = failure === 'missing' ? '对象不存在' : failure === 'service' ? '影像加载失败' : '影像加载中…';
+      : failure === 'unreadable'
+        ? '文件服务读不到该对象（FILE_DOWNLOAD_FAILED，多为对象本体缺失或存储不可用）；重试通常无效，请核对材料来源或重新上传'
+        : failure === 'service'
+          ? '文件服务或网络异常，稍后重试'
+          : undefined;
+    const text = failure === 'missing'
+      ? '对象不存在'
+      : failure === 'unreadable'
+        ? '影像不可读取'
+        : failure === 'service'
+          ? '影像加载失败'
+          : '影像加载中…';
     return <span data-testid={testId} title={title} style={style}>{text}</span>;
   }
   return <img data-testid={testId} alt={alt} src={src} style={style} />;

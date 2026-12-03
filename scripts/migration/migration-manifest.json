@@ -3,7 +3,7 @@
   "frozenAt": "2026-10-30",
   "baseline": "bone-init.sql",
   "journalTable": "schema_migration_journal",
-  "executableCount": 162,
+  "executableCount": 163,
   "retired": [],
   "entries": [
     {
@@ -1023,6 +1023,12 @@
       "file": "0162_claim_stakeholder_profile.sql",
       "kind": "ddl",
       "summary": "t_claim_stakeholder 增加 9 列扩展信息：关系三视角（空则回落单列 relation，历史数据不丢）、受益份额（NULL=未登记，只校验不参与分账）、对公主体身份（企业名/信用代码/法人）；不改实名锚点与角色"
+    },
+    {
+      "order": 163,
+      "file": "0163_claim_gap_disposition.sql",
+      "kind": "ddl",
+      "summary": "新增 t_claim_gap_disposition（append-only 审核缺口处置留痕，14 列 + 2 索引）：把「已处理/稍后」从浏览器 sessionStorage 升级为服务端事实，支持换人交接与质检回放；不复用 t_claim_task 因为它受 active_key=claim_id:task_type 唯一约束且只有四类任务，无法表达细粒度缺口。条件建表 + information_schema 终态断言。"
     }
   ],
   "ordinalConflicts": [

@@ -770,3 +770,40 @@ export interface StakeholderProfileReq {
   businessLicenseNo?: string;
   businessLegalPerson?: string;
 }
+
+/** 缺口处置结论：DEFERRED=稍后，DONE=已处理。 */
+export type GapDispositionKind = 'DEFERRED' | 'DONE';
+
+/** 缺口处置的当前状态（每个 gapKey 一条最新记录）。 */
+export interface GapDisposition {
+  gapKey: string;
+  gapSource: string;
+  disposition: GapDispositionKind;
+  handlerId: string;
+  handlerRole: string | null;
+  note: string | null;
+  handledAt: string;
+  /** 记录ID（乐观锁版本），后端 Long 序列化为 string */
+  version: string;
+}
+
+/** 缺口处置请求。 */
+export interface GapDispositionReq {
+  gapKey: string;
+  gapSource: string;
+  disposition: GapDispositionKind;
+  note?: string;
+  expectedVersion?: string | null;
+}
+
+/** 案件当前生效任务的归属摘要；无生效任务时 data 为 null。 */
+export interface TaskSummary {
+  taskId: string;
+  taskNo: string;
+  taskType: string;
+  status: string;
+  assigneeId: string | null;
+  assigneeType: string | null;
+  pooled: boolean;
+  assignedAt: string | null;
+}

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { AdjustmentResult, ClaimWithItemsProjection, EvidenceResp, QuotaSummary } from './types';
 import {
-  buildEvidenceDigest, buildReviewDigest, buildReviewSignals, buildStoryline, computeRiskScore,
+  adjustRatioNote, buildEvidenceDigest, buildReviewDigest, buildReviewSignals, buildStoryline,
+  computeRiskScore,
   nextReviewStep, selectFeeItemsForReview, slaRemaining, stageDoneCount, stageProgress,
   type ReviewSignalInput,
 } from './reviewSignals';
@@ -327,5 +328,25 @@ describe('一句话结论（storyline）：只串联已有事实，缺数据不�
 
   it('尚未取得案件头时不编造结论', () => {
     expect(buildStoryline({ head: null })).toBe('尚未取得案件事实。');
+  });
+});
+
+describe('金额链副标：理算节点只说驱动因素', () => {
+  const adjust = (snapshot: string): AdjustmentResult => ({
+    calculationId: 'calc', totalAmount: 90, formulaHash: 'h', snapshot, lines: [],
+  });
+
+  it('比例已知时只写比例，不重复节点已显示的金额', () => {
+    const note = adjustRatioNote(adjust(JSON.stringify({ payPercent: 90, base: 100, total: 90 })));
+    expect(note).toBe('按 90.00% 比例计算');
+    expect(note).not.toContain('¥90');
+  });
+
+  it('比例缺失时不补 0，指向明细', () => {
+    expect(adjustRatioNote(adjust(JSON.stringify({ base: 100, total: 90 })))).toContain('多维比例');
+  });
+
+  it('我定理算结果时明说尚无，而不是空串', () => {
+    expect(adjustRatioNote(null)).toBe('尚无理算结果');
   });
 });

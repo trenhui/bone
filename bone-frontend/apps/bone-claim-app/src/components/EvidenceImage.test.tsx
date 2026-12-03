@@ -9,10 +9,11 @@ vi.mock('../services/claimApi', () => ({
 
 const FILE_REF = '0-20261125-773706f8-7483-4328-8aa2-c83f211642bb.jpg';
 
-const mockFetch = (status: number) => {
+const mockFetch = (status: number, body = '') => {
   const fetchMock = vi.fn().mockResolvedValue({
     ok: status === 200,
     status,
+    text: () => Promise.resolve(body),
     blob: () => Promise.resolve(new Blob(['x'], { type: 'image/jpeg' })),
   });
   vi.stubGlobal('fetch', fetchMock);
@@ -40,6 +41,19 @@ describe('影像预览失败分类', () => {
     render(<EvidenceImage fileRef={FILE_REF} onFailure={onFailure} />);
     await waitFor(() => expect(screen.getByText('影像加载失败')).toBeTruthy());
     expect(onFailure).toHaveBeenCalledWith('service');
+  });
+
+  it('500 + FILE_DOWNLOAD_FAILED 归为「对象读不到」（重试无效），不误导为稍后重试', async () => {
+    mockFetch(500, JSON.stringify({
+      success: false, code: 500,
+      data: { errorCode: 'FILE_DOWNLOAD_FAILED', detail: 'FILE_DOWNLOAD_FAILED: x.jpg' },
+    }));
+    const onFailure = vi.fn<(kind: EvidenceImageFailure) => void>();
+    render(<EvidenceImage fileRef={FILE_REF} onFailure={onFailure} />);
+    await waitFor(() => expect(screen.getByText('影像不可读取')).toBeTruthy());
+    expect(onFailure).toHaveBeenCalledWith('unreadable');
+    // 文案不能承诺「重试」，否则审核员会反复点一个永远不会成功的按钮
+    expect(screen.getByText('影像不可读取').getAttribute('title')).toContain('重试通常无效');
   });
 
   it('成功时渲染图片且不上报失败', async () => {

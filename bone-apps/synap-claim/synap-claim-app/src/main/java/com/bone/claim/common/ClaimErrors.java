@@ -135,7 +135,13 @@ public final class ClaimErrors {
           // 422：份额合计/关联行业务前提不成立，请求本身合法
           Map.entry(ClaimErrorCodes.SC_CLAIM_BENEFIT_SHARE_INVALID, 422),
           // 409：乐观锁并发冲突，必须刷新重试
-          Map.entry(ClaimErrorCodes.SC_CLAIM_STAKEHOLDER_VERSION_CONFLICT, 409));
+          Map.entry(ClaimErrorCodes.SC_CLAIM_STAKEHOLDER_VERSION_CONFLICT, 409),
+          // 404：缺口不属于该案/案件不存在，与案件同口径防枚举
+          Map.entry(ClaimErrorCodes.SC_CLAIM_GAP_NOT_FOUND, 404),
+          // 400：处置请求形状非法（结论值域/标识前缀/说明超长）
+          Map.entry(ClaimErrorCodes.SC_CLAIM_GAP_DISPOSITION_INVALID, 400),
+          // 409：缺口处置已被他人更新
+          Map.entry(ClaimErrorCodes.SC_CLAIM_GAP_VERSION_CONFLICT, 409));
 
   static {
     checkEveryCodeRegistered();

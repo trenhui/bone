@@ -20,8 +20,8 @@ import { AuthButton } from '@bone/ui';
 import { claimApi } from '../services/claimApi';
 import type { ClaimSearchHit } from '../services/aiFeedback';
 import type {
-  AdjustmentResult, ClaimStakeholder, ClaimWithItemsProjection, EvidenceResp, ItemCategory,
-  QuotaSummary,
+  AdjustmentResult, ClaimStakeholder, ClaimWithItemsProjection, EvidenceResp, GapDisposition,
+  GapDispositionKind, ItemCategory, QuotaSummary, TaskSummary,
 } from '../services/types';
 import { AsyncBoundary } from './AsyncBoundary';
 import { AiSuggestionCard } from './AiSuggestionCard';
@@ -38,7 +38,7 @@ import { buildCaseDeepLink, type CaseTab } from '../workbench/caseDeepLinks';
 import { parseFormulaSnapshot } from '../services/adjustmentSnapshot';
 import { SIGN_IMPORT_PLACEHOLDER_CODE } from '../services/reviewSignals';
 import {
-  REVIEW_STAGES, RISK_LEVEL_COLOR, RISK_LEVEL_LABEL, adjustBrief, buildEvidenceDigest,
+  RISK_LEVEL_COLOR, RISK_LEVEL_LABEL, adjustRatioNote, buildEvidenceDigest,
   buildReviewDigest, buildReviewSignals, buildStoryline, computeRiskScore, nextReviewStep,
   slaRemaining, stageDoneCount, stageProgress,
   type ReviewSignal,
@@ -221,10 +221,10 @@ const OWNER_ROLE_LABEL: Record<string, string> = {
 /**
  * 缺口的责任岗位。
  *
- * <p>优先级：后端派生字段 > 信号目标的环节推断 > 「待分配」。
+ * <p>优先级：后端派生字段 > 信号目标的环节推断 > 「—」。
  * 后端 currentOwnerRole 是**当前案件环节**的责任岗；单条信号若明确指向别的作业页
- * （material→初审、adjust→理算、fund→资金），按信号目标更精确。两者都不知时说「待分配」，
- * 绝不填一个看似确定的岗位——把责任猜错比不写更糟。
+ * （material→初审、adjust→理算、fund→资金），按信号目标更精确。两者都不知时显示「—」，
+ * 不写「待分配」——那会被读成「有人在等认领」，而流程自查项本来就没有作业归属。
  */
 function signalOwner(signal: ReviewSignal, currentOwnerRole?: string | null): string {
   const byTarget: Record<string, string> = {
@@ -242,7 +242,7 @@ function signalOwner(signal: ReviewSignal, currentOwnerRole?: string | null): st
   if (signal.tab && byTarget[signal.tab]) return byTarget[signal.tab];
   if (signal.anchor && byAnchor[signal.anchor]) return byAnchor[signal.anchor];
   if (currentOwnerRole && OWNER_ROLE_LABEL[currentOwnerRole]) return OWNER_ROLE_LABEL[currentOwnerRole];
-  return '待分配';
+  return '—';
 }
 
 /**
@@ -341,6 +341,13 @@ function readDeferred(claimId: string): string[] {
   } catch {
     return [];
   }
+}
+
+/** 服务端 gapKey（{claimId}:signal:{signalId}）取回信号 ID；清单项不参与「稍后」排序。 */
+function gapKeyToSignalId(gapKey: string): string | null {
+  const marker = ':signal:';
+  const idx = gapKey.indexOf(marker);
+  return idx >= 0 ? gapKey.slice(idx + marker.length) : null;
 }
 
 function readChecklist(claimId: string): string[] {
@@ -936,18 +943,105 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
   /**
    * 下一最佳动作（NBA）：一次只推一条，回答「现在做什么」。
    *
-   * <p>「稍后处理」只在本机记跳过（sessionStorage），既不写后端、也不改变风险事实——
-   * 风险清单里该条仍然存在，下一进入的人仍看得到；它只是把「我不想先做这条」变成可表达的动作，
-   * 避免审核员被一条不相关的待办卡住。案件切换时重读，避免把 A 案的跳过带到 B 案。
+   * <p>「稍后」优先写服务端，换设备或交接后仍然生效；服务端不可用时退回本机并显式标注未同步。
+   * 跳过只改变推荐顺序，不改变风险事实——缺口表里该条仍然存在，他人进入仍看得到。
    */
   const [deferred, setDeferred] = useState<string[]>(() => readDeferred(claimId));
+  /** 缺口处置状态：服务端为唯一真源，按 gapKey 索引。 */
+  const [dispositions, setDispositions] = useState<Record<string, GapDisposition>>({});
+  const [taskSummary, setTaskSummary] = useState<TaskSummary | null>(null);
+  const [dispositionError, setDispositionError] = useState<string | null>(null);
+  const [dispositionSyncing, setDispositionSyncing] = useState<string | null>(null);
   useEffect(() => { setDeferred(readDeferred(claimId)); }, [claimId]);
   useEffect(() => {
     try { sessionStorage.setItem(deferredKey(claimId), JSON.stringify(deferred)); } catch { /* 隐私模式不持久化 */ }
   }, [claimId, deferred]);
+
+  /**
+   * 读取服务端处置与任务归属。
+   *
+   * <p>处置状态以服务端为准：本地 DEFERRED 在服务端返回后合并（历史本机跳过不丢），
+   * 成功后清掉本地键，避免「服务端已处理、本机还在跳过」的两套状态。
+   * 任务摘要取不到只影响「已指派到人」提示，不阻断页面。
+   */
+  useEffect(() => {
+    let alive = true;
+    setDispositionError(null);
+    const gaps = claimApi.gapDispositionApi?.list?.(claimId);
+    const summary = claimApi.gapDispositionApi?.taskSummary?.(claimId);
+    Promise.allSettled([
+      gaps ?? Promise.reject(new Error('缺口处置接口不可用')),
+      summary ?? Promise.reject(new Error('任务摘要接口不可用')),
+    ]).then(([gapRes, sumRes]) => {
+      if (!alive) return;
+      if (gapRes.status === 'fulfilled' && gapRes.value?.code === 200) {
+        const rows = gapRes.value.data ?? [];
+        const map: Record<string, GapDisposition> = {};
+        rows.forEach((row) => { map[row.gapKey] = row; });
+        setDispositions(map);
+        const remoteDeferred = rows
+          .filter((row) => row.disposition === 'DEFERRED')
+          .map((row) => gapKeyToSignalId(row.gapKey))
+          .filter((id): id is string => Boolean(id));
+        if (remoteDeferred.length > 0) {
+          setDeferred((prev) => Array.from(new Set([...prev, ...remoteDeferred])));
+        }
+        try { sessionStorage.removeItem(deferredKey(claimId)); } catch { /* 隐私模式 */ }
+      } else {
+        setDispositionError('处置状态未同步：当前仅本机可见，换设备后需重新处理');
+      }
+      setTaskSummary(sumRes.status === 'fulfilled' ? sumRes.value?.data ?? null : null);
+    });
+    return () => { alive = false; };
+  }, [claimId, reloadKey]);
+
+  /**
+   * 记录处置：先本地乐观更新，失败回滚并提示，绝不静默吞掉。
+   * 处置只写作业状态，不触发理算、核赔、支付或额度。
+   */
+  const recordDisposition = useCallback(async (
+    gapKey: string, gapSource: string, kind: GapDispositionKind,
+  ) => {
+    const previous = dispositions[gapKey];
+    setDispositionError(null);
+    setDispositionSyncing(gapKey);
+    // 「稍后」先本机跳过：服务端不可用时作业不能停摆（随后由 dispositionError 显式标注未同步）
+    const deferredSignalId = kind === 'DEFERRED' ? gapKeyToSignalId(gapKey) : null;
+    if (deferredSignalId) {
+      setDeferred((prev) => (prev.includes(deferredSignalId) ? prev : [...prev, deferredSignalId]));
+    }
+    setDispositions((map) => ({
+      ...map,
+      [gapKey]: {
+        gapKey, gapSource, disposition: kind,
+        handlerId: '本机（同步中）', handlerRole: null, note: null,
+        handledAt: new Date().toISOString(), version: previous?.version ?? '',
+      },
+    }));
+    try {
+      const res = await claimApi.gapDispositionApi.record(claimId, {
+        gapKey, gapSource, disposition: kind, expectedVersion: previous?.version || null,
+      });
+      if (res.code !== 200 || !res.data) throw new Error(res.message || '处置未保存');
+      setDispositions((map) => ({ ...map, [gapKey]: res.data }));
+    } catch (err) {
+      setDispositions((map) => {
+        const next = { ...map };
+        if (previous) next[gapKey] = previous; else delete next[gapKey];
+        return next;
+      });
+      setDispositionError(err instanceof Error ? err.message : '处置失败，请稍后重试');
+    } finally {
+      setDispositionSyncing((cur) => (cur === gapKey ? null : cur));
+    }
+  }, [claimId, dispositions]);
+
   const nextAction = useMemo(
-    () => primaryRisks.find((s) => !deferred.includes(s.id)) ?? null,
-    [primaryRisks, deferred],
+    () => primaryRisks.find((s) => (
+      !deferred.includes(s.id)
+      && dispositions[`${claimId}:signal:${s.id}`]?.disposition !== 'DONE'
+    )) ?? null,
+    [primaryRisks, deferred, dispositions, claimId],
   );
   const currentOwnerRole = head?.currentOwnerRole;
 
@@ -1033,6 +1127,8 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
           background: var(--claim-bg);
           border-bottom: 1px solid var(--claim-border);
         }
+        /* 单列四层：审核是线性作业，双栏会让两列高度不齐、窄栏字段被迫折行 */
+        .claim-workbench { display: block; }
         /* 常驻上下文与锚点之间留一条分隔，避免读成「第 7 个导航项」 */
         .claim-anchor-context {
           padding-inline-start: 10px;
@@ -1064,12 +1160,18 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
           原来两张卡各有自己的跳转按钮，同一件事（如影像未核验）出现两次入口，审核员要自己合并。
         */
         .claim-gap-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-        .claim-gap-table th { text-align: left; font-size: 11.5; font-weight: 500; color: var(--claim-text-secondary); padding: 6px 8px; border-bottom: 1px solid var(--claim-border); }
-        .claim-gap-table td { font-size: 12.5; padding: 8px; border-bottom: 1px solid var(--claim-border); vertical-align: top; word-break: break-word; }
+        .claim-gap-table th { text-align: left; font-size: 11.5px; font-weight: 500; color: var(--claim-text-secondary); padding: 6px 8px; border-bottom: 1px solid var(--claim-border); }
+        .claim-gap-table td { font-size: 12.5px; padding: 8px; border-bottom: 1px solid var(--claim-border); vertical-align: top; word-break: break-word; }
         .claim-gap-table tr:last-child td { border-bottom: none; }
         .claim-gap-table .claim-gap-priority { width: 44px; text-align: center; }
         .claim-gap-table .claim-gap-owner { width: 84px; }
-        .claim-gap-table .claim-gap-action { width: 104px; text-align: right; }
+        /*
+          动作列宽按最长的真实动作文案定：形如「去核对 / 溯源留痕后再处理」（12 字）在 12px 字号下约 150px。
+          132px 时这段文字会溢出单元格并压到「责任」列上（实测重叠），故放宽到 190px 并单行省略，
+          完整文案进 title，避免用换行把「标记已处理」挤成第二行。
+        */
+        .claim-gap-table .claim-gap-action { width: 190px; text-align: right; }
+        .claim-gap-table .claim-gap-action .claim-gap-link { display: inline-block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
         @media (max-width: 900px) {
           .claim-gap-table .claim-gap-owner, .claim-gap-table .claim-gap-action { width: auto; }
         }
@@ -1143,33 +1245,13 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                 {claimStatusMeta(head.status).label}
               </Tag>
               <Tag color={sla.overdue ? 'red' : 'default'} style={{ marginInlineEnd: 0 }}>
-                {sla.text}
+                {sla.known ? sla.text : '未设时限'}
               </Tag>
               {/*
-                已经站在风险清单里时，再挂一个「处理待办」等于点了没反应（目标就是当前位置）。
-                这里改为推进到流程下一步，保证常驻条上的主操作永远是「真的会发生什么」。
+                常驻条只保留「我在看哪一单、什么状态、是否超时」。
+                原来这里还有一个「处理待办（N）」主按钮，与下方「下一步」卡表达同一件事；
+                首屏主操作必须唯一，按钮统一由下一步卡承担。
               */}
-              {activeSection === 'claim-risk' && primaryRisks.length > 0 ? (
-                <Button
-                  type="primary"
-                  size="small"
-                  style={A11Y_CLICK_TARGET}
-                  data-testid="claim-sticky-next"
-                  onClick={() => goTab(step.tab)}
-                >
-                  {step.label}
-                </Button>
-              ) : (
-                <Button
-                  type="primary"
-                  size="small"
-                  style={A11Y_CLICK_TARGET}
-                  data-testid="claim-sticky-primary"
-                  onClick={() => (primaryRisks.length > 0 ? goAnchor('claim-risk') : goTab(step.tab))}
-                >
-                  {primaryRisks.length > 0 ? `处理待办（${primaryRisks.length}）` : step.label}
-                </Button>
-              )}
             </Space>
           ) : null}
         </nav>
@@ -1181,24 +1263,6 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
           id="claim-decision"
           size="small"
           style={{ borderLeft: `4px solid ${bannerColor}` }}
-          /*
-            主操作必须是可点的按钮，而不是页脚里的一行灰色说明。
-            审核员进页要回答「现在该做什么」：把唯一允许的下一步放在决策带右上角。
-          */
-          extra={(
-            <Button
-              type="primary"
-              size="small"
-              style={A11Y_CLICK_TARGET}
-              data-testid="claim-primary-decision"
-              onClick={() => {
-                // 主按钮回答「现在该做什么」：有未处理项先落到待办；3 项待处理里通常只有 1 项在材料页
-                return primaryRisks.length > 0 ? goAnchor('claim-risk') : goTab(step.tab);
-              }}
-            >
-              {primaryRisks.length > 0 ? `处理待办（${primaryRisks.length}）` : step.label}
-            </Button>
-          )}
         >
           <Space direction="vertical" size="middle" style={{ width: '100%' }}>
             <Space wrap size="middle">
@@ -1214,6 +1278,10 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
               >
                 <Tag color={claimStatusMeta(head.status).color}>{claimStatusMeta(head.status).label}</Tag>
               </Tooltip>
+              {/* 阶段只保留一个单标签：5 段流程条与状态标签重复，占高度但不增加判断信息 */}
+              <Tooltip title="当前作业阶段（据案件状态与理算落库情况推进）">
+                <Tag color="default" data-testid="claim-stage-chip">阶段 · {stage.label}</Tag>
+              </Tooltip>
               {/* 风险只占一个标签：分数 + 等级；口径与主要驱动放 tooltip，不再单占一行 */}
               <Tooltip
                 title={riskScore.drivers.length > 0
@@ -1224,25 +1292,34 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                   风险指数 {riskScore.score} · {RISK_LEVEL_LABEL[riskScore.level]}
                 </Tag>
               </Tooltip>
-              <Tooltip title={sla.known ? '' : '后端尚未生成该案件的作业时限记录，因此不能判断是否超时。'}>
-                <Tag color={sla.overdue ? 'red' : 'default'}>{sla.text}</Tag>
-              </Tooltip>
-              {/*
-                内部作业时限原本藏在折叠的「② 保单、责任与时限」里，而它是审核排期第一约束。
-                提到首屏标签行：有具体日期显示日期与超期态，未生成则如实说未生成（不估算）。
-              */}
-              <Tooltip title="内部作业时限：平台承诺的处理时限；法定时限仍在事实区可查。">
-                <Tag
-                  color={head.slaDueAt ? (slaOverdue ? 'red' : 'processing') : 'default'}
-                  data-testid="claim-sla-inline"
-                >
-                  {head.slaDueAt
-                    ? `内部时限 ${formatDateTime(head.slaDueAt)}${head.remainingWorkHours != null ? ` · 剩 ${Number(head.remainingWorkHours).toFixed(1)}h` : ''}`
-                    : '内部时限未生成'}
-                </Tag>
-              </Tooltip>
+              {sla.known || head.slaDueAt ? (
+                <>
+                  <Tooltip title={sla.known ? '' : '后端尚未生成该案件的作业时限记录，因此不能判断是否超时。'}>
+                    <Tag color={sla.overdue ? 'red' : 'default'}>{sla.text}</Tag>
+                  </Tooltip>
+                  {/*
+                    内部作业时限原本藏在折叠的「② 保单、责任与时限」里，而它是审核排期第一约束。
+                    提到首屏标签行：有具体日期显示日期与超期态，未生成则如实说未生成（不估算）。
+                  */}
+                  <Tooltip title="内部作业时限：平台承诺的处理时限；法定时限仍在事实区可查。">
+                    <Tag
+                      color={head.slaDueAt ? (slaOverdue ? 'red' : 'processing') : 'default'}
+                      data-testid="claim-sla-inline"
+                    >
+                      {head.slaDueAt
+                        ? `内部时限 ${formatDateTime(head.slaDueAt)}${head.remainingWorkHours != null ? ` · 剩 ${Number(head.remainingWorkHours).toFixed(1)}h` : ''}`
+                        : '内部时限未生成'}
+                    </Tag>
+                  </Tooltip>
+                </>
+              ) : (
+                /* 法定与内部时限同时缺失时只留一个标签：两条「未生成」并排只会互相稀释 */
+                <Tooltip title="法定时效与内部作业时限均未生成，无法判断是否超时；补录时限后再排期。">
+                  <Tag color="default" data-testid="claim-sla-inline">未设时限 · 无法判断超时</Tag>
+                </Tooltip>
+              )}
               {elapsed ? (
-                <Tooltip title={`自建案起已停留 ${elapsed.text}${elapsed.stale ? '，超过 30 天，建议优先处理' : ''}`}>
+                <Tooltip title={`自建案起已停留 ${elapsed.text}${elapsed.stale ? '，超过 30 天，建议优先处理' : ''}${sla.known || head.slaDueAt ? '' : '；因未设作业时限，无法判断是否超时'}`}>
                   <Typography.Text
                     type={elapsed.stale ? 'warning' : 'secondary'}
                     strong={elapsed.stale}
@@ -1253,6 +1330,14 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                   </Typography.Text>
                 </Tooltip>
               ) : null}
+              {/* 读写边界：本页只做审核判断，字段修改与终审提交都在核赔工作台 */}
+              <Typography.Text
+                type="secondary"
+                style={{ fontSize: 12 }}
+                title="本页为审核视图（只读）；字段修改、保存与终审提交请前往核赔工作台"
+              >
+                审核视图（只读）
+              </Typography.Text>
             </Space>
             {/* 一句话结论：交接/写工单/口述直接可用，不必自己从七个区块里拼 */}
             <Typography.Text
@@ -1261,13 +1346,561 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
             >
               {storyline}
             </Typography.Text>
+            {/* 金额链：申请 → 核定 → 应付 → 冻结。四个数字只在上屏一次，箭头说明「钱怎么变的」 */}
+            <div
+              data-testid="claim-money-flow"
+              style={{
+                display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 6px',
+                padding: '10px 14px', background: token.colorPrimaryBg,
+                border: `1px solid ${token.colorPrimaryBorder}`, borderRadius: 8,
+              }}
+            >
+              <FlowNode
+                label="申请金额"
+                value={formatMoney(head.claimAmount)}
+                note="客户申报"
+                hint="客户或渠道申报的原始金额，未扣除不合理费用。"
+              />
+              <FlowArrow note={diffNote(head.claimAmount, head.approvedAmount, '核减')} />
+              <FlowNode
+                label="核定合理费用"
+                value={formatMoney(head.approvedAmount)}
+                note="初审核定"
+                hint="初审按责任与费用规则核定，已剔除不合理费用，是理算的输入基数。"
+              />
+              <FlowArrow note={augment.adjust ? '按比例/免赔' : '待理算'} />
+              <FlowNode
+                label="理算应付"
+                value={formatMoney(augment.adjust?.totalAmount)}
+                note={augment.adjust ? adjustRatioNote(augment.adjust) : '尚无理算结果'}
+                accent
+                hint="按保单责任、免赔额与赔付比例计算后的应赔金额，不等于已支付。"
+              />
+              <FlowArrow note={augment.quota?.opened ? '软预占' : '未开户'} />
+              <FlowNode
+                label="资金已冻结"
+                value={augment.quota?.opened ? formatMoney(augment.quota.frozen) : '未开户'}
+                note={augment.quota?.opened
+                  // 节点值是「冻结中」，副标是「账户可用」——同一行两个不同口径必须各自带名，
+                  // 否则会读成「冻结 90 元，可用 90 元」这种自相矛盾的结论
+                  ? `冻结中 · 账户可用 ${formatMoney(augment.quota.available)}`
+                  : '理算不自动占额'}
+                hint="已软预占的额度，仅用于防止超额赔付，不代表资金已支付。"
+              />
+            </div>
+            {/* 理算四步核对：把「为什么赔这个数」压进一屏，免赔/比例/限额可逐项核对 */}
+            {adjustModel ? (
+              <Collapse
+                size="small"
+                items={[{
+                  key: 'adjust-steps',
+                  label: `理算四步核对（免赔 / 比例 / 限额）${adjustModel.snapshotParsed ? '' : ' · 复算快照缺失'}`,
+                  children: (
+                    <Space direction="vertical" size={8} style={{ width: '100%' }}>
+                      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                        {adjustModel.steps.map((stepItem) => (
+                          <div
+                            key={stepItem.no}
+                            style={{
+                              flex: '1 1 170px', minWidth: 160, padding: '8px 10px',
+                              background: 'var(--claim-fill)', border: '1px solid var(--claim-border)', borderRadius: 8,
+                            }}
+                          >
+                            <Tooltip title={stepItem.detail}>
+                              <div style={{ fontSize: 12, color: 'var(--claim-text-secondary)', cursor: 'help' }}>
+                                {stepItem.no}. {stepItem.title}
+                              </div>
+                            </Tooltip>
+                            <div style={{ fontSize: 17, fontWeight: 600, marginTop: 2 }}>{stepItem.amount}</div>
+                          </div>
+                        ))}
+                      </div>
+                      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                        计算式：{adjustModel.formula}
+                      </Typography.Text>
+                      <Space size={8} wrap>
+                        <Button type="link" size="small" style={{ padding: 0 }} onClick={() => goTab('adjust')}>
+                          查看完整归因明细 <ArrowRightOutlined />
+                        </Button>
+                        {adjustModel.warnings.length > 0 ? (
+                          <Tooltip title={adjustModel.warnings.join('；')}>
+                            <Typography.Text style={{ fontSize: 12, fontWeight: 600 }}>
+                              {adjustModel.warnings.length} 条口径提示
+                            </Typography.Text>
+                          </Tooltip>
+                        ) : null}
+                      </Space>
+                    </Space>
+                  ),
+                }]}
+              />
+            ) : null}
+            {/* 集合口径已在右栏 claim-doc-digest 一次说完，这里不再重复「材料 N 份/已锁定」 */}
+            <Space wrap size="middle">
+              {/*
+                一屏只留一个主按钮（下一步卡）；这里是「办完之后去哪」，保持次按钮层级。
+              */}
+              <Button
+                disabled={step.readOnly}
+                onClick={() => goTab(step.tab)}
+              >
+                {step.label} <ArrowRightOutlined />
+              </Button>
+              <Button
+                data-testid="claim-copy-digest"
+                onClick={() => void onCopyDigest()}
+                aria-live="polite"
+              >
+                {digestState === 'ok' ? '✓ 已复制摘要' : digestState === 'fail' ? '复制失败，请重试' : '复制审核摘要'}
+              </Button>
+              {/* 此处不再重复 step.hint：结论首句已说明当前环节，下方边界提示已说终审归属 */}
+            </Space>
             {/*
-              案件速览：对齐参考实现（原 TPA 审核页）顶部信息栏的「赔案号 / 状态 / 阶段 / 主体」诉求，
-              但按本页数据把「主体」落成可核对的脱敏证件号，把「阶段」交给下方阶段条，避免同屏重复。
-              六个字段按审核员的提问顺序排：哪张单（报案/保单）→ 是谁（证件）→ 什么类型（类型/来源）
-              → 什么时候在哪（就诊日期/医院）→ 什么病、哪个科（诊断/科室）。
-              不重复案件号（页头已有）与金额（金额链已有）。
+              边界声明是**常驻说明**而不是本案告警：占满一条 Alert 等于每屏交 80px 租金，
+              而审核员第二次进来就不再读它。压成一行、全文进 tooltip，护栏还在但不抢首屏。
             */}
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              <Tooltip title="本页只做事实呈现与定位，不代做通过/拒赔/补件，避免绕过幂等键、拒赔五要素与双人复核状态机。">
+                <span style={{ cursor: 'help' }}>
+                  <InfoCircleOutlined style={{ marginRight: 4 }} />
+                  终审在核赔工作台执行：本页不代做通过 / 拒赔 / 补件
+                </span>
+              </Tooltip>
+            </Typography.Text>
+          </Space>
+        </Card>
+      ) : null}
+
+      {/*
+        下一最佳动作（NBA）：一屏一个动作，来自业界 Claim Command Center 的
+        「Next Action 必须是单个具体任务，不是清单」原则。事实仍在下方缺口表里完整保留，
+        这里只把最高优先级的一条推到眼前，「稍后处理」把当前这条让位给下一条。
+      */}
+      {head && nextAction ? (
+        <Card
+          id="claim-next-action"
+          size="small"
+          data-testid="claim-next-action"
+          style={{ borderLeft: `4px solid ${nextAction.tone === 'block' ? 'var(--claim-error)' : 'var(--claim-warning)'}` }}
+          title={(
+            <Space size={8} wrap>
+              <Typography.Text strong style={{ fontSize: 14 }}>下一步 · 只做这一件</Typography.Text>
+              <Tag color={TONE_META[nextAction.tone].color} style={{ marginInlineEnd: 0 }}>
+                {TONE_META[nextAction.tone].label}
+              </Tag>
+              <Tag style={{ marginInlineEnd: 0 }}>责任：{signalOwner(nextAction, currentOwnerRole)}</Tag>
+            </Space>
+          )}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start', justifyContent: 'space-between' }}>
+            <div style={{ flex: '1 1 320px', minWidth: 0 }}>
+              <Typography.Text strong style={{ fontSize: 15 }}>{nextAction.title}</Typography.Text>
+              <div style={{ color: 'var(--claim-text-secondary)', fontSize: 12.5, marginTop: 4 }}>{nextAction.fact}</div>
+              <Typography.Text type="secondary" style={{ fontSize: 12 }}>来源：{nextAction.source}</Typography.Text>
+            </div>
+            <Space size={8} wrap>
+              <Button
+                type="primary"
+                size="small"
+                data-testid="claim-next-action-go"
+                onClick={() => (nextAction.anchor ? goAnchor(nextAction.anchor, { onlyAbnormal: true }) : goTab(nextAction.tab))}
+              >
+                {nextAction.action} <ArrowRightOutlined />
+              </Button>
+              <Button
+                size="small"
+                data-testid="claim-next-action-done"
+                loading={dispositionSyncing === `${claimId}:signal:${nextAction.id}`}
+                onClick={() => void recordDisposition(
+                  `${claimId}:signal:${nextAction.id}`, nextAction.id, 'DONE',
+                )}
+              >
+                标记已处理
+              </Button>
+              <Button
+                size="small"
+                data-testid="claim-next-action-defer"
+                loading={dispositionSyncing === `${claimId}:signal:${nextAction.id}`}
+                onClick={() => void recordDisposition(
+                  `${claimId}:signal:${nextAction.id}`, nextAction.id, 'DEFERRED',
+                )}
+              >
+                稍后处理
+              </Button>
+            </Space>
+          </div>
+          {primaryRisks.length > 1 ? (
+            <Tooltip title="「稍后」写入服务端，换设备或交接后仍然生效；它只调整推荐顺序，不改变风险事实。">
+              <Typography.Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 8, cursor: 'help' }}>
+                还有 {primaryRisks.length - 1} 项在下方缺口表 · 稍后状态服务端保存
+              </Typography.Text>
+            </Tooltip>
+          ) : null}
+        </Card>
+      ) : null}
+
+      {/*
+        AI 披露从首屏第二块移入下方备查区：本案它只能给出「无法确认 AI 是否参与」的免责口径，
+        占据黄金首屏却零作业价值。四态 fail-closed 逻辑原样保留，只是位置后移。
+      */}
+
+      {/* 单列主体：作业层（缺口表）在前，事实层在后，不再并排 */}
+      <div className="claim-workbench">
+
+        {/* ③ 风险雷达：分级 + 事实 + 动作；已通过项单列，避免只有红灯造成审核疲劳 */}
+        <Card
+          id="claim-risk"
+          size="small"
+          /*
+          标题只报「待处理」条数：原来写「· 6 项」把提示也算进去，正文只列 3 条待办时，
+          标题与正文永远对不上。分级计数交给右侧 Tag，标题只回答「有几件事要做」。
+        */
+          title={(
+            <span>
+            审核风险雷达 · {factsPending
+                ? '读取中…'
+                : headLoadFailed
+                  ? '待处理不可判断'
+                  : `${primaryRisks.length} 项待处理`}
+              {/* 数据源缺口不能被读成「0 项 = 无风险」：单独在标题上声明不可判断 */}
+              {/* 不用浅橙字（12px 仅 2.4:1）：语义交给图标，正文保持可读对比度 */}
+              {sourceGaps.length > 0 ? (
+                <Typography.Text style={{ fontSize: 12, marginLeft: 8, fontWeight: 'normal' }}>
+                  <WarningOutlined aria-hidden style={{ color: token.colorWarning, marginRight: 4 }} />
+                另有 {sourceGaps.length} 个数据源缺口，相关风险不可判断
+                </Typography.Text>
+              ) : null}
+            </span>
+          )}
+          extra={
+            <Space size={4} wrap>
+              <Segmented
+                size="small"
+                value={density}
+                onChange={(value) => changeDensity(value as 'compact' | 'full')}
+                options={[
+                  { label: '简洁', value: 'compact' },
+                  { label: '完整', value: 'full' },
+                ]}
+              />
+              {/* 案件头没读到时「0」不是「没有」，而是「无法统计」：用破折号替代数字 */}
+              <Tag color={factsUnavailable ? 'default' : 'red'}>
+                {factsUnavailable ? '阻断 —' : `阻断 ${signals.counts.block}`}
+              </Tag>
+              <Tag color={factsUnavailable ? 'default' : 'orange'}>
+                {factsUnavailable ? '需核实 —' : `需核实 ${signals.counts.review}`}
+              </Tag>
+              <Tag color={factsUnavailable ? 'default' : 'blue'}>
+                {factsUnavailable ? '提示 —' : `提示 ${signals.counts.notice}`}
+              </Tag>
+              {/*
+              数据新鲜度：不只报「几点读的」，还要报「多久以前」。
+              超过 5 分钟转警示色，提醒审核员刷新后再做结论。
+            */}
+              <Tooltip title={factsAt ? `事实读取时刻：${new Date(factsAt).toLocaleString('zh-CN', { hour12: false })}` : '尚未读到事实'}>
+                <Typography.Text type={factsStale ? 'warning' : 'secondary'} style={{ fontSize: 12 }}>
+                  {factsAt
+                    ? `${new Date(factsAt).toLocaleTimeString('zh-CN', { hour12: false })} · ${factsAgeText}${factsStale ? '，可能已过期' : ''}`
+                    : '读取中…'}
+                </Typography.Text>
+              </Tooltip>
+              <Button size="small" style={A11Y_CLICK_TARGET} onClick={() => setReloadKey((k) => k + 1)}>刷新事实</Button>
+            </Space>
+          }
+        >
+          <div
+            ref={riskListRef}
+            onKeyDown={onRiskKeyDown}
+            role="group"
+            aria-label="风险列表（j / k 切换，Enter 执行当前项动作）"
+          >
+            {/*
+            绿色「未发现待关注信号」只能在**事实确实读到**时出现。
+            案件头失败 / 存在数据源缺口 / 仍在读取时显示它，等于把「没读到」说成「没问题」。
+          */}
+            {primaryRisks.length === 0 && notices.length === 0 && sourceGaps.length === 0
+            && !headLoadFailed && !error && !loading ? (
+                <Alert type="success" showIcon message="已取得的数据源未发现待关注信号" description="这不等于无风险；风险判定以后端规则引擎为准。" />
+              ) : factsPending ? (
+              /* 首屏加载用骨架屏占位：空卡片会让审核员以为「没有风险项」 */
+                <Skeleton active title={false} paragraph={{ rows: 2 }} />
+              ) : (
+                <Space direction="vertical" size="small" style={{ width: '100%' }}>
+                  {primaryRisks.length > 0 ? (
+                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                    按处理优先级排列 · j / k 切换，Enter 执行
+                    </Typography.Text>
+                  ) : null}
+                  {/* 任务归属：优先服务端任务，无任务时只显示环节岗位，不伪造处理人姓名 */}
+                  {taskSummary ? (
+                    <Typography.Text
+                      type="secondary"
+                      style={{ fontSize: 12 }}
+                      title="处理人标识来自任务归属；中文姓名待接入组织架构后展示"
+                    >
+                      当前任务 {taskSummary.taskType} · {taskSummary.status}
+                      {taskSummary.assigneeId
+                        ? ` · 已指派 ${taskSummary.assigneeId}${taskSummary.assigneeType ? `（${taskSummary.assigneeType}）` : ''}`
+                        : taskSummary.pooled ? ' · 池中待领取' : ' · 未指派到人'}
+                    </Typography.Text>
+                  ) : null}
+                  {dispositionError ? (
+                    <Typography.Text style={{ fontSize: 12, color: 'var(--claim-error)' }} role="alert">
+                      {dispositionError}
+                    </Typography.Text>
+                  ) : null}
+                  {/*
+                  统一缺口表：风险信号逐条渲染（保留 data-review-risk 供键盘导航），
+                  人工核对项在下方并入同一张表，不再给同一件事两个「去核对」入口。
+                */}
+                  {primaryRisks.length > 0 ? (
+                    <table className="claim-gap-table" aria-label="审核缺口清单">
+                      <thead>
+                        <tr>
+                          <th className="claim-gap-priority">序</th>
+                          <th>缺口 / 事实</th>
+                          <th className="claim-gap-owner">责任</th>
+                          <th className="claim-gap-action">动作</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {primaryRisks.map((s, i) => {
+                          const gapKey = `${claimId}:signal:${s.id}`;
+                          const disp = dispositions[gapKey];
+                          const done = disp?.disposition === 'DONE';
+                          return (
+                          <tr
+                            key={s.id}
+                            tabIndex={0}
+                            data-review-risk=""
+                            data-testid={`review-risk-${s.id}`}
+                            style={done
+                              ? { background: 'transparent', borderLeft: '3px solid var(--claim-success)', opacity: 0.62 }
+                              : SIGNAL_ROW_STYLE[s.tone]}
+                          >
+                            <td className="claim-gap-priority">
+                              <span
+                                aria-label={`处理顺序 ${i + 1}`}
+                                style={{
+                                  display: 'inline-block', width: 18, height: 18, borderRadius: '50%',
+                                  fontSize: 12, lineHeight: '18px', textAlign: 'center',
+                                  background: done ? 'var(--claim-success)' : s.tone === 'block' ? 'var(--claim-error)' : 'var(--claim-warning)',
+                                  color: '#fff', fontWeight: 600,
+                                }}
+                              >{i + 1}</span>
+                            </td>
+                            <td>
+                              <Tag color={TONE_META[s.tone].color} style={{ marginInlineEnd: 6 }}>{TONE_META[s.tone].label}</Tag>
+                              <Typography.Text strong style={done ? { textDecoration: 'line-through' } : undefined}>{s.title}</Typography.Text>
+                              <div style={{ color: 'var(--claim-text-secondary)', fontSize: 12, marginTop: 2 }}>{s.fact}</div>
+                              <Typography.Text type="secondary" style={{ fontSize: 12 }}>来源：{s.source}</Typography.Text>
+                              {done && disp ? (
+                                <Tooltip title="处置人取自登录态身份（员工ID）；处置事实对同案所有人可见，可回放">
+                                  <Typography.Text type="success" style={{ display: 'block', fontSize: 12 }}>
+                                    已处理 · 处理人 {disp.handlerId}
+                                    {disp.handlerRole ? `（${disp.handlerRole}）` : ''}
+                                    {disp.handledAt ? ` · ${formatDateTime(disp.handledAt)}` : ''}
+                                  </Typography.Text>
+                                </Tooltip>
+                              ) : null}
+                            </td>
+                            <td className="claim-gap-owner">{signalOwner(s, currentOwnerRole)}</td>
+                            <td className="claim-gap-action">
+                              <Space size={2} direction="vertical" style={{ alignItems: 'flex-end', width: '100%' }}>
+                                {s.anchor || s.tab ? (
+                                  <Tooltip title={s.action}>
+                                    <Button
+                                      type="link" size="small" className="claim-gap-link"
+                                      style={A11Y_CLICK_TARGET}
+                                      onClick={() => (s.anchor ? goAnchor(s.anchor, { onlyAbnormal: true }) : goTab(s.tab))}
+                                    >{s.action} <ArrowRightOutlined /></Button>
+                                  </Tooltip>
+                                ) : (
+                                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>{s.action}</Typography.Text>
+                                )}
+                                {done ? null : (
+                                  <Button
+                                    type="link" size="small"
+                                    style={{ ...A11Y_CLICK_TARGET, padding: 0, fontSize: 11 }}
+                                    loading={dispositionSyncing === gapKey}
+                                    onClick={() => void recordDisposition(gapKey, s.id, 'DONE')}
+                                  >标记已处理</Button>
+                                )}
+                              </Space>
+                            </td>
+                          </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  ) : null}
+                  {/*
+                提示级必须始终可展开：头部 Tag 写着「提示 3」，正文却一条都看不到时，
+                审核员会怀疑页面漏数据。密度切换只控制默认展开与否，不控制存不存在。
+              */}
+                  {noticeHints.length > 0 ? (
+                    <Collapse
+                      size="small"
+                      activeKey={noticeOpen}
+                      onChange={(keys) => setNoticeOpen(Array.isArray(keys) ? keys : [keys])}
+                      items={[{
+                        key: 'notice',
+                        label: `口径提示（${noticeHints.length}）· 解释口径，不构成待办`,
+                        children: noticeHints.map((s) => renderSignal(s)),
+                      }]}
+                    />
+                  ) : null}
+                  {sourceGaps.length > 0 ? (
+                    <Collapse
+                      size="small"
+                      items={[{
+                        key: 'source-gap',
+                        label: `数据源缺口（${sourceGaps.length}）· 相关风险不可判断`,
+                        children: sourceGaps.map(renderSignal),
+                      }]}
+                    />
+                  ) : null}
+                </Space>
+              )}
+            {signals.passes.length > 0 ? (
+              <Collapse
+                size="small"
+                style={{ marginTop: 10 }}
+                items={[{
+                  key: 'pass',
+                  label: `已核对通过（${signals.passes.length}）`,
+                  children: (
+                    <Space direction="vertical" size={4} style={{ width: '100%' }}>
+                      {signals.passes.map((p) => (
+                        <div key={p.id}>
+                          <Typography.Text type="success">✓ {p.title}</Typography.Text>
+                          <Typography.Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>{p.fact}</Typography.Text>
+                        </div>
+                      ))}
+                    </Space>
+                  ),
+                }]}
+              />
+            ) : null}
+          </div>
+
+          {/*
+          流程自查与真缺口分离：自查是流程兜底，不是第二套待办。
+          默认折叠为一行摘要，展开后保留逐项勾选；同源项动作只在上方缺口表出现一次。
+        */}
+          <div id="claim-checklist">
+          <Collapse
+            size="small"
+            style={{ marginTop: 12 }}
+            data-testid="claim-checklist-collapse"
+            items={[{
+              key: 'checklist',
+              label: (
+                <Space size={8} wrap>
+                  <Typography.Text strong>审核核对清单</Typography.Text>
+                  <Tag color={checked.length === CHECKLIST.length ? 'green' : 'default'} style={{ marginInlineEnd: 0 }}>
+                    {checked.length}/{CHECKLIST.length}
+                  </Tag>
+                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>流程自查 · 不占缺口表</Typography.Text>
+                </Space>
+              ),
+              children: (
+                <>
+                  <div style={{ marginBottom: 8 }}>
+                    <Tooltip title="勾选仅保存在本机浏览器，不写入后端审计轨迹；审批结论仍以核赔工作台为准">
+                      <Typography.Text type="secondary" style={{ fontSize: 12, cursor: 'help' }}>本地勾选</Typography.Text>
+                    </Tooltip>
+                  </div>
+            {nextUnchecked ? (
+              <div style={{ marginBottom: 10 }}>
+                <Button
+                  size="small"
+                  type="dashed"
+                  data-testid="claim-next-check"
+                  onClick={() => (nextUnchecked.tab ? goTab(nextUnchecked.tab) : goAnchor(nextUnchecked.anchor))}
+                >
+                下一个未核对：{nextUnchecked.label} <ArrowRightOutlined />
+                </Button>
+              </div>
+            ) : (
+              <div style={{ marginBottom: 10 }}>
+                <Typography.Text type="success">6 项已全部勾选（本机记录，不构成审批结论）</Typography.Text>
+              </div>
+            )}
+            <table className="claim-gap-table" aria-label="审核核对清单">
+              <thead>
+                <tr>
+                  <th className="claim-gap-priority">✓</th>
+                  <th>核对项</th>
+                  <th className="claim-gap-owner">责任</th>
+                  <th className="claim-gap-action">动作</th>
+                </tr>
+              </thead>
+              <tbody>
+                {CHECKLIST.map((item) => {
+                  const sameAsRisk = primaryRisks.some(
+                    (s) => (item.anchor && s.anchor === item.anchor) || (item.tab && s.tab === item.tab),
+                  );
+                  const itemOwner = signalOwner(
+                    { id: `check-${item.id}`, tone: 'review', title: item.label, fact: item.detail, action: '去核对', source: '审核核对清单', tab: item.tab, anchor: item.anchor },
+                    currentOwnerRole,
+                  );
+                  return (
+                    <tr key={item.id} style={checked.includes(item.id) ? { opacity: 0.6 } : undefined}>
+                      <td className="claim-gap-priority">
+                        <Checkbox
+                          checked={checked.includes(item.id)}
+                          aria-label={`核对：${item.label}`}
+                          onChange={(e) => setChecked((prev) => (
+                            e.target.checked ? [...prev, item.id] : prev.filter((id) => id !== item.id)
+                          ))}
+                        />
+                      </td>
+                      <td>
+                        <span style={{ textDecoration: checked.includes(item.id) ? 'line-through' : undefined }}>
+                          {item.label}
+                        </span>
+                        <div style={{ color: 'var(--claim-text-secondary)', fontSize: 12 }} title={item.detail}>{item.detail}</div>
+                        {sameAsRisk ? (
+                          <Typography.Text type="secondary" style={{ fontSize: 11 }}>同上方风险项</Typography.Text>
+                        ) : null}
+                      </td>
+                      <td className="claim-gap-owner">{itemOwner}</td>
+                      <td className="claim-gap-action">
+                        {!sameAsRisk && (item.tab || item.anchor) ? (
+                          <Button
+                            type="link" size="small"
+                            aria-label={`去核对：${item.label}`}
+                            style={{ ...A11Y_CLICK_TARGET, padding: '0 4px' }}
+                            onClick={() => (item.tab ? goTab(item.tab) : goAnchor(item.anchor))}
+                          >去核对</Button>
+                        ) : (
+                          <Typography.Text
+                            type="secondary"
+                            style={{ fontSize: 11 }}
+                            title={sameAsRisk ? '与上方缺口同源，动作入口在上方对应行，避免重复入口' : '该核对项无需跳转'}
+                          >
+                            —
+                          </Typography.Text>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+                </>
+              ),
+            }]}
+          />
+          </div>
+        </Card>
+
+        {/* ⑤ 结构化事实：按审核顺序分组，默认展开身份组，其余按需展开 */}
+        {head ? (
+          <div id="claim-facts" className="claim-facts">
+            {/* 案件速览横向三组：让「赔给谁 / 哪张单 / 何时何地」在一行内读完，不再被窄栏拆散 */}
+            <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 6 }}>案件速览</div>
             <div
               className="claim-case-summary"
               data-testid="claim-case-summary"
@@ -1340,6 +1973,16 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                 />
               </div>
             </div>
+            {/* 人员扩展与影像属于事实层明细：仍在本层，但默认折叠，首屏只留案件速览与缺口 */}
+            <Collapse
+              size="small"
+              style={{ marginTop: 8 }}
+              data-testid="claim-evidence-collapse"
+              items={[{
+                key: 'evidence',
+                label: `人员扩展与影像（${evidenceDigest.total} 张 · ${evidenceDigest.unverified} 张待核验）`,
+                children: (
+                  <>
             {/* 干系人扩展信息补录：只在已加载到人员时显示，避免把「读取失败」误做成可编辑的空白表单。 */}
             {partiesLoaded && augment.stakeholders.length > 0 ? (
               <div
@@ -1359,139 +2002,6 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                   />
                 ))}
               </div>
-            ) : null}
-            {/*
-              紧凑阶段条：原 Steps 占约 60px 且留白多，审核员只关心「现在第几步、下一步是什么」。
-              保留全部阶段名与当前态（不降级为圆点），单行显示，无障碍语义用 ol + aria-current。
-            */}
-            <ol
-              aria-label="案件阶段进度"
-              style={{
-                display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '2px 10px',
-                listStyle: 'none', margin: 0, padding: 0,
-              }}
-            >
-              {REVIEW_STAGES.map((title, i) => {
-                const done = i < stage.done;
-                const active = stage.active === i;
-                return (
-                  <li
-                    key={title}
-                    aria-current={active ? 'step' : undefined}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
-                  >
-                    <span
-                      aria-hidden
-                      style={{
-                        width: 16, height: 16, borderRadius: '50%', fontSize: 10,
-                        lineHeight: '16px', textAlign: 'center', flexShrink: 0,
-                        background: done ? token.colorSuccessBg : active ? token.colorPrimary : token.colorFillSecondary,
-                        color: done ? token.colorSuccessText : active ? token.colorTextLightSolid : token.colorTextTertiary,
-                        border: done ? `1px solid ${token.colorSuccessBorder}` : '1px solid transparent',
-                      }}
-                    >
-                      {done ? '✓' : i + 1}
-                    </span>
-                    <span style={{
-                      fontSize: 12.5,
-                      fontWeight: active ? 600 : 400,
-                      color: active ? 'var(--claim-accent)' : token.colorTextSecondary,
-                    }}>
-                      {title}
-                    </span>
-                    {i < REVIEW_STAGES.length - 1 ? (
-                      <span aria-hidden style={{ color: token.colorBorderSecondary, fontSize: 10 }}>›</span>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ol>
-            {/* 金额链：申请 → 核定 → 应付 → 冻结。四个数字只在上屏一次，箭头说明「钱怎么变的」 */}
-            <div
-              data-testid="claim-money-flow"
-              style={{
-                display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 6px',
-                padding: '10px 14px', background: token.colorPrimaryBg,
-                border: `1px solid ${token.colorPrimaryBorder}`, borderRadius: 8,
-              }}
-            >
-              <FlowNode
-                label="申请金额"
-                value={formatMoney(head.claimAmount)}
-                note="客户申报"
-                hint="客户或渠道申报的原始金额，未扣除不合理费用。"
-              />
-              <FlowArrow note={diffNote(head.claimAmount, head.approvedAmount, '核减')} />
-              <FlowNode
-                label="核定合理费用"
-                value={formatMoney(head.approvedAmount)}
-                note="初审核定"
-                hint="初审按责任与费用规则核定，已剔除不合理费用，是理算的输入基数。"
-              />
-              <FlowArrow note={augment.adjust ? '按比例/免赔' : '待理算'} />
-              <FlowNode
-                label="理算应付"
-                value={formatMoney(augment.adjust?.totalAmount)}
-                note={augment.adjust ? adjustBrief(augment.adjust) : '尚无理算结果'}
-                accent
-                hint="按保单责任、免赔额与赔付比例计算后的应赔金额，不等于已支付。"
-              />
-              <FlowArrow note={augment.quota?.opened ? '软预占' : '未开户'} />
-              <FlowNode
-                label="资金已冻结"
-                value={augment.quota?.opened ? formatMoney(augment.quota.frozen) : '未开户'}
-                note={augment.quota?.opened
-                  ? `可用 ${formatMoney(augment.quota.available)}`
-                  : '理算不自动占额'}
-                hint="已软预占的额度，仅用于防止超额赔付，不代表资金已支付。"
-              />
-            </div>
-            {/* 理算四步核对：把「为什么赔这个数」压进一屏，免赔/比例/限额可逐项核对 */}
-            {adjustModel ? (
-              <Collapse
-                size="small"
-                items={[{
-                  key: 'adjust-steps',
-                  label: `理算四步核对（免赔 / 比例 / 限额）${adjustModel.snapshotParsed ? '' : ' · 复算快照缺失'}`,
-                  children: (
-                    <Space direction="vertical" size={8} style={{ width: '100%' }}>
-                      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                        {adjustModel.steps.map((stepItem) => (
-                          <div
-                            key={stepItem.no}
-                            style={{
-                              flex: '1 1 170px', minWidth: 160, padding: '8px 10px',
-                              background: 'var(--claim-fill)', border: '1px solid var(--claim-border)', borderRadius: 8,
-                            }}
-                          >
-                            <Tooltip title={stepItem.detail}>
-                              <div style={{ fontSize: 12, color: 'var(--claim-text-secondary)', cursor: 'help' }}>
-                                {stepItem.no}. {stepItem.title}
-                              </div>
-                            </Tooltip>
-                            <div style={{ fontSize: 17, fontWeight: 600, marginTop: 2 }}>{stepItem.amount}</div>
-                          </div>
-                        ))}
-                      </div>
-                      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                        计算式：{adjustModel.formula}
-                      </Typography.Text>
-                      <Space size={8} wrap>
-                        <Button type="link" size="small" style={{ padding: 0 }} onClick={() => goTab('adjust')}>
-                          查看完整归因明细 <ArrowRightOutlined />
-                        </Button>
-                        {adjustModel.warnings.length > 0 ? (
-                          <Tooltip title={adjustModel.warnings.join('；')}>
-                            <Typography.Text style={{ fontSize: 12, fontWeight: 600 }}>
-                              {adjustModel.warnings.length} 条口径提示
-                            </Typography.Text>
-                          </Tooltip>
-                        ) : null}
-                      </Space>
-                    </Space>
-                  ),
-                }]}
-              />
             ) : null}
             {/* 核心单证缩略图：TPA 审核最高频动作是看图核票，不能只藏在材料 Tab 里 */}
             {previewDocs.length > 0 ? (
@@ -1624,534 +2134,149 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                 )}
               </div>
             ) : null}
-            {/* 集合口径已在上方 claim-doc-digest 一次说完，这里不再重复「材料 N 份/已锁定」 */}
-            <Space wrap size="middle">
-              {/*
-                一屏只留一个主按钮：卡头「处理待办（N）」才是当前该做的事，
-                这里是「办完之后去哪」，降为次按钮，避免两个主色按钮互相抢注意力。
-              */}
-              <Button
-                disabled={step.readOnly}
-                onClick={() => goTab(step.tab)}
-              >
-                {step.label} <ArrowRightOutlined />
-              </Button>
-              <Button
-                data-testid="claim-copy-digest"
-                onClick={() => void onCopyDigest()}
-                aria-live="polite"
-              >
-                {digestState === 'ok' ? '✓ 已复制摘要' : digestState === 'fail' ? '复制失败，请重试' : '复制审核摘要'}
-              </Button>
-              {/* 此处不再重复 step.hint：结论首句已说明当前环节，下方边界提示已说终审归属 */}
-            </Space>
-            {/*
-              边界声明是**常驻说明**而不是本案告警：占满一条 Alert 等于每屏交 80px 租金，
-              而审核员第二次进来就不再读它。压成一行、全文进 tooltip，护栏还在但不抢首屏。
-            */}
-            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-              <Tooltip title="本页只做事实呈现与定位，不代做通过/拒赔/补件，避免绕过幂等键、拒赔五要素与双人复核状态机。">
-                <span style={{ cursor: 'help' }}>
-                  <InfoCircleOutlined style={{ marginRight: 4 }} />
-                  终审在核赔工作台执行：本页不代做通过 / 拒赔 / 补件
-                </span>
-              </Tooltip>
-            </Typography.Text>
-          </Space>
-        </Card>
-      ) : null}
-
-      {/*
-        下一最佳动作（NBA）：一屏一个动作，来自业界 Claim Command Center 的
-        「Next Action 必须是单个具体任务，不是清单」原则。事实仍在下方缺口表里完整保留，
-        这里只把最高优先级的一条推到眼前，「稍后处理」把当前这条让位给下一条。
-      */}
-      {head && nextAction ? (
-        <Card
-          id="claim-next-action"
-          size="small"
-          data-testid="claim-next-action"
-          style={{ borderLeft: `4px solid ${nextAction.tone === 'block' ? 'var(--claim-error)' : 'var(--claim-warning)'}` }}
-          title={(
-            <Space size={8} wrap>
-              <Typography.Text strong style={{ fontSize: 14 }}>下一步 · 只做这一件</Typography.Text>
-              <Tag color={TONE_META[nextAction.tone].color} style={{ marginInlineEnd: 0 }}>
-                {TONE_META[nextAction.tone].label}
-              </Tag>
-              <Tag style={{ marginInlineEnd: 0 }}>责任：{signalOwner(nextAction, currentOwnerRole)}</Tag>
-            </Space>
-          )}
-        >
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start', justifyContent: 'space-between' }}>
-            <div style={{ flex: '1 1 320px', minWidth: 0 }}>
-              <Typography.Text strong style={{ fontSize: 15 }}>{nextAction.title}</Typography.Text>
-              <div style={{ color: 'var(--claim-text-secondary)', fontSize: 12.5, marginTop: 4 }}>{nextAction.fact}</div>
-              <Typography.Text type="secondary" style={{ fontSize: 12 }}>来源：{nextAction.source}</Typography.Text>
-            </div>
-            <Space size={8} wrap>
-              <Button
-                type="primary"
-                size="small"
-                data-testid="claim-next-action-go"
-                onClick={() => (nextAction.anchor ? goAnchor(nextAction.anchor, { onlyAbnormal: true }) : goTab(nextAction.tab))}
-              >
-                {nextAction.action} <ArrowRightOutlined />
-              </Button>
-              <Button
-                size="small"
-                data-testid="claim-next-action-defer"
-                onClick={() => setDeferred((prev) => (prev.includes(nextAction.id) ? prev : [...prev, nextAction.id]))}
-              >
-                稍后处理
-              </Button>
-            </Space>
-          </div>
-          {primaryRisks.length > 1 ? (
-            <Tooltip title="稍后处理只在本机调整顺序，不写后端、不改变风险事实；他人进入仍看得到全部待办。">
-              <Typography.Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 8, cursor: 'help' }}>
-                还有 {primaryRisks.length - 1} 项在下方缺口表 · 跳过仅本机生效
-              </Typography.Text>
-            </Tooltip>
-          ) : null}
-        </Card>
-      ) : null}
-
-      {/*
-        AI 披露从首屏第二块移入下方备查区：本案它只能给出「无法确认 AI 是否参与」的免责口径，
-        占据黄金首屏却零作业价值。四态 fail-closed 逻辑原样保留，只是位置后移。
-      */}
-
-      {/* ③ 风险雷达：分级 + 事实 + 动作；已通过项单列，避免只有红灯造成审核疲劳 */}
-      <Card
-        id="claim-risk"
-        size="small"
-        /*
-          标题只报「待处理」条数：原来写「· 6 项」把提示也算进去，正文只列 3 条待办时，
-          标题与正文永远对不上。分级计数交给右侧 Tag，标题只回答「有几件事要做」。
-        */
-        title={(
-          <span>
-            审核风险雷达 · {factsPending
-              ? '读取中…'
-              : headLoadFailed
-                ? '待处理不可判断'
-                : `${primaryRisks.length} 项待处理`}
-            {/* 数据源缺口不能被读成「0 项 = 无风险」：单独在标题上声明不可判断 */}
-            {/* 不用浅橙字（12px 仅 2.4:1）：语义交给图标，正文保持可读对比度 */}
-            {sourceGaps.length > 0 ? (
-              <Typography.Text style={{ fontSize: 12, marginLeft: 8, fontWeight: 'normal' }}>
-                <WarningOutlined aria-hidden style={{ color: token.colorWarning, marginRight: 4 }} />
-                另有 {sourceGaps.length} 个数据源缺口，相关风险不可判断
-              </Typography.Text>
-            ) : null}
-          </span>
-        )}
-        extra={
-          <Space size={4} wrap>
-            <Segmented
-              size="small"
-              value={density}
-              onChange={(value) => changeDensity(value as 'compact' | 'full')}
-              options={[
-                { label: '简洁', value: 'compact' },
-                { label: '完整', value: 'full' },
-              ]}
-            />
-            {/* 案件头没读到时「0」不是「没有」，而是「无法统计」：用破折号替代数字 */}
-            <Tag color={factsUnavailable ? 'default' : 'red'}>
-              {factsUnavailable ? '阻断 —' : `阻断 ${signals.counts.block}`}
-            </Tag>
-            <Tag color={factsUnavailable ? 'default' : 'orange'}>
-              {factsUnavailable ? '需核实 —' : `需核实 ${signals.counts.review}`}
-            </Tag>
-            <Tag color={factsUnavailable ? 'default' : 'blue'}>
-              {factsUnavailable ? '提示 —' : `提示 ${signals.counts.notice}`}
-            </Tag>
-            {/*
-              数据新鲜度：不只报「几点读的」，还要报「多久以前」。
-              超过 5 分钟转警示色，提醒审核员刷新后再做结论。
-            */}
-            <Tooltip title={factsAt ? `事实读取时刻：${new Date(factsAt).toLocaleString('zh-CN', { hour12: false })}` : '尚未读到事实'}>
-              <Typography.Text type={factsStale ? 'warning' : 'secondary'} style={{ fontSize: 12 }}>
-                {factsAt
-                  ? `${new Date(factsAt).toLocaleTimeString('zh-CN', { hour12: false })} · ${factsAgeText}${factsStale ? '，可能已过期' : ''}`
-                  : '读取中…'}
-              </Typography.Text>
-            </Tooltip>
-            <Button size="small" style={A11Y_CLICK_TARGET} onClick={() => setReloadKey((k) => k + 1)}>刷新事实</Button>
-          </Space>
-        }
-      >
-        <div
-          ref={riskListRef}
-          onKeyDown={onRiskKeyDown}
-          role="group"
-          aria-label="风险列表（j / k 切换，Enter 执行当前项动作）"
-        >
-          {/*
-            绿色「未发现待关注信号」只能在**事实确实读到**时出现。
-            案件头失败 / 存在数据源缺口 / 仍在读取时显示它，等于把「没读到」说成「没问题」。
-          */}
-          {primaryRisks.length === 0 && notices.length === 0 && sourceGaps.length === 0
-            && !headLoadFailed && !error && !loading ? (
-              <Alert type="success" showIcon message="已取得的数据源未发现待关注信号" description="这不等于无风险；风险判定以后端规则引擎为准。" />
-            ) : factsPending ? (
-            /* 首屏加载用骨架屏占位：空卡片会让审核员以为「没有风险项」 */
-              <Skeleton active title={false} paragraph={{ rows: 2 }} />
-            ) : (
-              <Space direction="vertical" size="small" style={{ width: '100%' }}>
-                {primaryRisks.length > 0 ? (
-                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                    按处理优先级排列 · j / k 切换，Enter 执行
-                  </Typography.Text>
-                ) : null}
-                {/*
-                  统一缺口表：风险信号逐条渲染（保留 data-review-risk 供键盘导航），
-                  人工核对项在下方并入同一张表，不再给同一件事两个「去核对」入口。
-                */}
-                {primaryRisks.length > 0 ? (
-                  <table className="claim-gap-table" aria-label="审核缺口清单">
-                    <thead>
-                      <tr>
-                        <th className="claim-gap-priority">序</th>
-                        <th>缺口 / 事实</th>
-                        <th className="claim-gap-owner">责任</th>
-                        <th className="claim-gap-action">动作</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {primaryRisks.map((s, i) => (
-                        <tr
-                          key={s.id}
-                          tabIndex={0}
-                          data-review-risk=""
-                          data-testid={`review-risk-${s.id}`}
-                          style={SIGNAL_ROW_STYLE[s.tone]}
-                        >
-                          <td className="claim-gap-priority">
-                            <span
-                              aria-label={`处理顺序 ${i + 1}`}
-                              style={{
-                                display: 'inline-block', width: 18, height: 18, borderRadius: '50%',
-                                fontSize: 12, lineHeight: '18px', textAlign: 'center',
-                                background: s.tone === 'block' ? 'var(--claim-error)' : 'var(--claim-warning)',
-                                color: '#fff', fontWeight: 600,
-                              }}
-                            >{i + 1}</span>
-                          </td>
-                          <td>
-                            <Tag color={TONE_META[s.tone].color} style={{ marginInlineEnd: 6 }}>{TONE_META[s.tone].label}</Tag>
-                            <Typography.Text strong>{s.title}</Typography.Text>
-                            <div style={{ color: 'var(--claim-text-secondary)', fontSize: 12, marginTop: 2 }}>{s.fact}</div>
-                            <Typography.Text type="secondary" style={{ fontSize: 12 }}>来源：{s.source}</Typography.Text>
-                          </td>
-                          <td className="claim-gap-owner">{signalOwner(s, currentOwnerRole)}</td>
-                          <td className="claim-gap-action">
-                            {s.anchor || s.tab ? (
-                              <Button
-                                type="link" size="small" style={A11Y_CLICK_TARGET}
-                                onClick={() => (s.anchor ? goAnchor(s.anchor, { onlyAbnormal: true }) : goTab(s.tab))}
-                              >{s.action} <ArrowRightOutlined /></Button>
-                            ) : (
-                              <Typography.Text type="secondary" style={{ fontSize: 12 }}>{s.action}</Typography.Text>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                ) : null}
-                {/*
-                提示级必须始终可展开：头部 Tag 写着「提示 3」，正文却一条都看不到时，
-                审核员会怀疑页面漏数据。密度切换只控制默认展开与否，不控制存不存在。
-              */}
-                {noticeHints.length > 0 ? (
-                  <Collapse
-                    size="small"
-                    activeKey={noticeOpen}
-                    onChange={(keys) => setNoticeOpen(Array.isArray(keys) ? keys : [keys])}
-                    items={[{
-                      key: 'notice',
-                      label: `口径提示（${noticeHints.length}）· 解释口径，不构成待办`,
-                      children: noticeHints.map((s) => renderSignal(s)),
-                    }]}
-                  />
-                ) : null}
-                {sourceGaps.length > 0 ? (
-                  <Collapse
-                    size="small"
-                    items={[{
-                      key: 'source-gap',
-                      label: `数据源缺口（${sourceGaps.length}）· 相关风险不可判断`,
-                      children: sourceGaps.map(renderSignal),
-                    }]}
-                  />
-                ) : null}
-              </Space>
-            )}
-          {signals.passes.length > 0 ? (
-            <Collapse
-              size="small"
-              style={{ marginTop: 10 }}
-              items={[{
-                key: 'pass',
-                label: `已核对通过（${signals.passes.length}）`,
-                children: (
-                  <Space direction="vertical" size={4} style={{ width: '100%' }}>
-                    {signals.passes.map((p) => (
-                      <div key={p.id}>
-                        <Typography.Text type="success">✓ {p.title}</Typography.Text>
-                        <Typography.Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>{p.fact}</Typography.Text>
-                      </div>
-                    ))}
-                  </Space>
+                  </>
                 ),
               }]}
             />
-          ) : null}
-        </div>
 
-        {/*
-          审核核对清单并入同一张缺口表：它是「流程自查」兜底，不是第二套待办。
-          与上方风险同源的项只保留一次动作入口（风险行已给跳转），这里只承载勾选与说明。
-        */}
-        <div
-          id="claim-checklist"
-          style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--claim-border)' }}
-        >
-          <div
-            style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-              gap: 8, marginBottom: 10, flexWrap: 'wrap',
-            }}
-          >
-            <Typography.Text strong>审核核对清单</Typography.Text>
-            <Space size={8}>
-              <Tag color={checked.length === CHECKLIST.length ? 'green' : 'default'} style={{ marginInlineEnd: 0 }}>
-                {checked.length}/{CHECKLIST.length}
-              </Tag>
-              <Tooltip title="勾选仅保存在本机浏览器，不写入后端审计轨迹；审批结论仍以核赔工作台为准">
-                <Typography.Text type="secondary">本地勾选</Typography.Text>
-              </Tooltip>
-            </Space>
-          </div>
-          {nextUnchecked ? (
-            <div style={{ marginBottom: 10 }}>
-              <Button
-                size="small"
-                type="dashed"
-                data-testid="claim-next-check"
-                onClick={() => (nextUnchecked.tab ? goTab(nextUnchecked.tab) : goAnchor(nextUnchecked.anchor))}
-              >
-                下一个未核对：{nextUnchecked.label} <ArrowRightOutlined />
-              </Button>
-            </div>
-          ) : (
-            <div style={{ marginBottom: 10 }}>
-              <Typography.Text type="success">6 项已全部勾选（本机记录，不构成审批结论）</Typography.Text>
-            </div>
-          )}
-          <table className="claim-gap-table" aria-label="审核核对清单">
-            <thead>
-              <tr>
-                <th className="claim-gap-priority">✓</th>
-                <th>核对项</th>
-                <th className="claim-gap-owner">责任</th>
-                <th className="claim-gap-action">动作</th>
-              </tr>
-            </thead>
-            <tbody>
-              {CHECKLIST.map((item) => {
-                const sameAsRisk = primaryRisks.some(
-                  (s) => (item.anchor && s.anchor === item.anchor) || (item.tab && s.tab === item.tab),
-                );
-                const itemOwner = item.tab ? signalOwner(
-                  { id: `check-${item.id}`, tone: 'review', title: item.label, fact: item.detail, action: '去核对', source: '审核核对清单', tab: item.tab, anchor: item.anchor },
-                  currentOwnerRole,
-                ) : '待分配';
-                return (
-                  <tr key={item.id} style={checked.includes(item.id) ? { opacity: 0.6 } : undefined}>
-                    <td className="claim-gap-priority">
-                      <Checkbox
-                        checked={checked.includes(item.id)}
-                        aria-label={`核对：${item.label}`}
-                        onChange={(e) => setChecked((prev) => (
-                          e.target.checked ? [...prev, item.id] : prev.filter((id) => id !== item.id)
-                        ))}
-                      />
-                    </td>
-                    <td>
-                      <span style={{ textDecoration: checked.includes(item.id) ? 'line-through' : undefined }}>
-                        {item.label}
-                      </span>
-                      <div style={{ color: 'var(--claim-text-secondary)', fontSize: 12 }} title={item.detail}>{item.detail}</div>
-                      {sameAsRisk ? (
-                        <Typography.Text type="secondary" style={{ fontSize: 11 }}>同上方风险项</Typography.Text>
-                      ) : null}
-                    </td>
-                    <td className="claim-gap-owner">{itemOwner}</td>
-                    <td className="claim-gap-action">
-                      {!sameAsRisk && (item.tab || item.anchor) ? (
-                        <Button
-                          type="link" size="small"
-                          aria-label={`去核对：${item.label}`}
-                          style={{ ...A11Y_CLICK_TARGET, padding: '0 4px' }}
-                          onClick={() => (item.tab ? goTab(item.tab) : goAnchor(item.anchor))}
-                        >去核对</Button>
-                      ) : (
-                        <Typography.Text type="secondary" style={{ fontSize: 11 }}>
-                          {sameAsRisk ? '见上方' : '—'}
-                        </Typography.Text>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </Card>
-
-      {/* ⑤ 结构化事实：按审核顺序分组，默认展开身份组，其余按需展开 */}
-      {head ? (
-        <div id="claim-facts" className="claim-facts">
-          <Collapse
-            size="small"
-            activeKey={factGroups}
-            onChange={(keys) => setFactGroups(Array.isArray(keys) ? keys : [keys])}
-            items={[
-              {
-                key: 'identity',
-                /*
+            <Collapse
+              size="small"
+              activeKey={factGroups}
+              onChange={(keys) => setFactGroups(Array.isArray(keys) ? keys : [keys])}
+              items={[
+                {
+                  key: 'identity',
+                  /*
                   只放「页头与四字段速览没有的」：案件号、报案号、案件类型、出险时间、就诊日期/医院
                   已在上面出现过，这里再列一遍会让审核员在两张表之间对同一组值。
                 */
-                label: '① 受理登记与就诊补充',
-                children: (
-                  <Descriptions size="small" column={{ xs: 1, sm: 2, lg: 3 }}>
-                    <Descriptions.Item label="创建时间">{formatDateTime(head.createdAt)}</Descriptions.Item>
-                    <Descriptions.Item label="发票号">
-                      {head.invoiceCode ? `${head.invoiceCode} / ` : ''}{head.invoiceNo || '—'}
-                    </Descriptions.Item>
-                    <Descriptions.Item label="第一审核人">{head.firstReviewerId || '未登记'}</Descriptions.Item>
-                    <Descriptions.Item label="第二审核人">{head.secondReviewerId || '未登记'}</Descriptions.Item>
-                    <Descriptions.Item label="来源渠道 / 系统" span={2}>
-                      {head.sourceChannel || '—'} / {head.sourceSystem || '—'}
-                      {/* 渠道码由上游登记，本系统没有中文名字典：直说，别让审核员以为漏了翻译 */}
-                      <Tooltip title="渠道与系统编码由上游登记，本系统未维护中文名称字典；可据此回溯来源系统。">
-                        <InfoCircleOutlined style={{ marginLeft: 6, color: 'var(--claim-text-secondary)', fontSize: 12 }} />
-                      </Tooltip>
-                    </Descriptions.Item>
-                    {visitContext ? (
-                      <Descriptions.Item label="就诊补充" span={2}>
-                        <Space size={12} wrap style={{ fontSize: 12 }}>
-                          <span>科室 {visitContext.department || '—'}</span>
-                          <span>诊断编码 {visitContext.diagnosis || '—'}</span>
-                        </Space>
-                      </Descriptions.Item>
-                    ) : null}
-                  </Descriptions>
-                ),
-              },
-              {
-                key: 'policy',
-                label: '② 保单、责任与时限',
-                children: (
-                  <div id="claim-policy">
+                  label: '① 受理登记与就诊补充',
+                  children: (
                     <Descriptions size="small" column={{ xs: 1, sm: 2, lg: 3 }}>
-                      <Descriptions.Item label="保单号"><PolicyNoLink policyNo={head.policyNo} /></Descriptions.Item>
-                      <Descriptions.Item label="计划 / 版本">
-                        <Tooltip title={`planId：${head.planId || '—'} · 版本：${head.planVersion || '未登记'}`}>
-                          <span>{head.planVersion ? `版本 ${head.planVersion}` : '版本未登记'}</span>
+                      <Descriptions.Item label="创建时间">{formatDateTime(head.createdAt)}</Descriptions.Item>
+                      <Descriptions.Item label="发票号">
+                        {head.invoiceCode ? `${head.invoiceCode} / ` : ''}{head.invoiceNo || '—'}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="第一审核人">{head.firstReviewerId || '未登记'}</Descriptions.Item>
+                      <Descriptions.Item label="第二审核人">{head.secondReviewerId || '未登记'}</Descriptions.Item>
+                      <Descriptions.Item label="来源渠道 / 系统" span={2}>
+                        {head.sourceChannel || '—'} / {head.sourceSystem || '—'}
+                        {/* 渠道码由上游登记，本系统没有中文名字典：直说，别让审核员以为漏了翻译 */}
+                        <Tooltip title="渠道与系统编码由上游登记，本系统未维护中文名称字典；可据此回溯来源系统。">
+                          <InfoCircleOutlined style={{ marginLeft: 6, color: 'var(--claim-text-secondary)', fontSize: 12 }} />
                         </Tooltip>
                       </Descriptions.Item>
-                      {/* 后端 stage 是英文枚举，审核员不该背码表；用同一套阶段名，原值留在 tooltip 供核对 */}
-                      <Descriptions.Item label="当前阶段">
-                        <Tooltip title={`后端 status：${head.status || '—'} · stage：${head.stage || '—'}`}>
-                          <span>{stage.label}</span>
-                        </Tooltip>
-                      </Descriptions.Item>
-                      <Descriptions.Item label="上游状态（TPA）">
-                        {/* 上游码表不在本系统，直说「原值」比猜一个中文名更安全 */}
-                        <Tooltip title="上游系统回传原值，本系统未维护其码表，不做翻译。">
-                          <span>{head.externalStatus || '—'}</span>
-                        </Tooltip>
-                      </Descriptions.Item>
-                      <Descriptions.Item label="命中责任">
-                        {augment.adjust?.liabilityUuid ? (
-                          <Tooltip title={`责任 UUID：${augment.adjust.liabilityUuid}`}>
-                            <Tag color="blue">已命中</Tag>
-                          </Tooltip>
-                        ) : '—'}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="赔付比例">
-                        {snap?.payPercent == null ? '多维比例（见理算明细）' : `${snap.payPercent}%`}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="内部作业时限">
-                        {head.slaDueAt ? (
-                          <Space size={6} wrap>
-                            {formatDateTime(head.slaDueAt)}
-                            <Tag color={slaOverdue ? 'red' : 'green'}>{slaOverdue ? '已超期' : '在时限内'}</Tag>
-                            {head.remainingWorkHours != null ? (
-                              <Typography.Text type="secondary">剩余 {Number(head.remainingWorkHours).toFixed(1)} 工时</Typography.Text>
-                            ) : null}
+                      {visitContext ? (
+                        <Descriptions.Item label="就诊补充" span={2}>
+                          <Space size={12} wrap style={{ fontSize: 12 }}>
+                            <span>科室 {visitContext.department || '—'}</span>
+                            <span>诊断编码 {visitContext.diagnosis || '—'}</span>
                           </Space>
-                        ) : <Typography.Text type="secondary">未生成（不做估算）</Typography.Text>}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="法定时限">
-                        {head.legalDueAt ? (
-                          <Space size={6} wrap>
-                            {formatDateTime(head.legalDueAt)}
-                            <Tag color={legalOverdue ? 'red' : 'green'}>{legalOverdue ? '已超期' : '在时限内'}</Tag>
-                          </Space>
-                        ) : <Typography.Text type="secondary">未生成</Typography.Text>}
-                      </Descriptions.Item>
-                    </Descriptions>
-                  </div>
-                ),
-              },
-              {
-                key: 'compliance',
-                label: '③ 合规与挂起',
-                children: (
-                  <div id="claim-compliance">
-                    <Descriptions size="small" column={{ xs: 1, sm: 2, lg: 3 }}>
-                      <Descriptions.Item label="同意状态">
-                        <Space size={6} wrap>
-                          <Tag color={head.consentWithdrawnFlag === 1 ? 'red' : head.consentRecordId ? 'green' : 'default'}>
-                            {head.consentWithdrawnFlag === 1 ? '已撤回' : head.consentRecordId ? '已登记' : '未登记'}
-                          </Tag>
-                          <Typography.Text type="secondary">{head.consentRecordId || '无记录号'}</Typography.Text>
-                          {head.consentWithdrawnFlag !== 1 && head.consentRecordId ? (
-                            <AuthButton
-                              code={PERMISSIONS.CLAIMS_WRITE}
-                              size="small"
-                              style={A11Y_CLICK_TARGET}
-                              danger
-                              onClick={onRevokeConsent}
-                              data-testid="revoke-consent-btn"
-                            >撤回同意</AuthButton>
-                          ) : null}
-                        </Space>
-                      </Descriptions.Item>
-                      <Descriptions.Item label="挂起状态">
-                        <Tag color={head.hangUpStatus > 0 ? 'orange' : 'default'}>
-                          {head.hangUpStatus > 0 ? '挂起中' : '正常'}
-                        </Tag>
-                      </Descriptions.Item>
-                      {head.rejectType ? (
-                        <Descriptions.Item label="拒赔原因码" span={2}>
-                          {head.rejectType}{head.rejectComment ? ` · ${head.rejectComment}` : ''}
                         </Descriptions.Item>
                       ) : null}
                     </Descriptions>
-                  </div>
-                ),
-              },
-            ]}
-          />
-        </div>
-      ) : null}
+                  ),
+                },
+                {
+                  key: 'policy',
+                  label: '② 保单、责任与时限',
+                  children: (
+                    <div id="claim-policy">
+                      <Descriptions size="small" column={{ xs: 1, sm: 2, lg: 3 }}>
+                        <Descriptions.Item label="保单号"><PolicyNoLink policyNo={head.policyNo} /></Descriptions.Item>
+                        <Descriptions.Item label="计划 / 版本">
+                          <Tooltip title={`planId：${head.planId || '—'} · 版本：${head.planVersion || '未登记'}`}>
+                            <span>{head.planVersion ? `版本 ${head.planVersion}` : '版本未登记'}</span>
+                          </Tooltip>
+                        </Descriptions.Item>
+                        {/* 后端 stage 是英文枚举，审核员不该背码表；用同一套阶段名，原值留在 tooltip 供核对 */}
+                        <Descriptions.Item label="当前阶段">
+                          <Tooltip title={`后端 status：${head.status || '—'} · stage：${head.stage || '—'}`}>
+                            <span>{stage.label}</span>
+                          </Tooltip>
+                        </Descriptions.Item>
+                        <Descriptions.Item label="上游状态（TPA）">
+                          {/* 上游码表不在本系统，直说「原值」比猜一个中文名更安全 */}
+                          <Tooltip title="上游系统回传原值，本系统未维护其码表，不做翻译。">
+                            <span>{head.externalStatus || '—'}</span>
+                          </Tooltip>
+                        </Descriptions.Item>
+                        <Descriptions.Item label="命中责任">
+                          {augment.adjust?.liabilityUuid ? (
+                            <Tooltip title={`责任 UUID：${augment.adjust.liabilityUuid}`}>
+                              <Tag color="blue">已命中</Tag>
+                            </Tooltip>
+                          ) : '—'}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="赔付比例">
+                          {snap?.payPercent == null ? '多维比例（见理算明细）' : `${snap.payPercent}%`}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="内部作业时限">
+                          {head.slaDueAt ? (
+                            <Space size={6} wrap>
+                              {formatDateTime(head.slaDueAt)}
+                              <Tag color={slaOverdue ? 'red' : 'green'}>{slaOverdue ? '已超期' : '在时限内'}</Tag>
+                              {head.remainingWorkHours != null ? (
+                                <Typography.Text type="secondary">剩余 {Number(head.remainingWorkHours).toFixed(1)} 工时</Typography.Text>
+                              ) : null}
+                            </Space>
+                          ) : <Typography.Text type="secondary">未生成（不做估算）</Typography.Text>}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="法定时限">
+                          {head.legalDueAt ? (
+                            <Space size={6} wrap>
+                              {formatDateTime(head.legalDueAt)}
+                              <Tag color={legalOverdue ? 'red' : 'green'}>{legalOverdue ? '已超期' : '在时限内'}</Tag>
+                            </Space>
+                          ) : <Typography.Text type="secondary">未生成</Typography.Text>}
+                        </Descriptions.Item>
+                      </Descriptions>
+                    </div>
+                  ),
+                },
+                {
+                  key: 'compliance',
+                  label: '③ 合规与挂起',
+                  children: (
+                    <div id="claim-compliance">
+                      <Descriptions size="small" column={{ xs: 1, sm: 2, lg: 3 }}>
+                        <Descriptions.Item label="同意状态">
+                          <Space size={6} wrap>
+                            <Tag color={head.consentWithdrawnFlag === 1 ? 'red' : head.consentRecordId ? 'green' : 'default'}>
+                              {head.consentWithdrawnFlag === 1 ? '已撤回' : head.consentRecordId ? '已登记' : '未登记'}
+                            </Tag>
+                            <Typography.Text type="secondary">{head.consentRecordId || '无记录号'}</Typography.Text>
+                            {head.consentWithdrawnFlag !== 1 && head.consentRecordId ? (
+                              <AuthButton
+                                code={PERMISSIONS.CLAIMS_WRITE}
+                                size="small"
+                                style={A11Y_CLICK_TARGET}
+                                danger
+                                onClick={onRevokeConsent}
+                                data-testid="revoke-consent-btn"
+                              >撤回同意</AuthButton>
+                            ) : null}
+                          </Space>
+                        </Descriptions.Item>
+                        <Descriptions.Item label="挂起状态">
+                          <Tag color={head.hangUpStatus > 0 ? 'orange' : 'default'}>
+                            {head.hangUpStatus > 0 ? '挂起中' : '正常'}
+                          </Tag>
+                        </Descriptions.Item>
+                        {head.rejectType ? (
+                          <Descriptions.Item label="拒赔原因码" span={2}>
+                            {head.rejectType}{head.rejectComment ? ` · ${head.rejectComment}` : ''}
+                          </Descriptions.Item>
+                        ) : null}
+                      </Descriptions>
+                    </div>
+                  ),
+                },
+              ]}
+            />
+          </div>
+        ) : null}
+      </div>
 
       {/* ⑥ 费用明细：先给核对摘要，再保留后端全字段原表（不改动金额口径） */}
       <Card

@@ -633,6 +633,19 @@ export function adjustBrief(adjust: AdjustmentResult | null): string {
 }
 
 /**
+ * 金额链「理算应付」节点的副标：只说驱动因素（比例），不重复节点本身已显示的金额。
+ *
+ * <p>节点标题是「理算应付」、值是「¥90.00」，副标再写「应付 ¥90.00 · 比例 90%」等于同一行说三遍，
+ * 审核员要在重复信息里找那个真正有用的比例。
+ */
+export function adjustRatioNote(adjust: AdjustmentResult | null): string {
+  if (!adjust) return '尚无理算结果';
+  const snap = parseFormulaSnapshot(adjust.snapshot);
+  const pct = snap?.payPercent == null ? '多维比例（见明细）' : formatRatioPercent(snap.payPercent);
+  return `按 ${pct} 比例计算`;
+}
+
+/**
  * 一句话结论（个案 storyline）：把「处于什么环节、赔多少、钱冻了没、几项要核实」压成一句。
  *
  * <p>对标 Guidewire 的 claim summary：审核员交接、写工单、口述给同事时需要的是一句话，

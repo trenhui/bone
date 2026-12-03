@@ -31,6 +31,7 @@ export {
 } from './settlement';
 export { quotaApi } from './quota';
 export { stakeholderApi } from './stakeholder';
+export { gapDispositionApi } from './gapDisposition';
 export { appealApi } from './appeal';
 export { inspectionApi, inspectionHandoffApi } from './inspection';
 export { reviewTaskApi } from './reviewTask';
@@ -48,6 +49,7 @@ import { evidenceApi, attachmentApi } from './evidence';
 import { insurerPushApi, settlementApi } from './settlement';
 import { quotaApi } from './quota';
 import { stakeholderApi } from './stakeholder';
+import { gapDispositionApi } from './gapDisposition';
 import { appealApi } from './appeal';
 import { inspectionApi } from './inspection';
 import { reviewTaskApi } from './reviewTask';
@@ -62,6 +64,7 @@ export const claimApi = {
   insurerPushApi,
   quotaApi,
   stakeholderApi,
+  gapDispositionApi,
   appealApi,
   inspectionApi,
   reviewTaskApi,

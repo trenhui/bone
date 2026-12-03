@@ -3410,6 +3410,33 @@
    "cases": []
   },
   {
+   "http": "GET",
+   "path": "/api/v1/claims/{id}/gap-dispositions",
+   "controller": "ClaimGapDispositionController",
+   "file": "bone-apps/synap-claim/synap-claim-app/src/main/java/com/bone/claim/adapter/web/controller/ClaimGapDispositionController.java",
+   "cases": [
+    "api-v1-claims-id-gap-dispositions.py"
+   ]
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/claims/{id}/gap-dispositions",
+   "controller": "ClaimGapDispositionController",
+   "file": "bone-apps/synap-claim/synap-claim-app/src/main/java/com/bone/claim/adapter/web/controller/ClaimGapDispositionController.java",
+   "cases": [
+    "api-v1-claims-id-gap-dispositions.py"
+   ]
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/claims/{id}/task-summary",
+   "controller": "ClaimGapDispositionController",
+   "file": "bone-apps/synap-claim/synap-claim-app/src/main/java/com/bone/claim/adapter/web/controller/ClaimGapDispositionController.java",
+   "cases": [
+    "api-v1-claims-id-task-summary.py"
+   ]
+  },
+  {
    "http": "POST",
    "path": "/api/v1/claim-ops/blind-labels/{id}/submit",
    "controller": "BlindLabelController",
@@ -5449,8 +5476,8 @@
   }
  ],
  "summary": {
-  "endpoints": 656,
-  "covered": 271,
+  "endpoints": 659,
+  "covered": 274,
   "uncovered": 385
  }
 }

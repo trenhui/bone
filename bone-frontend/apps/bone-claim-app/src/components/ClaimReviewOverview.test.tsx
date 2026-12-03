@@ -74,6 +74,19 @@ vi.mock('../services/claimApi', () => ({
     evidenceApi: { list: vi.fn(() => ok(evidenceData)) },
     quotaApi: { get: vi.fn(() => ok(quotaData)) },
     stakeholderApi: { list: vi.fn(() => ok(stakeholderData)) },
+    gapDispositionApi: {
+      // 缺省无历史处置；单个用例按需 mockImplementationOnce 覆盖
+      list: vi.fn(() => ok([])),
+      taskSummary: vi.fn(() => ok({
+        taskId: '1', taskNo: 'T1', taskType: 'INITIAL_REVIEW', status: 'ASSIGNED',
+        assigneeId: 'u-2', assigneeType: 'USER', pooled: false, assignedAt: null,
+      })),
+      record: vi.fn((_claimId: string, req: { gapKey: string; gapSource: string; disposition: string }) => ok({
+        gapKey: req.gapKey, gapSource: req.gapSource, disposition: req.disposition,
+        handlerId: 'u-1', handlerRole: 'REVIEWER', note: null,
+        handledAt: '2026-12-03T10:00:00Z', version: '1',
+      })),
+    },
   },
 }));
 vi.mock('@bone/ui', () => ({
@@ -123,8 +136,15 @@ const renderWithProps = (props: Partial<ClaimReviewOverviewProps>) => render(
   </MemoryRouter>,
 );
 
+/** 展开默认折叠的区块：流程自查与人员/影像默认收起，验证其内部行为前必须先展开。 */
+const expandPanel = (name: string | RegExp) => {
+  fireEvent.click(screen.getByText(name));
+};
+
 describe('案件审核概览：决策前置、风险分级、事实结构化', () => {
   beforeEach(() => {
+    // 调用次数逐用例独立：证据类断言依赖「本用例调了几次」，累计会让后面用例被前面污染
+    vi.clearAllMocks();
     sessionStorage.clear();
     // jsdom 未实现滚动：锚点跳转需要它，否则点击导航会抛错
     Element.prototype.scrollIntoView = vi.fn();
@@ -175,14 +195,15 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
     expect(screen.queryByText('已取得的数据源未发现待关注信号')).toBeNull();
   });
 
-  it('主决策入口指向未处理待办，而不是先跳某个环节', async () => {
+  it('主操作唯一：决策带不再重复「处理待办」，由下一步卡承担', async () => {
     renderPage();
-    const button = screen.getByTestId('claim-primary-decision');
-    expect(button.tagName).toBe('BUTTON');
-    // 3 项待处理通常分散在合规/材料/关联案件，先跳单个 Tab 会让审核员自己找回其余项
-    await waitFor(() => expect(button.textContent).toMatch(/处理待办（\d+）/));
-    fireEvent.click(button);
-    expect(baseProps.onNavigateTab).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.getByTestId('claim-next-action')).toBeTruthy());
+    // 决策带与常驻条都不再挂第二个主入口：首屏只允许一个「现在做什么」
+    expect(screen.queryByTestId('claim-primary-decision')).toBeNull();
+    expect(screen.queryByTestId('claim-sticky-primary')).toBeNull();
+    const card = screen.getByTestId('claim-next-action');
+    expect(card.textContent).toMatch(/下一步 · 只做这一件/);
+    expect(card.textContent).toMatch(/责任：/);
     expect(screen.queryByText(/审核动作入口/)).toBeNull();
   });
 
@@ -245,6 +266,7 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
 
   it('核对清单勾选仅本地保存，刷新后仍在本机保留', async () => {
     const { unmount } = renderPage();
+    expandPanel('审核核对清单');
     const box = screen.getByRole('checkbox', { name: /核心单证齐备/ });
     box.click();
     await waitFor(() => {
@@ -252,6 +274,7 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
     });
     unmount();
     renderPage();
+    expandPanel('审核核对清单');
     expect((screen.getByRole('checkbox', { name: /核心单证齐备/ }) as HTMLInputElement).checked).toBe(true);
   });
 
@@ -265,8 +288,8 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
     await waitFor(() => {
       expect(screen.getByText(/风险指数/)).toBeTruthy();
     });
-    // 时限未生成时如实标注，不估算默认时限；不用「未物化」这类数据层黑话
-    expect(screen.getByText('时效未起算')).toBeTruthy();
+    // 法定与内部时限同时缺失时只留一个标签，如实标注、不估算默认时限
+    expect(screen.getByText('未设时限 · 无法判断超时')).toBeTruthy();
   });
 
   it('一键复制审核摘要：写入剪贴板并回显已复制', async () => {
@@ -290,6 +313,7 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
 
   it('核对清单提供「下一个未核对」直达入口，指向第一项', async () => {
     renderPage();
+    expandPanel('审核核对清单');
     const btn = await screen.findByTestId('claim-next-check');
     expect(btn.textContent).toContain('核心单证齐备');
   });
@@ -320,7 +344,7 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
     expect(await screen.findByTestId('history-case-900000000000000000')).toBeTruthy();
   });
 
-  it('首屏给出一句话结论、紧凑阶段条与事实读取时刻', async () => {    renderPage();
+  it('首屏给出一句话结论、阶段单标签与事实读取时刻', async () => {    renderPage();
     const line = await screen.findByTestId('claim-storyline');
     // 状态「已初审」+ 已有理算结果 ⇒ 当前环节是核赔复核，不能再自称「处于初审」
     expect(line.textContent).toContain('当前处于核赔复核环节');
@@ -328,9 +352,8 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
     await waitFor(() => expect(line.textContent).toContain('已完成理算'));
     expect(line.textContent).toContain('3 项需核实');
     expect(line.textContent).not.toContain('¥');
-    // 阶段条用 ol 语义 + aria-current，保留全部阶段名（不退化成圆点）
-    expect(screen.getByRole('list', { name: '案件阶段进度' })).toBeTruthy();
-    expect(document.querySelector('[aria-current="step"]')?.textContent).toContain('核赔复核');
+    // 阶段只保留一个单标签：5 段流程条与状态标签重复，不增加判断信息
+    expect(screen.getByTestId('claim-stage-chip').textContent).toContain('核赔复核');
     // 事实新鲜度：读取完成后给出时刻 + 相对年龄，交接时能说清「这是几点的事实」
     await waitFor(() => expect(screen.getByText(/^\d{2}:\d{2}:\d{2} · /)).toBeTruthy());
   });
@@ -347,9 +370,9 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
   it('事实区把阶段/计划翻成中文并标注上游原值，不把英文枚举直接上屏', async () => {
     renderPage();
     fireEvent.click(await screen.findByText('② 保单、责任与时限'));
-    // 阶段用与阶段条同源的阶段名；后端 stage=PRE_EXAM 不再直出
+    // 阶段名与首屏单标签同源；后端 stage=PRE_EXAM 不再直出
     expect(await screen.findByText('当前阶段')).toBeTruthy();
-    expect(screen.getAllByText('核赔复核').length).toBeGreaterThan(1);
+    expect(screen.getAllByText(/核赔复核/).length).toBeGreaterThan(0);
     expect(screen.queryByText('PRE_EXAM')).toBeNull();
     // 版本未登记时直说未登记，不用「计划已配置」这类不含有信息的填充语
     expect(screen.getByText('版本未登记')).toBeTruthy();
@@ -369,6 +392,7 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
 
   it('影像先给集合口径，异常才逐张标注；未提供置信度不再逐张挂灰标签', async () => {
     renderPage();
+    expandPanel(/人员扩展与影像/);
     const digest = await screen.findByTestId('claim-doc-digest');
     expect(digest.textContent).toContain('影像 3 张');
     // 全数待核验时只报「待核验」，不再同时报「已核验 0」——同一条事实说两遍等于噪声
@@ -426,6 +450,7 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
 
   it('补录按钮带人名，同案重名补证件尾号（不能出现 5 个同名「补录」）', async () => {
     renderPage();
+    expandPanel(/人员扩展与影像/);
     await waitFor(() => expect(screen.getByTestId('stakeholder-profile-list')).toBeTruthy());
     const buttons = screen.getAllByTestId('stakeholder-profile-edit');
     expect(buttons.length).toBe(4);
@@ -442,10 +467,11 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
     expect(screen.getByTestId('summary-group-person')).toBeTruthy();
     expect(screen.getByTestId('summary-group-policy')).toBeTruthy();
     expect(screen.getByTestId('summary-group-incident')).toBeTruthy();
-    expect(screen.getByText('内部时限未生成')).toBeTruthy();
+    // 内部时限仍在首屏可见：与法定时效同时缺失时合并为一个标签
+    expect(screen.getByText('未设时限 · 无法判断超时')).toBeTruthy();
   });
 
-  it('缺口表给每条待办标责任岗位，未知岗位降级为待分配', async () => {
+  it('缺口表给每条待办标责任岗位，无归属不写「待分配」', async () => {
     renderPage();
     await waitFor(() => expect(screen.getByText(/审核风险雷达/)).toBeTruthy());
     // 合规缺同意记录归合规岗、影像未核验归初审岗、关联案件归核赔岗
@@ -453,17 +479,67 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
     expect(table.textContent).toContain('合规岗');
     expect(table.textContent).toContain('初审岗');
     expect(table.textContent).toContain('核赔岗');
+    // 「待分配」会被读成有人在等认领；流程自查项本来就没有作业归属，应显示「—」
+    expect(table.textContent).not.toContain('待分配');
+    expandPanel('审核核对清单');
+    const checklist = screen.getByLabelText('审核核对清单');
+    expect(checklist.textContent).not.toContain('待分配');
   });
 
-  it('下一最佳动作只推一条，稍后处理后让位给下一条（仅本机跳过）', async () => {
+  it('下一最佳动作只推一条，稍后处理写服务端并让位给下一条', async () => {
+    const { claimApi } = await import('../services/claimApi');
+    const gapApi = claimApi.gapDispositionApi as unknown as {
+      record: ReturnType<typeof vi.fn>;
+    };
     renderPage();
     await waitFor(() => expect(screen.getByTestId('claim-next-action')).toBeTruthy());
     const first = screen.getByTestId('claim-next-action').textContent || '';
     fireEvent.click(screen.getByTestId('claim-next-action-defer'));
     const after = screen.getByTestId('claim-next-action').textContent || '';
     expect(after).not.toBe(first);
-    // 跳过只在本机，不写后端：风险清单里全部条目仍在
+    // 稍后不是本机私有状态：必须写服务端，换设备/交接后仍然生效
+    await waitFor(() => expect(gapApi.record).toHaveBeenCalled());
+    const [, req] = gapApi.record.mock.calls[0] as [string, { disposition: string; gapKey: string }];
+    expect(req.disposition).toBe('DEFERRED');
+    // 缺口标识必须带本案前缀：服务端据此挡跨案写入
+    expect(req.gapKey).toMatch(new RegExp(`^${head.claimId}:signal:.+$`));
+    // 跳过只调整推荐顺序，不改变风险事实：清单里全部条目仍在
     expect(screen.getByText(/审核风险雷达/)).toBeTruthy();
+  });
+
+  it('标记已处理写服务端：该条打勾留痕，推荐让位，且不触发任何资金动作', async () => {
+    const { claimApi } = await import('../services/claimApi');
+    const gapApi = claimApi.gapDispositionApi as unknown as {
+      record: ReturnType<typeof vi.fn>;
+    };
+    renderPage();
+    await waitFor(() => expect(screen.getByTestId('claim-next-action')).toBeTruthy());
+    fireEvent.click(screen.getByTestId('claim-next-action-done'));
+    await waitFor(() => expect(gapApi.record).toHaveBeenCalledTimes(1));
+    const [, req] = gapApi.record.mock.calls[0] as [string, { disposition: string }];
+    expect(req.disposition).toBe('DONE');
+    // 服务端返回后行上留痕：谁在什么时候标为已处理，交接与质检可回答
+    await waitFor(() => {
+      const table = screen.getByLabelText('审核缺口清单');
+      expect(table.textContent).toContain('已处理 · 处理人 u-1');
+    });
+    // 处置只写作业状态：金额链路一个字段都不能变
+    expect(screen.getByTestId('claim-money-flow').textContent).toContain('90');
+  });
+
+  it('处置接口不可用时退回本机并在页头显式标注未同步，不假装已保存', async () => {
+    const { claimApi } = await import('../services/claimApi');
+    const gapApi = claimApi.gapDispositionApi as unknown as {
+      record: ReturnType<typeof vi.fn>;
+    };
+    gapApi.record.mockImplementationOnce(() => Promise.reject(new Error('503')));
+    renderPage();
+    await waitFor(() => expect(screen.getByTestId('claim-next-action')).toBeTruthy());
+    const first = screen.getByTestId('claim-next-action').textContent || '';
+    fireEvent.click(screen.getByTestId('claim-next-action-defer'));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('503'));
+    // 作业不能因此停摆：本机仍跳过该条
+    expect(screen.getByTestId('claim-next-action').textContent).not.toBe(first);
   });
 
   it('干系人读取失败时显示「读取失败」而不是「未登记」', async () => {
@@ -491,6 +567,7 @@ describe('案件审核概览：决策前置、风险分级、事实结构化', (
     await screen.findByText('治疗费');
     // 页内「跳至」导航已删除：定位统一由缺口表的动作承担，且「去哪」不得改写「筛什么」
     expect(screen.queryByRole('button', { name: '费用' })).toBeNull();
+    expandPanel('审核核对清单');
     fireEvent.click(screen.getByRole('button', { name: '去核对：费用与申请金额一致' }));
     expect(screen.getByText('治疗费')).toBeTruthy();
     fireEvent.click(screen.getByRole('radio', { name: /仅异常/ }));

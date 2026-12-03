@@ -5343,3 +5343,29 @@ CREATE TABLE `t_claim_sign_track` (
   KEY `idx_claim_sign_track_claim` (`tenant_id`,`claim_id`,`occurred_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='签收轨迹（append-only，无version列）';
 
+
+-- 审核缺口处置留痕（append-only）：对应迁移 0163。
+-- 为什么独立建表而不复用 t_claim_task：任务受 active_key=claim_id:task_type 唯一约束，
+-- 同案多个缺口会互相阻塞；任务枚举只有初审/补件/复审/抽检四类，无法表达
+-- 「PIPL 同意记录缺失」「影像未核验」这类细粒度缺口来源。
+CREATE TABLE `t_claim_gap_disposition` (
+  `id`           BIGINT       NOT NULL,
+  `tenant_id`    BIGINT       NOT NULL,
+  `claim_id`     BIGINT       NOT NULL,
+  `gap_key`      VARCHAR(128) NOT NULL,
+  `gap_source`   VARCHAR(64)  NOT NULL,
+  `disposition`  VARCHAR(16)  NOT NULL,
+  `handler_id`   VARCHAR(64)  NOT NULL,
+  `handler_role` VARCHAR(32)  DEFAULT NULL,
+  `note`         VARCHAR(512) DEFAULT NULL,
+  `created_by`   BIGINT       DEFAULT NULL,
+  `updated_by`   BIGINT       DEFAULT NULL,
+  `created_at`   DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updated_at`   DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  `deleted`      TINYINT(1)   NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  -- 取某缺口最新处置（gap_key + created_at 倒序）
+  KEY `idx_gap_claim_key` (`tenant_id`,`claim_id`,`gap_key`,`created_at`),
+  -- 案件内全部处置按时间回放（交接/质检）
+  KEY `idx_gap_claim_time` (`tenant_id`,`claim_id`,`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='审核缺口处置留痕(append-only)';
