@@ -112,7 +112,9 @@ describe('Case360 费用明细：后端已返回的医保结算事实字段应�
     await waitFor(() => {
       expect(screen.getByText('心电图检查')).toBeTruthy();
     });
-    expect(screen.getByText('打印当前视图')).toBeTruthy();
+    // 打印属低频工具，收在「更多」菜单里；文案仍只声称打印当前视图，不冒充整案审核单。
+    fireEvent.click(screen.getByRole('button', { name: /更多工具/ }));
+    expect(await screen.findByText('打印当前视图')).toBeTruthy();
     expect(screen.queryByText('打印审核单')).toBeNull();
 
     // Tab 可访问名带数据健康提示（如「数据加载失败，相关内容不可判断」），用前缀匹配。

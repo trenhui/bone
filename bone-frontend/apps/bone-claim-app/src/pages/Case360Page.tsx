@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactElement } from 'react';
 import {
-  Alert, Button, Card, Empty, Input, Space, Tabs, Typography, message, theme,
+  Alert, Button, Card, Dropdown, Empty, Input, Space, Tabs, Typography, message, theme,
 } from 'antd';
-import { ArrowLeftOutlined, LinkOutlined, LoadingOutlined, WarningOutlined } from '@ant-design/icons';
+import {
+  ArrowLeftOutlined, LoadingOutlined, MoreOutlined, WarningOutlined,
+} from '@ant-design/icons';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { claimApi } from '../services/claimApi';
 import { claimSearchApi, type ClaimSearchHit } from '../services/aiFeedback';
@@ -412,15 +414,37 @@ export function Case360Page(): ReactElement {
         }
       `}</style>
       <PageHeader
-        title={`案件 360 · ${claimId}`}
-        description={`来源：我的工作台 › 当前案件 · 当前视图：${CASE_TAB_META[tab].label}`}
+        /* 标题只放菜单名，案号移到 description 并设为可复制：18 位数字塞进标题会折行，
+           且标题必须与 IAM 菜单名逐字一致（PageHeader 约定）。 */
+        title="案件 360"
+        description={
+          <Space size={4} wrap>
+            <span>案号</span>
+            <Typography.Text copyable code style={{ fontSize: 12 }}>
+              {claimId}
+            </Typography.Text>
+            <span>· 当前视图：{CASE_TAB_META[tab].label}</span>
+          </Space>
+        }
         extra={
           <Space wrap>
             <Button icon={<ArrowLeftOutlined />} onClick={() => goInternal('/workbench')}>我的工作台</Button>
-            <Button onClick={() => goInternal(`/audit?claimId=${encodeURIComponent(claimId)}`)}>审计时间线</Button>
-            {/* 打印只覆盖当前 Tab，标题不能写成「打印审核单」让人以为整案一单全打 */}
-            <Button onClick={() => window.print()} title="打印当前视图（不含其它 Tab）">打印当前视图</Button>
-            <Button icon={<LinkOutlined />} onClick={copyLink}>复制深链</Button>
+            {/* 审计/打印/深链是低频工具，收进「更多」后页头只剩返回与工具入口，
+                真正的作业主操作由概览内的「下一步」卡承担（全页唯一）。 */}
+            <Dropdown
+              trigger={['click']}
+              menu={{
+                items: [
+                  { key: 'audit', label: '审计时间线', onClick: () => goInternal(`/audit?claimId=${encodeURIComponent(claimId)}`) },
+                  { key: 'print', label: '打印当前视图', onClick: () => window.print() },
+                  { key: 'link', label: '复制深链', onClick: copyLink },
+                ],
+              }}
+            >
+              <Button icon={<MoreOutlined />} aria-label="更多工具（审计时间线 / 打印当前视图 / 复制深链）">
+                更多
+              </Button>
+            </Dropdown>
           </Space>
         }
       />
