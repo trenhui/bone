@@ -24,7 +24,7 @@ SOURCING_API = APP / "services/sourcingApi.ts"
 RISK_API = APP / "services/supplierRiskApi.ts"
 SOURCING_VIEW = APP / "types/sourcingView.ts"
 RISK_VIEW = APP / "types/supplierRiskView.ts"
-TASKS = ROOT / "openspec/changes/procuraai-procurement-ops-console/tasks.md"
+TASKS = ROOT / "openspec/changes/archive/2026-11-26-procuraai-procurement-ops-console/tasks.md"
 
 ROUTES = [
     ("/sourcing", "SourcingConsole"),

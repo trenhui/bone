@@ -13,6 +13,7 @@ import GovernanceStatus from './pages/GovernanceStatus';
 import SourcingConsole from './pages/SourcingConsole';
 import SupplierOnboarding from './pages/SupplierOnboarding';
 import SupplierRisk from './pages/SupplierRisk';
+import ProcurementWorkbenchNav from './components/ProcurementWorkbenchNav';
 
 type MessageApi = ReturnType<typeof AntdApp.useApp>['message'];
 
@@ -31,6 +32,7 @@ const AppContent: React.FC = () => {
   return (
     <MessageContext.Provider value={messageApi}>
       <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <ProcurementWorkbenchNav />
         <Routes>
           <Route path="/transactions" element={<PurchaseConsole />} />
           <Route path="/suppliers" element={<SupplierManagement />} />

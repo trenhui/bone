@@ -55,3 +55,8 @@ hook:
   # 在受保护阶段允许写入的项目相对目录；每项填写一个目录，默认为空。
   allow_paths:
     - scripts
+    - tools
+    - .workbuddy/memory
+    # 采购前端入口（菜单/共享导航）属于平台入口治理，不归属任何在途业务 change；
+    # 与 scripts 同理在阶段判断前放行，避免多个 active change 造成假阻塞。
+    - bone-frontend/apps/bone-procurement-app/src

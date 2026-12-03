@@ -9,10 +9,14 @@ export const ENTRY_DEGRADED_TEXT: Record<number, string> = {
 };
 
 const ENTRIES = [
-  { key: 'contract-hitl', label: '合同人工终决', path: '/contract-hitl' },
-  { key: 'human-review', label: '人工复核', path: '/human-review' },
-  { key: 'ai-readiness', label: 'AI 就绪度', path: '/ai-readiness' },
-  { key: 'governance', label: '治理态势', path: '/governance' },
+  { key: 'contract-hitl', label: '合同人工终决', path: '/contract-hitl', legacy: true },
+  { key: 'human-review', label: '人工复核', path: '/human-review', legacy: true },
+  { key: 'ai-readiness', label: 'AI 就绪度', path: '/ai-readiness', legacy: true },
+  { key: 'governance', label: '治理态势', path: '/governance', legacy: true },
+  { key: 'advisory', label: 'AI 建议', path: '/advisory', legacy: false },
+  { key: 'sourcing', label: '寻源工作台', path: '/sourcing', legacy: false },
+  { key: 'supplier-onboarding', label: '供应商准入', path: '/supplier-onboarding', legacy: false },
+  { key: 'supplier-risk', label: '风险与绩效', path: '/supplier-risk', legacy: false },
 ];
 
 /**
@@ -26,7 +30,7 @@ const ProcurementWorkbenchNav: React.FC = () => (
       label: (
         <Link to={e.path}>
           {e.label}
-          <Tag>既有入口</Tag>
+          <Tag>{e.legacy ? '既有入口' : '运营入口'}</Tag>
         </Link>
       ),
     }))}
