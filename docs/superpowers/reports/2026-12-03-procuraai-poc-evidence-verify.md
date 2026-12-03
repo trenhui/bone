@@ -69,3 +69,15 @@ canonical_spec: openspec
 ## 最终结论
 
 无 CRITICAL。全部 10 项任务完成、2 条需求覆盖、机器证据链完整（592 例 / 10/10 / 双证据 / 负向探针 / G10 6/6），未验证项如实标注。符合交付条件，可进入 Archive。
+
+## 补证附录（2026-12-03 verify 后）
+
+> 本附录记录 Verify 结算之后的新证据，上文各表保持 verify 时点快照原样，不回改历史。
+
+- **只读 token 写 403：由"待复核"转为"已实证"**。verify 时原始记录仅存探针标题、无 HTTP stdout，故当时如实标待复核。2026-12-03 临时重启采购 app（`18190`，注入 POC 密钥）重放探针，补齐原始输出：
+  - 只读 token（scopes=`[procurement:risk-alert:read]`，无 write）`POST /api/v1/procurement/risk-alerts` → **HTTP 403 `COMMON_FORBIDDEN`「没有该操作权限」**，MySQL 直查 `PROBE_ROWS=0`（零落库）。
+  - 对照 A：同 body 全权 token → **HTTP 200**，ID `783509856337264640`，MySQL `sourceRef=POC-READONLY-403-PROBE` 命中 1 行、同 ID（排除"接口不可用"假阴）。
+  - 对照 B：重签 scopes=`[procurement:performance-score:read]` 的只读 token `GET /performance-scores` → **HTTP 200**（排除"token 完全失效"假阴）。
+  - 探针实例已停止，未触碰生产库。证据矩阵 §3/§5/§6 已同步更新。
+- **未验证项不变**：AI 真模型效果、18 项外部依赖、生产库操作仍为未验证，不因本补证转完成。
+- **Comet SDK run 交付结算（诚实记录）**：`complete-delivery` 硬性校验 `git rev-parse HEAD === a.commit` 且 `baseCommit..HEAD` 连续单父；共享 dev 分支 rebase 后该区间含 13 提交（含 merge `10ac73ce4` 与并行 claim 链），无法在不 force push / 不改写历史 / 不重放已归档 change 的前提下结算。代码交付事实成立（HEAD==origin/dev、关键文件远端校验全 OK、门禁 10/10），SDK run 停在 `full.archive.deliver` pending，属工具链与共享分支结构性冲突，非交付失败。详见 `.workbuddy/memory/2026-12-03.md`。

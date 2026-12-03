@@ -69,9 +69,11 @@ date: 2026-12-03
 | 跨租户读（token tenant=1001，查 2002） | `HTTP=200`，`data:[]`（空数组） | ✅ 隔离成立：返回空数据，不泄露跨租户记录 |
 | 未知能力码 advice | HTTP 404 `请求地址不存在:.../capabilities/NOT-REGISTERED/advice` | ✅ ADVISORY fail-closed |
 | 供应商主数据缺失写 PO | HTTP 400 `errorCode=31003 供应商不存在：POC-VENDOR-001` | ✅ 缺依赖 fail-closed，不创建 PO |
-| 只读 token 写 | **未捕获到实际 HTTP 响应输出**（原始记录仅保留探针标题"负向探针 4: 权限不足（只读 token 写）"，无后续 stdout） | ⚠️ **证据不足**：规格期望 403，但本轮无可追溯原始输出佐证，**不虚构为已验证**。列为待复核项（见 §5） |
+| 只读 token 写 | 2026-12-03 实跑补证：临时重启采购 app（`18190`，注入 POC 密钥），只读 token scopes=`[procurement:risk-alert:read]`（无 write）；`POST /api/v1/procurement/risk-alerts` → **HTTP 403 `COMMON_FORBIDDEN`「没有该操作权限」**；同请求体 MySQL 直查 `PROBE_ROWS=0`（零落库） | ✅ 403 实证：权限不足在方法入口被拒，未进入 service，无脏数据 |
+| 对照 A：全权 token 写 | 同请求体、全权 token → **HTTP 200**，返回 ID `783509856337264640`；MySQL 直查 `sourceRef=POC-READONLY-403-PROBE` 命中 **1 行**、同 ID | ✅ A/B 对照：同一接口同一 body，权限差异导致 403 vs 200，排除"接口本身不可用"假阴 |
+| 对照 B：有对应 scope 的只读 token 读 | 重签 scopes=`[procurement:performance-score:read]` 的只读 token → `GET /performance-scores` **HTTP 200** | ✅ 排除"token 完全失效"假阴：鉴权按 scope 精确生效，403 是真实权限拒绝而非 token 无效 |
 
-> 诚实性说明：计划 Step 8 与 delta spec scenario 写"只读 token 写 403"，这是**期望契约**，不是本轮实测证据。按循证铁律，缺原始输出即标未验证，不用期望值冒充结果。
+> 证据说明（2026-12-03 补证）：首轮 POC 仅保留探针标题、无原始 stdout，故当时如实标"待复核、不虚构"；本轮通过临时重启采购 app 重放探针补齐原始 HTTP 输出与三段对照，现转为**已实证**。补证仅在本地仿真实例执行，探针实例已停止，未触碰生产库。
 
 ## 4. 构建与门禁（本轮真实复跑）
 
@@ -86,13 +88,14 @@ date: 2026-12-03
 
 ## 5. 未验证 / 不可伪造项（如实标注）
 
-1. **只读 token 写 403**：本轮缺原始 HTTP 输出，标待复核；不虚构（§3）。
+1. ~~只读 token 写 403：首轮缺原始输出，标待复核~~ → **2026-12-03 已实跑补证转已实证**（HTTP 403 `COMMON_FORBIDDEN` + 零落库 + A/B 双对照，见 §3）；此处保留原始标注变更轨迹。
 2. **AI advisory/governance 真模型链路**：功能开关未开，未做运行期验证；D-16/D-17 冻结前不声明效果达标。
 3. **外部依赖 18 项**：全部阻塞方未指派或未出具书面输入，材料包只给最小输入与落地路径（见 `2026-12-03-procuraai-external-dependencies.md`），不代填压测数值、法务结论、成交价、owner 签名。
 4. **生产数据库**：本 POC 仅写本地仿真实例（`t_proc_*` 24 表），未执行任何生产库操作。
 5. **CI 三入口判据集合**：本 change 未新增判据，`FULL_GATE_KEYS`/`ci.yml`/`check.sh`/`check-procura-ci.sh` 零 diff；A10.16 黑名单精确串未触碰。
+6. **AI 真模型 / 效果达标、18 项外部依赖、生产库**：仍为未验证，不因本轮 403 补证而转为完成（见本节 2/3/4）。
 
 ## 6. 结论
 
-可实证范围内：Finance ACL 全链路（D-05）Landed、G10 rules_only 骨架落地并全绿、双证据链闭环、4 项负向探针有原始输出支撑、reactor 592 例与门禁 10/10 本轮复跑通过。
-不可实证范围：只读 token 403（待复核）、AI 真模型效果、18 项外部依赖——均如实标注，不伪装为完成。
+可实证范围内：Finance ACL 全链路（D-05）Landed、G10 rules_only 骨架落地并全绿、双证据链闭环、**5 项负向探针（含只读 token 403）全部有原始输出支撑**、reactor 592 例与门禁 10/10 本轮复跑通过。
+不可实证范围：AI 真模型效果、18 项外部依赖——均如实标注，不伪装为完成。只读 token 403 已于 2026-12-03 补证转为已实证（§3）。
