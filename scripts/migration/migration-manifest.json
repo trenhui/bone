@@ -3,7 +3,7 @@
   "frozenAt": "2026-10-30",
   "baseline": "bone-init.sql",
   "journalTable": "schema_migration_journal",
-  "executableCount": 163,
+  "executableCount": 164,
   "retired": [],
   "entries": [
     {
@@ -1029,6 +1029,12 @@
       "file": "0163_claim_gap_disposition.sql",
       "kind": "ddl",
       "summary": "新增 t_claim_gap_disposition（append-only 审核缺口处置留痕，14 列 + 2 索引）：把「已处理/稍后」从浏览器 sessionStorage 升级为服务端事实，支持换人交接与质检回放；不复用 t_claim_task 因为它受 active_key=claim_id:task_type 唯一约束且只有四类任务，无法表达细粒度缺口。条件建表 + information_schema 终态断言。"
+    },
+    {
+      "order": 164,
+      "file": "0164_seed_procurement_missing_menus.sql",
+      "kind": "mixed",
+      "summary": "补齐采购目录 5 个已实现但无菜单入口的叶子：contract-hitl / advisory / sourcing / supplier-onboarding / supplier-risk；复用 0127/0130/0131 已登记权限码，号段 980...2xx，按 (tenant_id,path) 幂等，存储过程终态断言防假成功；同步 10_bootstrap_seed.sql 快照。"
     }
   ],
   "ordinalConflicts": [
