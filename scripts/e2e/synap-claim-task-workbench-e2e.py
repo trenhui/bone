@@ -125,7 +125,7 @@ def ensure_claimable_task(tok):
         return tid, cid, "库内入池任务"
     scn = {
         "policyNo": "E2E-POLICY-0001", "planId": 9001,
-        "insuredIdHash": "110101199001011234",
+        "insuredIdHash": "e2e-insured-hash-0001",
         "hospitalCode": "HOSP_BJ_001", "diagnosisCode": "J18.9",
         "invoiceCode": "011001900", "invoiceNo": "T" + str(int(S.time.time()))[-6:],
         "invoiceDate": "2026-10-20", "batchNo": "BATCH-TASK",
@@ -302,7 +302,7 @@ def check_concurrent(tok, task_id):
 
 
 # ---------- T10：租户隔离 ----------
-def check_isolation(tok, other_tok, other_tenant, my_ids):
+def check_isolation(tok, other_tok, other_tenant, my_ids, operator_id):
     """两段探针，都不依赖改别人密码或授权。
 
     T10a 租户头不被采信：带 admin 的 token 却伪造 `X-Tenant-Id: 1001`，
@@ -314,11 +314,16 @@ def check_isolation(tok, other_tok, other_tenant, my_ids):
                      extra={"X-Tenant-Id": str(other_tenant)}, expect=(200,))
     rows = (body.get("data") or {}).get("records") or []
     ids = tuple(int(r["taskId"]) for r in rows)
-    db = S.db_query("SELECT tenant_id FROM t_claim_task WHERE id IN %s", (ids,)) if ids else []
+    # 注意：本探针在 T7/T9 自领之后执行，返回行必然多于进入时的 my_ids 快照；
+    # 正确判据是「租户仍取 token claim、且任务仍属于该身份」，而非与旧快照逐条相等。
+    db = S.db_query("SELECT tenant_id, assignee_id FROM t_claim_task WHERE id IN %s",
+                    (ids,)) if ids else []
     foreign = [r for r in db if int(r["tenant_id"]) != 0]
+    wrong_owner = [r for r in db if str(r["assignee_id"]) != str(operator_id)]
     record("T10a 伪造租户头不生效（租户取 token claim）",
-           not foreign and all(r["taskId"] in my_ids for r in rows),
-           f"带 X-Tenant-Id={other_tenant} 返回 {len(rows)} 行，越租户 {len(foreign)} 行")
+           bool(rows) and not foreign and not wrong_owner,
+           f"带 X-Tenant-Id={other_tenant} 返回 {len(rows)} 行，越租户 {len(foreign)} 行，"
+           f"非本人 {len(wrong_owner)} 行")
 
     code, body2 = S.call("GET", f"{API_MY_TASKS}?page=1&size=50", token=other_tok,
                          extra={"X-Tenant-Id": str(other_tenant)},
@@ -363,7 +368,7 @@ def main():
     if tid2:
         print(f"  · 并发探针使用第二条入池任务 taskId={tid2}")
 
-    check_isolation(tok, other_tok, OTHER_TENANT, my_ids)
+    check_isolation(tok, other_tok, OTHER_TENANT, my_ids, operator_id)
     return report()
 
 

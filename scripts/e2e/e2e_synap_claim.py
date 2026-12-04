@@ -23,7 +23,7 @@
 前置:
   * 网关 8888 / claim 8087 / iam 8081 在线; admin/123456 可登录。
   * mdapprover2/123456 已配置(本脚本 setup 会按需把其密码 hash 对齐 admin)。
-  * 基线测试数据 E2E-POLICY-0001 / plan 9001 / insured 110101199001011234 已存在。
+  * 基线测试数据 E2E-POLICY-0001 / plan 9001 / insured e2e-insured-hash-0001 已存在。
 """
 import json
 import os
@@ -274,7 +274,7 @@ def setup_seed():
                 insured_state,tenant_id,created_by,created_at,updated_by,updated_at,version,deleted)
                VALUES (9161003,%s,%s,9001,2026,'LIABILITY_CAP','LIAB-E2E-9001-0001',
                100000.00,0.00,0.00,0.00,0.00,0,0,1,NOW(3),1,NOW(3),0,0)""",
-            ("110101199001011234", "E2E-POLICY-0001"))
+            ("e2e-insured-hash-0001", "E2E-POLICY-0001"))
         print("  · 已种子 LIABILITY_CAP 责任账 (LIAB-E2E-9001-0001, 100000.00)")
     else:
         print("  · LIABILITY_CAP 责任账已存在, 跳过")
@@ -462,7 +462,7 @@ def scenario_small():
     admin_tok = login(*ADMIN)
     scn = {
         "policyNo": "E2E-POLICY-0001", "planId": 9001,
-        "insuredIdHash": "110101199001011234",
+        "insuredIdHash": "e2e-insured-hash-0001",
         "hospitalCode": "HOSP_BJ_001", "diagnosisCode": "J18.9",
         "invoiceCode": "011001900", "invoiceNo": "S1" + str(int(time.time()))[-6:],
         "invoiceDate": "2026-10-20", "batchNo": "BATCH-S1",
@@ -498,7 +498,7 @@ def scenario_large():
     third_tok = login(*THIRD)
     scn = {
         "policyNo": "E2E-POLICY-0001", "planId": 9001,
-        "insuredIdHash": "110101199001011234",
+        "insuredIdHash": "e2e-insured-hash-0001",
         "hospitalCode": "HOSP_SH_007", "diagnosisCode": "I21.9",
         "invoiceCode": "031002500", "invoiceNo": "S2" + str(int(time.time()))[-6:],
         "invoiceDate": "2026-10-18", "batchNo": "BATCH-S2",
@@ -531,7 +531,7 @@ def scenario_reject():
     admin_tok = login(*ADMIN)
     scn = {
         "policyNo": "E2E-POLICY-0001", "planId": 9001,
-        "insuredIdHash": "110101199001011234",
+        "insuredIdHash": "e2e-insured-hash-0001",
         "hospitalCode": "HOSP_GZ_013", "diagnosisCode": "Z00.0",
         "invoiceCode": "044003300", "invoiceNo": "S3" + str(int(time.time()))[-6:],
         "invoiceDate": "2026-10-15", "batchNo": "BATCH-S3",
@@ -611,7 +611,7 @@ def scenario_fund_atomicity():
     admin_tok = login(*ADMIN)
     scn = {
         "policyNo": "E2E-POLICY-0001", "planId": 9001,
-        "insuredIdHash": "110101199001011234",
+        "insuredIdHash": "e2e-insured-hash-0001",
         "hospitalCode": "HOSP_BJ_001", "diagnosisCode": "J18.9",
         "invoiceCode": "011001900", "invoiceNo": "S6" + str(int(time.time()))[-6:],
         "invoiceDate": "2026-10-20", "batchNo": "BATCH-S6",
@@ -711,7 +711,7 @@ def scenario_fund_self_heal():
     admin_tok = login(*ADMIN)
     scn = {
         "policyNo": "E2E-POLICY-0001", "planId": 9001,
-        "insuredIdHash": "110101199001011234",
+        "insuredIdHash": "e2e-insured-hash-0001",
         "hospitalCode": "HOSP_BJ_001", "diagnosisCode": "J18.9",
         "invoiceCode": "011001900", "invoiceNo": "S7" + str(int(time.time()))[-6:],
         "invoiceDate": "2026-10-20", "batchNo": "BATCH-S7",

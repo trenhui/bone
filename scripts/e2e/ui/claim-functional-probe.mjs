@@ -32,7 +32,9 @@ import { uiLogin, shot } from '../e2e_lib/ui.cjs';
 const { chromium } = loadPlaywright();
 const { check, report } = makeChecker();
 
-const POLICY = { policyNo: 'E2E-POLICY-0001', planId: '9001', insuredIdHash: '110101199001011234' };
+// 被保人标识取种子保单 t_claim_policy.insured_snapshot 的真实值；旧夹具 hash 已在多次
+// 保单重建后失效，服务端派生开关关闭时会按请求体值校验名单，错值直接 403 INSURED_MISMATCH。
+const POLICY = { policyNo: 'E2E-POLICY-0001', planId: '9001', insuredIdHash: 'e2e-insured-hash-0001' };
 
 const isNoise = (e) =>
   /favicon|Failed to load resource:|\[antd[^\]]*\]|deprecated|ResizeObserver loop|Warning: |single-spa minified message #31/i.test(
@@ -130,19 +132,25 @@ try {
   check('[理赔申请] 页面渲染出表单', (await page.locator('#subapp-viewport .ant-form').count()) > 0, `文本 ${body.length} 字`);
 
   await page.getByPlaceholder('EG20260001').fill(POLICY.policyNo);
+  // 幂等键由「保单号 + 发票号 + 出险时间」派生；固定发票号跨轮复跑会与历史请求体
+  // 冲突返回 409（键相同但 body 不同）。用本轮唯一发票号保证夹具幂等且不污染历史。
+  await page.getByPlaceholder('12345678').fill(`UIP${Date.now()}`);
   await page.locator('.ant-input-number').first().click();
   await page.keyboard.type(POLICY.planId);
   await page.keyboard.press('Tab');
-  await page.getByPlaceholder('hash-abc').fill(POLICY.insuredIdHash);
+  // 归属键由服务端从已验签登录主体派生，表单已刻意不再渲染 insuredIdHash 输入框；
+  // 这里从「填 hash」改为「断言 hash 输入框不存在」，守住客户端不得声明归属的安全契约。
+  check('[理赔申请] 不暴露 insuredIdHash 手填入口',
+        (await page.getByPlaceholder('hash-abc').count()) === 0);
   await page.locator('.ant-picker').first().click();
   await page.keyboard.type('2026-10-20');
   await page.keyboard.press('Enter');
   // 表单 initialValues 已带一行 items:[{}]（见 ClaimSubmitPage.tsx）；此处不能再点「添加明细」，
   // 否则多出的空行会因 itemName/amount 必填校验把提交挡在前端，接口根本不会被调用。
   await page.getByPlaceholder('诊查费').first().fill('UI 探针-门诊诊查费');
-  const amountInput = page.locator('#subapp-viewport .ant-input-number').nth(1);
-  await amountInput.click();
-  await page.keyboard.type('120');
+  // 直接对 InputNumber 的真实 input 做 fill；点外层 .ant-input-number 再 keyboard.type
+  // 在 antd 重渲染后只留 DOM value、不进 Form 状态，提交会被「金额必填」拦住。
+  await page.locator('#subapp-viewport .ant-table .ant-input-number-input').first().fill('120');
 
   await page.getByRole('button', { name: '提交理赔' }).click();
   const msg = await waitMessage(/报案已受理/);

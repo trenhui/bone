@@ -2,7 +2,7 @@
 change_id: ba0aecaf-3523-4361-bbf9-641371d5bf3a
 workflow: hotfix
 language: zh-CN
-phase: archive
+phase: build
 context_compression: off
 build_mode: direct
 build_pause: null
@@ -15,13 +15,13 @@ auto_transition: true
 base_ref: 6a4acc25f71dbe265284121a3a3987aacac73c85
 design_doc: null
 plan: null
-verify_result: pass
-verify_failures: 0
+verify_result: fail
+verify_failures: 1
 verification_report: docs/superpowers/reports/verify-gateway-cors-3014.md
 branch_status: pending
 created_at: 2026-11-29
-verified_at: 2026-11-30
-archive_confirmation: pending
+verified_at: null
+archive_confirmation: null
 archived: false
 bound_branch: dev
 direct_override: null
@@ -31,7 +31,7 @@ classic_profile: null
 classic_migration: null
 run_checkpoint:
   schema: comet.workflow-run-checkpoint.v1
-  hash: a841280b9c127c99508a416975662c44b2e0adeec80023485bb3bf47d03f4c48
+  hash: 7084eaee4a278459089738ffc36da4db8de01b124d1987a99add9b5b4abca54c
   run:
     protocolVersion: 1
     schemaVersion: 1
@@ -50,7 +50,7 @@ run_checkpoint:
       workspaceBaseline:
         ref: cc1f1e9e-7c13-495c-825a-b7ded5ba45d6
     state:
-      archiveConfirmation: pending
+      archiveConfirmation: null
       archived: false
       autoTransition: true
       baseRef: 6a4acc25f71dbe265284121a3a3987aacac73c85
@@ -58,7 +58,7 @@ run_checkpoint:
       branchStatus: pending
       buildMode: direct
       buildPause: null
-      checkEpoch: 3
+      checkEpoch: 5
       classicMigration: null
       classicProfile: null
       contextCompression: off
@@ -69,19 +69,19 @@ run_checkpoint:
       handoffHash: null
       isolation: current
       language: zh-CN
-      phase: archive
+      phase: build
       plan: null
       reviewMode: off
       subagentDispatch: null
       tddMode: direct
       verificationReport: docs/superpowers/reports/verify-gateway-cors-3014.md
-      verifiedAt: 2026-11-30
-      verifyFailures: 0
+      verifiedAt: null
+      verifyFailures: 1
       verifyMode: light
-      verifyResult: pass
+      verifyResult: fail
       workflow: hotfix
-    status: waiting
-    sequence: 12
+    status: running
+    sequence: 15
     actions:
       - attempt: 1
         claim:
@@ -593,6 +593,448 @@ run_checkpoint:
         status: succeeded
         stepId: hotfix.archive.prepare
         type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-18ce83374c6ef6b8e89eef3195d6aa3534a3a9e22ff67ce14a01826ca2ad54dc
+        executionOrigin:
+          workflow:
+            hash: 6f71bc84d0b99735ca7b6578709966e435eb6c732dcd702ad2771b5569fc9552
+            id: comet-classic-hotfix
+            version: "1"
+        id: gateway-cors-3014:13
+        input:
+          input:
+            change: gateway-cors-3014
+            changeDir: openspec/changes/gateway-cors-3014
+            workspaceBaseline:
+              ref: cc1f1e9e-7c13-495c-825a-b7ded5ba45d6
+          outputs:
+            hotfix.archive.confirm:
+              choice: reverify
+              proposal:
+                input:
+                  change: gateway-cors-3014
+                  changeDir: openspec/changes/gateway-cors-3014
+                  workspaceBaseline:
+                    ref: cc1f1e9e-7c13-495c-825a-b7ded5ba45d6
+                outputs:
+                  hotfix.archive.prepare:
+                    summary: 修复网关 CORS 对采购前端 3014 的拦截：application.yml 补 3014 白名单，重建并重启 8888；Verify
+                      报告在
+                      docs/superpowers/reports/verify-gateway-cors-3014.md；交付范围仅本
+                      change 相关文件，保留他人并发修改的
+                      scripts/e2e/claim-full-chain-e2e.mjs。分支 dev。
+                    targetBranch: dev
+            hotfix.archive.prepare:
+              summary: 修复网关 CORS 对采购前端 3014 的拦截：application.yml 补 3014 白名单，重建并重启 8888；Verify
+                报告在 docs/superpowers/reports/verify-gateway-cors-3014.md；交付范围仅本
+                change 相关文件，保留他人并发修改的 scripts/e2e/claim-full-chain-e2e.mjs。分支
+                dev。
+              targetBranch: dev
+            hotfix.build.check:
+              argv:
+                - bash
+                - -c
+                - 'set -e; for o in http://localhost:3013 http://localhost:3014
+                  http://127.0.0.1:3014; do c=$(curl -s -m 5 --noproxy "*" -o
+                  /dev/null -w "%{http_code}" -X OPTIONS
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Origin: $o" -H
+                  "Access-Control-Request-Method: POST" -H
+                  "Access-Control-Request-Headers: content-type,x-tenant-id");
+                  echo "$o=$c"; test "$c" = 200; done; c=$(curl -s -m 10
+                  --noproxy "*" -o /dev/null -w "%{http_code}" -X POST
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Content-Type:
+                  application/json" -H "X-Tenant-Id: 0" -d
+                  "{\"username\":\"admin\",\"password\":\"123456\"}"); echo
+                  "login=$c"; test "$c" = 200'
+              changedDuringExecution: []
+              checkEpoch: 1
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              cwd: .
+              environment: f29fc0112921d63c0951a852405a16365d0da00ed7a557f7f7ae77cddadb942b
+              exitCode: 0
+              inputAfter: 243bdec691ad5a43daab196ee6622a1ba9a0c179714a03d356499a2b46a0649e
+              inputBefore: 243bdec691ad5a43daab196ee6622a1ba9a0c179714a03d356499a2b46a0649e
+              manifestHash: c75ae5df14534b06c6144233168c1c28d3b865956a425a6ec5dee6ff5ae0d379
+              manifestRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/92aaf176-c57e-4391-9875-500998dacd2e.manifest
+              receiptRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/5d2a59ee-2faa-4d25-81c6-88811f1b22a6.log
+              reusable: false
+              reused: false
+              scope: build
+              tier: full
+              timeoutMs: 900000
+            hotfix.build.check.evidence:
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              ref: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/5d2a59ee-2faa-4d25-81c6-88811f1b22a6.log
+            hotfix.build.execute:
+              event: build-complete
+            hotfix.open:
+              event: open-complete
+              requirementsEvidence:
+                contentHash: 764d36ba6982e99537b2270ef3f2862741d2ecb89e96e9c1cd0fbb9ccbdf670b
+                ref: openspec/changes/gateway-cors-3014
+            hotfix.open.evidence:
+              contentHash: 764d36ba6982e99537b2270ef3f2862741d2ecb89e96e9c1cd0fbb9ccbdf670b
+              ref: openspec/changes/gateway-cors-3014
+            hotfix.verify.check:
+              argv:
+                - bash
+                - -c
+                - 'set -e; for o in http://localhost:3013 http://localhost:3014
+                  http://127.0.0.1:3014; do c=$(curl -s -m 5 --noproxy "*" -o
+                  /dev/null -w "%{http_code}" -X OPTIONS
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Origin: $o" -H
+                  "Access-Control-Request-Method: POST" -H
+                  "Access-Control-Request-Headers: content-type,x-tenant-id");
+                  echo "$o=$c"; test "$c" = 200; done; c=$(curl -s -m 10
+                  --noproxy "*" -o /dev/null -w "%{http_code}" -X POST
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Content-Type:
+                  application/json" -H "X-Tenant-Id: 0" -d
+                  "{\"username\":\"admin\",\"password\":\"123456\"}"); echo
+                  "login=$c"; test "$c" = 200'
+              changedDuringExecution: []
+              checkEpoch: 2
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              cwd: .
+              deliveryInputs:
+                bone-platform/bone-gateway/src/main/resources/application.yml: git:6ce98840a5e6fd32253b964cd3d153661aa83940
+                scripts/e2e/claim-full-chain-e2e.mjs: git:22f358c3a5362e46d60589686430d3941e396854
+                verify-gateway-cors-3014.md: git:308961f579bf41035356fe1aa501c6480db20a08
+              environment: f29fc0112921d63c0951a852405a16365d0da00ed7a557f7f7ae77cddadb942b
+              exitCode: 0
+              inputAfter: 242d0f946f18ad94e607438568eb9b3d6481c7eb86be052d41ec95dd965d16be
+              inputBefore: 242d0f946f18ad94e607438568eb9b3d6481c7eb86be052d41ec95dd965d16be
+              manifestHash: 53a802c6c1d599df92a3bc6736077e755a3f78c60d62d43b75eb5cc03c43db60
+              manifestRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/fba21c91-8d20-4475-88c0-6b8e8ffee550.manifest
+              receiptRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/01cf65af-84b8-4ef7-bb8d-9e9c71bb9f66.log
+              reusable: false
+              reused: false
+              scope: verify
+              tier: full
+              timeoutMs: 900000
+            hotfix.verify.check.evidence:
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              ref: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/01cf65af-84b8-4ef7-bb8d-9e9c71bb9f66.log
+            hotfix.verify.report.evidence:
+              contentHash: 09ec5f1569eb2ebf622cd2db4be43831b134e6eff8b9b32a702090183830689e
+              ref: docs/superpowers/reports/verify-gateway-cors-3014.md
+            hotfix.verify.run:
+              event: verification-ready
+              verificationReport: docs/superpowers/reports/verify-gateway-cors-3014.md
+        inputHash: 6b6527eb7ba59adae4de99bd3b23c23dc5a434d7a8066cbb27d8f5ffb2608673
+        outcome:
+          actionId: gateway-cors-3014:13
+          attempt: 1
+          claimToken: portable-18ce83374c6ef6b8e89eef3195d6aa3534a3a9e22ff67ce14a01826ca2ad54dc
+          inputHash: 6b6527eb7ba59adae4de99bd3b23c23dc5a434d7a8066cbb27d8f5ffb2608673
+          outcomeId: 3b4b4427-d563-4e2b-b42f-36c314540a7b
+          output:
+            event: verify-fail
+            reason: reverify 实测 localhost:3014 CORS 预检返回
+              403（127.0.0.1:3014=200、localhost:3013=200）；配置真源 application.yml
+              已含该 Origin，判断为运行中网关实例未重启/环境漂移，非源码缺陷；未保存通过报告。
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 4eb34a2a55714275e43fa9663a79ea2b70058f1281840afde654e9152ac74de0
+            outcomeId: 3b4b4427-d563-4e2b-b42f-36c314540a7b
+        reconciliations: []
+        ref: comet-verify
+        requiredCapabilities: []
+        retry: manual
+        runId: gateway-cors-3014
+        status: succeeded
+        stepId: hotfix.verify.run
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          sessionId: classic-builder/gateway-cors-3014:14/1
+          token: portable-2a8e52fb7377548a240e9c21337514ee12ba52030362cdf3ad413dc2e9ecea85
+        executionOrigin:
+          workflow:
+            hash: 6f71bc84d0b99735ca7b6578709966e435eb6c732dcd702ad2771b5569fc9552
+            id: comet-classic-hotfix
+            version: "1"
+        id: gateway-cors-3014:14
+        input:
+          input:
+            change: gateway-cors-3014
+            changeDir: openspec/changes/gateway-cors-3014
+            workspaceBaseline:
+              ref: cc1f1e9e-7c13-495c-825a-b7ded5ba45d6
+          outputs:
+            hotfix.archive.confirm:
+              choice: reverify
+              proposal:
+                input:
+                  change: gateway-cors-3014
+                  changeDir: openspec/changes/gateway-cors-3014
+                  workspaceBaseline:
+                    ref: cc1f1e9e-7c13-495c-825a-b7ded5ba45d6
+                outputs:
+                  hotfix.archive.prepare:
+                    summary: 修复网关 CORS 对采购前端 3014 的拦截：application.yml 补 3014 白名单，重建并重启 8888；Verify
+                      报告在
+                      docs/superpowers/reports/verify-gateway-cors-3014.md；交付范围仅本
+                      change 相关文件，保留他人并发修改的
+                      scripts/e2e/claim-full-chain-e2e.mjs。分支 dev。
+                    targetBranch: dev
+            hotfix.archive.prepare:
+              summary: 修复网关 CORS 对采购前端 3014 的拦截：application.yml 补 3014 白名单，重建并重启 8888；Verify
+                报告在 docs/superpowers/reports/verify-gateway-cors-3014.md；交付范围仅本
+                change 相关文件，保留他人并发修改的 scripts/e2e/claim-full-chain-e2e.mjs。分支
+                dev。
+              targetBranch: dev
+            hotfix.build.check:
+              argv:
+                - bash
+                - -c
+                - 'set -e; for o in http://localhost:3013 http://localhost:3014
+                  http://127.0.0.1:3014; do c=$(curl -s -m 5 --noproxy "*" -o
+                  /dev/null -w "%{http_code}" -X OPTIONS
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Origin: $o" -H
+                  "Access-Control-Request-Method: POST" -H
+                  "Access-Control-Request-Headers: content-type,x-tenant-id");
+                  echo "$o=$c"; test "$c" = 200; done; c=$(curl -s -m 10
+                  --noproxy "*" -o /dev/null -w "%{http_code}" -X POST
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Content-Type:
+                  application/json" -H "X-Tenant-Id: 0" -d
+                  "{\"username\":\"admin\",\"password\":\"123456\"}"); echo
+                  "login=$c"; test "$c" = 200'
+              changedDuringExecution: []
+              checkEpoch: 1
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              cwd: .
+              environment: f29fc0112921d63c0951a852405a16365d0da00ed7a557f7f7ae77cddadb942b
+              exitCode: 0
+              inputAfter: 243bdec691ad5a43daab196ee6622a1ba9a0c179714a03d356499a2b46a0649e
+              inputBefore: 243bdec691ad5a43daab196ee6622a1ba9a0c179714a03d356499a2b46a0649e
+              manifestHash: c75ae5df14534b06c6144233168c1c28d3b865956a425a6ec5dee6ff5ae0d379
+              manifestRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/92aaf176-c57e-4391-9875-500998dacd2e.manifest
+              receiptRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/5d2a59ee-2faa-4d25-81c6-88811f1b22a6.log
+              reusable: false
+              reused: false
+              scope: build
+              tier: full
+              timeoutMs: 900000
+            hotfix.build.check.evidence:
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              ref: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/5d2a59ee-2faa-4d25-81c6-88811f1b22a6.log
+            hotfix.build.execute:
+              event: build-complete
+            hotfix.open:
+              event: open-complete
+              requirementsEvidence:
+                contentHash: 764d36ba6982e99537b2270ef3f2862741d2ecb89e96e9c1cd0fbb9ccbdf670b
+                ref: openspec/changes/gateway-cors-3014
+            hotfix.open.evidence:
+              contentHash: 764d36ba6982e99537b2270ef3f2862741d2ecb89e96e9c1cd0fbb9ccbdf670b
+              ref: openspec/changes/gateway-cors-3014
+            hotfix.verify.check:
+              argv:
+                - bash
+                - -c
+                - 'set -e; for o in http://localhost:3013 http://localhost:3014
+                  http://127.0.0.1:3014; do c=$(curl -s -m 5 --noproxy "*" -o
+                  /dev/null -w "%{http_code}" -X OPTIONS
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Origin: $o" -H
+                  "Access-Control-Request-Method: POST" -H
+                  "Access-Control-Request-Headers: content-type,x-tenant-id");
+                  echo "$o=$c"; test "$c" = 200; done; c=$(curl -s -m 10
+                  --noproxy "*" -o /dev/null -w "%{http_code}" -X POST
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Content-Type:
+                  application/json" -H "X-Tenant-Id: 0" -d
+                  "{\"username\":\"admin\",\"password\":\"123456\"}"); echo
+                  "login=$c"; test "$c" = 200'
+              changedDuringExecution: []
+              checkEpoch: 2
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              cwd: .
+              deliveryInputs:
+                bone-platform/bone-gateway/src/main/resources/application.yml: git:6ce98840a5e6fd32253b964cd3d153661aa83940
+                scripts/e2e/claim-full-chain-e2e.mjs: git:22f358c3a5362e46d60589686430d3941e396854
+                verify-gateway-cors-3014.md: git:308961f579bf41035356fe1aa501c6480db20a08
+              environment: f29fc0112921d63c0951a852405a16365d0da00ed7a557f7f7ae77cddadb942b
+              exitCode: 0
+              inputAfter: 242d0f946f18ad94e607438568eb9b3d6481c7eb86be052d41ec95dd965d16be
+              inputBefore: 242d0f946f18ad94e607438568eb9b3d6481c7eb86be052d41ec95dd965d16be
+              manifestHash: 53a802c6c1d599df92a3bc6736077e755a3f78c60d62d43b75eb5cc03c43db60
+              manifestRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/fba21c91-8d20-4475-88c0-6b8e8ffee550.manifest
+              receiptRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/01cf65af-84b8-4ef7-bb8d-9e9c71bb9f66.log
+              reusable: false
+              reused: false
+              scope: verify
+              tier: full
+              timeoutMs: 900000
+            hotfix.verify.check.evidence:
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              ref: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/01cf65af-84b8-4ef7-bb8d-9e9c71bb9f66.log
+            hotfix.verify.report.evidence:
+              contentHash: 09ec5f1569eb2ebf622cd2db4be43831b134e6eff8b9b32a702090183830689e
+              ref: docs/superpowers/reports/verify-gateway-cors-3014.md
+            hotfix.verify.run:
+              event: verify-fail
+              reason: reverify 实测 localhost:3014 CORS 预检返回
+                403（127.0.0.1:3014=200、localhost:3013=200）；配置真源 application.yml
+                已含该 Origin，判断为运行中网关实例未重启/环境漂移，非源码缺陷；未保存通过报告。
+        inputHash: f24f1794815f62399fcdb1706bc361708ed582369eb7aa122385bc63aa24998d
+        outcome:
+          actionId: gateway-cors-3014:14
+          attempt: 1
+          claimToken: portable-2a8e52fb7377548a240e9c21337514ee12ba52030362cdf3ad413dc2e9ecea85
+          inputHash: f24f1794815f62399fcdb1706bc361708ed582369eb7aa122385bc63aa24998d
+          outcomeId: 27bf64e9-a7c3-4aa0-836a-45574b972921
+          output:
+            event: build-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 7cefbfb53cd93ac8f23ae02603f372f53c8c75a4abbe895846ea516a14dc74ac
+            outcomeId: 27bf64e9-a7c3-4aa0-836a-45574b972921
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: gateway-cors-3014
+        status: succeeded
+        stepId: hotfix.build.execute
+        type: invoke_skill
+      - attempt: 1
+        id: gateway-cors-3014:15
+        input:
+          input:
+            change: gateway-cors-3014
+            changeDir: openspec/changes/gateway-cors-3014
+            workspaceBaseline:
+              ref: cc1f1e9e-7c13-495c-825a-b7ded5ba45d6
+          outputs:
+            hotfix.archive.confirm:
+              choice: reverify
+              proposal:
+                input:
+                  change: gateway-cors-3014
+                  changeDir: openspec/changes/gateway-cors-3014
+                  workspaceBaseline:
+                    ref: cc1f1e9e-7c13-495c-825a-b7ded5ba45d6
+                outputs:
+                  hotfix.archive.prepare:
+                    summary: 修复网关 CORS 对采购前端 3014 的拦截：application.yml 补 3014 白名单，重建并重启 8888；Verify
+                      报告在
+                      docs/superpowers/reports/verify-gateway-cors-3014.md；交付范围仅本
+                      change 相关文件，保留他人并发修改的
+                      scripts/e2e/claim-full-chain-e2e.mjs。分支 dev。
+                    targetBranch: dev
+            hotfix.archive.prepare:
+              summary: 修复网关 CORS 对采购前端 3014 的拦截：application.yml 补 3014 白名单，重建并重启 8888；Verify
+                报告在 docs/superpowers/reports/verify-gateway-cors-3014.md；交付范围仅本
+                change 相关文件，保留他人并发修改的 scripts/e2e/claim-full-chain-e2e.mjs。分支
+                dev。
+              targetBranch: dev
+            hotfix.build.check:
+              argv:
+                - bash
+                - -c
+                - 'set -e; for o in http://localhost:3013 http://localhost:3014
+                  http://127.0.0.1:3014; do c=$(curl -s -m 5 --noproxy "*" -o
+                  /dev/null -w "%{http_code}" -X OPTIONS
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Origin: $o" -H
+                  "Access-Control-Request-Method: POST" -H
+                  "Access-Control-Request-Headers: content-type,x-tenant-id");
+                  echo "$o=$c"; test "$c" = 200; done; c=$(curl -s -m 10
+                  --noproxy "*" -o /dev/null -w "%{http_code}" -X POST
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Content-Type:
+                  application/json" -H "X-Tenant-Id: 0" -d
+                  "{\"username\":\"admin\",\"password\":\"123456\"}"); echo
+                  "login=$c"; test "$c" = 200'
+              changedDuringExecution: []
+              checkEpoch: 1
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              cwd: .
+              environment: f29fc0112921d63c0951a852405a16365d0da00ed7a557f7f7ae77cddadb942b
+              exitCode: 0
+              inputAfter: 243bdec691ad5a43daab196ee6622a1ba9a0c179714a03d356499a2b46a0649e
+              inputBefore: 243bdec691ad5a43daab196ee6622a1ba9a0c179714a03d356499a2b46a0649e
+              manifestHash: c75ae5df14534b06c6144233168c1c28d3b865956a425a6ec5dee6ff5ae0d379
+              manifestRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/92aaf176-c57e-4391-9875-500998dacd2e.manifest
+              receiptRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/5d2a59ee-2faa-4d25-81c6-88811f1b22a6.log
+              reusable: false
+              reused: false
+              scope: build
+              tier: full
+              timeoutMs: 900000
+            hotfix.build.check.evidence:
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              ref: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/5d2a59ee-2faa-4d25-81c6-88811f1b22a6.log
+            hotfix.build.execute:
+              event: build-complete
+            hotfix.open:
+              event: open-complete
+              requirementsEvidence:
+                contentHash: 764d36ba6982e99537b2270ef3f2862741d2ecb89e96e9c1cd0fbb9ccbdf670b
+                ref: openspec/changes/gateway-cors-3014
+            hotfix.open.evidence:
+              contentHash: 764d36ba6982e99537b2270ef3f2862741d2ecb89e96e9c1cd0fbb9ccbdf670b
+              ref: openspec/changes/gateway-cors-3014
+            hotfix.verify.check:
+              argv:
+                - bash
+                - -c
+                - 'set -e; for o in http://localhost:3013 http://localhost:3014
+                  http://127.0.0.1:3014; do c=$(curl -s -m 5 --noproxy "*" -o
+                  /dev/null -w "%{http_code}" -X OPTIONS
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Origin: $o" -H
+                  "Access-Control-Request-Method: POST" -H
+                  "Access-Control-Request-Headers: content-type,x-tenant-id");
+                  echo "$o=$c"; test "$c" = 200; done; c=$(curl -s -m 10
+                  --noproxy "*" -o /dev/null -w "%{http_code}" -X POST
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Content-Type:
+                  application/json" -H "X-Tenant-Id: 0" -d
+                  "{\"username\":\"admin\",\"password\":\"123456\"}"); echo
+                  "login=$c"; test "$c" = 200'
+              changedDuringExecution: []
+              checkEpoch: 2
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              cwd: .
+              deliveryInputs:
+                bone-platform/bone-gateway/src/main/resources/application.yml: git:6ce98840a5e6fd32253b964cd3d153661aa83940
+                scripts/e2e/claim-full-chain-e2e.mjs: git:22f358c3a5362e46d60589686430d3941e396854
+                verify-gateway-cors-3014.md: git:308961f579bf41035356fe1aa501c6480db20a08
+              environment: f29fc0112921d63c0951a852405a16365d0da00ed7a557f7f7ae77cddadb942b
+              exitCode: 0
+              inputAfter: 242d0f946f18ad94e607438568eb9b3d6481c7eb86be052d41ec95dd965d16be
+              inputBefore: 242d0f946f18ad94e607438568eb9b3d6481c7eb86be052d41ec95dd965d16be
+              manifestHash: 53a802c6c1d599df92a3bc6736077e755a3f78c60d62d43b75eb5cc03c43db60
+              manifestRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/fba21c91-8d20-4475-88c0-6b8e8ffee550.manifest
+              receiptRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/01cf65af-84b8-4ef7-bb8d-9e9c71bb9f66.log
+              reusable: false
+              reused: false
+              scope: verify
+              tier: full
+              timeoutMs: 900000
+            hotfix.verify.check.evidence:
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              ref: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/01cf65af-84b8-4ef7-bb8d-9e9c71bb9f66.log
+            hotfix.verify.report.evidence:
+              contentHash: 09ec5f1569eb2ebf622cd2db4be43831b134e6eff8b9b32a702090183830689e
+              ref: docs/superpowers/reports/verify-gateway-cors-3014.md
+            hotfix.verify.run:
+              event: verify-fail
+              reason: reverify 实测 localhost:3014 CORS 预检返回
+                403（127.0.0.1:3014=200、localhost:3013=200）；配置真源 application.yml
+                已含该 Origin，判断为运行中网关实例未重启/环境漂移，非源码缺陷；未保存通过报告。
+        inputHash: f24f1794815f62399fcdb1706bc361708ed582369eb7aa122385bc63aa24998d
+        protocolVersion: 1
+        receipts: []
+        reconciliations: []
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: gateway-cors-3014
+        status: pending
+        stepId: hotfix.build.check
+        type: call_tool
     actionContexts:
       gateway-cors-3014:1:
         results: {}
@@ -708,6 +1150,421 @@ run_checkpoint:
               event: verification-ready
               verificationReport: docs/superpowers/reports/verify-gateway-cors-3014.md
         sequence: 10
+      gateway-cors-3014:13:
+        results:
+          hotfix.archive.confirm:
+            sequence: 12
+            value:
+              choice: reverify
+              proposal:
+                input:
+                  change: gateway-cors-3014
+                  changeDir: openspec/changes/gateway-cors-3014
+                  workspaceBaseline:
+                    ref: cc1f1e9e-7c13-495c-825a-b7ded5ba45d6
+                outputs:
+                  hotfix.archive.prepare:
+                    summary: 修复网关 CORS 对采购前端 3014 的拦截：application.yml 补 3014 白名单，重建并重启 8888；Verify
+                      报告在
+                      docs/superpowers/reports/verify-gateway-cors-3014.md；交付范围仅本
+                      change 相关文件，保留他人并发修改的
+                      scripts/e2e/claim-full-chain-e2e.mjs。分支 dev。
+                    targetBranch: dev
+          hotfix.archive.prepare:
+            sequence: 10
+            value:
+              summary: 修复网关 CORS 对采购前端 3014 的拦截：application.yml 补 3014 白名单，重建并重启 8888；Verify
+                报告在 docs/superpowers/reports/verify-gateway-cors-3014.md；交付范围仅本
+                change 相关文件，保留他人并发修改的 scripts/e2e/claim-full-chain-e2e.mjs。分支
+                dev。
+              targetBranch: dev
+          hotfix.build.check:
+            sequence: 4
+            value:
+              argv:
+                - bash
+                - -c
+                - 'set -e; for o in http://localhost:3013 http://localhost:3014
+                  http://127.0.0.1:3014; do c=$(curl -s -m 5 --noproxy "*" -o
+                  /dev/null -w "%{http_code}" -X OPTIONS
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Origin: $o" -H
+                  "Access-Control-Request-Method: POST" -H
+                  "Access-Control-Request-Headers: content-type,x-tenant-id");
+                  echo "$o=$c"; test "$c" = 200; done; c=$(curl -s -m 10
+                  --noproxy "*" -o /dev/null -w "%{http_code}" -X POST
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Content-Type:
+                  application/json" -H "X-Tenant-Id: 0" -d
+                  "{\"username\":\"admin\",\"password\":\"123456\"}"); echo
+                  "login=$c"; test "$c" = 200'
+              changedDuringExecution: []
+              checkEpoch: 1
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              cwd: .
+              environment: f29fc0112921d63c0951a852405a16365d0da00ed7a557f7f7ae77cddadb942b
+              exitCode: 0
+              inputAfter: 243bdec691ad5a43daab196ee6622a1ba9a0c179714a03d356499a2b46a0649e
+              inputBefore: 243bdec691ad5a43daab196ee6622a1ba9a0c179714a03d356499a2b46a0649e
+              manifestHash: c75ae5df14534b06c6144233168c1c28d3b865956a425a6ec5dee6ff5ae0d379
+              manifestRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/92aaf176-c57e-4391-9875-500998dacd2e.manifest
+              receiptRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/5d2a59ee-2faa-4d25-81c6-88811f1b22a6.log
+              reusable: false
+              reused: false
+              scope: build
+              tier: full
+              timeoutMs: 900000
+          hotfix.build.check.evidence:
+            sequence: 5
+            value:
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              ref: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/5d2a59ee-2faa-4d25-81c6-88811f1b22a6.log
+          hotfix.build.execute:
+            sequence: 3
+            value:
+              event: build-complete
+          hotfix.open:
+            sequence: 1
+            value:
+              event: open-complete
+              requirementsEvidence:
+                contentHash: 764d36ba6982e99537b2270ef3f2862741d2ecb89e96e9c1cd0fbb9ccbdf670b
+                ref: openspec/changes/gateway-cors-3014
+          hotfix.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 764d36ba6982e99537b2270ef3f2862741d2ecb89e96e9c1cd0fbb9ccbdf670b
+              ref: openspec/changes/gateway-cors-3014
+          hotfix.verify.check:
+            sequence: 8
+            value:
+              argv:
+                - bash
+                - -c
+                - 'set -e; for o in http://localhost:3013 http://localhost:3014
+                  http://127.0.0.1:3014; do c=$(curl -s -m 5 --noproxy "*" -o
+                  /dev/null -w "%{http_code}" -X OPTIONS
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Origin: $o" -H
+                  "Access-Control-Request-Method: POST" -H
+                  "Access-Control-Request-Headers: content-type,x-tenant-id");
+                  echo "$o=$c"; test "$c" = 200; done; c=$(curl -s -m 10
+                  --noproxy "*" -o /dev/null -w "%{http_code}" -X POST
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Content-Type:
+                  application/json" -H "X-Tenant-Id: 0" -d
+                  "{\"username\":\"admin\",\"password\":\"123456\"}"); echo
+                  "login=$c"; test "$c" = 200'
+              changedDuringExecution: []
+              checkEpoch: 2
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              cwd: .
+              deliveryInputs:
+                bone-platform/bone-gateway/src/main/resources/application.yml: git:6ce98840a5e6fd32253b964cd3d153661aa83940
+                scripts/e2e/claim-full-chain-e2e.mjs: git:22f358c3a5362e46d60589686430d3941e396854
+                verify-gateway-cors-3014.md: git:308961f579bf41035356fe1aa501c6480db20a08
+              environment: f29fc0112921d63c0951a852405a16365d0da00ed7a557f7f7ae77cddadb942b
+              exitCode: 0
+              inputAfter: 242d0f946f18ad94e607438568eb9b3d6481c7eb86be052d41ec95dd965d16be
+              inputBefore: 242d0f946f18ad94e607438568eb9b3d6481c7eb86be052d41ec95dd965d16be
+              manifestHash: 53a802c6c1d599df92a3bc6736077e755a3f78c60d62d43b75eb5cc03c43db60
+              manifestRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/fba21c91-8d20-4475-88c0-6b8e8ffee550.manifest
+              receiptRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/01cf65af-84b8-4ef7-bb8d-9e9c71bb9f66.log
+              reusable: false
+              reused: false
+              scope: verify
+              tier: full
+              timeoutMs: 900000
+          hotfix.verify.check.evidence:
+            sequence: 9
+            value:
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              ref: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/01cf65af-84b8-4ef7-bb8d-9e9c71bb9f66.log
+          hotfix.verify.report.evidence:
+            sequence: 7
+            value:
+              contentHash: 09ec5f1569eb2ebf622cd2db4be43831b134e6eff8b9b32a702090183830689e
+              ref: docs/superpowers/reports/verify-gateway-cors-3014.md
+          hotfix.verify.run:
+            sequence: 6
+            value:
+              event: verification-ready
+              verificationReport: docs/superpowers/reports/verify-gateway-cors-3014.md
+        sequence: 13
+      gateway-cors-3014:14:
+        results:
+          hotfix.archive.confirm:
+            sequence: 12
+            value:
+              choice: reverify
+              proposal:
+                input:
+                  change: gateway-cors-3014
+                  changeDir: openspec/changes/gateway-cors-3014
+                  workspaceBaseline:
+                    ref: cc1f1e9e-7c13-495c-825a-b7ded5ba45d6
+                outputs:
+                  hotfix.archive.prepare:
+                    summary: 修复网关 CORS 对采购前端 3014 的拦截：application.yml 补 3014 白名单，重建并重启 8888；Verify
+                      报告在
+                      docs/superpowers/reports/verify-gateway-cors-3014.md；交付范围仅本
+                      change 相关文件，保留他人并发修改的
+                      scripts/e2e/claim-full-chain-e2e.mjs。分支 dev。
+                    targetBranch: dev
+          hotfix.archive.prepare:
+            sequence: 10
+            value:
+              summary: 修复网关 CORS 对采购前端 3014 的拦截：application.yml 补 3014 白名单，重建并重启 8888；Verify
+                报告在 docs/superpowers/reports/verify-gateway-cors-3014.md；交付范围仅本
+                change 相关文件，保留他人并发修改的 scripts/e2e/claim-full-chain-e2e.mjs。分支
+                dev。
+              targetBranch: dev
+          hotfix.build.check:
+            sequence: 4
+            value:
+              argv:
+                - bash
+                - -c
+                - 'set -e; for o in http://localhost:3013 http://localhost:3014
+                  http://127.0.0.1:3014; do c=$(curl -s -m 5 --noproxy "*" -o
+                  /dev/null -w "%{http_code}" -X OPTIONS
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Origin: $o" -H
+                  "Access-Control-Request-Method: POST" -H
+                  "Access-Control-Request-Headers: content-type,x-tenant-id");
+                  echo "$o=$c"; test "$c" = 200; done; c=$(curl -s -m 10
+                  --noproxy "*" -o /dev/null -w "%{http_code}" -X POST
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Content-Type:
+                  application/json" -H "X-Tenant-Id: 0" -d
+                  "{\"username\":\"admin\",\"password\":\"123456\"}"); echo
+                  "login=$c"; test "$c" = 200'
+              changedDuringExecution: []
+              checkEpoch: 1
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              cwd: .
+              environment: f29fc0112921d63c0951a852405a16365d0da00ed7a557f7f7ae77cddadb942b
+              exitCode: 0
+              inputAfter: 243bdec691ad5a43daab196ee6622a1ba9a0c179714a03d356499a2b46a0649e
+              inputBefore: 243bdec691ad5a43daab196ee6622a1ba9a0c179714a03d356499a2b46a0649e
+              manifestHash: c75ae5df14534b06c6144233168c1c28d3b865956a425a6ec5dee6ff5ae0d379
+              manifestRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/92aaf176-c57e-4391-9875-500998dacd2e.manifest
+              receiptRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/5d2a59ee-2faa-4d25-81c6-88811f1b22a6.log
+              reusable: false
+              reused: false
+              scope: build
+              tier: full
+              timeoutMs: 900000
+          hotfix.build.check.evidence:
+            sequence: 5
+            value:
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              ref: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/5d2a59ee-2faa-4d25-81c6-88811f1b22a6.log
+          hotfix.build.execute:
+            sequence: 3
+            value:
+              event: build-complete
+          hotfix.open:
+            sequence: 1
+            value:
+              event: open-complete
+              requirementsEvidence:
+                contentHash: 764d36ba6982e99537b2270ef3f2862741d2ecb89e96e9c1cd0fbb9ccbdf670b
+                ref: openspec/changes/gateway-cors-3014
+          hotfix.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 764d36ba6982e99537b2270ef3f2862741d2ecb89e96e9c1cd0fbb9ccbdf670b
+              ref: openspec/changes/gateway-cors-3014
+          hotfix.verify.check:
+            sequence: 8
+            value:
+              argv:
+                - bash
+                - -c
+                - 'set -e; for o in http://localhost:3013 http://localhost:3014
+                  http://127.0.0.1:3014; do c=$(curl -s -m 5 --noproxy "*" -o
+                  /dev/null -w "%{http_code}" -X OPTIONS
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Origin: $o" -H
+                  "Access-Control-Request-Method: POST" -H
+                  "Access-Control-Request-Headers: content-type,x-tenant-id");
+                  echo "$o=$c"; test "$c" = 200; done; c=$(curl -s -m 10
+                  --noproxy "*" -o /dev/null -w "%{http_code}" -X POST
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Content-Type:
+                  application/json" -H "X-Tenant-Id: 0" -d
+                  "{\"username\":\"admin\",\"password\":\"123456\"}"); echo
+                  "login=$c"; test "$c" = 200'
+              changedDuringExecution: []
+              checkEpoch: 2
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              cwd: .
+              deliveryInputs:
+                bone-platform/bone-gateway/src/main/resources/application.yml: git:6ce98840a5e6fd32253b964cd3d153661aa83940
+                scripts/e2e/claim-full-chain-e2e.mjs: git:22f358c3a5362e46d60589686430d3941e396854
+                verify-gateway-cors-3014.md: git:308961f579bf41035356fe1aa501c6480db20a08
+              environment: f29fc0112921d63c0951a852405a16365d0da00ed7a557f7f7ae77cddadb942b
+              exitCode: 0
+              inputAfter: 242d0f946f18ad94e607438568eb9b3d6481c7eb86be052d41ec95dd965d16be
+              inputBefore: 242d0f946f18ad94e607438568eb9b3d6481c7eb86be052d41ec95dd965d16be
+              manifestHash: 53a802c6c1d599df92a3bc6736077e755a3f78c60d62d43b75eb5cc03c43db60
+              manifestRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/fba21c91-8d20-4475-88c0-6b8e8ffee550.manifest
+              receiptRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/01cf65af-84b8-4ef7-bb8d-9e9c71bb9f66.log
+              reusable: false
+              reused: false
+              scope: verify
+              tier: full
+              timeoutMs: 900000
+          hotfix.verify.check.evidence:
+            sequence: 9
+            value:
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              ref: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/01cf65af-84b8-4ef7-bb8d-9e9c71bb9f66.log
+          hotfix.verify.report.evidence:
+            sequence: 7
+            value:
+              contentHash: 09ec5f1569eb2ebf622cd2db4be43831b134e6eff8b9b32a702090183830689e
+              ref: docs/superpowers/reports/verify-gateway-cors-3014.md
+          hotfix.verify.run:
+            sequence: 13
+            value:
+              event: verify-fail
+              reason: reverify 实测 localhost:3014 CORS 预检返回
+                403（127.0.0.1:3014=200、localhost:3013=200）；配置真源 application.yml
+                已含该 Origin，判断为运行中网关实例未重启/环境漂移，非源码缺陷；未保存通过报告。
+        sequence: 14
+      gateway-cors-3014:15:
+        results:
+          hotfix.archive.confirm:
+            sequence: 12
+            value:
+              choice: reverify
+              proposal:
+                input:
+                  change: gateway-cors-3014
+                  changeDir: openspec/changes/gateway-cors-3014
+                  workspaceBaseline:
+                    ref: cc1f1e9e-7c13-495c-825a-b7ded5ba45d6
+                outputs:
+                  hotfix.archive.prepare:
+                    summary: 修复网关 CORS 对采购前端 3014 的拦截：application.yml 补 3014 白名单，重建并重启 8888；Verify
+                      报告在
+                      docs/superpowers/reports/verify-gateway-cors-3014.md；交付范围仅本
+                      change 相关文件，保留他人并发修改的
+                      scripts/e2e/claim-full-chain-e2e.mjs。分支 dev。
+                    targetBranch: dev
+          hotfix.archive.prepare:
+            sequence: 10
+            value:
+              summary: 修复网关 CORS 对采购前端 3014 的拦截：application.yml 补 3014 白名单，重建并重启 8888；Verify
+                报告在 docs/superpowers/reports/verify-gateway-cors-3014.md；交付范围仅本
+                change 相关文件，保留他人并发修改的 scripts/e2e/claim-full-chain-e2e.mjs。分支
+                dev。
+              targetBranch: dev
+          hotfix.build.check:
+            sequence: 4
+            value:
+              argv:
+                - bash
+                - -c
+                - 'set -e; for o in http://localhost:3013 http://localhost:3014
+                  http://127.0.0.1:3014; do c=$(curl -s -m 5 --noproxy "*" -o
+                  /dev/null -w "%{http_code}" -X OPTIONS
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Origin: $o" -H
+                  "Access-Control-Request-Method: POST" -H
+                  "Access-Control-Request-Headers: content-type,x-tenant-id");
+                  echo "$o=$c"; test "$c" = 200; done; c=$(curl -s -m 10
+                  --noproxy "*" -o /dev/null -w "%{http_code}" -X POST
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Content-Type:
+                  application/json" -H "X-Tenant-Id: 0" -d
+                  "{\"username\":\"admin\",\"password\":\"123456\"}"); echo
+                  "login=$c"; test "$c" = 200'
+              changedDuringExecution: []
+              checkEpoch: 1
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              cwd: .
+              environment: f29fc0112921d63c0951a852405a16365d0da00ed7a557f7f7ae77cddadb942b
+              exitCode: 0
+              inputAfter: 243bdec691ad5a43daab196ee6622a1ba9a0c179714a03d356499a2b46a0649e
+              inputBefore: 243bdec691ad5a43daab196ee6622a1ba9a0c179714a03d356499a2b46a0649e
+              manifestHash: c75ae5df14534b06c6144233168c1c28d3b865956a425a6ec5dee6ff5ae0d379
+              manifestRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/92aaf176-c57e-4391-9875-500998dacd2e.manifest
+              receiptRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/5d2a59ee-2faa-4d25-81c6-88811f1b22a6.log
+              reusable: false
+              reused: false
+              scope: build
+              tier: full
+              timeoutMs: 900000
+          hotfix.build.check.evidence:
+            sequence: 5
+            value:
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              ref: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/5d2a59ee-2faa-4d25-81c6-88811f1b22a6.log
+          hotfix.build.execute:
+            sequence: 14
+            value:
+              event: build-complete
+          hotfix.open:
+            sequence: 1
+            value:
+              event: open-complete
+              requirementsEvidence:
+                contentHash: 764d36ba6982e99537b2270ef3f2862741d2ecb89e96e9c1cd0fbb9ccbdf670b
+                ref: openspec/changes/gateway-cors-3014
+          hotfix.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 764d36ba6982e99537b2270ef3f2862741d2ecb89e96e9c1cd0fbb9ccbdf670b
+              ref: openspec/changes/gateway-cors-3014
+          hotfix.verify.check:
+            sequence: 8
+            value:
+              argv:
+                - bash
+                - -c
+                - 'set -e; for o in http://localhost:3013 http://localhost:3014
+                  http://127.0.0.1:3014; do c=$(curl -s -m 5 --noproxy "*" -o
+                  /dev/null -w "%{http_code}" -X OPTIONS
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Origin: $o" -H
+                  "Access-Control-Request-Method: POST" -H
+                  "Access-Control-Request-Headers: content-type,x-tenant-id");
+                  echo "$o=$c"; test "$c" = 200; done; c=$(curl -s -m 10
+                  --noproxy "*" -o /dev/null -w "%{http_code}" -X POST
+                  http://127.0.0.1:8888/api/v1/iam/login -H "Content-Type:
+                  application/json" -H "X-Tenant-Id: 0" -d
+                  "{\"username\":\"admin\",\"password\":\"123456\"}"); echo
+                  "login=$c"; test "$c" = 200'
+              changedDuringExecution: []
+              checkEpoch: 2
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              cwd: .
+              deliveryInputs:
+                bone-platform/bone-gateway/src/main/resources/application.yml: git:6ce98840a5e6fd32253b964cd3d153661aa83940
+                scripts/e2e/claim-full-chain-e2e.mjs: git:22f358c3a5362e46d60589686430d3941e396854
+                verify-gateway-cors-3014.md: git:308961f579bf41035356fe1aa501c6480db20a08
+              environment: f29fc0112921d63c0951a852405a16365d0da00ed7a557f7f7ae77cddadb942b
+              exitCode: 0
+              inputAfter: 242d0f946f18ad94e607438568eb9b3d6481c7eb86be052d41ec95dd965d16be
+              inputBefore: 242d0f946f18ad94e607438568eb9b3d6481c7eb86be052d41ec95dd965d16be
+              manifestHash: 53a802c6c1d599df92a3bc6736077e755a3f78c60d62d43b75eb5cc03c43db60
+              manifestRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/fba21c91-8d20-4475-88c0-6b8e8ffee550.manifest
+              receiptRef: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/01cf65af-84b8-4ef7-bb8d-9e9c71bb9f66.log
+              reusable: false
+              reused: false
+              scope: verify
+              tier: full
+              timeoutMs: 900000
+          hotfix.verify.check.evidence:
+            sequence: 9
+            value:
+              contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
+              ref: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/01cf65af-84b8-4ef7-bb8d-9e9c71bb9f66.log
+          hotfix.verify.report.evidence:
+            sequence: 7
+            value:
+              contentHash: 09ec5f1569eb2ebf622cd2db4be43831b134e6eff8b9b32a702090183830689e
+              ref: docs/superpowers/reports/verify-gateway-cors-3014.md
+          hotfix.verify.run:
+            sequence: 13
+            value:
+              event: verify-fail
+              reason: reverify 实测 localhost:3014 CORS 预检返回
+                403（127.0.0.1:3014=200、localhost:3013=200）；配置真源 application.yml
+                已含该 Origin，判断为运行中网关实例未重启/环境漂移，非源码缺陷；未保存通过报告。
+        sequence: 15
       gateway-cors-3014:3:
         results:
           hotfix.open:
@@ -1017,7 +1874,7 @@ run_checkpoint:
       - id: gateway-cors-3014:12
         stepId: hotfix.archive.confirm
         sequence: 12
-        status: pending
+        status: resolved
         proposal:
           input:
             change: gateway-cors-3014
@@ -1173,6 +2030,10 @@ run_checkpoint:
             value:
               event: verification-ready
               verificationReport: docs/superpowers/reports/verify-gateway-cors-3014.md
+        decision:
+          id: classic-archive-e698c2b640c9506ab7a43aa3d4e1eee4a8cb1d16812423b8ef4b6a1e38924fe5-reverify
+          choice: reverify
+          proposalHash: e698c2b640c9506ab7a43aa3d4e1eee4a8cb1d16812423b8ef4b6a1e38924fe5
     evidenceWaits:
       - id: gateway-cors-3014:2
         stepId: hotfix.open.evidence
@@ -1438,9 +2299,9 @@ run_checkpoint:
     joins: {}
     outputs:
       hotfix.archive.confirm:
-        sequence: 11
+        sequence: 12
         value:
-          choice: later
+          choice: reverify
           proposal:
             input:
               change: gateway-cors-3014
@@ -1502,7 +2363,7 @@ run_checkpoint:
           contentHash: f13fe1558b86537737fea248e98b7a681274e83d4b26adb9588fee9ebdad9167
           ref: .comet/runtime/classic-sdk-checks/54ebe41fc1872f3d7a3871f5a7613fb58edbb84a55bc63122b92bd8831cb0bc6/5d2a59ee-2faa-4d25-81c6-88811f1b22a6.log
       hotfix.build.execute:
-        sequence: 3
+        sequence: 14
         value:
           event: build-complete
       hotfix.open:
@@ -1566,12 +2427,14 @@ run_checkpoint:
           contentHash: 09ec5f1569eb2ebf622cd2db4be43831b134e6eff8b9b32a702090183830689e
           ref: docs/superpowers/reports/verify-gateway-cors-3014.md
       hotfix.verify.run:
-        sequence: 6
+        sequence: 13
         value:
-          event: verification-ready
-          verificationReport: docs/superpowers/reports/verify-gateway-cors-3014.md
+          event: verify-fail
+          reason: reverify 实测 localhost:3014 CORS 预检返回
+            403（127.0.0.1:3014=200、localhost:3013=200）；配置真源 application.yml 已含该
+            Origin，判断为运行中网关实例未重启/环境漂移，非源码缺陷；未保存通过报告。
     children: []
     lineage: []
-  sourceRevision: 18
-  sourceHash: f276f60efb3aa896c5bf811c3ad388f856b94fad19abf6d80bd8f3efb4cca8e4
-check_epoch: 3
+  sourceRevision: 23
+  sourceHash: 829365c94dfb88e1c15fa2edfc3dd4aa2e086f7e0304c1ced8bd00a420e1b402
+check_epoch: 5

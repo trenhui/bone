@@ -128,7 +128,7 @@ def main():
         # 不是场景字典；旧版把 int 当 scn 传进 run_intake_and_decision 会炸。这里自己造场景。
         scn = {
             "policyNo": "E2E-POLICY-0001", "planId": 9001,
-            "insuredIdHash": "110101199001011234",
+            "insuredIdHash": "e2e-insured-hash-0001",
             "hospitalCode": "HOSP_BJ_001", "diagnosisCode": "J18.9",
             "invoiceCode": "011001900", "invoiceNo": "RR" + str(int(S.time.time()))[-6:],
             "invoiceDate": "2026-10-20", "batchNo": "BATCH-RR",
