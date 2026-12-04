@@ -1373,3 +1373,154 @@
     padding: 16px;
   }
 }
+
+/* ── v5：顶栏 Agent 协作入口（平台内置能力，不参与 IAM 菜单选中态） ── */
+.header-agent-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--bone-color-border-secondary);
+  background: transparent;
+  color: var(--bone-color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.header-agent-btn:hover {
+  border-color: var(--bone-color-primary);
+  color: var(--bone-color-primary);
+  background: var(--bone-color-bg-secondary);
+}
+
+.header-agent-btn.on {
+  border-color: var(--bone-color-primary);
+  color: var(--bone-color-primary);
+  background: var(--bone-color-bg-secondary);
+}
+
+.header-agent-btn:focus-visible {
+  outline: 2px solid var(--bone-color-primary);
+  outline-offset: 1px;
+}
+
+/* 中等宽度让位给页面标题与搜索，只留图标 */
+@media (max-width: 1120px) {
+  .header-agent-text {
+    display: none;
+  }
+  .header-agent-btn {
+    padding: 0 8px;
+  }
+}
+
+/* ── v5 版本徽标：标题与品牌区由 v4 更新为 v5 ── */
+.logo-version {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  border: 1px solid var(--bone-color-border-secondary);
+  background: var(--bone-color-bg-secondary);
+  color: var(--bone-color-text-secondary);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.35;
+  vertical-align: 2px;
+}
+
+/* ── v5：控制台总览的 Agent 协作台入口（治理视角） ── */
+.db-agent-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  border: 1px solid var(--bone-color-border-secondary);
+  border-radius: 14px;
+  padding: 15px 18px;
+  background: linear-gradient(120deg, rgba(114, 46, 209, 0.07), rgba(22, 119, 255, 0.05));
+}
+
+.db-agent-kicker {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #722ed1;
+  background: rgba(114, 46, 209, 0.12);
+  border: 1px solid rgba(114, 46, 209, 0.32);
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin-bottom: 6px;
+}
+
+.db-agent-title {
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--bone-color-text);
+  margin: 0 0 3px;
+  line-height: 1.35;
+}
+
+.db-agent-desc {
+  font-size: 11.5px;
+  color: var(--bone-color-text-secondary);
+  margin: 0;
+  line-height: 1.6;
+}
+
+.db-agent-links {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.db-agent-link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 132px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--bone-color-border-secondary);
+  background: var(--bone-color-bg-container);
+  text-decoration: none;
+  transition: border-color 0.16s, transform 0.16s, box-shadow 0.16s;
+}
+
+.db-agent-link:hover {
+  border-color: var(--bone-color-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.db-agent-link:focus-visible {
+  outline: 2px solid var(--bone-color-primary);
+  outline-offset: 1px;
+}
+
+.db-agent-link-t {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bone-color-text);
+}
+
+.db-agent-link-d {
+  font-size: 10px;
+  color: var(--bone-color-text-tertiary);
+}
+
+/* 主内容区由 RouteAnnouncer 程序化聚焦（tabIndex=-1，不在 Tab 序列内）。
+   浏览器默认会给它画整页 outline，视觉上像「整块可交互」，且截图 / 长时间阅读时刺眼。
+   程序化聚焦不需要可见焦点环，故显式关闭；真正的键盘焦点由 SkipLink 的目标元素承担。 */
+#shell-main:focus,
+#shell-main:focus-visible {
+  outline: none;
+}

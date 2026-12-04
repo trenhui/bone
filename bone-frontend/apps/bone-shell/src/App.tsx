@@ -21,7 +21,7 @@ import {
   BellOutlined, ApartmentOutlined, MenuOutlined, ClockCircleOutlined,
   ShoppingOutlined, TransactionOutlined, DownOutlined,
   DeploymentUnitOutlined, CloudUploadOutlined, InboxOutlined, CarOutlined, TagsOutlined,
-  SearchOutlined,
+  SearchOutlined, RobotOutlined,
 } from '@ant-design/icons';
 import {
   applyTheme,
@@ -49,6 +49,10 @@ import CommandPalette from './components/CommandPalette';
 import MicroAppLoadError, { type MicroAppLoadErrorInfo } from './components/MicroAppLoadError';
 import DashboardPage from './pages/DashboardPage';
 import ProfilePage from './pages/Profile';
+import AgentStudioPage from './pages/agent-studio/AgentStudioPage';
+import ToolRegistryPage from './pages/agent-studio/ToolRegistryPage';
+import GuardrailsPage from './pages/agent-studio/GuardrailsPage';
+import AppLauncher from './components/AppLauncher';
 import {
   LayoutContext,
   ThemeContext,
@@ -1198,6 +1202,13 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
   const pageTitle = useMemo(() => {
     const { pathname, hash } = location;
     if (pathname === '/profile') return '个人中心';
+    // Agent 协作台不在 IAM 菜单树里（平台内置入口），顶栏必须自报位置，否则回退成
+    // 「BONE 平台控制台」，用户不知道自己在哪个子页（Nielsen #1）。
+    if (pathname.startsWith('/agent-studio')) {
+      if (pathname === '/agent-studio/tools') return '工具注册表';
+      if (pathname === '/agent-studio/guard') return '权限与护栏';
+      return 'Agent 协作会话';
+    }
     const currentHash = hash.replace('#', '');
     // hidden 的 My Home / case record / 案件速查不在 IAM 菜单树里，顶栏若回退成
     // 「BONE 平台控制台」用户就不知道自己在哪（Nielsen #1 Visibility of system status）。
@@ -1225,6 +1236,28 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
     };
     return walk(menuConfig);
   }, [location, menuConfig]);
+
+  /**
+   * 当前用户可见的 pathname 集合 —— 九宫格启动器的唯一数据源。
+   * 与菜单同一次下发（服务端按租户 + 角色过滤），前端不再二次判断权限，
+   * 避免「磁贴可见但点进去 403」的假授权。
+   */
+  const availablePaths = useMemo(() => {
+    const set = new Set<string>();
+    const walk = (items: ShellMenuItem[]) => {
+      for (const item of items) {
+        if (item.path) {
+          set.add(item.path);
+        }
+        if (item.children && item.children.length > 0) {
+          walk(item.children);
+        }
+      }
+    };
+    walk(menuConfig);
+    set.add('/');
+    return set;
+  }, [menuConfig]);
 
   // 初始化展开父分组
   useEffect(() => {
@@ -1374,7 +1407,10 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
             </div>
             {!collapsed && (
               <div className="logo-text">
-                <span className="main">BONE</span>
+                <span className="main">
+                  BONE
+                  <span className="logo-version">v5</span>
+                </span>
                 <span className="sub">一次构建，处处原生</span>
               </div>
             )}
@@ -1423,6 +1459,26 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
             )}
           </div>
           <div className="header-right">
+            {/* 九宫格启动器：磁贴按授权下发，Agent 磁贴带「AI Agent」层级标识，与内核/业务应用分区 */}
+            <AppLauncher
+              availablePaths={availablePaths}
+              currentPath={location.pathname}
+              onNavigate={(target) => navigate(target)}
+            />
+            {/* Agent 协作台常驻入口（三处入口之一，另两处：九宫格磁贴、控制台快捷入口）。
+                平台内置能力，不走 IAM 菜单树，因此不参与菜单选中态。 */}
+            <Tooltip title="Agent 协作台：结构化事件流 · 写操作闸门">
+              <button
+                type="button"
+                className={`header-agent-btn${location.pathname.startsWith('/agent-studio') ? ' on' : ''}`}
+                onClick={() => navigate('/agent-studio/studio')}
+                aria-label="打开 Agent 协作台"
+                aria-current={location.pathname.startsWith('/agent-studio') ? 'page' : undefined}
+              >
+                <RobotOutlined style={{ fontSize: 15 }} />
+                <span className="header-agent-text">Agent 协作</span>
+              </button>
+            </Tooltip>
             {/* Fiori shell bar：enterprise search 与通知并列常驻。结果只用 IAM 已下发的可见菜单。 */}
             <CommandPalette menuConfig={menuConfig} onNavigate={(target) => navigate(target)} />
             <Popover
@@ -1544,6 +1600,13 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
             {/* 采购平台（bone-procurement-app，2026-11-17）：缺此路由 /procurement/*
                 命中 `*` 被静默送回首页（与 claim 同类事故）。 */}
             <Route path="/procurement/*" element={null} />
+            {/* Agent 协作台（v5）：三页共享一个前缀，深链 / 刷新可直接恢复到当前页。
+                ⚠ 不包 SYS_CONSOLE_READ：它会挡掉只有 iam:* 作用域的租户管理员（同下方微前端注释）。
+                演示数据无副作用，真实授权由后续工具注册表 + 网关工具调用落地时再收口。 */}
+            <Route path="/agent-studio" element={<AgentStudioPage />} />
+            <Route path="/agent-studio/studio" element={<AgentStudioPage />} />
+            <Route path="/agent-studio/tools" element={<ToolRegistryPage />} />
+            <Route path="/agent-studio/guard" element={<GuardrailsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Content>

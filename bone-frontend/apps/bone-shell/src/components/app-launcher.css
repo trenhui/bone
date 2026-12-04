@@ -1,0 +1,143 @@
+/**
+ * 九宫格应用启动器样式
+ * 令牌只取 --bone-* 语义变量，暗色模式自动跟随。
+ */
+
+.al-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--bone-color-text-secondary);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.al-trigger:hover {
+  background: var(--bone-color-fill-secondary);
+  color: var(--bone-color-primary);
+}
+.al-trigger:focus-visible {
+  outline: 2px solid var(--bone-color-primary);
+  outline-offset: 1px;
+}
+
+.app-launcher {
+  width: 468px;
+  max-width: calc(100vw - 32px);
+  padding: 4px 2px;
+}
+@media (max-width: 560px) {
+  .app-launcher {
+    width: calc(100vw - 56px);
+  }
+}
+
+.al-group + .al-group {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--bone-color-border-secondary);
+}
+.al-group-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+.al-layer {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  border-radius: 5px;
+  padding: 1px 7px;
+  border: 1px solid transparent;
+}
+.al-layer-agent {
+  color: #722ed1;
+  background: rgba(114, 46, 209, 0.12);
+  border-color: rgba(114, 46, 209, 0.35);
+}
+.al-layer-kernel {
+  color: var(--bone-color-primary);
+  background: rgba(22, 119, 255, 0.1);
+  border-color: rgba(22, 119, 255, 0.3);
+}
+.al-layer-business {
+  color: #08979c;
+  background: rgba(8, 151, 156, 0.12);
+  border-color: rgba(8, 151, 156, 0.32);
+}
+.al-count {
+  font-size: 10px;
+  color: var(--bone-color-text-tertiary);
+}
+
+.al-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 560px) {
+  .al-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.al-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 9px 9px 8px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.14s, border-color 0.14s, transform 0.14s;
+  min-width: 0;
+  width: 100%;
+}
+.al-tile:hover {
+  background: var(--bone-color-bg-secondary);
+  border-color: var(--bone-color-border-secondary);
+  transform: translateY(-1px);
+}
+.al-tile.on {
+  background: rgba(22, 119, 255, 0.1);
+  border-color: var(--bone-color-primary);
+}
+.al-tile:focus-visible {
+  outline: 2px solid var(--bone-color-primary);
+  outline-offset: 1px;
+}
+.al-ico {
+  font-size: 16px;
+  color: var(--bone-color-primary);
+  line-height: 1;
+  margin-bottom: 3px;
+}
+.al-tile.on .al-ico {
+  color: var(--bone-color-primary);
+}
+.al-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bone-color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.al-desc {
+  font-size: 10px;
+  color: var(--bone-color-text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}

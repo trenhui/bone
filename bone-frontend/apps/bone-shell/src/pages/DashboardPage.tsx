@@ -337,6 +337,31 @@ export default function DashboardPage(): JSX.Element {
         ))}
       </section>
 
+      {/* ── Agent 协作台入口（v5 三处入口之一：控制台总览 · 治理视角） ── */}
+      <section className="db-agent-strip">
+        <div className="db-agent-main">
+          <div className="db-agent-kicker">AI Agent 协作</div>
+          <h2 className="db-agent-title">Agent 协作台</h2>
+          <p className="db-agent-desc">
+            结构化事件流 · 工具七要素 · 写操作 prepare/commit 闸门 · 全链可回放
+          </p>
+        </div>
+        <div className="db-agent-links">
+          <Link className="db-agent-link" to="/agent-studio/studio">
+            <span className="db-agent-link-t">协作会话</span>
+            <span className="db-agent-link-d">事件流与审批闸门</span>
+          </Link>
+          <Link className="db-agent-link" to="/agent-studio/tools">
+            <span className="db-agent-link-t">工具注册表</span>
+            <span className="db-agent-link-d">5 个工具 × 七要素</span>
+          </Link>
+          <Link className="db-agent-link" to="/agent-studio/guard">
+            <span className="db-agent-link-t">权限与护栏</span>
+            <span className="db-agent-link-d">信任边界与模式</span>
+          </Link>
+        </div>
+      </section>
+
       {/* ── 系统资源 | 服务健康 ── */}
       <div className="db-grid-2">
         <section className="db-section">
