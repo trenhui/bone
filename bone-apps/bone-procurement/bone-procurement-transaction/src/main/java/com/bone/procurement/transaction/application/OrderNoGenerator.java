@@ -10,12 +10,12 @@ import org.springframework.stereotype.Component;
 /**
  * 单号生成器：{@code PR-{yyyy}-{6位}} / {@code PO-{yyyy}-{6位}}。
  *
- * <p>按「唯一约束兜底 + 冲突重试 ≤3 次」；年份由 IntSupplier 提供以便测试注入。
+ * <p>从 000001 起顺序探测，跳过已占用序号；6 位序号空间上限 999999。唯一约束仍是最终兜底。
  */
 @Component
 public class OrderNoGenerator {
 
-  private static final int MAX_RETRY = 3;
+  private static final int MAX_SEQ = 999_999;
 
   private final RequisitionRepository requisitionRepository;
   private final PurchaseOrderRepository purchaseOrderRepository;
@@ -46,13 +46,13 @@ public class OrderNoGenerator {
   }
 
   private String next(Long tenantId, String prefix, int y, ExistsCheck exists) {
-    for (int seq = 1; seq <= MAX_RETRY; seq++) {
+    for (int seq = 1; seq <= MAX_SEQ; seq++) {
       String no = prefix + "-" + y + "-" + String.format("%06d", seq);
       if (!exists.check(tenantId, no)) {
         return no;
       }
     }
-    throw new IllegalStateException("单号生成重试 " + MAX_RETRY + " 次后仍冲突：" + prefix + "-" + y);
+    throw new IllegalStateException("单号生成失败：序号空间耗尽 " + prefix + "-" + y);
   }
 
   @FunctionalInterface

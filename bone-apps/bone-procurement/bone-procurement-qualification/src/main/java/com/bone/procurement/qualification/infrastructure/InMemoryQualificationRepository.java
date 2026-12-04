@@ -1,9 +1,12 @@
 package com.bone.procurement.qualification.infrastructure;
 
 import com.bone.procurement.qualification.domain.gateway.QualificationRepository;
+import com.bone.procurement.qualification.domain.model.qualification.ExamAttempt;
 import com.bone.procurement.qualification.domain.model.qualification.Onboarding;
 import com.bone.procurement.qualification.domain.model.qualification.OnboardingStatus;
+import com.bone.procurement.qualification.domain.model.qualification.PermissionExam;
 import com.bone.procurement.qualification.domain.model.qualification.Qualification;
+import com.bone.procurement.qualification.domain.model.qualification.SupplierCategoryCert;
 import com.bone.procurement.qualification.domain.model.qualification.VerifyStatus;
 import java.util.ArrayList;
 import java.util.Date;
@@ -42,6 +45,24 @@ public class InMemoryQualificationRepository implements QualificationRepository 
   }
 
   @Override
+  public Long save(PermissionExam exam) {
+    if (exam.getId() == null) exam.setId(seq.getAndIncrement());
+    return exam.getId();
+  }
+
+  @Override
+  public Long save(ExamAttempt attempt) {
+    if (attempt.getId() == null) attempt.setId(seq.getAndIncrement());
+    return attempt.getId();
+  }
+
+  @Override
+  public Long save(SupplierCategoryCert cert) {
+    if (cert.getId() == null) cert.setId(seq.getAndIncrement());
+    return cert.getId();
+  }
+
+  @Override
   public Optional<Onboarding> findInReview(Long tenantId, String supplierId) {
     return onboardings.values().stream()
         .filter(
@@ -71,5 +92,41 @@ public class InMemoryQualificationRepository implements QualificationRepository 
       }
     }
     return out;
+  }
+
+  @Override
+  public Optional<PermissionExam> findExamByNo(Long tenantId, String examNo) {
+    return Optional.empty();
+  }
+
+  @Override
+  public List<PermissionExam> findPublishedExams(Long tenantId, String roleKey, String categoryId) {
+    return List.of();
+  }
+
+  @Override
+  public Optional<ExamAttempt> findAttemptByNo(Long tenantId, String attemptNo) {
+    return Optional.empty();
+  }
+
+  @Override
+  public List<ExamAttempt> findAttemptsByUserAndExam(Long tenantId, Long userId, String examNo) {
+    return List.of();
+  }
+
+  @Override
+  public Optional<SupplierCategoryCert> findSupplierCategoryCert(
+      Long tenantId, String supplierId, String categoryId) {
+    return Optional.empty();
+  }
+
+  @Override
+  public List<SupplierCategoryCert> findSupplierCategoryCerts(Long tenantId, String supplierId) {
+    return List.of();
+  }
+
+  @Override
+  public List<SupplierCategoryCert> findExpiringSupplierCategoryCerts(Long tenantId) {
+    return List.of();
   }
 }

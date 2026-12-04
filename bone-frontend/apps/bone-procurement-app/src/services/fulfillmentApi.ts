@@ -9,6 +9,7 @@ import type {
   NormalizedPage,
   SupplementPayload,
 } from '../types/fulfillment';
+import type { ConfirmReceiptPayload, CreateReturnPayload, PaymentRequestDTO } from '../types/contract';
 
 export { setQiankunToken };
 
@@ -66,6 +67,37 @@ export const fulfillmentApi = {
   fulfillmentView: (no: string, tenantId: number): Promise<Envelope<FulfillmentViewDTO>> =>
     apiClient.get(`${FULFILLMENT_BASE}/purchase-orders/${encodeURIComponent(no)}/fulfillment`, {
       params: { tenantId },
+    }),
+
+  /** POST /goods-receipts — 确认收货（GR）。 */
+  confirmReceipt: (cmd: ConfirmReceiptPayload): Promise<Envelope<unknown>> =>
+    apiClient.post(`${FULFILLMENT_BASE}/goods-receipts`, cmd),
+
+  /** POST /goods-returns — 退接收。 */
+  createReturn: (cmd: CreateReturnPayload): Promise<Envelope<unknown>> =>
+    apiClient.post(`${FULFILLMENT_BASE}/goods-returns`, cmd),
+
+  /** GET /payment-requests?tenantId=&page=&size=&status= */
+  listPaymentRequests: async (
+    tenantId: number,
+    page = 1,
+    size = 20,
+    status?: string,
+  ): Promise<Envelope<NormalizedPage<PaymentRequestDTO>>> => {
+    const resp = (await apiClient.get(`${FULFILLMENT_BASE}/payment-requests`, {
+      params: { tenantId, page, size, status },
+    })) as unknown as Envelope<NormalizedPage<PaymentRequestDTO>>;
+    return { ...resp, data: normalizeFulfillmentPage(resp) };
+  },
+
+  /** POST /payment-requests/{no}/mark-paid — 内部可信回写（生产由 Finance 验签事件驱动）。 */
+  markPaid: (
+    no: string,
+    tenantId: number,
+    financeEventId?: string,
+  ): Promise<Envelope<PaymentRequestDTO>> =>
+    apiClient.post(`${FULFILLMENT_BASE}/payment-requests/${encodeURIComponent(no)}/mark-paid`, null, {
+      params: { tenantId, financeEventId },
     }),
 
   /** GET /ir-exceptions?tenantId=&page=&size= */

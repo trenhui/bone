@@ -62,13 +62,13 @@ public class BusinessController {
   @PostMapping("/bids")
   @PreAuthorize("hasAuthority('procurement:sourcing-project:write')")
   public ApiResponse<Void> submitBid(@Valid @RequestBody BidRequest request) {
+    // 截止时间不在请求体中：以寻源 RFx 的权威截止时间为准，避免客户端自报过期时间。
     service.submitBid(
         request.tenantId(),
         request.bidId(),
         request.rfxNo(),
         request.supplierId(),
         request.sourceRef(),
-        request.dueAt(),
         new Date());
     return ApiResponse.success(null);
   }
@@ -85,8 +85,73 @@ public class BusinessController {
         request.currency(),
         request.validUntil(),
         request.aiScore(),
-        request.aiRecommendation());
+        request.aiRecommendation(),
+        new Date());
     return ApiResponse.success(null);
+  }
+
+  /** 批量报价：先全量校验再落库，任一行不通过整批拒绝。 */
+  @PostMapping("/quotations/batch")
+  @PreAuthorize("hasAuthority('procurement:sourcing-project:write')")
+  public ApiResponse<BatchResult> recordQuotationsBatch(
+      @Valid @RequestBody BatchQuotationRequest request) {
+    List<BusinessApplicationService.QuotationInput> inputs =
+        request.quotations().stream()
+            .map(
+                r ->
+                    new BusinessApplicationService.QuotationInput(
+                        r.quoteId(),
+                        r.rfxNo(),
+                        r.supplierId(),
+                        r.amount(),
+                        r.currency(),
+                        r.validUntil(),
+                        r.aiScore(),
+                        r.aiRecommendation()))
+            .toList();
+    int accepted = service.recordQuotationsBatch(request.tenantId(), inputs, new Date());
+    return ApiResponse.success(new BatchResult(accepted));
+  }
+
+  /** 报价模板：统一字段口径与校验规则，供供应商批量填报。 */
+  @GetMapping("/quotations/template")
+  @PreAuthorize("hasAuthority('procurement:sourcing-project:write')")
+  public ApiResponse<QuotationTemplateView> quotationTemplate() {
+    return ApiResponse.success(QuotationTemplateView.standard());
+  }
+
+  /** 阶段一：技术评审。仅开标后可用，评审结论决定能否进入商务比价。 */
+  @PostMapping("/quotations/{quoteId}/technical-evaluation")
+  @PreAuthorize("hasAuthority('procurement:rfx:approve')")
+  public ApiResponse<Void> evaluateTechnical(
+      @PathVariable("quoteId") String quoteId,
+      @Valid @RequestBody TechnicalEvaluationRequest request) {
+    service.recordTechnicalEvaluation(
+        request.tenantId(), quoteId, request.status(), request.score(), new Date());
+    return ApiResponse.success(null);
+  }
+
+  /** 催评：开标后催办未完成技术评审的报价，只留痕不代评。 */
+  @PostMapping("/{rfxNo}/evaluation-reminders")
+  @PreAuthorize("hasAuthority('procurement:rfx:approve')")
+  public ApiResponse<ReminderView> remindEvaluation(
+      @PathVariable("rfxNo") String rfxNo, @Valid @RequestBody ReminderRequest request) {
+    BusinessIdentityPort.Actor actor = requireActor();
+    requireTenant(request.tenantId(), actor);
+    return ApiResponse.success(
+        reminderView(service.remindEvaluation(actor.tenantId(), rfxNo, new Date())));
+  }
+
+  /** 催评历史：按 RFx 回溯催评人/时间/当次待评数量。 */
+  @GetMapping("/{rfxNo}/evaluation-reminders")
+  @PreAuthorize("hasAuthority('procurement:qualification:read')")
+  public ApiResponse<List<ReminderView>> listEvaluationReminders(
+      @PathVariable("rfxNo") String rfxNo,
+      @RequestParam(name = "tenantId", required = false) Long tenantId) {
+    return ApiResponse.success(
+        service.listEvaluationReminders(tenantId, rfxNo).stream()
+            .map(BusinessController::reminderView)
+            .toList());
   }
 
   @PostMapping("/capa")
@@ -147,8 +212,18 @@ public class BusinessController {
         award.reason());
   }
 
+  private static ReminderView reminderView(
+      com.bone.procurement.business.domain.model.business.EvaluationReminder reminder) {
+    return new ReminderView(
+        reminder.reminderNo(),
+        reminder.rfxNo(),
+        reminder.pendingCount(),
+        reminder.remindedBy(),
+        reminder.remindedAt());
+  }
+
   public record BidRequest(
-      Long tenantId, String bidId, String rfxNo, String supplierId, String sourceRef, Date dueAt) {}
+      Long tenantId, String bidId, String rfxNo, String supplierId, String sourceRef) {}
 
   public record QuotationRequest(
       Long tenantId,
@@ -161,12 +236,55 @@ public class BusinessController {
       BigDecimal aiScore,
       String aiRecommendation) {}
 
+  public record TechnicalEvaluationRequest(Long tenantId, String status, BigDecimal score) {}
+
+  public record BatchQuotationRequest(Long tenantId, List<QuotationRow> quotations) {}
+
+  public record QuotationRow(
+      String quoteId,
+      String rfxNo,
+      String supplierId,
+      BigDecimal amount,
+      String currency,
+      Date validUntil,
+      BigDecimal aiScore,
+      String aiRecommendation) {}
+
+  public record BatchResult(int accepted) {}
+
+  public record TemplateColumn(
+      String field, String label, boolean required, String type, String example) {}
+
+  public record QuotationTemplateView(
+      String format, List<TemplateColumn> columns, List<String> rules) {
+
+    public static QuotationTemplateView standard() {
+      return new QuotationTemplateView(
+          "JSON/CSV",
+          List.of(
+              new TemplateColumn("quoteId", "报价编号", true, "string", "Q-2026-0001"),
+              new TemplateColumn("rfxNo", "RFx 编号", true, "string", "RFX-PR-2026-0001"),
+              new TemplateColumn("supplierId", "供应商 partyId", true, "string", "SUP-1001"),
+              new TemplateColumn("amount", "报价总额", true, "decimal", "128000.0000"),
+              new TemplateColumn("currency", "币种 ISO-4217", true, "string", "CNY"),
+              new TemplateColumn("validUntil", "有效期止", true, "datetime", "2026-12-31T23:59:59Z"),
+              new TemplateColumn("aiScore", "AI 建议评分", false, "decimal", "0.86"),
+              new TemplateColumn("aiRecommendation", "AI 建议引用", false, "string", "COST_OPTIMAL")),
+          List.of("有效期必须晚于提交时间", "同一 RFx 下同一供应商只能出现一次", "报价金额必须大于 0", "RFx 必须处于投标窗口内，开标前报价密封不可见"));
+    }
+  }
+
   public record CapaRequest(
       Long tenantId, String capaNo, String supplierId, String issue, String owner, Date dueAt) {}
 
   public record CloseCapaRequest(Long tenantId, String evidence) {}
 
   public record AwardRequest(Long tenantId, String supplierId, String reason, String confirmedBy) {}
+
+  public record ReminderRequest(Long tenantId) {}
+
+  public record ReminderView(
+      String reminderNo, String rfxNo, int pendingCount, String remindedBy, Date remindedAt) {}
 
   public record AwardView(
       Long tenantId,

@@ -3,6 +3,7 @@ package com.bone.procurement.fulfillment.infrastructure;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bone.procurement.fulfillment.domain.port.FinanceAclPort.FinanceMatchEvent;
+import com.bone.procurement.fulfillment.domain.port.FinanceAclPort.PaymentRecordedEvent;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import javax.crypto.Mac;
@@ -97,5 +98,42 @@ class FinanceAclAdapterTest {
   void blankTenantReturnsEmpty() {
     String raw = body(1, "MATCHED");
     assertThat(adapter.verifyAndDecode(raw, sign(raw), "")).isEmpty();
+  }
+
+  private String paymentBody(String amount) {
+    return "{\"tenantId\":1,\"requestNo\":\"PAY-INV-1\",\"eventId\":\"PAY-EVT-1\""
+        + (amount == null ? "" : ",\"amount\":" + amount)
+        + ",\"currency\":\"CNY\"}";
+  }
+
+  @Test
+  void validPaymentEventDecoded() {
+    String raw = paymentBody("10.0000");
+    Optional<PaymentRecordedEvent> event = adapter.verifyAndDecodePayment(raw, sign(raw), TENANT);
+    assertThat(event).isPresent();
+    assertThat(event.get().requestNo()).isEqualTo("PAY-INV-1");
+    assertThat(event.get().eventId()).isEqualTo("PAY-EVT-1");
+    assertThat(event.get().amount()).isEqualByComparingTo("10.0000");
+    assertThat(event.get().currency()).isEqualTo("CNY");
+  }
+
+  @Test
+  void paymentAmountMayBeAbsent() {
+    String raw = paymentBody(null);
+    Optional<PaymentRecordedEvent> event = adapter.verifyAndDecodePayment(raw, sign(raw), TENANT);
+    assertThat(event).isPresent();
+    assertThat(event.get().amount()).isNull();
+  }
+
+  @Test
+  void paymentTenantMismatchReturnsEmpty() {
+    String raw = paymentBody("10.0000");
+    assertThat(adapter.verifyAndDecodePayment(raw, sign(raw), "2")).isEmpty();
+  }
+
+  @Test
+  void nonNumericPaymentAmountReturnsEmpty() {
+    String raw = paymentBody("\"many\"");
+    assertThat(adapter.verifyAndDecodePayment(raw, sign(raw), TENANT)).isEmpty();
   }
 }

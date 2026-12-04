@@ -25,7 +25,15 @@ import org.junit.jupiter.api.Test;
 class ProcurementEntityDdlCoverageTest {
 
   private static final List<String> EXPECTED_TABLES =
-      List.of("t_proc_requisition", "t_proc_po", "t_proc_po_line", "t_proc_price_snapshot");
+      List.of(
+          "t_proc_requisition",
+          "t_proc_requisition_line",
+          "t_proc_po",
+          "t_proc_po_line",
+          "t_proc_price_snapshot",
+          "t_proc_catalog_item",
+          "t_proc_catalog_bundle",
+          "t_proc_catalog_bundle_item");
 
   private static final Pattern CREATE_TABLE =
       Pattern.compile(
@@ -36,7 +44,7 @@ class ProcurementEntityDdlCoverageTest {
       Pattern.compile("@Table\\s*\\(\\s*\"([A-Za-z0-9_]+)\"\\s*\\)");
 
   @Test
-  @DisplayName("4 张 t_proc_* 表在 bone-init.sql 都有建表语句")
+  @DisplayName("8 张交易侧 t_proc_* 表在 bone-init.sql 都有建表语句")
   void allProcurementTablesDeclared() throws IOException {
     Map<String, String> ddl = readInitTables();
     for (String table : EXPECTED_TABLES) {

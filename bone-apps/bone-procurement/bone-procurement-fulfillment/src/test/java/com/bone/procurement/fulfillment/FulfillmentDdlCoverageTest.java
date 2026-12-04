@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** 履约 DDL ↔ 实体对账守卫：5 张表存在、必备列齐全、金额/数量精度符合 LLD §14。 */
+/** 履约 DDL ↔ 实体对账守卫：9 张表存在、必备列齐全、金额/数量精度符合 LLD §14。 */
 class FulfillmentDdlCoverageTest {
 
   private static final List<String> EXPECTED_TABLES =
@@ -24,7 +24,11 @@ class FulfillmentDdlCoverageTest {
           "t_proc_asn",
           "t_proc_asn_line",
           "t_proc_invoice_submission",
-          "t_proc_ir_exception");
+          "t_proc_ir_exception",
+          "t_proc_goods_receipt",
+          "t_proc_goods_receipt_line",
+          "t_proc_goods_return",
+          "t_proc_payment_request");
 
   private static final Pattern CREATE_TABLE =
       Pattern.compile(
@@ -34,7 +38,7 @@ class FulfillmentDdlCoverageTest {
       Pattern.compile("@Table\\s*\\(\\s*\"([A-Za-z0-9_]+)\"\\s*\\)");
 
   @Test
-  @DisplayName("5 张履约表都有建表语句")
+  @DisplayName("9 张履约表都有建表语句")
   void allFulfillmentTablesDeclared() throws IOException {
     Map<String, String> ddl = readInitTables();
     for (String table : EXPECTED_TABLES) {

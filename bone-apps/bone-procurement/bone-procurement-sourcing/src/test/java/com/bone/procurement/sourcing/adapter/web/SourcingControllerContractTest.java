@@ -39,12 +39,13 @@ class SourcingControllerContractTest {
   }
 
   @Test
-  @DisplayName("端点数量与 OpenAPI §02 卷骨架对齐")
+  @DisplayName("端点数量与过程作业面对齐（建项目/发布/授标 + 六种过程操作）")
   void endpointCountMatchesContract() {
     long postCount =
         Arrays.stream(SourcingController.class.getDeclaredMethods())
             .filter(m -> m.isAnnotationPresent(PostMapping.class))
             .count();
-    assertThat(postCount).isEqualTo(3L);
+    // 3 个骨架端点 + 改截止/新一轮/撤回/作废回需求池/转移/比价审批
+    assertThat(postCount).isEqualTo(9L);
   }
 }

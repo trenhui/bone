@@ -18,11 +18,15 @@ public class FinanceMatchInboundService {
 
   private final FinanceAclPort financeAcl;
   private final InvoiceSubmissionApplicationService invoiceService;
+  private final PaymentRequestApplicationService paymentRequestService;
 
   public FinanceMatchInboundService(
-      FinanceAclPort financeAcl, InvoiceSubmissionApplicationService invoiceService) {
+      FinanceAclPort financeAcl,
+      InvoiceSubmissionApplicationService invoiceService,
+      PaymentRequestApplicationService paymentRequestService) {
     this.financeAcl = financeAcl;
     this.invoiceService = invoiceService;
+    this.paymentRequestService = paymentRequestService;
   }
 
   /** 验签并回写；返回 null 表示事件被丢弃（fail-closed，Web 层不回显业务数据）。 */
@@ -36,6 +40,17 @@ public class FinanceMatchInboundService {
       return null;
     }
     FinanceMatchEvent event = decoded.get();
-    return invoiceService.receiveFinanceMatch(Long.valueOf(expectedTenant), event);
+    InvoiceSubmission invoice =
+        invoiceService.receiveFinanceMatch(Long.valueOf(expectedTenant), event);
+    // 匹配通过才发起付款请求；例外/复核不生成（采购域不裁决付款，只发请求）。
+    if (invoice != null && "MATCHED".equals(invoice.getStatus())) {
+      paymentRequestService.createOnMatch(
+          invoice.getTenantId(),
+          invoice.getInvoiceNo(),
+          invoice.getPoNo(),
+          invoice.getAmount(),
+          invoice.getCurrency());
+    }
+    return invoice;
   }
 }

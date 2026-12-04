@@ -32,6 +32,7 @@ class InvoiceSubmissionApplicationServiceTest {
   private VendorIdentityPort identity;
   private ToleranceConfigPort tolerance;
   private FinanceAclPort financeAcl;
+  private ReceivedAmountCalculator receivedCalculator;
   private InvoiceSubmissionApplicationService service;
 
   @BeforeEach
@@ -41,9 +42,16 @@ class InvoiceSubmissionApplicationServiceTest {
     identity = mock(VendorIdentityPort.class);
     tolerance = mock(ToleranceConfigPort.class);
     financeAcl = mock(FinanceAclPort.class);
+    receivedCalculator = mock(ReceivedAmountCalculator.class);
     service =
         new InvoiceSubmissionApplicationService(
-            repo, poQuery, identity, tolerance, financeAcl, mock(IrExceptionService.class));
+            repo,
+            poQuery,
+            identity,
+            tolerance,
+            financeAcl,
+            mock(IrExceptionService.class),
+            receivedCalculator);
     when(identity.requireVendorPartyId()).thenReturn("V-A");
     when(repo.save(any())).thenAnswer(inv -> 1L);
     when(tolerance.tolerance(anyLong(), anyString(), anyString())).thenReturn(BigDecimal.ZERO);
@@ -67,7 +75,10 @@ class InvoiceSubmissionApplicationServiceTest {
         BigDecimal.ZERO,
         "CNY",
         "CAT-1",
-        List.of(new InvoiceCommand.InvoiceLine("ITEM-1", BigDecimal.ONE, amount, amount)));
+        List.of(new InvoiceCommand.InvoiceLine("ITEM-1", BigDecimal.ONE, amount, amount)),
+        null,
+        null,
+        null);
   }
 
   @Test
@@ -75,11 +86,84 @@ class InvoiceSubmissionApplicationServiceTest {
     when(repo.findByDedupKey(anyLong(), anyString(), anyString())).thenReturn(Optional.empty());
     when(poQuery.findByNo(anyLong(), anyString()))
         .thenReturn(Optional.of(poWithBalance(BigDecimal.TEN)));
+    when(receivedCalculator.calculate(1L, "PO-1"))
+        .thenReturn(new ReceivedAmountCalculator.Received(BigDecimal.TEN, java.util.Map.of()));
 
     InvoiceSubmission inv = service.submit(cmd(BigDecimal.TEN));
 
     assertThat(inv.getStatus()).isEqualTo("DRAFT");
     assertThat(inv.getInvoiceNo()).isEqualTo("INV-1");
+  }
+
+  private InvoiceCommand typedCmd(
+      String invoiceNo, BigDecimal amount, String type, String milestone, String period) {
+    return new InvoiceCommand(
+        1L,
+        invoiceNo,
+        "PO-1",
+        amount,
+        BigDecimal.ZERO,
+        "CNY",
+        "CAT-1",
+        List.of(new InvoiceCommand.InvoiceLine("ITEM-1", BigDecimal.ONE, amount, amount)),
+        type,
+        milestone,
+        period);
+  }
+
+  @Test
+  void 里程碑开票无需收货但受未开票余额约束() {
+    when(repo.findByDedupKey(anyLong(), anyString(), anyString())).thenReturn(Optional.empty());
+    when(poQuery.findByNo(anyLong(), anyString()))
+        .thenReturn(Optional.of(poWithBalance(BigDecimal.valueOf(100))));
+
+    InvoiceSubmission inv =
+        service.submit(typedCmd("INV-MS", BigDecimal.valueOf(50), "MILESTONE", "MS-1", null));
+
+    assertThat(inv.getInvoiceType()).isEqualTo("MILESTONE");
+    assertThat(inv.getMilestoneRef()).isEqualTo("MS-1");
+    assertThat(inv.getSettlementPeriod()).isNull();
+    verify(receivedCalculator, never()).calculate(anyLong(), anyString());
+  }
+
+  @Test
+  void 里程碑缺少编号被拒31510() {
+    when(repo.findByDedupKey(anyLong(), anyString(), anyString())).thenReturn(Optional.empty());
+
+    assertThatThrownBy(
+            () -> service.submit(typedCmd("INV-MS", BigDecimal.TEN, "MILESTONE", null, null)))
+        .isInstanceOf(BizException.class)
+        .hasMessageContaining("31510");
+    verify(repo, never()).save(any());
+  }
+
+  @Test
+  void 结算开票校验周期格式() {
+    when(repo.findByDedupKey(anyLong(), anyString(), anyString())).thenReturn(Optional.empty());
+    when(poQuery.findByNo(anyLong(), anyString()))
+        .thenReturn(Optional.of(poWithBalance(BigDecimal.valueOf(100))));
+
+    InvoiceSubmission ok =
+        service.submit(typedCmd("INV-ST", BigDecimal.TEN, "SETTLEMENT", null, "2026-11"));
+    assertThat(ok.getInvoiceType()).isEqualTo("SETTLEMENT");
+    assertThat(ok.getSettlementPeriod()).isEqualTo("2026-11");
+    assertThat(ok.getMilestoneRef()).isNull();
+
+    assertThatThrownBy(
+            () ->
+                service.submit(typedCmd("INV-ST2", BigDecimal.TEN, "SETTLEMENT", null, "2026-13")))
+        .isInstanceOf(BizException.class)
+        .hasMessageContaining("31510");
+  }
+
+  @Test
+  void 未知开票类型被拒31510() {
+    when(repo.findByDedupKey(anyLong(), anyString(), anyString())).thenReturn(Optional.empty());
+
+    assertThatThrownBy(
+            () -> service.submit(typedCmd("INV-X", BigDecimal.TEN, "ADVANCE", null, null)))
+        .isInstanceOf(BizException.class)
+        .hasMessageContaining("31510");
   }
 
   @Test
@@ -105,6 +189,33 @@ class InvoiceSubmissionApplicationServiceTest {
   }
 
   @Test
+  void 未收货开票被拒绝31508() {
+    when(repo.findByDedupKey(anyLong(), anyString(), anyString())).thenReturn(Optional.empty());
+    when(poQuery.findByNo(anyLong(), anyString()))
+        .thenReturn(Optional.of(poWithBalance(BigDecimal.valueOf(100))));
+    when(receivedCalculator.calculate(1L, "PO-1"))
+        .thenReturn(new ReceivedAmountCalculator.Received(BigDecimal.ZERO, java.util.Map.of()));
+
+    assertThatThrownBy(() -> service.submit(cmd(BigDecimal.TEN)))
+        .isInstanceOf(BizException.class)
+        .hasMessageContaining("31508");
+  }
+
+  @Test
+  void 超已收货金额开票被拒绝31509() {
+    when(repo.findByDedupKey(anyLong(), anyString(), anyString())).thenReturn(Optional.empty());
+    when(poQuery.findByNo(anyLong(), anyString()))
+        .thenReturn(Optional.of(poWithBalance(BigDecimal.valueOf(100))));
+    when(receivedCalculator.calculate(1L, "PO-1"))
+        .thenReturn(
+            new ReceivedAmountCalculator.Received(BigDecimal.valueOf(5), java.util.Map.of()));
+
+    assertThatThrownBy(() -> service.submit(cmd(BigDecimal.TEN)))
+        .isInstanceOf(BizException.class)
+        .hasMessageContaining("31509");
+  }
+
+  @Test
   void TDS超容差被拒收() {
     when(repo.findByDedupKey(anyLong(), anyString(), anyString())).thenReturn(Optional.empty());
     when(tolerance.tolerance(anyLong(), anyString(), anyString()))
@@ -123,7 +234,10 @@ class InvoiceSubmissionApplicationServiceTest {
             "CAT-1",
             List.of(
                 new InvoiceCommand.InvoiceLine(
-                    "ITEM-1", BigDecimal.ONE, BigDecimal.TEN, BigDecimal.TEN)));
+                    "ITEM-1", BigDecimal.ONE, BigDecimal.TEN, BigDecimal.TEN)),
+            null,
+            null,
+            null);
 
     assertThatThrownBy(() -> service.submit(mismatch))
         .isInstanceOf(BizException.class)

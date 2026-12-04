@@ -22,6 +22,20 @@ public final class ProcurementErrors {
     if (ProcurementErrorCodes.PRICE_SNAPSHOT_MISSING.equals(code)) return 409;
     if (ProcurementErrorCodes.TERMINAL_WRITE_BACK.equals(code)) return 409;
     if (ProcurementErrorCodes.INVALID_TRANSITION.equals(code)) return 409;
+    if (ProcurementErrorCodes.PR_NOT_FOUND.equals(code)) return 404;
+    if (ProcurementErrorCodes.PO_AMEND_ABOVE_ORIGINAL.equals(code)) return 409;
+    if (ProcurementErrorCodes.PO_AMEND_AFTER_RECEIPT.equals(code)) return 409;
+    if (ProcurementErrorCodes.PR_APPROVAL_FORBIDDEN.equals(code)) return 403;
+    if (ProcurementErrorCodes.PR_APPROVER_UNKNOWN.equals(code)) return 403;
+    if (ProcurementErrorCodes.PR_LINE_INVALID.equals(code)) return 400;
+    if (ProcurementErrorCodes.CATALOG_ITEM_NOT_FOUND.equals(code)) return 404;
+    if (ProcurementErrorCodes.CATALOG_ITEM_UNAVAILABLE.equals(code)) return 409;
+    if (ProcurementErrorCodes.CATALOG_ITEM_DUPLICATE.equals(code)) return 409;
+    if (ProcurementErrorCodes.CATALOG_CURRENCY_MISMATCH.equals(code)) return 400;
+    if (ProcurementErrorCodes.CATALOG_BUNDLE_NOT_FOUND.equals(code)) return 404;
+    if (ProcurementErrorCodes.CATALOG_BUNDLE_UNAVAILABLE.equals(code)) return 409;
+    if (ProcurementErrorCodes.CATALOG_BUNDLE_DUPLICATE.equals(code)) return 409;
+    if (ProcurementErrorCodes.CATALOG_BUNDLE_INVALID.equals(code)) return 400;
     return 400;
   }
 

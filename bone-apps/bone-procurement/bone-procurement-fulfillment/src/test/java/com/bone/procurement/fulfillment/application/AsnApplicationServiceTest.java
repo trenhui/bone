@@ -131,6 +131,37 @@ class AsnApplicationServiceTest {
   }
 
   @Test
+  void 发货金额超过可执行订单金额被拒绝31511() {
+    // PO 行净价=2、数量=10；可执行金额(行金额)=10（部分已执行）
+    // 发货数量=6（未超过PO数量10，通过数量校验），但发货金额=2*6=12 > 可执行金额10
+    PoQueryPort.PoSnapshot po =
+        new PoQueryPort.PoSnapshot(
+            "PO-1",
+            0,
+            "ACKNOWLEDGED",
+            "V-A",
+            List.of(
+                new PoQueryPort.PoSnapshot.Line(
+                    1, "ITEM-1", BigDecimal.TEN, BigDecimal.valueOf(2), BigDecimal.TEN)));
+    when(asnRepo.findByAsnNo(anyLong(), anyString())).thenReturn(Optional.empty());
+    when(poQuery.findByNo(anyLong(), anyString())).thenReturn(Optional.of(po));
+    AsnCommand overAmount =
+        new AsnCommand(
+            1L,
+            "ASN-1",
+            "PO-1",
+            "2026-11-17",
+            "SF",
+            "SF123",
+            List.of("SSCC-1"),
+            List.of(new AsnCommand.Line(1, 1, "ITEM-1", BigDecimal.valueOf(6), "EA", "SSCC-1")));
+
+    assertThatThrownBy(() -> service.create(overAmount))
+        .isInstanceOf(BizException.class)
+        .hasMessageContaining("31511");
+  }
+
+  @Test
   void 跨供应商ASN幂等返回他人单据被拒绝403() {
     Asn other = new Asn();
     other.setVendorPartyId("V-B");

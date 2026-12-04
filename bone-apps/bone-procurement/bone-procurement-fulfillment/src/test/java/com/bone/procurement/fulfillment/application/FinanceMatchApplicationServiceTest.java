@@ -40,7 +40,8 @@ class FinanceMatchApplicationServiceTest {
             mock(VendorIdentityPort.class),
             mock(ToleranceConfigPort.class),
             financeAcl,
-            irException);
+            irException,
+            mock(ReceivedAmountCalculator.class));
     invoice = pending("INV-1", "V-A", 1L, null);
     when(financeAcl.isAvailable()).thenReturn(true);
     when(repo.findByDedupKey(any(), any(), any())).thenReturn(Optional.of(invoice));

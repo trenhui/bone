@@ -2,6 +2,8 @@ package com.bone.procurement;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.bone.procurement.contract.adapter.web.controller.ContractExecutionController;
+import com.bone.procurement.flow.ProcurementFlowController;
 import com.bone.procurement.fulfillment.adapter.web.controller.FulfillmentController;
 import com.bone.procurement.transaction.adapter.web.controller.PurchaseOrderController;
 import com.bone.procurement.transaction.adapter.web.controller.RequisitionController;
@@ -19,7 +21,13 @@ class ProcurementCapabilityToggleTest {
 
   @Test
   void 交易控制器都受能力开关守护() {
-    for (Class<?> c : new Class<?>[] {RequisitionController.class, PurchaseOrderController.class}) {
+    for (Class<?> c :
+        new Class<?>[] {
+          RequisitionController.class,
+          PurchaseOrderController.class,
+          ProcurementFlowController.class,
+          ContractExecutionController.class
+        }) {
       ConditionalOnProperty p = c.getAnnotation(ConditionalOnProperty.class);
       assertThat(p).as(c.getSimpleName() + " 缺 @ConditionalOnProperty").isNotNull();
       assertThat(p.prefix()).isEqualTo("bone.procurement.transaction");

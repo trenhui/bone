@@ -84,7 +84,9 @@ class BidQuotationAwardTest {
                 "CNY",
                 minusDays(1),
                 new BigDecimal("0.99"),
-                "FIRST"),
+                "FIRST",
+                null,
+                null),
             new Quotation(
                 1L,
                 "Q-2",
@@ -94,7 +96,9 @@ class BidQuotationAwardTest {
                 "USD",
                 plusDays(1),
                 new BigDecimal("0.95"),
-                "SECOND"),
+                "SECOND",
+                null,
+                null),
             new Quotation(
                 1L,
                 "Q-3",
@@ -104,6 +108,8 @@ class BidQuotationAwardTest {
                 "CNY",
                 plusDays(1),
                 new BigDecimal("0.60"),
+                null,
+                null,
                 null));
 
     List<QuotationComparison> comparisons = QuotationComparison.compare(quotes, "CNY", NOW);
@@ -133,6 +139,58 @@ class BidQuotationAwardTest {
               assertThat(c.comparable()).isTrue();
               assertThat(c.aiRecommendation()).isNull();
             });
+  }
+
+  @Test
+  @DisplayName("两阶段评标：技术未通过/未评审不参与商务排序，通过者按价格排序")
+  void technicalStageFiltersCommercialComparison() {
+    List<Quotation> quotes =
+        List.of(
+            new Quotation(
+                1L,
+                "Q-1",
+                "RFX-1",
+                "SUP-1",
+                new BigDecimal("100"),
+                "CNY",
+                plusDays(1),
+                null,
+                null,
+                "PASSED",
+                new BigDecimal("85")),
+            new Quotation(
+                1L,
+                "Q-2",
+                "RFX-1",
+                "SUP-2",
+                new BigDecimal("90"),
+                "CNY",
+                plusDays(1),
+                null,
+                null,
+                "FAILED",
+                new BigDecimal("40")),
+            new Quotation(
+                1L,
+                "Q-3",
+                "RFX-1",
+                "SUP-3",
+                new BigDecimal("50"),
+                "CNY",
+                plusDays(1),
+                null,
+                null,
+                "PENDING",
+                null));
+
+    List<QuotationComparison> comparisons = QuotationComparison.compare(quotes, "CNY", NOW);
+
+    assertThat(comparisons)
+        .extracting(QuotationComparison::quoteId)
+        .containsExactly("Q-1", "Q-2", "Q-3");
+    assertThat(comparisons.get(0).comparable()).isTrue();
+    assertThat(comparisons.get(1).reasonCode()).isEqualTo("TECHNICAL_FAILED");
+    assertThat(comparisons.get(2).reasonCode()).isEqualTo("TECHNICAL_PENDING");
   }
 
   @Test

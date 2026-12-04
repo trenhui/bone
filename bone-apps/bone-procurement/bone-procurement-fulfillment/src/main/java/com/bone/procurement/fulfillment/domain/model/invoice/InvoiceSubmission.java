@@ -36,6 +36,16 @@ public class InvoiceSubmission extends AbstractEntity<Long> {
   @Column(name = "po_no")
   private String poNo;
 
+  /** 开票类型：POST_PAYMENT / MILESTONE / SETTLEMENT。 */
+  @Column(name = "invoice_type")
+  private String invoiceType;
+
+  @Column(name = "milestone_ref")
+  private String milestoneRef;
+
+  @Column(name = "settlement_period")
+  private String settlementPeriod;
+
   @Column(name = "amount")
   private BigDecimal amount;
 

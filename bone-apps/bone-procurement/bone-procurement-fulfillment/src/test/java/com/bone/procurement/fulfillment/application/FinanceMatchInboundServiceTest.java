@@ -21,13 +21,15 @@ class FinanceMatchInboundServiceTest {
 
   private FinanceAclPort financeAcl;
   private InvoiceSubmissionApplicationService invoiceService;
+  private PaymentRequestApplicationService paymentRequestService;
   private FinanceMatchInboundService inbound;
 
   @BeforeEach
   void setUp() {
     financeAcl = mock(FinanceAclPort.class);
     invoiceService = mock(InvoiceSubmissionApplicationService.class);
-    inbound = new FinanceMatchInboundService(financeAcl, invoiceService);
+    paymentRequestService = mock(PaymentRequestApplicationService.class);
+    inbound = new FinanceMatchInboundService(financeAcl, invoiceService, paymentRequestService);
   }
 
   @Test
@@ -35,6 +37,11 @@ class FinanceMatchInboundServiceTest {
     FinanceMatchEvent event = new FinanceMatchEvent(1L, "INV-1", "V-A", "MATCHED", "E-1");
     when(financeAcl.verifyAndDecode(eq("raw"), eq("sig"), eq("1"))).thenReturn(Optional.of(event));
     InvoiceSubmission inv = new InvoiceSubmission();
+    inv.setTenantId(1L);
+    inv.setInvoiceNo("INV-1");
+    inv.setPoNo("PO-1");
+    inv.setAmount(new java.math.BigDecimal("10.0000"));
+    inv.setCurrency("CNY");
     inv.setStatus("MATCHED");
     when(invoiceService.receiveFinanceMatch(1L, event)).thenReturn(inv);
 
@@ -42,6 +49,8 @@ class FinanceMatchInboundServiceTest {
 
     assertThat(result.getStatus()).isEqualTo("MATCHED");
     verify(invoiceService).receiveFinanceMatch(1L, event);
+    verify(paymentRequestService)
+        .createOnMatch(1L, "INV-1", "PO-1", new java.math.BigDecimal("10.0000"), "CNY");
   }
 
   @Test

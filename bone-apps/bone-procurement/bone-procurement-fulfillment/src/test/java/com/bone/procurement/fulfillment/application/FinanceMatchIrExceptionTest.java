@@ -41,7 +41,8 @@ class FinanceMatchIrExceptionTest {
             mock(VendorIdentityPort.class),
             mock(ToleranceConfigPort.class),
             financeAcl,
-            irException);
+            irException,
+            mock(ReceivedAmountCalculator.class));
     invoice = new InvoiceSubmission();
     invoice.setTenantId(1L);
     invoice.setInvoiceNo("INV-IR");

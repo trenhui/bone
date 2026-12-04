@@ -3,6 +3,7 @@ package com.bone.procurement.business.application;
 import com.bone.procurement.business.domain.model.business.Award;
 import com.bone.procurement.business.domain.model.business.Bid;
 import com.bone.procurement.business.domain.model.business.Capa;
+import com.bone.procurement.business.domain.model.business.EvaluationReminder;
 import com.bone.procurement.business.domain.model.business.Quotation;
 import java.util.List;
 import java.util.Optional;
@@ -24,6 +25,8 @@ public interface BusinessRepository {
 
   List<Quotation> findQuotations(Long tenantId, String rfxNo);
 
+  Optional<Quotation> findQuotationById(Long tenantId, String quoteId);
+
   Award saveAward(Award award);
 
   Optional<Award> findAward(Long tenantId, String rfxNo);
@@ -33,4 +36,8 @@ public interface BusinessRepository {
   Optional<Capa> findCapa(Long tenantId, String capaNo);
 
   Capa updateCapa(Capa capa);
+
+  EvaluationReminder saveEvaluationReminder(EvaluationReminder reminder);
+
+  List<EvaluationReminder> findEvaluationReminders(Long tenantId, String rfxNo);
 }

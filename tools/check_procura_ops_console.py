@@ -2,7 +2,7 @@
 """procuraAI 采购运营工作台门禁（静态结构 + 注入必红探针）。
 
 守护三件事：
-1. 三条新路由已注册且指向正确页面；
+1. 四条关键路由已注册且指向正确页面；
 2. 请求体不含前端自报身份（tenantId/operator/confirmedBy/reviewer）；
 3. 失败态 fail-closed（success=false 判失败、未知码保留原始码、PII 白名单）。
 
@@ -30,6 +30,7 @@ ROUTES = [
     ("/sourcing", "SourcingConsole"),
     ("/supplier-onboarding", "SupplierOnboarding"),
     ("/supplier-risk", "SupplierRisk"),
+    ("/guide", "ProcurementGuide"),
 ]
 
 

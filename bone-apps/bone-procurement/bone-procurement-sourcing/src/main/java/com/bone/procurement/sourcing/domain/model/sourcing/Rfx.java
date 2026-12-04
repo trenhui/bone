@@ -84,10 +84,27 @@ public class Rfx extends AbstractEntity<Long> {
     if (!"DRAFT".equals(status)) {
       throw new IllegalStateException("只有 DRAFT 的 RFx 可发布");
     }
-    if (at != null && dueAt != null && !at.before(dueAt)) {
+    // 无截止时间的 RFx 发布后永远无法收标，必须在发布前设定截止时间（fail-closed）。
+    if (dueAt == null) {
+      throw new IllegalStateException("发布前必须设置截止时间（INV-03）");
+    }
+    if (at != null && !at.before(dueAt)) {
       throw new IllegalArgumentException("发布时间必须早于截止时间");
     }
     this.status = "PUBLISHED";
     this.publishAt = at;
+  }
+
+  /** 撤回：仅 DRAFT/PUBLISHED 可撤回，撤回后截止时间永久失效（终态，不可再收标）。 */
+  public void withdraw() {
+    if (!"DRAFT".equals(status) && !"PUBLISHED".equals(status)) {
+      throw new IllegalStateException("只有 DRAFT/PUBLISHED 的 RFx 可撤回，当前：" + status);
+    }
+    this.status = "CANCELLED";
+  }
+
+  /** 是否可发起新一轮：已发布且未被撤回（新一轮即同项目追加新 RFx，旧轮次保持不可变）。 */
+  public boolean canStartNewRound() {
+    return "PUBLISHED".equals(status) || "DRAFT".equals(status);
   }
 }

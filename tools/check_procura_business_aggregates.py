@@ -3,7 +3,7 @@
 
 守护四件事：
   1. bone-init.sql / 增量迁移的四表 DDL：审计八列、租户锚定唯一键、AI 建议字段不落原文；
-  2. 数据库规范 §2.17 与迁移清单同步（28 表 / order 148 连续登记）；
+  2. 数据库规范 §2.17 与迁移清单同步（39 表 / order 148 连续登记）；
   3. SDK 持久化 Adapter 与领域身份边界源码可达（具名人工、AI 不得授标、请求体不得冒名）；
   4. A10.17 三入口判据集合同步，注入必红、正例不误杀。
 
@@ -165,8 +165,8 @@ def check(texts: dict[str, str]) -> tuple[bool, list[str]]:
         errors.append(f"{PREFIX} 迁移清单解析失败：{exc}")
 
     doc = texts.get("doc", "")
-    if "### 2.17 采购（procurement，28）" not in doc:
-        errors.append(f"{PREFIX} 数据库规范 §2.17 表数未同步为 28")
+    if "### 2.17 采购（procurement，39）" not in doc:
+        errors.append(f"{PREFIX} 数据库规范 §2.17 表数未同步为 39")
     for table in TABLES:
         if f"`{table}`" not in doc:
             errors.append(f"{PREFIX} 数据库规范 §2.17 未登记 {table}")

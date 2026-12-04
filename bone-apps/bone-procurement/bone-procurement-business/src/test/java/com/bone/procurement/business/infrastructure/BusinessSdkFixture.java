@@ -11,11 +11,12 @@ final class BusinessSdkFixture {
   private final Map<Long, QuotationEntity> quotations = new LinkedHashMap<>();
   private final Map<Long, AwardEntity> awards = new LinkedHashMap<>();
   private final Map<Long, CapaEntity> capas = new LinkedHashMap<>();
+  private final Map<Long, EvaluationReminderEntity> reminders = new LinkedHashMap<>();
   private final AtomicLong sequence = new AtomicLong(1000);
 
   BusinessPersistenceAdapter newAdapter() {
     return new BusinessPersistenceAdapter(
-        newBidRepo(), newQuotationRepo(), newAwardRepo(), newCapaRepo());
+        newBidRepo(), newQuotationRepo(), newAwardRepo(), newCapaRepo(), newReminderRepo());
   }
 
   int storedAwards() {
@@ -46,6 +47,10 @@ final class BusinessSdkFixture {
     return new CapaRepo(capas, sequence);
   }
 
+  private EvaluationReminderSdkRepository newReminderRepo() {
+    return new ReminderRepo(reminders, sequence);
+  }
+
   private static final class BidRepo extends InMemorySdkRepository<BidEntity>
       implements BidSdkRepository {
 
@@ -74,6 +79,14 @@ final class BusinessSdkFixture {
       implements CapaSdkRepository {
 
     private CapaRepo(Map<Long, CapaEntity> store, AtomicLong sequence) {
+      super(store, sequence);
+    }
+  }
+
+  private static final class ReminderRepo extends InMemorySdkRepository<EvaluationReminderEntity>
+      implements EvaluationReminderSdkRepository {
+
+    private ReminderRepo(Map<Long, EvaluationReminderEntity> store, AtomicLong sequence) {
       super(store, sequence);
     }
   }

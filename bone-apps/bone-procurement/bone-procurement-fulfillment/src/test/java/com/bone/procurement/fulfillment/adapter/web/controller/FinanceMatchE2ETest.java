@@ -14,6 +14,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.bone.procurement.fulfillment.application.FinanceMatchInboundService;
 import com.bone.procurement.fulfillment.application.InvoiceSubmissionApplicationService;
 import com.bone.procurement.fulfillment.application.IrExceptionService;
+import com.bone.procurement.fulfillment.application.PaymentRequestApplicationService;
+import com.bone.procurement.fulfillment.application.ReceivedAmountCalculator;
 import com.bone.procurement.fulfillment.domain.model.invoice.InvoiceSubmission;
 import com.bone.procurement.fulfillment.domain.port.PoQueryPort;
 import com.bone.procurement.fulfillment.domain.port.ToleranceConfigPort;
@@ -63,8 +65,11 @@ class FinanceMatchE2ETest {
             mock(VendorIdentityPort.class),
             mock(ToleranceConfigPort.class),
             adapter,
-            irException);
-    FinanceMatchInboundService inbound = new FinanceMatchInboundService(adapter, invoiceService);
+            irException,
+            mock(ReceivedAmountCalculator.class));
+    FinanceMatchInboundService inbound =
+        new FinanceMatchInboundService(
+            adapter, invoiceService, mock(PaymentRequestApplicationService.class));
     FinanceMatchWebhookController controller = new FinanceMatchWebhookController(inbound);
     mvc = MockMvcBuilders.standaloneSetup(controller).build();
   }

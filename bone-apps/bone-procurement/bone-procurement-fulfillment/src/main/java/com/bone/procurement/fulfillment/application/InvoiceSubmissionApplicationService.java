@@ -6,6 +6,7 @@ import com.bone.procurement.fulfillment.domain.FulfillmentErrorCodes;
 import com.bone.procurement.fulfillment.domain.FulfillmentErrors;
 import com.bone.procurement.fulfillment.domain.model.invoice.InvoiceStatus;
 import com.bone.procurement.fulfillment.domain.model.invoice.InvoiceSubmission;
+import com.bone.procurement.fulfillment.domain.model.invoice.InvoiceType;
 import com.bone.procurement.fulfillment.domain.port.FinanceAclPort;
 import com.bone.procurement.fulfillment.domain.port.FinanceAclPort.FinanceMatchEvent;
 import com.bone.procurement.fulfillment.domain.port.PoQueryPort;
@@ -34,6 +35,7 @@ public class InvoiceSubmissionApplicationService {
   private final ToleranceConfigPort tolerance;
   private final FinanceAclPort financeAcl;
   private final IrExceptionService irExceptionService;
+  private final ReceivedAmountCalculator receivedAmountCalculator;
 
   public InvoiceSubmissionApplicationService(
       InvoiceSubmissionRepository repository,
@@ -41,13 +43,15 @@ public class InvoiceSubmissionApplicationService {
       VendorIdentityPort identity,
       ToleranceConfigPort tolerance,
       FinanceAclPort financeAcl,
-      IrExceptionService irExceptionService) {
+      IrExceptionService irExceptionService,
+      ReceivedAmountCalculator receivedAmountCalculator) {
     this.repository = repository;
     this.poQuery = poQuery;
     this.identity = identity;
     this.tolerance = tolerance;
     this.financeAcl = financeAcl;
     this.irExceptionService = irExceptionService;
+    this.receivedAmountCalculator = receivedAmountCalculator;
   }
 
   @Transactional
@@ -58,6 +62,18 @@ public class InvoiceSubmissionApplicationService {
         repository.findByDedupKey(cmd.tenantId(), cmd.invoiceNo(), vendor);
     if (existing.isPresent()) {
       throw FulfillmentErrors.of(FulfillmentErrorCodes.INVOICE_DUPLICATE, cmd.invoiceNo());
+    }
+
+    InvoiceType type = InvoiceType.of(cmd.invoiceType());
+    if (type == InvoiceType.MILESTONE && isBlank(cmd.milestoneRef())) {
+      throw FulfillmentErrors.of(FulfillmentErrorCodes.INVOICE_TYPE_INVALID, "里程碑开票必须提供里程碑编号");
+    }
+    if (type == InvoiceType.SETTLEMENT && !isSettlementPeriod(cmd.settlementPeriod())) {
+      throw FulfillmentErrors.of(
+          FulfillmentErrorCodes.INVOICE_TYPE_INVALID, "结算开票必须提供 yyyy-MM 结算周期");
+    }
+    if (type != InvoiceType.POST_PAYMENT && isBlank(cmd.poNo())) {
+      throw FulfillmentErrors.of(FulfillmentErrorCodes.INVOICE_TYPE_INVALID, "里程碑/结算开票必须引用采购订单");
     }
 
     // TDS 校验：Σ IT1 ± SAC，逐行舍入后汇总；超容差拒收并生成例外（由调用方/异常落台账）
@@ -84,6 +100,21 @@ public class InvoiceSubmissionApplicationService {
             FulfillmentErrorCodes.INVOICE_OVER_BALANCE,
             "发票金额=" + cmd.amount() + ", 未开票余额=" + po.openAmount());
       }
+      // INV-09：后付型收货驱动开票。里程碑/结算型不走收货门禁，但仍受上方未开票余额约束。
+      if (type == InvoiceType.POST_PAYMENT) {
+        ReceivedAmountCalculator.Received received =
+            receivedAmountCalculator.calculate(cmd.tenantId(), cmd.poNo());
+        BigDecimal receivedAmount = received == null ? BigDecimal.ZERO : received.amount();
+        if (receivedAmount.signum() == 0) {
+          throw FulfillmentErrors.of(
+              FulfillmentErrorCodes.INVOICE_BEFORE_RECEIPT, "未收货不可开票：" + cmd.poNo());
+        }
+        if (cmd.amount().compareTo(receivedAmount) > 0) {
+          throw FulfillmentErrors.of(
+              FulfillmentErrorCodes.INVOICE_OVER_RECEIVED,
+              "发票金额=" + cmd.amount() + ", 已收货金额=" + receivedAmount);
+        }
+      }
     }
 
     InvoiceSubmission inv = new InvoiceSubmission();
@@ -91,6 +122,9 @@ public class InvoiceSubmissionApplicationService {
     inv.setInvoiceNo(cmd.invoiceNo());
     inv.setVendorPartyId(vendor);
     inv.setPoNo(cmd.poNo());
+    inv.setInvoiceType(type.name());
+    inv.setMilestoneRef(type == InvoiceType.MILESTONE ? cmd.milestoneRef() : null);
+    inv.setSettlementPeriod(type == InvoiceType.SETTLEMENT ? cmd.settlementPeriod() : null);
     inv.setAmount(cmd.amount());
     inv.setTax(cmd.tax() == null ? BigDecimal.ZERO : cmd.tax());
     inv.setCurrency(cmd.currency() == null ? "CNY" : cmd.currency());
@@ -212,6 +246,14 @@ public class InvoiceSubmissionApplicationService {
     } catch (IllegalStateException e) {
       throw FulfillmentErrors.of(FulfillmentErrorCodes.VENDOR_SCOPE_FORBIDDEN, "无供应商身份");
     }
+  }
+
+  private static boolean isBlank(String value) {
+    return value == null || value.isBlank();
+  }
+
+  private static boolean isSettlementPeriod(String value) {
+    return value != null && value.trim().matches("\\d{4}-(0[1-9]|1[0-2])");
   }
 
   private BigDecimal sumLines(InvoiceCommand cmd) {

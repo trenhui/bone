@@ -14,9 +14,14 @@ const ENTRIES = [
   { key: 'ai-readiness', label: 'AI 就绪度', path: '/ai-readiness', legacy: true },
   { key: 'governance', label: '治理态势', path: '/governance', legacy: true },
   { key: 'advisory', label: 'AI 建议', path: '/advisory', legacy: false },
+  { key: 'catalog', label: '目录自助采购', path: '/catalog', legacy: false },
   { key: 'sourcing', label: '寻源工作台', path: '/sourcing', legacy: false },
+  { key: 'contracts', label: '合同履行', path: '/contracts', legacy: false },
+  { key: 'receiving-payments', label: '收货与付款', path: '/receiving-payments', legacy: false },
   { key: 'supplier-onboarding', label: '供应商准入', path: '/supplier-onboarding', legacy: false },
   { key: 'supplier-risk', label: '风险与绩效', path: '/supplier-risk', legacy: false },
+  { key: 'competence', label: '能力认证', path: '/competence', legacy: false },
+  { key: 'guide', label: '流程指引', path: '/guide', legacy: false },
 ];
 
 /**

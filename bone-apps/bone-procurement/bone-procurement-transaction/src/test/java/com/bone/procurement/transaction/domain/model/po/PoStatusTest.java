@@ -31,26 +31,35 @@ class PoStatusTest {
   }
 
   @Test
-  void SENT仅允许ACKNOWLEDGE一条受控迁移() {
-    // 履约切片受控解锁 SENT→ACKNOWLEDGED，作为 ASN 的可信上游
+  void SENT可确认或直接收货() {
+    // 履约闭环：SENT 先 ACK 再收货，或供应商不走确认时直接收货
     assertThat(PoStatus.canTransition(PoStatus.SENT, PoEvent.ACKNOWLEDGE)).isTrue();
     assertThat(PoStatus.transition(PoStatus.SENT, PoEvent.ACKNOWLEDGE))
         .isEqualTo(PoStatus.ACKNOWLEDGED);
-    assertThat(PoStatus.allowedEvents(PoStatus.SENT)).containsExactly(PoEvent.ACKNOWLEDGE);
-    // SENT 不得被其他事件推进
+    assertThat(PoStatus.allowedEvents(PoStatus.SENT))
+        .containsExactlyInAnyOrder(
+            PoEvent.ACKNOWLEDGE, PoEvent.RECEIVE_PARTIAL, PoEvent.RECEIVE_FULL);
     assertThat(PoStatus.canTransition(PoStatus.SENT, PoEvent.SUBMIT)).isFalse();
     assertThat(PoStatus.canTransition(PoStatus.SENT, PoEvent.SEND)).isFalse();
   }
 
   @Test
-  void 履约保留状态仍无推进入口() {
-    // ACKNOWLEDGED 及后续收货态仍 fail-closed，避免提前实现 05 履约语义
-    for (PoStatus s :
-        new PoStatus[] {
-          PoStatus.ACKNOWLEDGED, PoStatus.PARTIAL_RECEIVED, PoStatus.FULLY_RECEIVED, PoStatus.CLOSED
-        }) {
-      assertThat(PoStatus.allowedEvents(s)).isEmpty();
-    }
+  void 收货与退货迁移闭环() {
+    assertThat(PoStatus.transition(PoStatus.SENT, PoEvent.RECEIVE_PARTIAL))
+        .isEqualTo(PoStatus.PARTIAL_RECEIVED);
+    assertThat(PoStatus.transition(PoStatus.ACKNOWLEDGED, PoEvent.RECEIVE_FULL))
+        .isEqualTo(PoStatus.FULLY_RECEIVED);
+    assertThat(PoStatus.transition(PoStatus.PARTIAL_RECEIVED, PoEvent.RECEIVE_FULL))
+        .isEqualTo(PoStatus.FULLY_RECEIVED);
+    assertThat(PoStatus.transition(PoStatus.FULLY_RECEIVED, PoEvent.RETURN_PARTIAL))
+        .isEqualTo(PoStatus.PARTIAL_RECEIVED);
+    assertThat(PoStatus.transition(PoStatus.FULLY_RECEIVED, PoEvent.RETURN_ALL))
+        .isEqualTo(PoStatus.ACKNOWLEDGED);
+    assertThat(PoStatus.transition(PoStatus.FULLY_RECEIVED, PoEvent.CLOSE))
+        .isEqualTo(PoStatus.CLOSED);
+    // 终态不可再推进
+    assertThat(PoStatus.allowedEvents(PoStatus.CLOSED)).isEmpty();
+    assertThat(PoStatus.allowedEvents(PoStatus.CANCELLED)).isEmpty();
   }
 
   @Test

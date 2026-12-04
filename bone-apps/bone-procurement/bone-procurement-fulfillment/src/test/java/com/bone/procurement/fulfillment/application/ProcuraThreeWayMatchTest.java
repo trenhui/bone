@@ -43,7 +43,13 @@ class ProcuraThreeWayMatchTest {
     financeAcl = mock(FinanceAclPort.class);
     service =
         new InvoiceSubmissionApplicationService(
-            repo, poQuery, identity, tolerance, financeAcl, mock(IrExceptionService.class));
+            repo,
+            poQuery,
+            identity,
+            tolerance,
+            financeAcl,
+            mock(IrExceptionService.class),
+            mock(ReceivedAmountCalculator.class));
     when(identity.requireVendorPartyId()).thenReturn("V-A");
     when(repo.save(any())).thenAnswer(inv -> 1L);
   }
@@ -68,7 +74,10 @@ class ProcuraThreeWayMatchTest {
             "CAT-1",
             List.of(
                 new InvoiceCommand.InvoiceLine(
-                    "ITEM-1", BigDecimal.ONE, BigDecimal.TEN, BigDecimal.TEN)));
+                    "ITEM-1", BigDecimal.ONE, BigDecimal.TEN, BigDecimal.TEN)),
+            null,
+            null,
+            null);
 
     assertThatThrownBy(() -> service.submit(mismatch))
         .isInstanceOf(BizException.class)

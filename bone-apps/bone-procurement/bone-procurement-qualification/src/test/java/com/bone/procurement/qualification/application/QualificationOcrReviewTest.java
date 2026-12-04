@@ -4,8 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.bone.procurement.qualification.domain.gateway.QualificationRepository;
+import com.bone.procurement.qualification.domain.model.qualification.ExamAttempt;
 import com.bone.procurement.qualification.domain.model.qualification.Onboarding;
+import com.bone.procurement.qualification.domain.model.qualification.PermissionExam;
 import com.bone.procurement.qualification.domain.model.qualification.Qualification;
+import com.bone.procurement.qualification.domain.model.qualification.SupplierCategoryCert;
 import com.bone.procurement.qualification.domain.model.qualification.VerifyStatus;
 import java.util.ArrayList;
 import java.util.Date;
@@ -99,6 +102,21 @@ class QualificationOcrReviewTest {
     }
 
     @Override
+    public Long save(PermissionExam exam) {
+      throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public Long save(ExamAttempt attempt) {
+      throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public Long save(SupplierCategoryCert cert) {
+      throw new UnsupportedOperationException();
+    }
+
+    @Override
     public Optional<Onboarding> findInReview(Long t, String s) {
       return Optional.empty();
     }
@@ -122,6 +140,43 @@ class QualificationOcrReviewTest {
 
     int saveCount() {
       return saveCount;
+    }
+
+    @Override
+    public Optional<PermissionExam> findExamByNo(Long tenantId, String examNo) {
+      return Optional.empty();
+    }
+
+    @Override
+    public List<PermissionExam> findPublishedExams(
+        Long tenantId, String roleKey, String categoryId) {
+      return List.of();
+    }
+
+    @Override
+    public Optional<ExamAttempt> findAttemptByNo(Long tenantId, String attemptNo) {
+      return Optional.empty();
+    }
+
+    @Override
+    public List<ExamAttempt> findAttemptsByUserAndExam(Long tenantId, Long userId, String examNo) {
+      return List.of();
+    }
+
+    @Override
+    public Optional<SupplierCategoryCert> findSupplierCategoryCert(
+        Long tenantId, String supplierId, String categoryId) {
+      return Optional.empty();
+    }
+
+    @Override
+    public List<SupplierCategoryCert> findSupplierCategoryCerts(Long tenantId, String supplierId) {
+      return List.of();
+    }
+
+    @Override
+    public List<SupplierCategoryCert> findExpiringSupplierCategoryCerts(Long tenantId) {
+      return List.of();
     }
   }
 }

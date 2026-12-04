@@ -3,6 +3,7 @@ package com.bone.procurement.fulfillment.infrastructure;
 import com.bone.procurement.fulfillment.domain.port.FinanceAclPort;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Optional;
@@ -71,6 +72,47 @@ public class FinanceAclAdapter implements FinanceAclPort {
       }
       return Optional.of(
           new FinanceMatchEvent(tenantId, invoiceNo, vendorPartyId, matchStatus, eventId));
+    } catch (Exception e) {
+      return Optional.empty();
+    }
+  }
+
+  @Override
+  public Optional<PaymentRecordedEvent> verifyAndDecodePayment(
+      String rawBody, String signature, String expectedTenant) {
+    if (!isAvailable()
+        || rawBody == null
+        || rawBody.isBlank()
+        || signature == null
+        || signature.isBlank()
+        || expectedTenant == null
+        || expectedTenant.isBlank()) {
+      return Optional.empty();
+    }
+    if (!constantTimeEquals(signature, hmac(rawBody))) {
+      return Optional.empty();
+    }
+    try {
+      JsonNode node = MAPPER.readTree(rawBody);
+      long tenantId = node.path("tenantId").asLong(Long.MIN_VALUE);
+      if (tenantId == Long.MIN_VALUE || !String.valueOf(tenantId).equals(expectedTenant)) {
+        return Optional.empty();
+      }
+      String requestNo = text(node, "requestNo");
+      String eventId = text(node, "eventId");
+      if (requestNo == null || eventId == null) {
+        return Optional.empty();
+      }
+      BigDecimal amount = null;
+      JsonNode amountNode = node.get("amount");
+      if (amountNode != null && !amountNode.isNull()) {
+        if (!amountNode.isNumber()) {
+          return Optional.empty();
+        }
+        amount = amountNode.decimalValue();
+      }
+      return Optional.of(
+          new PaymentRecordedEvent(tenantId, requestNo, eventId, amount, text(node, "currency")));
     } catch (Exception e) {
       return Optional.empty();
     }

@@ -24,7 +24,9 @@ class BusinessEntityDdlCoverageTest {
           "t_proc_award",
           "tenant_id,award_id,rfx_no,supplier_id,confirmed_by,confirmed_at,reason",
           "t_proc_capa",
-          "tenant_id,capa_no,supplier_id,issue_description,owner_id,due_at,status,follow_up_required,closed_by,closed_at,evidence_ref");
+          "tenant_id,capa_no,supplier_id,issue_description,owner_id,due_at,status,follow_up_required,closed_by,closed_at,evidence_ref",
+          "t_proc_evaluation_reminder",
+          "tenant_id,reminder_no,rfx_no,pending_count,reminded_by,reminded_at");
 
   private static final Pattern CREATE_TABLE =
       Pattern.compile(
@@ -77,6 +79,7 @@ class BusinessEntityDdlCoverageTest {
     assertThat(sources).contains("@Table(\"t_proc_quotation\")");
     assertThat(sources).contains("@Table(\"t_proc_award\")");
     assertThat(sources).contains("@Table(\"t_proc_capa\")");
+    assertThat(sources).contains("@Table(\"t_proc_evaluation_reminder\")");
     for (String columns : TABLE_COLUMNS.values()) {
       for (String column : columns.split(",")) {
         assertThat(sources)

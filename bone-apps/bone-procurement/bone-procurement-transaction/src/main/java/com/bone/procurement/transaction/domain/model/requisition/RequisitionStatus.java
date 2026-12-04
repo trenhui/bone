@@ -11,6 +11,7 @@ public enum RequisitionStatus {
   DRAFT,
   SUBMITTED,
   APPROVED,
+  PARTIALLY_CONVERTED,
   CONVERTED,
   CANCELLED;
 
@@ -27,7 +28,18 @@ public enum RequisitionStatus {
             RequisitionEvent.REJECT, DRAFT,
             RequisitionEvent.CANCEL, CANCELLED));
     t.put(
-        APPROVED, Map.of(RequisitionEvent.CONVERT, CONVERTED, RequisitionEvent.CANCEL, CANCELLED));
+        APPROVED,
+        Map.of(
+            RequisitionEvent.CONVERT, CONVERTED,
+            RequisitionEvent.CONVERT_PARTIAL, PARTIALLY_CONVERTED,
+            RequisitionEvent.CANCEL, CANCELLED));
+    // 部分转单后仍可继续转剩余数量，直至全部转完进入 CONVERTED。
+    t.put(
+        PARTIALLY_CONVERTED,
+        Map.of(
+            RequisitionEvent.CONVERT, CONVERTED,
+            RequisitionEvent.CONVERT_PARTIAL, PARTIALLY_CONVERTED,
+            RequisitionEvent.CANCEL, CANCELLED));
     t.put(CONVERTED, Map.of());
     t.put(CANCELLED, Map.of());
     TRANSITIONS = Collections.unmodifiableMap(t);

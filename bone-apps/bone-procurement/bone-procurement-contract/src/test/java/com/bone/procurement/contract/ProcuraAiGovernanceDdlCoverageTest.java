@@ -60,12 +60,14 @@ class ProcuraAiGovernanceDdlCoverageTest {
       Pattern.compile("@Table\\s*\\(\\s*\"([A-Za-z0-9_]+)\"\\s*\\)");
 
   @Test
-  @DisplayName("bone-init.sql 共 28 张 t_proc_* 表，13 张增强表均已建表")
+  @DisplayName("bone-init.sql 共 43 张 t_proc_* 表，13 张增强表均已建表")
   void twentyFourTablesDeclared() throws IOException {
     Map<String, String> ddl = readInitTables();
     List<String> all = ddl.keySet().stream().filter(t -> t.startsWith("t_proc_")).toList();
 
-    assertThat(all).as("t_proc_* 表数应为 28").hasSize(28);
+    assertThat(all)
+        .as("t_proc_* 表数应为 43（P2P 补齐 +7 + 目录化/套餐 +3 + 改单留痕 +1 + 能力认证/品类认证 +3 + 催评 +1）")
+        .hasSize(43);
     for (String table : NEW_TABLES) {
       assertThat(ddl).as("缺少建表：" + table).containsKey(table);
     }

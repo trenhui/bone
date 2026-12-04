@@ -48,6 +48,12 @@ export interface InvoiceCommandPayload {
   tax?: string;
   currency?: string;
   category: string;
+  /** 开票类型：POST_PAYMENT（后付，默认）/ MILESTONE（里程碑）/ SETTLEMENT（结算）。 */
+  invoiceType?: 'POST_PAYMENT' | 'MILESTONE' | 'SETTLEMENT';
+  /** 里程碑编号：MILESTONE 必填。 */
+  milestoneRef?: string;
+  /** 结算周期 yyyy-MM：SETTLEMENT 必填。 */
+  settlementPeriod?: string;
   lines: InvoiceLinePayload[];
 }
 

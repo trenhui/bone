@@ -51,6 +51,12 @@ public class QuotationEntity extends AbstractEntity<Long> {
   @Column(name = "ai_recommendation")
   private String aiRecommendation;
 
+  @Column(name = "technical_status")
+  private String technicalStatus;
+
+  @Column(name = "technical_score")
+  private BigDecimal technicalScore;
+
   @Version
   @Column(name = "version")
   private Integer version;

@@ -33,6 +33,12 @@ public class PurchaseOrder extends AbstractEntity<Long> {
   @Column(name = "pr_no")
   private String prNo;
 
+  @Column(name = "contract_no")
+  private String contractNo;
+
+  @Column(name = "source_type")
+  private String sourceType;
+
   @Column(name = "org_id")
   private Long orgId;
 
@@ -47,6 +53,12 @@ public class PurchaseOrder extends AbstractEntity<Long> {
 
   @Column(name = "po_amount")
   private BigDecimal poAmount;
+
+  @Column(name = "original_amount")
+  private BigDecimal originalAmount;
+
+  @Column(name = "received_amount")
+  private BigDecimal receivedAmount;
 
   @Column(name = "currency")
   private String currency;

@@ -9,6 +9,11 @@ public final class FulfillmentErrorCodes {
   public static final String INVOICE_OVER_BALANCE = "31504";
   public static final String PROCUREMENT_RELEASE_FORBIDDEN = "31505";
   public static final String SYNTAX_ACK_AS_BUSINESS = "31506";
+  public static final String GR_OVER_RECEIPT = "31507";
+  public static final String INVOICE_BEFORE_RECEIPT = "31508";
+  public static final String INVOICE_OVER_RECEIVED = "31509";
+  public static final String INVOICE_TYPE_INVALID = "31510";
+  public static final String ASN_AMOUNT_EXCEED = "31511";
   public static final String VENDOR_SCOPE_FORBIDDEN = "403";
   public static final String INVALID_TRANSITION = "409";
 

@@ -6,5 +6,6 @@ public enum RequisitionEvent {
   APPROVE,
   REJECT,
   CONVERT,
+  CONVERT_PARTIAL,
   CANCEL
 }

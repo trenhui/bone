@@ -14,7 +14,7 @@ vi.mock('antd', () => ({
 }));
 
 describe('ProcurementWorkbenchNav 共享导航', () => {
-  it('串接八个入口，不缓存判词', () => {
+  it('串接九个入口，不缓存判词', () => {
     render(
       <MemoryRouter>
         <ProcurementWorkbenchNav />
@@ -28,6 +28,7 @@ describe('ProcurementWorkbenchNav 共享导航', () => {
     expect(screen.getByText(/寻源工作台/)).toBeTruthy();
     expect(screen.getByText(/供应商准入/)).toBeTruthy();
     expect(screen.getByText(/风险与绩效/)).toBeTruthy();
+    expect(screen.getByText(/流程指引/)).toBeTruthy();
   });
 
   it('403/404 降级文案明确，不谎报入口可用', () => {

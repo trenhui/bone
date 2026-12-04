@@ -10,8 +10,11 @@ import com.bone.procurement.qualification.domain.gateway.QualificationRepository
 import com.bone.procurement.qualification.domain.model.qualification.Onboarding;
 import com.bone.procurement.qualification.domain.model.qualification.Qualification;
 import com.bone.procurement.qualification.domain.model.qualification.VerifyStatus;
+import com.bone.procurement.qualification.domain.repository.ExamAttemptRepository;
 import com.bone.procurement.qualification.domain.repository.OnboardingSqlRepository;
+import com.bone.procurement.qualification.domain.repository.PermissionExamRepository;
 import com.bone.procurement.qualification.domain.repository.QualificationSqlRepository;
+import com.bone.procurement.qualification.domain.repository.SupplierCategoryCertRepository;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
@@ -132,6 +135,11 @@ class QualificationRepositoryAdapterTest {
         .when(qualificationRepo)
         .findByCriteria(any());
 
-    return new QualificationRepositoryAdapter(onboardingRepo, qualificationRepo);
+    return new QualificationRepositoryAdapter(
+        onboardingRepo,
+        qualificationRepo,
+        mock(PermissionExamRepository.class),
+        mock(ExamAttemptRepository.class),
+        mock(SupplierCategoryCertRepository.class));
   }
 }

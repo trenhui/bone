@@ -5,11 +5,14 @@ import static org.mockito.Mockito.*;
 
 import com.bone.core.exception.BizException;
 import com.bone.core.model.PageResult;
+import com.bone.procurement.transaction.application.command.AmendPurchaseOrderCommand;
 import com.bone.procurement.transaction.application.command.CreatePurchaseOrderCommand;
 import com.bone.procurement.transaction.domain.ProcurementErrorCodes;
 import com.bone.procurement.transaction.domain.model.po.PoStatus;
 import com.bone.procurement.transaction.domain.model.po.PurchaseOrder;
+import com.bone.procurement.transaction.domain.port.ApprovalIdentityPort;
 import com.bone.procurement.transaction.domain.port.VendorQueryPort;
+import com.bone.procurement.transaction.domain.repository.PoAmendmentRepository;
 import com.bone.procurement.transaction.domain.repository.PurchaseOrderLineRepository;
 import com.bone.procurement.transaction.domain.repository.PurchaseOrderRepository;
 import java.math.BigDecimal;
@@ -27,15 +30,19 @@ class PurchaseOrderApplicationServiceTest {
 
   @Mock PurchaseOrderRepository poRepo;
   @Mock PurchaseOrderLineRepository lineRepo;
+  @Mock PoAmendmentRepository amendmentRepo;
   @Mock VendorQueryPort vendorPort;
   @Mock OrderNoGenerator noGen;
+  @Mock ApprovalIdentityPort approvalIdentity;
 
   private PurchaseOrderApplicationService service;
   private final Long tenant = 1L;
 
   @BeforeEach
   void setUp() {
-    service = new PurchaseOrderApplicationService(poRepo, lineRepo, vendorPort, noGen);
+    service =
+        new PurchaseOrderApplicationService(
+            poRepo, lineRepo, amendmentRepo, vendorPort, noGen, approvalIdentity);
   }
 
   private CreatePurchaseOrderCommand cmd() {
@@ -44,6 +51,9 @@ class PurchaseOrderApplicationServiceTest {
         1L,
         "SUP-1",
         100L,
+        null,
+        null,
+        null,
         null,
         null,
         null,
@@ -100,6 +110,9 @@ class PurchaseOrderApplicationServiceTest {
             1L,
             "SUP-1",
             100L,
+            null,
+            null,
+            null,
             new BigDecimal("999.0000"),
             null,
             null,
@@ -147,6 +160,116 @@ class PurchaseOrderApplicationServiceTest {
     when(poRepo.findByNo(tenant, "PO-2026-000001")).thenReturn(Optional.of(approved));
     BizException ex = catchBiz(() -> service.send(tenant, "PO-2026-000001"));
     assertThat(ex.getErrorCode()).isEqualTo(ProcurementErrorCodes.PRICE_SNAPSHOT_MISSING);
+  }
+
+  @Test
+  void 提交后可由登录态审批人审批通过() {
+    PurchaseOrder submitted = new PurchaseOrder();
+    submitted.setStatus(PoStatus.SUBMITTED.name());
+    submitted.setTenantId(tenant);
+    submitted.setPoNo("PO-2026-000001");
+    when(poRepo.findByNo(tenant, "PO-2026-000001")).thenReturn(Optional.of(submitted));
+    when(approvalIdentity.current())
+        .thenReturn(new ApprovalIdentityPort.Actor(tenant, 2L, "approver"));
+
+    PurchaseOrder approved = service.approve(tenant, "PO-2026-000001");
+
+    assertThat(approved.getStatus()).isEqualTo(PoStatus.APPROVED.name());
+    verify(poRepo).save(submitted);
+  }
+
+  @Test
+  void 无法解析审批人时审批被拒() {
+    when(approvalIdentity.current()).thenReturn(null);
+    BizException ex = catchBiz(() -> service.approve(tenant, "PO-2026-000001"));
+    assertThat(ex.getErrorCode()).isEqualTo(ProcurementErrorCodes.PR_APPROVER_UNKNOWN);
+  }
+
+  private PurchaseOrder sentPo(String amount, String original, String received) {
+    PurchaseOrder po = new PurchaseOrder();
+    po.setId(9L);
+    po.setTenantId(tenant);
+    po.setPoNo("PO-1");
+    po.setStatus(PoStatus.SENT.name());
+    po.setCurrency("CNY");
+    po.setTaxCodeVersion("TAX-V2");
+    po.setPoAmount(new BigDecimal(amount));
+    po.setOriginalAmount(new BigDecimal(original));
+    po.setReceivedAmount(new BigDecimal(received));
+    when(poRepo.findByNo(tenant, "PO-1")).thenReturn(Optional.of(po));
+    return po;
+  }
+
+  private AmendPurchaseOrderCommand amendCmd(String qty, String price) {
+    return new AmendPurchaseOrderCommand(
+        tenant,
+        "TAX-V2",
+        null,
+        "价格调整：市场下行",
+        List.of(
+            new CreatePurchaseOrderCommand.Line(
+                "ITEM-1",
+                "物料1",
+                new BigDecimal(qty),
+                "个",
+                new BigDecimal(price),
+                BigDecimal.ZERO)));
+  }
+
+  @Test
+  void 未收货订单可下调金额并重建行() {
+    when(approvalIdentity.current())
+        .thenReturn(new ApprovalIdentityPort.Actor(tenant, 2L, "buyer"));
+    when(lineRepo.findByPoId(tenant, 9L)).thenReturn(List.of());
+    PurchaseOrder po = sentPo("100.0000", "100.0000", "0");
+    PurchaseOrder amended = service.amend(tenant, "PO-1", amendCmd("1", "50.0000"));
+
+    assertThat(amended.getPoAmount()).isEqualByComparingTo("50.0000");
+    assertThat(amended.getOriginalAmount()).isEqualByComparingTo("100.0000");
+    verify(lineRepo).removeByPoId(tenant, 9L);
+    verify(lineRepo).save(any());
+    verify(amendmentRepo).save(any());
+  }
+
+  @Test
+  void 改单不得超过原始金额31409() {
+    when(approvalIdentity.current())
+        .thenReturn(new ApprovalIdentityPort.Actor(tenant, 2L, "buyer"));
+    sentPo("100.0000", "100.0000", "0");
+    BizException ex = catchBiz(() -> service.amend(tenant, "PO-1", amendCmd("1", "150.0000")));
+    assertThat(ex.getErrorCode()).isEqualTo(ProcurementErrorCodes.PO_AMEND_ABOVE_ORIGINAL);
+    verify(lineRepo, never()).removeByPoId(anyLong(), anyLong());
+  }
+
+  @Test
+  void 已收货订单改单被拒31410() {
+    when(approvalIdentity.current())
+        .thenReturn(new ApprovalIdentityPort.Actor(tenant, 2L, "buyer"));
+    sentPo("100.0000", "100.0000", "10.0000");
+    BizException ex = catchBiz(() -> service.amend(tenant, "PO-1", amendCmd("1", "50.0000")));
+    assertThat(ex.getErrorCode()).isEqualTo(ProcurementErrorCodes.PO_AMEND_AFTER_RECEIPT);
+  }
+
+  @Test
+  void 改单缺原因被拒31423() {
+    AmendPurchaseOrderCommand noReason =
+        new AmendPurchaseOrderCommand(
+            tenant,
+            "TAX-V2",
+            null,
+            "  ",
+            List.of(
+                new CreatePurchaseOrderCommand.Line(
+                    "ITEM-1",
+                    "物料1",
+                    BigDecimal.ONE,
+                    "个",
+                    new BigDecimal("50.0000"),
+                    BigDecimal.ZERO)));
+    BizException ex = catchBiz(() -> service.amend(tenant, "PO-1", noReason));
+    assertThat(ex.getErrorCode()).isEqualTo(ProcurementErrorCodes.PO_AMEND_REASON_REQUIRED);
+    verify(poRepo, never()).save(any());
+    verify(amendmentRepo, never()).save(any());
   }
 
   private static BizException catchBiz(Runnable r) {

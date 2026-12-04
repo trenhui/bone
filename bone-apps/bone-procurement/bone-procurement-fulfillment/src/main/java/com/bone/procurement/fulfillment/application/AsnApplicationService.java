@@ -138,6 +138,8 @@ public class AsnApplicationService {
     if (cmd.lines() == null || cmd.lines().isEmpty()) {
       throw FulfillmentErrors.of("ASN_LINES_EMPTY", cmd.asnNo());
     }
+    BigDecimal shipmentAmount = BigDecimal.ZERO;
+    BigDecimal executableAmount = po.openAmount();
     for (AsnCommand.Line l : cmd.lines()) {
       PoQueryPort.PoSnapshot.Line poLine =
           po.lines().stream().filter(x -> x.lineNo().equals(l.poLineNo())).findFirst().orElse(null);
@@ -148,6 +150,15 @@ public class AsnApplicationService {
           || l.qty().compareTo(poLine.qty() == null ? BigDecimal.ZERO : poLine.qty()) > 0) {
         throw FulfillmentErrors.of("ASN_QTY_EXCEED", "行 " + l.poLineNo() + " 发货数量超过 PO 确认数量");
       }
+      // 发货金额 = PO 行净价 × 发货数量（含税由 PO 行金额已含，此处按净价×数量对齐 PO 行金额口径）
+      BigDecimal netPrice = poLine.netPrice() == null ? BigDecimal.ZERO : poLine.netPrice();
+      shipmentAmount = shipmentAmount.add(netPrice.multiply(l.qty()));
+    }
+    // 发货金额完整校验：发货金额不得超过可执行订单金额（PO 未开票余额 = 行金额合计）
+    if (shipmentAmount.compareTo(executableAmount) > 0) {
+      throw FulfillmentErrors.of(
+          FulfillmentErrorCodes.ASN_AMOUNT_EXCEED,
+          "发货金额=" + shipmentAmount + " 超过可执行订单金额=" + executableAmount);
     }
   }
 

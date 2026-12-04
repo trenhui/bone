@@ -8,6 +8,7 @@ import com.bone.procurement.business.domain.model.business.Bid;
 import com.bone.procurement.business.domain.model.business.BidStatus;
 import com.bone.procurement.business.domain.model.business.Capa;
 import com.bone.procurement.business.domain.model.business.CapaStatus;
+import com.bone.procurement.business.domain.model.business.EvaluationReminder;
 import com.bone.procurement.business.domain.model.business.Quotation;
 import java.util.Date;
 import java.util.List;
@@ -23,16 +24,19 @@ public class BusinessPersistenceAdapter implements BusinessRepository {
   private final QuotationSdkRepository quotationRepository;
   private final AwardSdkRepository awardRepository;
   private final CapaSdkRepository capaRepository;
+  private final EvaluationReminderSdkRepository reminderRepository;
 
   public BusinessPersistenceAdapter(
       BidSdkRepository bidRepository,
       QuotationSdkRepository quotationRepository,
       AwardSdkRepository awardRepository,
-      CapaSdkRepository capaRepository) {
+      CapaSdkRepository capaRepository,
+      EvaluationReminderSdkRepository reminderRepository) {
     this.bidRepository = Objects.requireNonNull(bidRepository, "bidRepository");
     this.quotationRepository = Objects.requireNonNull(quotationRepository, "quotationRepository");
     this.awardRepository = Objects.requireNonNull(awardRepository, "awardRepository");
     this.capaRepository = Objects.requireNonNull(capaRepository, "capaRepository");
+    this.reminderRepository = Objects.requireNonNull(reminderRepository, "reminderRepository");
   }
 
   @Override
@@ -153,6 +157,15 @@ public class BusinessPersistenceAdapter implements BusinessRepository {
   }
 
   @Override
+  public Optional<Quotation> findQuotationById(Long tenantId, String quoteId) {
+    requireTenant(tenantId);
+    return all(quotationRepository, QuotationEntity.class).stream()
+        .filter(e -> tenantId.equals(e.getTenantId()) && quoteId.equals(e.getQuoteId()))
+        .findFirst()
+        .map(BusinessPersistenceAdapter::toQuotation);
+  }
+
+  @Override
   public Award saveAward(Award award) {
     requireTenant(award.tenantId());
     if (findAward(award.tenantId(), award.rfxNo()).isPresent()) {
@@ -222,6 +235,39 @@ public class BusinessPersistenceAdapter implements BusinessRepository {
     return capa;
   }
 
+  @Override
+  public EvaluationReminder saveEvaluationReminder(EvaluationReminder reminder) {
+    requireTenant(reminder.tenantId());
+    EvaluationReminderEntity entity = new EvaluationReminderEntity();
+    entity.setVersion(0);
+    entity.setTenantId(reminder.tenantId());
+    entity.setReminderNo(reminder.reminderNo());
+    entity.setRfxNo(reminder.rfxNo());
+    entity.setPendingCount(reminder.pendingCount());
+    entity.setRemindedBy(reminder.remindedBy());
+    entity.setRemindedAt(reminder.remindedAt());
+    stamp(entity);
+    reminderRepository.save(entity);
+    return reminder;
+  }
+
+  @Override
+  public List<EvaluationReminder> findEvaluationReminders(Long tenantId, String rfxNo) {
+    requireTenant(tenantId);
+    return all(reminderRepository, EvaluationReminderEntity.class).stream()
+        .filter(e -> tenantId.equals(e.getTenantId()) && rfxNo.equals(e.getRfxNo()))
+        .map(
+            e ->
+                EvaluationReminder.record(
+                    e.getTenantId(),
+                    e.getReminderNo(),
+                    e.getRfxNo(),
+                    e.getPendingCount() == null ? 0 : e.getPendingCount(),
+                    e.getRemindedBy(),
+                    e.getRemindedAt()))
+        .toList();
+  }
+
   private List<BidEntity> bidEntities(Long tenantId) {
     return all(bidRepository, BidEntity.class).stream()
         .filter(e -> tenantId.equals(e.getTenantId()))
@@ -255,6 +301,8 @@ public class BusinessPersistenceAdapter implements BusinessRepository {
     entity.setValidUntil(quotation.validUntil());
     entity.setAiScore(quotation.aiScore());
     entity.setAiRecommendation(quotation.aiRecommendation());
+    entity.setTechnicalStatus(quotation.technicalStatus());
+    entity.setTechnicalScore(quotation.technicalScore());
   }
 
   private static void capaToEntity(Capa capa, CapaEntity entity) {
@@ -292,7 +340,9 @@ public class BusinessPersistenceAdapter implements BusinessRepository {
         entity.getCurrency(),
         entity.getValidUntil(),
         entity.getAiScore(),
-        entity.getAiRecommendation());
+        entity.getAiRecommendation(),
+        entity.getTechnicalStatus(),
+        entity.getTechnicalScore());
   }
 
   private static Award toAward(AwardEntity entity) {

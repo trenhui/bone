@@ -3,7 +3,7 @@
   "frozenAt": "2026-10-30",
   "baseline": "bone-init.sql",
   "journalTable": "schema_migration_journal",
-  "executableCount": 164,
+  "executableCount": 183,
   "retired": [],
   "entries": [
     {
@@ -1035,6 +1035,120 @@
       "file": "0164_seed_procurement_missing_menus.sql",
       "kind": "mixed",
       "summary": "补齐采购目录 5 个已实现但无菜单入口的叶子：contract-hitl / advisory / sourcing / supplier-onboarding / supplier-risk；复用 0127/0130/0131 已登记权限码，号段 980...2xx，按 (tenant_id,path) 幂等，存储过程终态断言防假成功；同步 10_bootstrap_seed.sql 快照。"
+    },
+    {
+      "order": 165,
+      "file": "0165_seed_procurement_guide_menu.sql",
+      "kind": "mixed",
+      "summary": "给采购目录补「流程指引」叶子（/procurement#/guide），复用 0099 已登记的 procurement:transaction:read；号段接 0164 的 seq=6，按 (tenant_id,path) 幂等，存储过程终态断言防假成功；同步 10_bootstrap_seed.sql 快照。"
+    },
+    {
+      "order": 166,
+      "file": "0166_procurement_p2p_closure.sql",
+      "kind": "ddl",
+      "summary": "P2P 全链路补齐：PR 行项目、PO 合同号/来源/累计收货、寻源来源 PR，新增合同履行与价格清单、收货/退货、付款请求 7 表；结构同步 bone-init.sql，终态断言防假成功。"
+    },
+    {
+      "order": 167,
+      "file": "0167_procurement_requisition_approval_audit.sql",
+      "kind": "ddl",
+      "summary": "请购单审批留痕：t_proc_requisition 增加 approved_by/approved_at，支撑四眼原则（审批人不得等于请购人）与审批时间审计；存量不回填，结构同步 bone-init.sql，终态断言防假成功。"
+    },
+    {
+      "order": 168,
+      "file": "0168_procurement_requisition_partial_conversion.sql",
+      "kind": "ddl",
+      "summary": "请购行部分转单：t_proc_requisition_line 增加 converted_qty（默认 0），支撑需求池按行拆分转单与剩余量追踪；存量视为未转单，结构同步 bone-init.sql，终态断言防假成功。"
+    },
+    {
+      "order": 169,
+      "file": "0169_procurement_invoice_types.sql",
+      "kind": "ddl",
+      "summary": "开票号三型：t_proc_invoice_submission 增加 invoice_type/milestone_ref/settlement_period，后付仍走收货门禁，里程碑/结算不要求收货但受未开票余额约束；存量视为 POST_PAYMENT，结构同步 bone-init.sql，终态断言防假成功。"
+    },
+    {
+      "order": 170,
+      "file": "0170_procurement_two_stage_evaluation.sql",
+      "kind": "ddl",
+      "summary": "两阶段评标：t_proc_quotation 增加 technical_status/technical_score，技术未通过或未评审的报价不进入商务比价，技术阶段启动后只对 PASSED 排序；存量视为 PENDING，结构同步 bone-init.sql，终态断言防假成功。"
+    },
+    {
+      "order": 171,
+      "file": "0171_procurement_catalog_item.sql",
+      "kind": "ddl",
+      "summary": "目录化自助采购：新建 t_proc_catalog_item，同租户同目录同物料唯一，目录价成为自助请购的服务端唯一计价来源，停用不物理删除；结构同步 bone-init.sql，终态断言防假成功。"
+    },
+    {
+      "order": 172,
+      "file": "0172_seed_procurement_catalog_permissions.sql",
+      "kind": "mixed",
+      "summary": "目录化自助采购权限码登记并绑定超管（role 1）：procurement:catalog:read|write。ID 段 920000000000000009-010 + 920000000000000109-110，sort_order 822-823；INSERT ... WHERE NOT EXISTS 幂等。"
+    },
+    {
+      "order": 173,
+      "file": "0173_seed_procurement_catalog_menu.sql",
+      "kind": "mixed",
+      "summary": "为「采购」目录补目录自助采购入口 /procurement#/catalog（权限 procurement:catalog:read）。菜单 ID 980000000000000200 + tenant_idx*100 + 12，按 (tenant_id,path) NOT EXISTS 幂等，终态断言防假成功与孤儿叶子。"
+    },
+    {
+      "order": 174,
+      "file": "0174_procurement_catalog_bundle.sql",
+      "kind": "ddl",
+      "summary": "场景套餐：新建 t_proc_catalog_bundle / t_proc_catalog_bundle_item，套餐只打包目录项与每套数量、不持有套餐价，下单时逐项取目录价按套数展开；租户锚定唯一键，结构同步 bone-init.sql，终态断言防假成功。"
+    },
+    {
+      "order": 175,
+      "file": "0175_procurement_po_amendment.sql",
+      "kind": "ddl",
+      "summary": "采购订单改单审批留痕：新建 t_proc_po_amendment，每次改单同事务写入改单人、改单时间、改单前后金额与行数；amendment_no 在同一 PO 内递增，改单人取自登录态不接受客户端自报；结构同步 bone-init.sql，终态断言防假成功。"
+    },
+    {
+      "order": 176,
+      "file": "0176_procurement_requisition_type.sql",
+      "kind": "ddl",
+      "summary": "请购单类型分型：t_proc_requisition 增加 requisition_type（STANDARD/PROJECT/MANUAL，默认 STANDARD）与 project_ref（PROJECT 类型必填），支持项目型与人工请购路径；存量回填 STANDARD，结构同步 bone-init.sql，终态断言防假成功。"
+    },
+    {
+      "order": 177,
+      "file": "0177_procurement_requisition_governance.sql",
+      "kind": "ddl",
+      "summary": "请购治理字段：t_proc_requisition 增加 asset_receiver_id（资产类必填）、original_pr_no（补提关联原PR）、acceptance_criteria；t_proc_requisition_line 增加 category_id（品类归集/寻源分组/跨品类认证）；结构同步 bone-init.sql，终态断言防假成功。"
+    },
+    {
+      "order": 178,
+      "file": "0178_procurement_requisition_line_vendor.sql",
+      "kind": "ddl",
+      "summary": "请购行供应商：t_proc_requisition_line 增加 vendor_party_id（目录来源由服务端写入，人工行为空），支撑审批后自动下单的单一供应商判定；结构同步 bone-init.sql，终态断言防假成功。"
+    },
+    {
+      "order": 179,
+      "file": "0179_procurement_sourcing_process_ops.sql",
+      "kind": "ddl",
+      "summary": "寻源过程操作留痕：t_proc_sourcing_project 增加 comparison_approved_by/comparison_approved_at（比价审批）与 cancel_reason（撤回/作废回需求池原因）；结构同步 bone-init.sql，终态断言防假成功。"
+    },
+    {
+      "order": 180,
+      "file": "0180_procurement_requisition_buyer_category.sql",
+      "kind": "ddl",
+      "summary": "需求池作业台：t_proc_requisition 增加 buyer_id（责任人）与 category_id（采购类别），支撑分配/转移/分类；结构同步 bone-init.sql，终态断言防假成功。"
+    },
+    {
+      "order": 181,
+      "file": "0181_procurement_competence_exam_and_supplier_category_cert.sql",
+      "kind": "ddl",
+      "summary": "平台通用能力：新增角色权限考试（t_proc_permission_exam + t_proc_exam_attempt）与供应商跨品类供货认证（t_proc_supplier_category_cert），作为角色/品类准入校验的结构化依据。"
+    },
+    {
+      "order": 182,
+      "file": "0182_procurement_evaluation_reminder.sql",
+      "kind": "ddl",
+      "summary": "寻源过程控制：新增催评留痕表 t_proc_evaluation_reminder，记录催评人/时间/待评数量，补齐「催评」过程节点。"
+    },
+    {
+      "order": 183,
+      "file": "0183_procurement_requisition_legal_entity.sql",
+      "kind": "ddl",
+      "summary": "目录自动下单补齐：t_proc_requisition 增加 legal_entity_id（法人实体），支撑审批后直接建 PO；为空时保持 APPROVED 人工转单。"
     }
   ],
   "ordinalConflicts": [

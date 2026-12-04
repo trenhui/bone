@@ -19,6 +19,7 @@ public final class FulfillmentErrors {
     if (FulfillmentErrorCodes.VENDOR_SCOPE_FORBIDDEN.equals(code)) return 403;
     if (FulfillmentErrorCodes.INVALID_TRANSITION.equals(code)) return 409;
     if (FulfillmentErrorCodes.ASN_GR_MISMATCH.equals(code)) return 409;
+    if (FulfillmentErrorCodes.INVOICE_TYPE_INVALID.equals(code)) return 400;
     return 400;
   }
 

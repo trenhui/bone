@@ -7,10 +7,13 @@ import com.bone.procurement.business.InMemoryBusinessRepository;
 import com.bone.procurement.business.adapter.web.controller.BusinessController;
 import com.bone.procurement.business.application.BusinessApplicationService;
 import com.bone.procurement.business.domain.gateway.BusinessIdentityPort;
+import com.bone.procurement.business.domain.gateway.SourcingWindowPort;
+import com.bone.procurement.business.domain.gateway.SourcingWindowPort.SourcingWindow;
 import java.lang.reflect.Method;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -24,7 +27,9 @@ class BusinessEndpointContractTest {
   void awardEndpointUsesLoginIdentity() throws Exception {
     BusinessApplicationService service =
         new BusinessApplicationService(
-            new InMemoryBusinessRepository(), () -> new BusinessIdentityPort.Actor(1L, "alice"));
+            new InMemoryBusinessRepository(),
+            () -> new BusinessIdentityPort.Actor(1L, "alice"),
+            openedWindow());
     BusinessController controller =
         new BusinessController(service, () -> new BusinessIdentityPort.Actor(1L, "alice"));
 
@@ -52,7 +57,9 @@ class BusinessEndpointContractTest {
   void readEndpointRejectsCrossTenant() {
     BusinessApplicationService service =
         new BusinessApplicationService(
-            new InMemoryBusinessRepository(), () -> new BusinessIdentityPort.Actor(1L, "alice"));
+            new InMemoryBusinessRepository(),
+            () -> new BusinessIdentityPort.Actor(1L, "alice"),
+            openedWindow());
     BusinessController controller =
         new BusinessController(service, () -> new BusinessIdentityPort.Actor(1L, "alice"));
 
@@ -70,5 +77,28 @@ class BusinessEndpointContractTest {
         .noneMatch(name -> name.toLowerCase().contains("output"))
         .noneMatch(name -> name.toLowerCase().contains("pii"))
         .noneMatch(name -> name.toLowerCase().contains("reasonjson"));
+  }
+
+  @Test
+  @DisplayName("报价模板声明必填字段与密封/有效期规则")
+  void quotationTemplateDeclaresRequiredFields() {
+    BusinessController.QuotationTemplateView template =
+        BusinessController.QuotationTemplateView.standard();
+
+    assertThat(template.columns())
+        .extracting(BusinessController.TemplateColumn::field)
+        .contains("quoteId", "rfxNo", "supplierId", "amount", "currency", "validUntil");
+    assertThat(template.columns())
+        .filteredOn(BusinessController.TemplateColumn::required)
+        .hasSize(6);
+    assertThat(template.rules()).anyMatch(rule -> rule.contains("密封"));
+    assertThat(template.rules()).anyMatch(rule -> rule.contains("有效期"));
+  }
+
+  private static SourcingWindowPort openedWindow() {
+    return (tenantId, rfxNo) ->
+        Optional.of(
+            new SourcingWindow(
+                rfxNo, "PUBLISHED", Date.from(NOW.toInstant().minusSeconds(86_400))));
   }
 }

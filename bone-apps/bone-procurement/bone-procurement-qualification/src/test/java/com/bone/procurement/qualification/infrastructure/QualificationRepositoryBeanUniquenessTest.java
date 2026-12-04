@@ -4,8 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 import com.bone.procurement.qualification.domain.gateway.QualificationRepository;
+import com.bone.procurement.qualification.domain.repository.ExamAttemptRepository;
 import com.bone.procurement.qualification.domain.repository.OnboardingSqlRepository;
+import com.bone.procurement.qualification.domain.repository.PermissionExamRepository;
 import com.bone.procurement.qualification.domain.repository.QualificationSqlRepository;
+import com.bone.procurement.qualification.domain.repository.SupplierCategoryCertRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -19,7 +22,11 @@ class QualificationRepositoryBeanUniquenessTest {
               QualificationRepository.class,
               () ->
                   new QualificationRepositoryAdapter(
-                      mock(OnboardingSqlRepository.class), mock(QualificationSqlRepository.class)));
+                      mock(OnboardingSqlRepository.class),
+                      mock(QualificationSqlRepository.class),
+                      mock(PermissionExamRepository.class),
+                      mock(ExamAttemptRepository.class),
+                      mock(SupplierCategoryCertRepository.class)));
 
   @Test
   @DisplayName("QualificationRepository 恰好一个 bean")

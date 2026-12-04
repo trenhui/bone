@@ -47,6 +47,8 @@ CREATE TABLE IF NOT EXISTS `t_proc_quotation` (
   `valid_until`         DATETIME(3)     NOT NULL,
   `ai_score`            DECIMAL(9,6)    DEFAULT NULL,
   `ai_recommendation`   VARCHAR(64)     DEFAULT NULL,
+  `technical_status`    VARCHAR(32)     NOT NULL DEFAULT 'PENDING',
+  `technical_score`     DECIMAL(6,2)    DEFAULT NULL,
   `created_by`          BIGINT          DEFAULT NULL,
   `updated_by`          BIGINT          DEFAULT NULL,
   `created_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3),

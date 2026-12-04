@@ -4562,11 +4562,24 @@ CREATE TABLE `t_proc_requisition` (
   `tenant_id`           BIGINT          NOT NULL COMMENT '租户ID',
   `pr_no`               VARCHAR(64)     NOT NULL COMMENT '请购单号 PR-{yyyy}-{6位}',
   `org_id`              BIGINT          NOT NULL COMMENT '组织ID',
+  `legal_entity_id`     BIGINT          DEFAULT NULL COMMENT '法人实体ID（目录来源自动下单必需；为空则保持 APPROVED 人工转单）',
   `requester_id`        BIGINT          NOT NULL COMMENT '请购人ID',
+  `approved_by`         BIGINT          DEFAULT NULL COMMENT '审批人ID（四眼原则：不得等于请购人）',
+  `approved_at`         DATETIME(3)     DEFAULT NULL COMMENT '审批时间',
+  `purpose`             VARCHAR(512)    DEFAULT NULL COMMENT '采购用途/申请说明',
+  `asset_flag`          TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '是否资产类（资产类必须指定收货人与地址）',
+  `delivery_address`    VARCHAR(512)    DEFAULT NULL COMMENT '收货地址',
+  `asset_receiver_id`   BIGINT          DEFAULT NULL COMMENT '资产管理员/收货人（资产类必填）',
+  `original_pr_no`      VARCHAR(64)     DEFAULT NULL COMMENT '补提关联的原请购单号',
+  `acceptance_criteria` VARCHAR(512)    DEFAULT NULL COMMENT '验收标准（收货核对依据）',
+  `buyer_id`            BIGINT          DEFAULT NULL COMMENT '采购员（需求池分配/转移责任人）',
+  `category_id`         VARCHAR(64)     DEFAULT NULL COMMENT '采购类别（需求池分类维度）',
   `status`              VARCHAR(32)     NOT NULL COMMENT '状态：DRAFT/SUBMITTED/APPROVED/CONVERTED/CANCELLED',
   `total_amount`        DECIMAL(19,4)   NOT NULL COMMENT '请购总额（分位与行合计一致）',
   `currency`            CHAR(3)         NOT NULL COMMENT '币种 ISO-4217',
   `budget_ref`          VARCHAR(128)    DEFAULT NULL COMMENT '预算引用（占位，L19 待决，不做真实占用）',
+  `requisition_type`    VARCHAR(16)     NOT NULL DEFAULT 'STANDARD' COMMENT '请购类型：STANDARD/PROJECT/MANUAL',
+  `project_ref`         VARCHAR(128)    DEFAULT NULL COMMENT '项目编号（PROJECT类型必填，受项目预算约束）',
   `created_by`          BIGINT          DEFAULT NULL COMMENT '创建人ID',
   `updated_by`          BIGINT          DEFAULT NULL COMMENT '修改人ID',
   `created_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
@@ -4584,11 +4597,15 @@ CREATE TABLE `t_proc_po` (
   `tenant_id`           BIGINT          NOT NULL COMMENT '租户ID',
   `po_no`               VARCHAR(64)     NOT NULL COMMENT '订单号 PO-{yyyy}-{6位}',
   `pr_no`               VARCHAR(64)     DEFAULT NULL COMMENT '来源请购单号（直接建单为 NULL）',
+  `contract_no`         VARCHAR(64)     DEFAULT NULL COMMENT '履行合同号（合同下单必填；直接建单为 NULL）',
+  `source_type`         VARCHAR(32)     NOT NULL DEFAULT 'DIRECT' COMMENT '来源：PR_CONVERT/CONTRACT/DIRECT',
   `org_id`              BIGINT          NOT NULL COMMENT '采购组织ID',
   `vendor_party_id`     VARCHAR(64)     NOT NULL COMMENT '供应商 partyId（经 VendorQueryPort 校验）',
   `legal_entity_id`     BIGINT          NOT NULL COMMENT '采购方法人实体ID（跨法人隔离比对）',
   `status`              VARCHAR(32)     NOT NULL COMMENT '状态：DRAFT/SUBMITTED/APPROVED/SENT/CANCELLED/ACKNOWLEDGED/PARTIAL_RECEIVED/FULLY_RECEIVED/CLOSED',
   `po_amount`           DECIMAL(19,4)   NOT NULL COMMENT '订单总额 = Σ line_amount（强一致不变量）',
+  `original_amount`     DECIMAL(19,4)   NOT NULL DEFAULT 0 COMMENT '原始订单金额（改单只能低于此值）',
+  `received_amount`     DECIMAL(19,4)   NOT NULL DEFAULT 0 COMMENT '累计收货金额（收货-退货，履约回写）',
   `currency`            CHAR(3)         NOT NULL COMMENT '币种 ISO-4217',
   `tax_amount`          DECIMAL(19,4)   NOT NULL DEFAULT 0 COMMENT '税额合计',
   `fx_rate`             DECIMAL(19,8)   DEFAULT NULL COMMENT '汇率（下达时冻结；本币为 NULL）',
@@ -4730,6 +4747,9 @@ CREATE TABLE `t_proc_invoice_submission` (
   `invoice_no`          VARCHAR(64)     NOT NULL COMMENT '发票号',
   `vendor_party_id`     VARCHAR(64)     NOT NULL COMMENT '供应商 partyId（去重键组成）',
   `po_no`               VARCHAR(64)     DEFAULT NULL COMMENT '引用订单号',
+  `invoice_type`        VARCHAR(32)     NOT NULL DEFAULT 'POST_PAYMENT' COMMENT '开票类型：POST_PAYMENT/MILESTONE/SETTLEMENT',
+  `milestone_ref`       VARCHAR(128)    DEFAULT NULL COMMENT '里程碑编号（MILESTONE 必填）',
+  `settlement_period`   VARCHAR(16)     DEFAULT NULL COMMENT '结算周期 yyyy-MM（SETTLEMENT 必填）',
   `amount`              DECIMAL(19,4)   NOT NULL COMMENT '发票金额（TDS）',
   `tax`                 DECIMAL(19,4)   NOT NULL DEFAULT 0 COMMENT '税额',
   `currency`            CHAR(3)         NOT NULL COMMENT '币种 ISO-4217',
@@ -4770,6 +4790,178 @@ CREATE TABLE `t_proc_ir_exception` (
   UNIQUE KEY `uk_proc_ir_exception_dedup` (`tenant_id`,`invoice_no`,`exception_code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='发票例外台账（状态只由 Finance 事件回写，采购域无放行入口）';
 
+-- P2P 全链路补齐（PR 行 / 合同履行 / 收货退货 / 付款请求）
+DROP TABLE IF EXISTS `t_proc_requisition_line`;
+CREATE TABLE `t_proc_requisition_line` (
+  `id`                  BIGINT          NOT NULL COMMENT '请购行主键（Snowflake）',
+  `tenant_id`           BIGINT          NOT NULL COMMENT '租户ID',
+  `requisition_id`      BIGINT          NOT NULL COMMENT '请购单主键',
+  `line_no`             INT             NOT NULL COMMENT '行号（单内唯一）',
+  `item_id`             VARCHAR(64)     NOT NULL COMMENT '物料ID',
+  `item_name`           VARCHAR(256)    DEFAULT NULL COMMENT '物料名称',
+  `category_id`         VARCHAR(64)     DEFAULT NULL COMMENT '采购品类ID（品类归集/寻源分组/跨品类认证）',
+  `vendor_party_id`     VARCHAR(64)     DEFAULT NULL COMMENT '行级供应商（目录来源，自动下单判定）',
+  `quantity`            DECIMAL(19,6)   NOT NULL COMMENT '数量',
+  `converted_qty`       DECIMAL(19,6)   NOT NULL DEFAULT 0 COMMENT '已转单数量（部分转单累加）',
+  `unit`                VARCHAR(16)     DEFAULT NULL COMMENT '计量单位',
+  `net_price`           DECIMAL(19,4)   NOT NULL COMMENT '净价',
+  `tax_rate`            DECIMAL(19,6)   NOT NULL DEFAULT 0 COMMENT '税率',
+  `line_amount`         DECIMAL(19,4)   NOT NULL COMMENT '行金额 = round(net_price × quantity × (1 + tax_rate), 4)',
+  `currency`            CHAR(3)         NOT NULL COMMENT '币种 ISO-4217',
+  `created_by`          BIGINT          DEFAULT NULL COMMENT '创建人ID',
+  `updated_by`          BIGINT          DEFAULT NULL COMMENT '修改人ID',
+  `created_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+  `deleted`             TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '逻辑删除',
+  `version`             INT             NOT NULL DEFAULT 0 COMMENT '乐观锁版本',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_proc_requisition_line` (`tenant_id`,`requisition_id`,`line_no`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='请购行（PR 金额与数量来源）';
+
+DROP TABLE IF EXISTS `t_proc_contract`;
+CREATE TABLE `t_proc_contract` (
+  `id`                  BIGINT          NOT NULL COMMENT '合同主键（Snowflake）',
+  `tenant_id`           BIGINT          NOT NULL COMMENT '租户ID',
+  `contract_no`         VARCHAR(64)     NOT NULL COMMENT '合同号 CT-{yyyy}-{6位}',
+  `contract_type`       VARCHAR(32)     NOT NULL COMMENT 'FRAMEWORK/SINGLE_PROJECT',
+  `vendor_party_id`     VARCHAR(64)     NOT NULL COMMENT '供应商 partyId',
+  `legal_entity_id`     BIGINT          DEFAULT NULL COMMENT '采购方法人实体ID',
+  `org_id`              BIGINT          NOT NULL COMMENT '采购组织ID',
+  `currency`            CHAR(3)         NOT NULL COMMENT '币种 ISO-4217',
+  `total_amount`        DECIMAL(19,4)   NOT NULL COMMENT '合同总额',
+  `consumed_amount`     DECIMAL(19,4)   NOT NULL DEFAULT 0 COMMENT '已承诺金额（PO 占用，取消释放）',
+  `valid_from`          DATETIME(3)     DEFAULT NULL COMMENT '合同生效起',
+  `valid_to`            DATETIME(3)     DEFAULT NULL COMMENT '合同生效止',
+  `source_no`           VARCHAR(64)     DEFAULT NULL COMMENT '来源单号（寻源项目/RFx/中标记录）',
+  `status`              VARCHAR(32)     NOT NULL COMMENT 'DRAFT/ACTIVE/CLOSED',
+  `created_by`          BIGINT          DEFAULT NULL COMMENT '创建人ID',
+  `updated_by`          BIGINT          DEFAULT NULL COMMENT '修改人ID',
+  `created_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+  `deleted`             TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '逻辑删除',
+  `version`             INT             NOT NULL DEFAULT 0 COMMENT '乐观锁版本（额度占用 CAS）',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_proc_contract_no` (`tenant_id`,`contract_no`),
+  KEY `idx_proc_contract_vendor_status` (`tenant_id`,`vendor_party_id`,`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='合同履行（价格来源与额度控制）';
+
+DROP TABLE IF EXISTS `t_proc_contract_price_item`;
+CREATE TABLE `t_proc_contract_price_item` (
+  `id`                  BIGINT          NOT NULL COMMENT '价格条目主键（Snowflake）',
+  `tenant_id`           BIGINT          NOT NULL COMMENT '租户ID',
+  `contract_id`         BIGINT          NOT NULL COMMENT '合同主键',
+  `item_id`             VARCHAR(64)     NOT NULL COMMENT '物料ID',
+  `item_name`           VARCHAR(256)    DEFAULT NULL COMMENT '物料名称',
+  `unit`                VARCHAR(16)     DEFAULT NULL COMMENT '计量单位',
+  `unit_price`          DECIMAL(19,4)   NOT NULL COMMENT '合同单价',
+  `tax_rate`            DECIMAL(19,6)   NOT NULL DEFAULT 0 COMMENT '税率',
+  `currency`            CHAR(3)         NOT NULL COMMENT '币种 ISO-4217',
+  `valid_from`          DATETIME(3)     DEFAULT NULL COMMENT '价格生效起',
+  `valid_to`            DATETIME(3)     DEFAULT NULL COMMENT '价格生效止',
+  `min_qty`             DECIMAL(19,6)   DEFAULT NULL COMMENT '最小起订量',
+  `created_by`          BIGINT          DEFAULT NULL COMMENT '创建人ID',
+  `updated_by`          BIGINT          DEFAULT NULL COMMENT '修改人ID',
+  `created_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+  `deleted`             TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '逻辑删除',
+  `version`             INT             NOT NULL DEFAULT 0 COMMENT '乐观锁版本',
+  PRIMARY KEY (`id`),
+  KEY `idx_proc_contract_item` (`tenant_id`,`contract_id`,`item_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='合同价格清单（多版本、带有效期）';
+
+DROP TABLE IF EXISTS `t_proc_goods_receipt`;
+CREATE TABLE `t_proc_goods_receipt` (
+  `id`                  BIGINT          NOT NULL COMMENT '收货单主键（Snowflake）',
+  `tenant_id`           BIGINT          NOT NULL COMMENT '租户ID',
+  `receipt_no`          VARCHAR(64)     NOT NULL COMMENT '收货单号（租户内唯一，幂等键）',
+  `po_no`               VARCHAR(64)     NOT NULL COMMENT '订单号',
+  `received_by`         VARCHAR(64)     NOT NULL COMMENT '收货人（需求方/资产管理员）',
+  `receipt_date`        DATETIME(3)     DEFAULT NULL COMMENT '收货日期',
+  `total_amount`        DECIMAL(19,4)   NOT NULL DEFAULT 0 COMMENT '本次收货金额（含税）',
+  `currency`            CHAR(3)         NOT NULL COMMENT '币种 ISO-4217',
+  `status`              VARCHAR(32)     NOT NULL COMMENT 'CONFIRMED',
+  `created_by`          BIGINT          DEFAULT NULL COMMENT '创建人ID',
+  `updated_by`          BIGINT          DEFAULT NULL COMMENT '修改人ID',
+  `created_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+  `deleted`             TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '逻辑删除',
+  `version`             INT             NOT NULL DEFAULT 0 COMMENT '乐观锁版本',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_proc_goods_receipt_no` (`tenant_id`,`receipt_no`),
+  KEY `idx_proc_goods_receipt_po` (`tenant_id`,`po_no`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='收货确认单（GR）';
+
+DROP TABLE IF EXISTS `t_proc_goods_receipt_line`;
+CREATE TABLE `t_proc_goods_receipt_line` (
+  `id`                  BIGINT          NOT NULL COMMENT '收货行主键（Snowflake）',
+  `tenant_id`           BIGINT          NOT NULL COMMENT '租户ID',
+  `receipt_id`          BIGINT          NOT NULL COMMENT '收货单主键',
+  `line_no`             INT             NOT NULL COMMENT '行号',
+  `po_line_no`          INT             NOT NULL COMMENT 'PO 行号',
+  `item_id`             VARCHAR(64)     NOT NULL COMMENT '物料ID',
+  `qty`                 DECIMAL(19,6)   NOT NULL COMMENT '收货数量',
+  `amount`              DECIMAL(19,4)   NOT NULL COMMENT '收货金额（含税）',
+  `created_by`          BIGINT          DEFAULT NULL COMMENT '创建人ID',
+  `updated_by`          BIGINT          DEFAULT NULL COMMENT '修改人ID',
+  `created_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+  `deleted`             TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '逻辑删除',
+  `version`             INT             NOT NULL DEFAULT 0 COMMENT '乐观锁版本',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_proc_goods_receipt_line` (`tenant_id`,`receipt_id`,`line_no`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='收货行（数量 DECIMAL(19,6)）';
+
+DROP TABLE IF EXISTS `t_proc_goods_return`;
+CREATE TABLE `t_proc_goods_return` (
+  `id`                  BIGINT          NOT NULL COMMENT '退货主键（Snowflake）',
+  `tenant_id`           BIGINT          NOT NULL COMMENT '租户ID',
+  `return_no`           VARCHAR(64)     NOT NULL COMMENT '退货单号（租户内唯一）',
+  `po_no`               VARCHAR(64)     NOT NULL COMMENT '订单号',
+  `receipt_no`          VARCHAR(64)     NOT NULL COMMENT '原收货单号',
+  `po_line_no`          INT             NOT NULL COMMENT 'PO 行号',
+  `item_id`             VARCHAR(64)     NOT NULL COMMENT '物料ID',
+  `qty`                 DECIMAL(19,6)   NOT NULL COMMENT '退货数量',
+  `amount`              DECIMAL(19,4)   NOT NULL COMMENT '退货金额（含税）',
+  `reason`              VARCHAR(512)    DEFAULT NULL COMMENT '退货原因',
+  `returned_by`         VARCHAR(64)     NOT NULL COMMENT '退货发起人（收货人）',
+  `returned_at`         DATETIME(3)     DEFAULT NULL COMMENT '退货时间',
+  `status`              VARCHAR(32)     NOT NULL COMMENT 'CONFIRMED',
+  `created_by`          BIGINT          DEFAULT NULL COMMENT '创建人ID',
+  `updated_by`          BIGINT          DEFAULT NULL COMMENT '修改人ID',
+  `created_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+  `deleted`             TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '逻辑删除',
+  `version`             INT             NOT NULL DEFAULT 0 COMMENT '乐观锁版本',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_proc_goods_return_no` (`tenant_id`,`return_no`),
+  KEY `idx_proc_goods_return_po` (`tenant_id`,`po_no`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='退接收（由收货人发起）';
+
+DROP TABLE IF EXISTS `t_proc_payment_request`;
+CREATE TABLE `t_proc_payment_request` (
+  `id`                  BIGINT          NOT NULL COMMENT '付款请求主键（Snowflake）',
+  `tenant_id`           BIGINT          NOT NULL COMMENT '租户ID',
+  `request_no`          VARCHAR(64)     NOT NULL COMMENT '付款请求号',
+  `invoice_no`          VARCHAR(64)     NOT NULL COMMENT '发票号（一票一请求）',
+  `po_no`               VARCHAR(64)     DEFAULT NULL COMMENT '订单号',
+  `amount`              DECIMAL(19,4)   NOT NULL COMMENT '请求付款金额',
+  `currency`            CHAR(3)         NOT NULL COMMENT '币种 ISO-4217',
+  `status`              VARCHAR(32)     NOT NULL COMMENT 'REQUESTED/PAID',
+  `finance_event_id`    VARCHAR(64)     DEFAULT NULL COMMENT 'Finance 付款回传事件ID',
+  `requested_at`        DATETIME(3)     DEFAULT NULL COMMENT '请求时点',
+  `paid_at`             DATETIME(3)     DEFAULT NULL COMMENT '付款完成时点',
+  `created_by`          BIGINT          DEFAULT NULL COMMENT '创建人ID',
+  `updated_by`          BIGINT          DEFAULT NULL COMMENT '修改人ID',
+  `created_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+  `deleted`             TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '逻辑删除',
+  `version`             INT             NOT NULL DEFAULT 0 COMMENT '乐观锁版本',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_proc_payment_request_no` (`tenant_id`,`request_no`),
+  UNIQUE KEY `uk_proc_payment_request_invoice` (`tenant_id`,`invoice_no`),
+  KEY `idx_proc_payment_request_po` (`tenant_id`,`po_no`,`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='付款请求（采购域只发请求，不裁决付款）';
+
 
 -- ============================================================
 -- 采购业务模块骨架（procuraAI 批次4）：寻源 / 准入 / 风险绩效 6 张核心表
@@ -4785,6 +4977,7 @@ CREATE TABLE `t_proc_sourcing_project` (
   `id`                  BIGINT          NOT NULL COMMENT '寻源项目主键（Snowflake）',
   `tenant_id`           BIGINT          NOT NULL COMMENT '租户ID',
   `project_no`          VARCHAR(64)     NOT NULL COMMENT '项目编号（业务唯一键）',
+  `pr_no`               VARCHAR(64)     DEFAULT NULL COMMENT '来源请购单号（PR→寻源可追溯键；独立寻源为 NULL）',
   `category_id`         VARCHAR(64)     NOT NULL COMMENT '品类ID',
   `budget_amount`       DECIMAL(19,4)   NOT NULL COMMENT '预算金额（TDS）',
   `currency`            CHAR(3)         NOT NULL COMMENT '币种 ISO-4217',
@@ -4793,6 +4986,9 @@ CREATE TABLE `t_proc_sourcing_project` (
   `owner_id`            VARCHAR(64)     DEFAULT NULL COMMENT '项目负责人',
   `window_start`        DATETIME(3)     DEFAULT NULL COMMENT '寻源窗口起 UTC',
   `window_end`          DATETIME(3)     DEFAULT NULL COMMENT '寻源窗口止 UTC（截止后禁止收标）',
+  `comparison_approved_by` VARCHAR(64) DEFAULT NULL COMMENT '比价审批人（过程留痕）',
+  `comparison_approved_at` DATETIME(3) DEFAULT NULL COMMENT '比价审批时间 UTC',
+  `cancel_reason`       VARCHAR(512)    DEFAULT NULL COMMENT '作废原因（撤回/作废回需求池）',
   `created_by`          BIGINT          DEFAULT NULL COMMENT '创建人ID',
   `updated_by`          BIGINT          DEFAULT NULL COMMENT '修改人ID',
   `created_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
@@ -4872,6 +5068,92 @@ CREATE TABLE `t_proc_onboarding` (
   UNIQUE KEY `uk_proc_onboarding_no` (`tenant_id`,`onboarding_no`),
   UNIQUE KEY `uk_proc_onboarding_in_review` (`tenant_id`,`in_review_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='供应商准入单（一个供应商同时仅一个 IN_REVIEW；APPROVED 必须人工终决）';
+
+DROP TABLE IF EXISTS `t_proc_permission_exam`;
+CREATE TABLE `t_proc_permission_exam` (
+  `id`                  BIGINT          NOT NULL COMMENT '考试主键（Snowflake）',
+  `tenant_id`           BIGINT          NOT NULL COMMENT '租户ID',
+  `exam_no`             VARCHAR(64)     NOT NULL COMMENT '考试编号（业务唯一键）',
+  `role_key`            VARCHAR(64)     NOT NULL COMMENT '适用角色：buyer/finance/legal/demand',
+  `category_id`         VARCHAR(64)     DEFAULT NULL COMMENT '适用品类（空表示角色通用考试）',
+  `title`               VARCHAR(256)    NOT NULL COMMENT '考试标题',
+  `questions_json`      MEDIUMTEXT      NOT NULL COMMENT '题目 JSON：[{question,options:[],correctIndex}]',
+  `pass_score`          INT             NOT NULL DEFAULT 60 COMMENT '及格分（0-100）',
+  `status`              VARCHAR(32)     NOT NULL COMMENT 'DRAFT/PUBLISHED/ARCHIVED',
+  `created_by`          BIGINT          DEFAULT NULL COMMENT '创建人ID',
+  `updated_by`          BIGINT          DEFAULT NULL COMMENT '修改人ID',
+  `created_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+  `deleted`             TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '逻辑删除',
+  `version`             INT             NOT NULL DEFAULT 0 COMMENT '乐观锁版本',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_proc_permission_exam_no` (`tenant_id`,`exam_no`),
+  KEY `idx_proc_permission_exam_role` (`tenant_id`,`role_key`,`category_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='角色权限考试（承担某角色/品类前必须通过）';
+
+DROP TABLE IF EXISTS `t_proc_exam_attempt`;
+CREATE TABLE `t_proc_exam_attempt` (
+  `id`                  BIGINT          NOT NULL COMMENT '答题记录主键（Snowflake）',
+  `tenant_id`           BIGINT          NOT NULL COMMENT '租户ID',
+  `attempt_no`          VARCHAR(64)     NOT NULL COMMENT '答题流水号（业务唯一键）',
+  `exam_no`             VARCHAR(64)     NOT NULL COMMENT '考试编号',
+  `user_id`             BIGINT          NOT NULL COMMENT '答题人ID',
+  `answers_json`        TEXT            NOT NULL COMMENT '答题 JSON：[selectedIndex,...]，长度与题目数一致',
+  `score`               INT             NOT NULL DEFAULT 0 COMMENT '得分（0-100，自动阅卷）',
+  `passed`              TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '是否及格',
+  `attempted_at`        DATETIME(3)     NOT NULL COMMENT '答题时间 UTC',
+  `created_by`          BIGINT          DEFAULT NULL COMMENT '创建人ID',
+  `updated_by`          BIGINT          DEFAULT NULL COMMENT '修改人ID',
+  `created_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+  `deleted`             TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '逻辑删除',
+  `version`             INT             NOT NULL DEFAULT 0 COMMENT '乐观锁版本',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_proc_exam_attempt_no` (`tenant_id`,`attempt_no`),
+  KEY `idx_proc_exam_attempt_user` (`tenant_id`,`user_id`,`exam_no`),
+  KEY `idx_proc_exam_attempt_exam` (`tenant_id`,`exam_no`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='考试答题记录（自动阅卷，及格即获得该角色/品类资格）';
+
+DROP TABLE IF EXISTS `t_proc_supplier_category_cert`;
+CREATE TABLE `t_proc_supplier_category_cert` (
+  `id`                  BIGINT          NOT NULL COMMENT '供应商品类认证主键（Snowflake）',
+  `tenant_id`           BIGINT          NOT NULL COMMENT '租户ID',
+  `supplier_id`         VARCHAR(64)     NOT NULL COMMENT '供应商 partyId',
+  `category_id`         VARCHAR(64)     NOT NULL COMMENT '供货品类ID',
+  `cert_no`             VARCHAR(128)    DEFAULT NULL COMMENT '认证编号/资质证明号',
+  `issued_at`           DATETIME(3)     DEFAULT NULL COMMENT '发证日 UTC',
+  `expires_at`          DATETIME(3)     DEFAULT NULL COMMENT '到期日 UTC（过期不得供货）',
+  `status`              VARCHAR(32)     NOT NULL COMMENT 'ACTIVE/EXPIRED',
+  `created_by`          BIGINT          DEFAULT NULL COMMENT '创建人ID',
+  `updated_by`          BIGINT          DEFAULT NULL COMMENT '修改人ID',
+  `created_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+  `deleted`             TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '逻辑删除',
+  `version`             INT             NOT NULL DEFAULT 0 COMMENT '乐观锁版本',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_proc_supplier_category_cert` (`tenant_id`,`supplier_id`,`category_id`),
+  KEY `idx_proc_supplier_category_cert_cat` (`tenant_id`,`category_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='供应商跨品类供货认证（寻源/下单准入校验依据）';
+
+DROP TABLE IF EXISTS `t_proc_evaluation_reminder`;
+CREATE TABLE `t_proc_evaluation_reminder` (
+  `id`                  BIGINT          NOT NULL COMMENT '催评记录主键（Snowflake）',
+  `tenant_id`           BIGINT          NOT NULL COMMENT '租户ID',
+  `reminder_no`         VARCHAR(128)    NOT NULL COMMENT '催评流水号（业务唯一键）',
+  `rfx_no`              VARCHAR(64)     NOT NULL COMMENT 'RFx 编号',
+  `pending_count`       INT             NOT NULL COMMENT '催评时待技术评审的报价数量（0 表示无待评）',
+  `reminded_by`         VARCHAR(128)    NOT NULL COMMENT '催评人（登录态操作人）',
+  `reminded_at`         DATETIME(3)     NOT NULL COMMENT '催评时间 UTC',
+  `created_by`          BIGINT          DEFAULT NULL COMMENT '创建人ID',
+  `updated_by`          BIGINT          DEFAULT NULL COMMENT '修改人ID',
+  `created_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+  `deleted`             TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '逻辑删除',
+  `version`             INT             NOT NULL DEFAULT 0 COMMENT '乐观锁版本',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_proc_evaluation_reminder_no` (`tenant_id`,`reminder_no`),
+  KEY `idx_proc_evaluation_reminder_rfx` (`tenant_id`,`rfx_no`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='寻源催评留痕（催评人/时间/待评数量，供过程审计）';
 
 DROP TABLE IF EXISTS `t_proc_risk_alert`;
 CREATE TABLE `t_proc_risk_alert` (
@@ -5188,6 +5470,8 @@ CREATE TABLE `t_proc_quotation` (
   `valid_until`         DATETIME(3)     NOT NULL COMMENT '报价有效期止 UTC',
   `ai_score`            DECIMAL(9,6)    DEFAULT NULL COMMENT 'AI建议评分，不产生授标结论',
   `ai_recommendation`   VARCHAR(64)     DEFAULT NULL COMMENT 'AI建议排序引用，不存模型 output 原文',
+  `technical_status`    VARCHAR(32)     NOT NULL DEFAULT 'PENDING' COMMENT '技术评审结论：PENDING/PASSED/FAILED',
+  `technical_score`     DECIMAL(6,2)    DEFAULT NULL COMMENT '技术评分 0-100',
   `created_by`          BIGINT          DEFAULT NULL COMMENT '创建人ID',
   `updated_by`          BIGINT          DEFAULT NULL COMMENT '修改人ID',
   `created_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
@@ -5244,6 +5528,100 @@ CREATE TABLE `t_proc_capa` (
   UNIQUE KEY `uk_proc_capa` (`tenant_id`,`capa_no`),
   KEY `idx_proc_capa_status_due` (`tenant_id`,`status`,`due_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='CAPA事实（超期转人工，关闭需具名与证据，不自动改变供应商状态）';
+
+-- 目录化自助采购（0171_procurement_catalog_item）：协议价目录项，价格服务端唯一来源。
+DROP TABLE IF EXISTS `t_proc_catalog_item`;
+CREATE TABLE `t_proc_catalog_item` (
+  `id`                  BIGINT          NOT NULL COMMENT '目录项主键（Snowflake）',
+  `tenant_id`           BIGINT          NOT NULL COMMENT '租户ID',
+  `catalog_id`          VARCHAR(64)     NOT NULL COMMENT '目录ID（协议目录/场景套餐）',
+  `item_id`             VARCHAR(64)     NOT NULL COMMENT '物料ID',
+  `item_name`           VARCHAR(256)    DEFAULT NULL COMMENT '物料名称',
+  `unit`                VARCHAR(16)     DEFAULT NULL COMMENT '计量单位',
+  `unit_price`          DECIMAL(19,4)   NOT NULL COMMENT '目录价（未税净价，服务端计价唯一来源）',
+  `currency`            CHAR(3)         NOT NULL COMMENT '币种 ISO-4217',
+  `vendor_party_id`     VARCHAR(64)     DEFAULT NULL COMMENT '协议供应商 partyId',
+  `contract_no`         VARCHAR(64)     DEFAULT NULL COMMENT '框架合同号',
+  `category_id`         VARCHAR(64)     DEFAULT NULL COMMENT '采购品类ID',
+  `effective_from`      DATETIME(3)     NOT NULL COMMENT '生效开始',
+  `effective_to`        DATETIME(3)     DEFAULT NULL COMMENT '生效截止，NULL=长期有效',
+  `active`              TINYINT(1)      NOT NULL DEFAULT 1 COMMENT '是否启用（停用不物理删除）',
+  `created_by`          BIGINT          DEFAULT NULL COMMENT '创建人ID',
+  `updated_by`          BIGINT          DEFAULT NULL COMMENT '修改人ID',
+  `created_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+  `deleted`             TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '逻辑删除',
+  `version`             INT             NOT NULL DEFAULT 0 COMMENT '乐观锁版本',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_proc_catalog_item` (`tenant_id`,`catalog_id`,`item_id`),
+  KEY `idx_proc_catalog_item_available` (`tenant_id`,`active`,`effective_from`,`effective_to`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='目录化自助采购项（目录价服务端唯一来源，停用不物理删除）';
+
+-- 场景套餐（0174_seed_procurement_catalog_bundle）：套餐只打包目录项与每套数量，不持有套餐价。
+DROP TABLE IF EXISTS `t_proc_catalog_bundle`;
+CREATE TABLE `t_proc_catalog_bundle` (
+  `id`                  BIGINT          NOT NULL COMMENT '套餐主键（Snowflake）',
+  `tenant_id`           BIGINT          NOT NULL COMMENT '租户ID',
+  `bundle_id`           VARCHAR(64)     NOT NULL COMMENT '套餐编号（租户内唯一）',
+  `bundle_name`         VARCHAR(256)    DEFAULT NULL COMMENT '套餐名称',
+  `category_id`         VARCHAR(64)     DEFAULT NULL COMMENT '适用品类ID',
+  `effective_from`      DATETIME(3)     NOT NULL COMMENT '生效开始',
+  `effective_to`        DATETIME(3)     DEFAULT NULL COMMENT '生效截止，NULL=长期有效',
+  `active`              TINYINT(1)      NOT NULL DEFAULT 1 COMMENT '是否启用（停用不物理删除）',
+  `created_by`          BIGINT          DEFAULT NULL COMMENT '创建人ID',
+  `updated_by`          BIGINT          DEFAULT NULL COMMENT '修改人ID',
+  `created_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+  `deleted`             TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '逻辑删除',
+  `version`             INT             NOT NULL DEFAULT 0 COMMENT '乐观锁版本',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_proc_catalog_bundle` (`tenant_id`,`bundle_id`),
+  KEY `idx_proc_catalog_bundle_available` (`tenant_id`,`active`,`effective_from`,`effective_to`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='场景套餐（只打包目录项与数量，不持有套餐价）';
+
+DROP TABLE IF EXISTS `t_proc_catalog_bundle_item`;
+CREATE TABLE `t_proc_catalog_bundle_item` (
+  `id`                  BIGINT          NOT NULL COMMENT '套餐组成行主键（Snowflake）',
+  `tenant_id`           BIGINT          NOT NULL COMMENT '租户ID',
+  `bundle_id`           VARCHAR(64)     NOT NULL COMMENT '套餐编号',
+  `catalog_id`          VARCHAR(64)     NOT NULL COMMENT '目录ID',
+  `item_id`             VARCHAR(64)     NOT NULL COMMENT '物料ID',
+  `quantity`            DECIMAL(19,6)   NOT NULL COMMENT '每套数量（下单时乘以套数）',
+  `created_by`          BIGINT          DEFAULT NULL COMMENT '创建人ID',
+  `updated_by`          BIGINT          DEFAULT NULL COMMENT '修改人ID',
+  `created_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+  `deleted`             TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '逻辑删除',
+  `version`             INT             NOT NULL DEFAULT 0 COMMENT '乐观锁版本',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_proc_catalog_bundle_item` (`tenant_id`,`bundle_id`,`catalog_id`,`item_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='场景套餐组成（目录项 + 每套数量）';
+
+DROP TABLE IF EXISTS `t_proc_po_amendment`;
+CREATE TABLE `t_proc_po_amendment` (
+  `id`                  BIGINT          NOT NULL COMMENT '改单留痕主键（Snowflake）',
+  `tenant_id`           BIGINT          NOT NULL COMMENT '租户ID',
+  `po_id`               BIGINT          NOT NULL COMMENT '采购订单主表ID',
+  `po_no`               VARCHAR(64)     NOT NULL COMMENT '订单号（冗余便于按单号查询）',
+  `amendment_no`        INT             NOT NULL COMMENT '改单序号（同一PO内从1递增）',
+  `amended_by`          BIGINT          NOT NULL COMMENT '改单人ID（登录态，不接受客户端自报）',
+  `amended_at`          DATETIME(3)     NOT NULL COMMENT '改单时间',
+  `before_amount`       DECIMAL(19,4)   NOT NULL COMMENT '改单前订单总额',
+  `after_amount`        DECIMAL(19,4)   NOT NULL COMMENT '改单后订单总额',
+  `before_line_count`   INT             NOT NULL COMMENT '改单前行数',
+  `after_line_count`    INT             NOT NULL COMMENT '改单后行数',
+  `reason`              VARCHAR(512)    NOT NULL COMMENT '改单审批依据（必填）',
+  `created_by`          BIGINT          DEFAULT NULL COMMENT '创建人ID',
+  `updated_by`          BIGINT          DEFAULT NULL COMMENT '修改人ID',
+  `created_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at`          DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+  `deleted`             TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '逻辑删除',
+  `version`             INT             NOT NULL DEFAULT 0 COMMENT '乐观锁版本',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_proc_po_amendment_no` (`tenant_id`,`po_id`,`amendment_no`),
+  KEY `idx_proc_po_amendment_po` (`tenant_id`,`po_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='采购订单改单审批留痕（改单前后金额与改单人，不可变）';
+
 -- 案件签收三表（0142_claim_secure_signing）：批次/明细/轨迹
 --   · 幂等：CREATE TABLE IF NOT EXISTS；终态断言失败用存储过程 SIGNAL（PREPARE 不支持 SIGNAL）；
 --   · 本脚本为本地/部署迁移，不在本机会话对共享生产库执行 DDL。

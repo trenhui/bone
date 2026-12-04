@@ -25,13 +25,33 @@ public enum PoStatus {
     t.put(DRAFT, Map.of(PoEvent.SUBMIT, SUBMITTED, PoEvent.CANCEL, CANCELLED));
     t.put(SUBMITTED, Map.of(PoEvent.APPROVE, APPROVED, PoEvent.CANCEL, CANCELLED));
     t.put(APPROVED, Map.of(PoEvent.SEND, SENT, PoEvent.CANCEL, CANCELLED));
-    // 履约切片受控解锁：SENT 只允许唯一一条 ACKNOWLEDGE → ACKNOWLEDGED（ASN 的可信上游）。
-    t.put(SENT, Map.of(PoEvent.ACKNOWLEDGE, ACKNOWLEDGED));
-    // 其余履约保留状态仍无推进入口（fail-closed，避免提前实现 05 收货/关闭语义）
-    for (PoStatus terminal :
-        new PoStatus[] {ACKNOWLEDGED, PARTIAL_RECEIVED, FULLY_RECEIVED, CLOSED, CANCELLED}) {
-      t.put(terminal, Map.of());
-    }
+    // 履约：SENT 可先确认再收货，也可直接收货（部分供应商不走 PO 确认）。
+    t.put(
+        SENT,
+        Map.of(
+            PoEvent.ACKNOWLEDGE, ACKNOWLEDGED,
+            PoEvent.RECEIVE_PARTIAL, PARTIAL_RECEIVED,
+            PoEvent.RECEIVE_FULL, FULLY_RECEIVED));
+    t.put(
+        ACKNOWLEDGED,
+        Map.of(
+            PoEvent.RECEIVE_PARTIAL, PARTIAL_RECEIVED,
+            PoEvent.RECEIVE_FULL, FULLY_RECEIVED));
+    t.put(
+        PARTIAL_RECEIVED,
+        Map.of(
+            PoEvent.RECEIVE_PARTIAL, PARTIAL_RECEIVED,
+            PoEvent.RECEIVE_FULL, FULLY_RECEIVED,
+            PoEvent.RETURN_PARTIAL, PARTIAL_RECEIVED,
+            PoEvent.RETURN_ALL, ACKNOWLEDGED));
+    t.put(
+        FULLY_RECEIVED,
+        Map.of(
+            PoEvent.RETURN_PARTIAL, PARTIAL_RECEIVED,
+            PoEvent.RETURN_ALL, ACKNOWLEDGED,
+            PoEvent.CLOSE, CLOSED));
+    t.put(CLOSED, Map.of());
+    t.put(CANCELLED, Map.of());
     TRANSITIONS = Collections.unmodifiableMap(t);
   }
 

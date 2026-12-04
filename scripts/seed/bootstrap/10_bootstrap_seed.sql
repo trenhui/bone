@@ -28,7 +28,9 @@ REPLACE INTO `iam_menu` (`id`, `tenant_id`, `name`, `parent_id`, `path`, `icon`,
 (980000000000000302,1001,'AI 建议',920000000000000301,'/procurement#/advisory','ShoppingOutlined',8,'procurement:ai-advisory:read',1,NULL,NULL,'2026-12-03 10:40:00.000','2026-12-03 10:40:00.000',0,0),
 (980000000000000303,1001,'寻源工作台',920000000000000301,'/procurement#/sourcing','ShoppingOutlined',9,'procurement:sourcing-project:write',1,NULL,NULL,'2026-12-03 10:40:00.000','2026-12-03 10:40:00.000',0,0),
 (980000000000000304,1001,'供应商准入',920000000000000301,'/procurement#/supplier-onboarding','ShoppingOutlined',10,'procurement:qualification:read',1,NULL,NULL,'2026-12-03 10:40:00.000','2026-12-03 10:40:00.000',0,0),
-(980000000000000305,1001,'风险与绩效',920000000000000301,'/procurement#/supplier-risk','ShoppingOutlined',11,'procurement:performance-score:read',1,NULL,NULL,'2026-12-03 10:40:00.000','2026-12-03 10:40:00.000',0,0);
+(980000000000000305,1001,'风险与绩效',920000000000000301,'/procurement#/supplier-risk','ShoppingOutlined',11,'procurement:performance-score:read',1,NULL,NULL,'2026-12-03 10:40:00.000','2026-12-03 10:40:00.000',0,0),
+(980000000000000206,0,'流程指引',920000000000000201,'/procurement#/guide','ShoppingOutlined',12,'procurement:transaction:read',1,NULL,NULL,'2026-12-03 11:20:00.000','2026-12-03 11:20:00.000',0,0),
+(980000000000000306,1001,'流程指引',920000000000000301,'/procurement#/guide','ShoppingOutlined',12,'procurement:transaction:read',1,NULL,NULL,'2026-12-03 11:20:00.000','2026-12-03 11:20:00.000',0,0);
 
 -- ── sys_dict_type：导出 34 行（源库 108 行，排除 74）
 --    字典类型：下拉/枚举的取值域定义；排除 E2E 联调字典

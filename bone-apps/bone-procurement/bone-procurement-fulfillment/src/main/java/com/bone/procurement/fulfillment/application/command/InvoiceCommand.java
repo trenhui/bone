@@ -14,7 +14,13 @@ public record InvoiceCommand(
     BigDecimal tax,
     String currency,
     @NotBlank String category,
-    List<InvoiceLine> lines) {
+    List<InvoiceLine> lines,
+    /** 开票类型：POST_PAYMENT（默认）/ MILESTONE / SETTLEMENT。 */
+    String invoiceType,
+    /** 里程碑编号：MILESTONE 必填。 */
+    String milestoneRef,
+    /** 结算周期 yyyy-MM：SETTLEMENT 必填。 */
+    String settlementPeriod) {
 
   public record InvoiceLine(String itemNo, BigDecimal qty, BigDecimal price, BigDecimal amount) {}
 }

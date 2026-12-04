@@ -72,11 +72,12 @@ public final class SupplyRelationship {
         tenantId, relationshipId, partyId, purchasingOrgId, List.copyOf(next));
   }
 
-  /** 改价：为既有条目追加版本 +1 的新条目，不修改原条目。 */
+  /** 改价：为既有条目追加版本 +1 的新条目，不修改原条目；品类沿用当前条目。 */
   public SupplyRelationship reprice(String itemCode, BigDecimal newUnitPrice, String uom) {
     SupplierItem current =
         currentItem(itemCode).orElseThrow(() -> new DomainException("供货条目不存在，无法改价: " + itemCode));
-    return addItem(SupplierItem.of(itemCode, current.version() + 1L, newUnitPrice, uom));
+    return addItem(
+        SupplierItem.of(itemCode, current.version() + 1L, newUnitPrice, uom, current.categoryId()));
   }
 
   /** 取某条目的当前生效版本（版本号最大者）；不存在返回 empty。 */

@@ -1,10 +1,15 @@
 package com.bone.procurement.transaction.domain.model.po;
 
-/** 采购订单领域事件（ACKNOWLEDGE 为履约切片受控解锁的唯一迁移；其余履约段事件保留枚举但无入口）。 */
+/** 采购订单领域事件：审批、下达、履约确认与收货/退回驱动。 */
 public enum PoEvent {
   SUBMIT,
   APPROVE,
   SEND,
   ACKNOWLEDGE,
+  RECEIVE_PARTIAL,
+  RECEIVE_FULL,
+  RETURN_PARTIAL,
+  RETURN_ALL,
+  CLOSE,
   CANCEL
 }

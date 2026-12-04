@@ -4,6 +4,7 @@ import com.bone.procurement.business.application.BusinessRepository;
 import com.bone.procurement.business.domain.model.business.Award;
 import com.bone.procurement.business.domain.model.business.Bid;
 import com.bone.procurement.business.domain.model.business.Capa;
+import com.bone.procurement.business.domain.model.business.EvaluationReminder;
 import com.bone.procurement.business.domain.model.business.Quotation;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,6 +18,7 @@ public class InMemoryBusinessRepository implements BusinessRepository {
   private final Map<String, Quotation> quotations = new LinkedHashMap<>();
   private final Map<String, Award> awards = new LinkedHashMap<>();
   private final Map<String, Capa> capas = new LinkedHashMap<>();
+  private final Map<String, EvaluationReminder> reminders = new LinkedHashMap<>();
 
   @Override
   public Bid saveBid(Bid bid) {
@@ -85,6 +87,13 @@ public class InMemoryBusinessRepository implements BusinessRepository {
   }
 
   @Override
+  public Optional<Quotation> findQuotationById(Long tenantId, String quoteId) {
+    requireTenant(tenantId);
+    return Optional.ofNullable(quotations.get(key(tenantId, quoteId)))
+        .filter(q -> sameTenant(tenantId, q.tenantId()));
+  }
+
+  @Override
   public Award saveAward(Award award) {
     requireTenant(award.tenantId());
     String k = key(award.tenantId(), award.rfxNo());
@@ -134,6 +143,21 @@ public class InMemoryBusinessRepository implements BusinessRepository {
     return capa;
   }
 
+  @Override
+  public EvaluationReminder saveEvaluationReminder(EvaluationReminder reminder) {
+    requireTenant(reminder.tenantId());
+    reminders.put(key(reminder.tenantId(), reminder.reminderNo()), reminder);
+    return reminder;
+  }
+
+  @Override
+  public List<EvaluationReminder> findEvaluationReminders(Long tenantId, String rfxNo) {
+    requireTenant(tenantId);
+    return reminders.values().stream()
+        .filter(r -> sameTenant(tenantId, r.tenantId()) && r.rfxNo().equals(rfxNo))
+        .toList();
+  }
+
   private static Bid copy(Bid bid) {
     return Bid.restore(
         bid.tenantId(),
@@ -161,7 +185,7 @@ public class InMemoryBusinessRepository implements BusinessRepository {
   }
 
   public int size() {
-    return bids.size() + quotations.size() + awards.size() + capas.size();
+    return bids.size() + quotations.size() + awards.size() + capas.size() + reminders.size();
   }
 
   private static boolean sameTenant(Long left, Long right) {

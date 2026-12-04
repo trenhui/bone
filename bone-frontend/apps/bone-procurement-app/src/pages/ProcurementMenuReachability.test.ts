@@ -61,7 +61,13 @@ describe('采购路由入口可达性', () => {
     }
   });
 
+  it('流程指引同时登记菜单、共享导航与前端路由', () => {
+    expect(menuRoutes()).toContain('/guide');
+    expect(navRoutes()).toContain('/guide');
+    expect(appRoutes()).toContain('/guide');
+  });
+
   it('App 业务路由未被裁剪', () => {
-    expect(appRoutes().length).toBeGreaterThanOrEqual(12);
+    expect(appRoutes().length).toBeGreaterThanOrEqual(13);
   });
 });

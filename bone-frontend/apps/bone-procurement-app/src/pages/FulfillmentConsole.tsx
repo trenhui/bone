@@ -152,6 +152,9 @@ export default function FulfillmentConsole(): JSX.Element {
         tax: values.tax,
         currency: values.currency,
         category: values.category,
+        invoiceType: values.invoiceType ?? 'POST_PAYMENT',
+        milestoneRef: values.milestoneRef,
+        settlementPeriod: values.settlementPeriod,
         lines: [],
       };
       await fulfillmentApi.submitInvoice(payload);
@@ -303,6 +306,50 @@ export default function FulfillmentConsole(): JSX.Element {
             </Form.Item>
             <Form.Item label="品类" name="category" rules={[{ required: true }]}>
               <Input />
+            </Form.Item>
+            <Form.Item label="开票类型" name="invoiceType" initialValue="POST_PAYMENT">
+              <Select
+                style={{ width: 150 }}
+                options={[
+                  { value: 'POST_PAYMENT', label: '后付型' },
+                  { value: 'MILESTONE', label: '里程碑型' },
+                  { value: 'SETTLEMENT', label: '结算型' },
+                ]}
+              />
+            </Form.Item>
+            <Form.Item
+              noStyle
+              shouldUpdate={(prev, cur) => prev.invoiceType !== cur.invoiceType}
+            >
+              {({ getFieldValue }) => {
+                const t = getFieldValue('invoiceType');
+                if (t === 'MILESTONE') {
+                  return (
+                    <Form.Item
+                      label="里程碑编号"
+                      name="milestoneRef"
+                      rules={[{ required: true, message: '里程碑型必须填写里程碑编号' }]}
+                    >
+                      <Input />
+                    </Form.Item>
+                  );
+                }
+                if (t === 'SETTLEMENT') {
+                  return (
+                    <Form.Item
+                      label="结算周期（yyyy-MM）"
+                      name="settlementPeriod"
+                      rules={[
+                        { required: true, message: '结算型必须填写结算周期' },
+                        { pattern: /^\d{4}-(0[1-9]|1[0-2])$/, message: '格式应为 yyyy-MM' },
+                      ]}
+                    >
+                      <Input placeholder="2026-11" />
+                    </Form.Item>
+                  );
+                }
+                return null;
+              }}
             </Form.Item>
           </Space>
           {canWrite(access) && (

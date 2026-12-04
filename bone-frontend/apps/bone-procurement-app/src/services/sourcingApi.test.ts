@@ -82,7 +82,6 @@ describe('sourcingApi 请求形状与 fail-closed 契约', () => {
       rfxNo: 'RFX-1',
       supplierId: 'S-1',
       sourceRef: 'SRC-1',
-      dueAt: '2026-12-01T00:00:00Z',
     });
     await sourcingApi.recordQuotation({
       quoteId: 'Q-1',

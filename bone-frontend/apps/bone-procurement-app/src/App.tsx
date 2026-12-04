@@ -13,6 +13,11 @@ import GovernanceStatus from './pages/GovernanceStatus';
 import SourcingConsole from './pages/SourcingConsole';
 import SupplierOnboarding from './pages/SupplierOnboarding';
 import SupplierRisk from './pages/SupplierRisk';
+import ProcurementGuide from './pages/ProcurementGuide';
+import ContractConsole from './pages/ContractConsole';
+import ReceivingPaymentsConsole from './pages/ReceivingPaymentsConsole';
+import CatalogConsole from './pages/CatalogConsole';
+import CompetenceConsole from './pages/CompetenceConsole';
 import ProcurementWorkbenchNav from './components/ProcurementWorkbenchNav';
 
 type MessageApi = ReturnType<typeof AntdApp.useApp>['message'];
@@ -35,8 +40,11 @@ const AppContent: React.FC = () => {
         <ProcurementWorkbenchNav />
         <Routes>
           <Route path="/transactions" element={<PurchaseConsole />} />
+          <Route path="/catalog" element={<CatalogConsole />} />
           <Route path="/suppliers" element={<SupplierManagement />} />
           <Route path="/fulfillment" element={<FulfillmentConsole />} />
+          <Route path="/contracts" element={<ContractConsole />} />
+          <Route path="/receiving-payments" element={<ReceivingPaymentsConsole />} />
           <Route path="/transactions/fulfillment" element={<Navigate to="/fulfillment" replace />} />
           <Route path="/contract-review" element={<ContractReviewDisclosure />} />
           <Route path="/contract-hitl" element={<ContractHitlConsole />} />
@@ -47,6 +55,8 @@ const AppContent: React.FC = () => {
           <Route path="/sourcing" element={<SourcingConsole />} />
           <Route path="/supplier-onboarding" element={<SupplierOnboarding />} />
           <Route path="/supplier-risk" element={<SupplierRisk />} />
+          <Route path="/competence" element={<CompetenceConsole />} />
+          <Route path="/guide" element={<ProcurementGuide />} />
           <Route path="/" element={<Navigate to="/transactions" replace />} />
         </Routes>
       </Router>
