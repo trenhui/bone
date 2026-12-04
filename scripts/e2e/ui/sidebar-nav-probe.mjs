@@ -68,9 +68,12 @@ check('侧栏容器存在', (await page.locator('.sn-root').count()) > 0);
 check('存在「当前应用」上下文头', (await page.locator('.sn-ctx').count()) > 0);
 
 const ctxName = (await page.locator('.sn-ctx-name').innerText()).trim();
-check('首页上下文 = 首页仪表盘', ctxName.includes('首页仪表盘'), ctxName);
-const ctxLayer = (await page.locator('.sn-ctx-layer').innerText()).trim();
-check('上下文头标注应用层级', ['内核', '业务', 'Agent'].includes(ctxLayer), ctxLayer);
+// 2026-12-04 改造后语义：上下文头显示的是「我在哪个应用」，不是「我在哪个页面」。
+// 首页仪表盘是平台级落点（`/`），不属于任何归属域 → 回退到「平台控制台」，
+// 显示成「身份与权限」反而是错的（点那个磁贴不会回到首页）。
+check('首页上下文 = 平台控制台（首页不属于任何归属域）', ctxName.includes('平台控制台'), ctxName);
+// 层级徽标只在「当前页确实属于某个应用」时渲染；首页无归属 → 不渲染空徽标
+check('首页不渲染空的层级徽标', (await page.locator('.sn-ctx-layer').count()) === 0);
 check('存在菜单筛选框', (await page.locator('.sn-filter-input').count()) > 0);
 check('存在底部信息条', (await page.locator('.sn-foot').count()) > 0);
 await shot(page, 'nav-01-侧栏展开态');
@@ -123,6 +126,9 @@ await page.waitForTimeout(1200);
 check('Enter 跳转到命中页面', page.url().includes('/sclaim/claim'), page.url());
 check('跳转后筛选自动清空', (await page.inputValue('.sn-filter-input')) === '');
 check('跳转后上下文头切到智能理赔', (await page.locator('.sn-ctx-name').innerText()).includes('智能理赔'));
+// 进入具体应用后必须标注层级（理赔是 L2 → 「业务」；缺徽标说明 currentApp 没解析出来）
+const ctxLayer = (await page.locator('.sn-ctx-layer').innerText()).trim();
+check('上下文头标注应用层级', ['内核', '业务', 'Agent'].includes(ctxLayer), ctxLayer);
 
 // ── 3. 置顶 ────────────────────────────────────────────────
 await page.goto(`${BASE}/`);
@@ -136,11 +142,22 @@ check('一级分组可展开', submenuCount > 0);
 await submenuTitles.first().click();
 await page.waitForTimeout(500);
 
-const firstLeaf = page.locator('.ant-menu-item').first();
-await firstLeaf.hover();
-await page.waitForTimeout(300);
+// 置顶图钉只在「可个性化」的页面上渲染（L2/L3）。平台内核页（L0/L1）按策略刻意不渲染，
+// 所以不能拿 `.ant-menu-item` 的第一项当样本 —— 第一项往往正是 L0 的首页仪表盘。
+let firstLeaf = null;
+const allItems = page.locator('.ant-menu-item');
+const itemTotal = await allItems.count();
+for (let i = 0; i < itemTotal; i += 1) {
+  const candidate = allItems.nth(i);
+  await candidate.hover();
+  await page.waitForTimeout(120);
+  if ((await candidate.locator('.sn-pin-btn').count()) > 0) {
+    firstLeaf = candidate;
+    break;
+  }
+}
+check('存在可个性化的菜单项（L2/L3 页面允许置顶）', firstLeaf !== null, `共 ${itemTotal} 项`);
 const pinBtn = firstLeaf.locator('.sn-pin-btn');
-check('菜单项 hover 出现置顶按钮', (await pinBtn.count()) > 0);
 const pinLabel = (await firstLeaf.innerText()).trim();
 await pinBtn.click();
 await page.waitForTimeout(500);

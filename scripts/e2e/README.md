@@ -30,7 +30,7 @@ scripts/e2e/
 ├── check-data-realism.py  造数真实性门禁 R1–R5（lint.sh 已接线，见 §3.3）
 ├── cleanup-residue.py  残留定点回收执行体（teardown.register 的落点）
 ├── lowcode-closed-loop.cjs  低代码最小闭环端到端（非 UI 探针族，见 §4.2）
-├── ui/                 浏览器探针**单族**：27 个探针全为 `.mjs`（写新探针前必读 ui/README.md 第 0 条）
+├── ui/                 浏览器探针**单族**：40 个探针全为 `.mjs`（写新探针前必读 ui/README.md 第 0 条）
 ├── run.sh              统一入口（list/lint/selftest/preflight/datagen/impact/py-core|sweep|chain|domain/py/node-api|node/all）
 ├── lint.sh             零依赖语法门禁（py_compile + node --check + 造数真实性 R1–R5）
 ├── selftest.py/.cjs    共享层离线自证（无需起服务；见 §4.7）
@@ -286,6 +286,7 @@ python3 scripts/check-feature-data-impact.py --write-map   # 刷新 coverage（h
 | `ui/micro-app-matrix-probe.mjs` | 微应用矩阵加载巡检：逐入口实证「微应用加载失败」类故障 |
 | `ui/ui-approval-sendback-probe.mjs` | 审批「驳回退回指定节点」真实点击回归（原地返工、不产生 409 死单） |
 | `ui/ui-approval-suspend-reason-probe.mjs` | 挂起原因可诊断：describe suspendReason 渲染进详情告警 |
+| `ui/sidebar-workspace-probe.mjs` | 侧栏岗位工作区分组：分组标题集合/顺序与 IAM 归属同源、单一目录省略、层级徽标、未分组降级、personalizable 图钉闸门、启动器磁贴与菜单同源 |
 
 > 2026-10-28 单族化收敛：根目录 12 个 `ui-*.mjs` 全部移入 `ui/`、存量 8 个 `ui/*.cjs` 统一转 `.mjs`，
 > 现 **UI 探针只有 `ui/` 一族、全为 `.mjs`**（见 §8 收敛记录）。

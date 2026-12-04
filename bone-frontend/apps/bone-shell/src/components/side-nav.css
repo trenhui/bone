@@ -376,6 +376,55 @@
   outline-offset: 1px;
 }
 
+/* ── 4.5 工作区（workspace）常驻分组标题 ────────────────────────
+   对标 SAP Fiori Space：一级按岗位工作区分组，标题**常驻可见**（非折叠 SubMenu）。
+   依据 NN/g 隐藏导航实测（使用率 48–50% → 27%、任务时间 +39%），所以这里不做折叠，
+   只做视觉分层：标题比菜单项更轻、更小、全大写，形成"章节"而非"另一个可点层级"。 */
+
+.ant-menu-item-group-title {
+  /* antd 默认 padding 与菜单项不对齐，分组标题会看起来"缩进错位" */
+  padding: 10px 16px 4px !important;
+  height: auto !important;
+  line-height: 1.4 !important;
+}
+
+.sn-ws-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bone-color-text-tertiary);
+}
+
+.sn-ws-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 层级标识：组内最浅的归属层级（L0 平台内核 … L3 应用私有） */
+.sn-ws-layer {
+  flex: none;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 15px;
+  color: var(--bone-color-text-tertiary);
+  background: var(--bone-color-fill-quaternary, rgba(0, 0, 0, 0.04));
+}
+
+/* 首个分组不额外留白，否则侧栏顶部会空出一块 */
+.ant-menu-item-group:first-child .ant-menu-item-group-title {
+  padding-top: 2px !important;
+}
+
 /* 命中关键字高亮：覆盖 <mark> 的浏览器默认黄底，改用主色淡染。
    0.16 的透明度在浅色侧栏上几乎与背景同色，实测扫视时看不到命中位置，
    故加深底色并把字色提到主色、字重加粗——高亮的作用是"一眼定位"，不是装饰。 */

@@ -25,7 +25,7 @@ import {
   flattenLeaves,
   type NavLeaf,
 } from '../utils/menuItems';
-import { LAYER_SHORT, LauncherPanel, resolveCurrentApp } from './AppLauncher';
+import { LAYER_SHORT, LauncherPanel, resolveCurrentApp, type LauncherApp } from './AppLauncher';
 import './side-nav.css';
 
 /**
@@ -90,6 +90,9 @@ function writeRefs(storageKey: string, refs: NavRef[]): void {
  *
  * 菜单会随租户切换 / 角色调整变化，旧 key 可能已不存在。这里做两件事：
  * 先按 key 命中，再按 path+hash 兜底，都不中则丢弃——**绝不渲染点进去 404 的幽灵条目**。
+ *
+ * 同时丢弃 `personalizable === false` 的条目：平台内核页（L0/L1）不允许用户自己钉，
+ * 之前钉过的记录在层级调整后必须一起失效，否则「不可个性化」会被历史数据绕开。
  */
 function reconcile(refs: NavRef[], leaves: NavLeaf[]): NavLeaf[] {
   const byKey = new Map(leaves.map((leaf) => [leaf.key, leaf]));
@@ -98,7 +101,7 @@ function reconcile(refs: NavRef[], leaves: NavLeaf[]): NavLeaf[] {
   const seen = new Set<string>();
   for (const ref of refs) {
     const hit = byKey.get(ref.key) ?? byPath.get(`${ref.path}#${ref.hash ?? ''}`);
-    if (!hit || seen.has(hit.key)) continue;
+    if (!hit || seen.has(hit.key) || !hit.personalizable) continue;
     seen.add(hit.key);
     out.push(hit);
   }
@@ -124,7 +127,8 @@ export interface SideNavProps {
   onMenuClick: (info: { key: string }) => void;
   onNavigate: (path: string) => void;
   theme: 'light' | 'dark';
-  availablePaths: Set<string>;
+  /** 当前用户可见的应用（与顶栏九宫格同一份，来自菜单树归纳） */
+  apps: LauncherApp[];
   currentPath: string;
 }
 
@@ -141,7 +145,7 @@ export default function SideNav({
   onMenuClick,
   onNavigate,
   theme,
-  availablePaths,
+  apps,
   currentPath,
 }: SideNavProps): JSX.Element {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -249,6 +253,8 @@ export default function SideNav({
         renderLeafExtra: collapsed
           ? undefined
           : (item) => {
+            // 平台内核页（L0/L1）不允许用户个性化 —— 后端已按层级推导好，前端只读不判
+            if (item.personalizable === false) return null;
             const pinned = pinnedKeys.has(item.key);
             return (
               <Tooltip title={pinned ? '取消置顶' : '置顶到侧栏顶部'} mouseEnterDelay={0.6}>
@@ -267,6 +273,7 @@ export default function SideNav({
                       path: item.path ?? '',
                       hash: item.hash,
                       icon: item.icon,
+                      personalizable: true,
                     });
                   }}
                 >
@@ -285,7 +292,7 @@ export default function SideNav({
     [filtering, filtered],
   );
 
-  const currentApp = resolveCurrentApp(currentPath);
+  const currentApp = resolveCurrentApp(apps, currentPath);
 
   const onFilterKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Escape') {
@@ -371,7 +378,7 @@ export default function SideNav({
         <Popover
           content={
             <LauncherPanel
-              availablePaths={availablePaths}
+              apps={apps}
               currentPath={currentPath}
               onNavigate={onNavigate}
             />

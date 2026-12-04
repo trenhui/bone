@@ -54,7 +54,7 @@ import ProfilePage from './pages/Profile';
 import AgentStudioPage from './pages/agent-studio/AgentStudioPage';
 import ToolRegistryPage from './pages/agent-studio/ToolRegistryPage';
 import GuardrailsPage from './pages/agent-studio/GuardrailsPage';
-import AppLauncher from './components/AppLauncher';
+import AppLauncher, { AGENT_LAUNCHER_APP, buildLauncherApps } from './components/AppLauncher';
 import SideNav from './components/SideNav';
 import {
   LayoutContext,
@@ -262,32 +262,18 @@ function App(): JSX.Element {
  * 改造前这里是一份 130 行的 `STATIC_MENU` 常量：11 个分组 / 约 60 个叶子，`enabled: true`
  * 全开、没有任何 permission 字段 ⇒ **任何租户、任何角色登录后看到的侧边栏一模一样**。
  * 可见性现在由 IAM 决定（`GET /api/v1/iam/menus/current` 按租户 + 角色权限码过滤后下发），
- * 这里只回答两件后端不该管、前端必须知道的事：
+ * 这里只回答一件后端不该管、前端必须知道的事：后端菜单里的图标名（antd 组件名字符串）
+ * 该怎么渲染成 React 节点。
  *
- *   1. 某个 path 究竟落到哪个微应用容器（qiankun 容器路由的前缀集合）；
- *   2. 后端菜单里的图标名（antd 组件名字符串）该怎么渲染成 React 节点。
+ * <h3>2026-12-04：删掉「路由前缀白名单」</h3>
+ * 此前这里还有一个 `MICRO_APP_ROUTE_PREFIXES` + `isKnownMenuPath()`：path 前缀未登记就直接
+ * `return false`，菜单被**静默丢弃**。它每次新增微应用都漏一次（claim、procurement 都踩过），
+ * 失败方式是「接口有数据、侧边栏没有、不报错」，只能靠人对着两个清单数。
  *
- * 反过来说：**这里没有的菜单 = 平台不可达**，需要时在 IAM「菜单管理」里新增即可，
- * 不必再改前端代码、不必重新构建。
+ * 现在改为**信任后端 + 不静默丢弃**：能不能看见由 IAM 的权限码与租户决定，只要后端下发就渲染；
+ * 真正该守的是「菜单 path 必须对应一个真实前端路由」，那件事属于静态门禁
+ * （`scripts/check-menu-route-consistency.py`，构建前就拦），而不是运行期悄悄吞掉节点。
  */
-
-/** 由各微前端容器 `<Route>` 提供的 pathname 前缀；一切菜单 path 必须落在其中。 */
-const MICRO_APP_ROUTE_PREFIXES = [
-  '/iam',
-  '/metadata',
-  '/masterdata',
-  '/commerce',
-  '/integration',
-  '/system',
-  '/extension',
-  '/generator',
-  // 智能理赔（bone-claim-app）：SynapClaim 规范后菜单 path 形如 /sclaim/claim/<page>（无 hash）。
-  // 此前漏登记 ⇒ isKnownMenuPath 整组静默滤掉——后端菜单已下发、接口可见，侧边栏却不出现。
-  '/sclaim/claim',
-  // 采购平台（bone-procurement-app，activeRule=/procurement，2026-11-17）。
-  // 与 claim 同理：漏登记会让「采购」整组菜单被静默滤掉。
-  '/procurement',
-] as const;
 
 /**
  * 解析菜单 path，兼容两代微应用：
@@ -304,23 +290,6 @@ function parseMenuPath(raw?: string | null): { path?: string; hash?: string } {
     return { path: raw };
   }
   return { path: pathname, hash: hash.startsWith('/') ? hash : `/${hash}` };
-}
-
-function isKnownMenuPath(path?: string | null): boolean {
-  if (!path) {
-    return false;
-  }
-  if (path === '/' || path === '/profile') {
-    return true;
-  }
-  // SynapClaim 无 hash 规范路径：/sclaim/claim/<page>（page 必须是一段，不含更深层）。
-  if (path.startsWith(`${CLAIM_MENU_PREFIX}/`)) {
-    return path.slice(CLAIM_MENU_PREFIX.length + 1).length > 0;
-  }
-  // 其余微应用仍为 pathname#hash 形态。
-  return MICRO_APP_ROUTE_PREFIXES.some(
-    (prefix) => prefix !== CLAIM_MENU_PREFIX && (path === prefix || path.startsWith(`${prefix}#`)),
-  );
 }
 
 /**
@@ -387,12 +356,15 @@ const MENU_NODE_TYPE = { GROUP: 0, MENU: 1, BUTTON: 2 } as const;
 /**
  * 把后端菜单树转换为 Shell 菜单结构。
  *
- * 与旧实现的两处**实质性**差异：
+ * 与旧实现的**实质性**差异：
  *  - 旧实现按 **label 文本**去静态表里借路由（`findStaticByLabel`），label 一改就全部
  *    对不上 ⇒ 菜单点击跳错地方。现在路由**只**来自后端 `path`。
  *  - 旧实现无脑保留所有节点。现在 type=2 的**按钮权限点**不入导航树，而是收集成 action
  *    清单下发给微应用（见 `actionCodes`），并剪掉「权限过滤后已空掉」的分组
  *    ——否则用户会看到一个没有任何子项的空分组。
+ *  - 2026-12-04：**不再按路由前缀白名单丢弃叶子**。此前 `isKnownMenuPath` 未命中就 `continue`，
+ *    新增微应用漏登记一次就整组消失。现在只要后端下发就渲染；恢复不了的路由由 `<Route path="*">`
+ *    的微应用加载失败态兜住（有声的占位，不是无声的消失）。
  */
 function buildMenuFromNodes(
   nodes: MenuNode[],
@@ -415,13 +387,9 @@ function buildMenuFromNodes(
     const isLeaf = children.length === 0;
     const { path, hash } = parseMenuPath(node.path);
 
-    // 叶子在这之前已被后端按权限码过滤；前端再拦一次未知路由，避免跳到 `<Route path="*">`
-    // 被静默重定向回首页（用户点击无反应最难排查）。
-    if (isLeaf && !isKnownMenuPath(path)) {
-      continue;
-    }
-    // 目录/分组若无可见子项则整体剪掉——否则用户会看到一个点不开的空分组
-    if (!isLeaf || isKnownMenuPath(path)) {
+    // 目录/分组若无可见子项则整体剪掉——否则用户会看到一个点不开的空分组。
+    // 叶子一律保留：可见性已由后端按权限码判定，前端再判一次只会引入「静默丢弃」。
+    if (!isLeaf || path) {
       items.push({
         key: node.id,
         label: node.name,
@@ -430,6 +398,14 @@ function buildMenuFromNodes(
         hash,
         permission,
         type,
+        appId: node.appId ?? null,
+        layer: node.layer ?? null,
+        workspace: node.workspace ?? null,
+        intentObject: node.intentObject ?? null,
+        intentAction: node.intentAction ?? null,
+        // 缺字段视为可个性化：置顶是既有能力，后端未升级时不该静默消失（层级策略由后端推导，
+        // 前端不复算 —— 两处各写一遍必然漂移）。
+        personalizable: node.personalizable ?? true,
         children: isLeaf ? undefined : children,
       });
     }
@@ -1234,26 +1210,15 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
   }, [location, menuConfig]);
 
   /**
-   * 当前用户可见的 pathname 集合 —— 九宫格启动器的唯一数据源。
+   * 九宫格启动器的磁贴清单 —— 从当前用户自己的菜单树按 `appId` 归纳。
+   *
    * 与菜单同一次下发（服务端按租户 + 角色过滤），前端不再二次判断权限，
-   * 避免「磁贴可见但点进去 403」的假授权。
+   * 避免「磁贴可见但点进去 403」的假授权。内置项只有 Agent 协作台（不走 IAM 菜单树）。
    */
-  const availablePaths = useMemo(() => {
-    const set = new Set<string>();
-    const walk = (items: ShellMenuItem[]) => {
-      for (const item of items) {
-        if (item.path) {
-          set.add(item.path);
-        }
-        if (item.children && item.children.length > 0) {
-          walk(item.children);
-        }
-      }
-    };
-    walk(menuConfig);
-    set.add('/');
-    return set;
-  }, [menuConfig]);
+  const launcherApps = useMemo(
+    () => [AGENT_LAUNCHER_APP, ...buildLauncherApps(menuConfig)],
+    [menuConfig],
+  );
 
   // 初始化展开父分组
   useEffect(() => {
@@ -1264,15 +1229,16 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
   }, [parentKey]);
 
   /**
-   * 将 ShellMenuItem[] 转换为 antd Menu items。
+   * 顶部横向菜单（`layoutMode === 'top'`）与侧栏共用同一份菜单树构建逻辑。
    *
-   * 智能理赔域额外加「作业 / 查询 / 配置 / 治理」**常驻可见**的分组标题：
-   * 用 antd `type: 'group'`（MenuItemGroup）而不是折叠 SubMenu —— 子项仍以
-   * `.ant-menu-item` 直接渲染、默认全部可见可点，不改名称 / 顺序 / 图标 / 权限码 / hash。
-   * 未知 hash 落「未分组」，绝不会因为归类失败丢菜单。依据 NN/g 隐藏导航实测（隐藏后
-   * 使用率 48–50% → 27%、任务时间 +39%）与单导航探针「菜单项可见 + 逐个点击」判据。
+   * 一级按 `workspace`（岗位工作区）分成**常驻可见**的分组标题：用 antd
+   * `type: 'group'`（MenuItemGroup）而不是折叠 SubMenu —— 子项仍以 `.ant-menu-item`
+   * 直接渲染、默认全部可见可点。依据 NN/g 隐藏导航实测（隐藏后使用率 48–50% → 27%、
+   * 任务时间 +39%）与单导航探针「菜单项可见 + 逐个点击」判据。
+   *
+   * 分类信息（workspace / layer / appId / intent）由 IAM 菜单表下发，前端不再硬编码任何
+   * 业务域分组 —— 新增归属域不需要改这里。
    */
-  // 顶部横向菜单（layoutMode='top'）与侧栏共用同一份菜单树构建逻辑；
   // 侧栏因为要叠加筛选高亮与置顶按钮，自己调 buildShellMenuItems 并传入额外参数。
   const menuItems = buildShellMenuItems(menuConfig);
 
@@ -1370,9 +1336,8 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
             onMenuClick={onMenuClick}
             onNavigate={navigate}
             theme={resolvedTheme === 'dark' ? 'dark' : 'light'}
-            availablePaths={availablePaths}
-            currentPath={location.pathname}
-          />
+            apps={launcherApps}
+            currentPath={location.pathname}          />
         </Sider>
       )}
       {layoutMode !== 'top' && narrow && !collapsed && (
@@ -1416,9 +1381,9 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
             )}
           </div>
           <div className="header-right">
-            {/* 九宫格启动器：磁贴按授权下发，Agent 磁贴带「AI Agent」层级标识，与内核/业务应用分区 */}
+            {/* 九宫格启动器：磁贴从授权菜单树按 appId 归纳，Agent 磁贴带「AI Agent」层级标识 */}
             <AppLauncher
-              availablePaths={availablePaths}
+              apps={launcherApps}
               currentPath={location.pathname}
               onNavigate={(target) => navigate(target)}
             />

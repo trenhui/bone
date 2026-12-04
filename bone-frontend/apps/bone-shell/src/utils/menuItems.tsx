@@ -1,15 +1,72 @@
 import type { MenuProps } from 'antd';
 import type { ReactNode } from 'react';
 import type { ShellMenuItem } from '../shellContext';
-import { groupClaimMenuItems, isClaimMenuLeaf } from './claimMenuGroups';
 
 /**
  * 菜单树 → antd Menu items / 可导航叶子清单 / 关键字过滤。
  *
  * <p>为什么单独抽一层：同一棵树要被三处消费——侧栏（可过滤、可高亮）、
  * 顶部横向菜单（`layoutMode === 'top'`）、以及置顶 / 最近（只需要叶子快照）。
- * 三处各写一遍递归，必然在「理赔四空间分组」这类细节上漂移，所以只留一份真源。
+ * 三处各写一遍递归，必然在「分组」这类细节上漂移，所以只留一份真源。
  */
+
+/** 未归属工作区的兜底分组名。**不得**因为缺归属而丢弃节点。 */
+export const UNGROUPED_WORKSPACE = '未分组';
+
+export interface WorkspaceGroup {
+  /** 分组标题 = 岗位工作区名（或「未分组」）。 */
+  title: string;
+  /** 组内最浅的归属层级，用于在标题旁显示 L0–L3 标识；混合层级取最浅。 */
+  layer: string | null;
+  /** 已应用「单一目录省略」规则后的组内节点。 */
+  items: ShellMenuItem[];
+}
+
+const LAYER_DEPTH: Record<string, number> = { L0: 0, L1: 1, L2: 2, L3: 3 };
+
+/** 取两个层级里更浅的那个（L0 最浅）；未知层级不参与竞争，避免脏值把标识带偏。 */
+function shallower(a: string | null, b: string | null | undefined): string | null {
+  const bn = b ?? null;
+  if (!a) return bn && LAYER_DEPTH[bn] !== undefined ? bn : null;
+  if (!bn || LAYER_DEPTH[bn] === undefined) return a;
+  return (LAYER_DEPTH[bn] ?? 0) < (LAYER_DEPTH[a] ?? 0) ? bn : a;
+}
+
+/**
+ * 按 `workspace` 把一级节点分组（SAP Fiori Space 语义）。
+ *
+ * <p><b>为什么用常驻分组标题而不是折叠 SubMenu</b>：NN/g 隐藏导航实测显示隐藏后使用率
+ * 48–50% → 27%、任务时间至少 +39%。antd 的 `type: 'group'` 是常驻可见的 MenuItemGroup，
+ * 子项仍以 `.ant-menu-item` 直接渲染、默认全部可见可点，不改名称/顺序/图标/权限码。
+ *
+ * <p><b>单一目录省略</b>：某个工作区下只有一个目录时，直接铺开它的子项 ——
+ * 否则会出现「一个分组里孤零零套一个分组」的双层壳。理赔域正是这种形态：
+ * 理赔运营 → 4 个业务段（作业/查询/配置/治理）。
+ *
+ * <p><b>缺 workspace 不丢弃</b>：归入「未分组」并保持可点。历史数据与迁移窗口内会出现空值，
+ * 静默丢弃会让「后端有、侧栏没有」这类故障无法归因。
+ *
+ * <p>组顺序 = 数据中出现顺序（后端已按 order_no 排好），不在这里重排：分组只加标题，不改顺序。
+ */
+export function groupByWorkspace(items: ShellMenuItem[]): WorkspaceGroup[] {
+  const buckets = new Map<string, ShellMenuItem[]>();
+  const order: string[] = [];
+  for (const item of items) {
+    const key = (item.workspace ?? '').trim() || UNGROUPED_WORKSPACE;
+    if (!buckets.has(key)) {
+      buckets.set(key, []);
+      order.push(key);
+    }
+    buckets.get(key)!.push(item);
+  }
+  return order.map((title) => {
+    const list = buckets.get(title)!;
+    const onlyDir = list.length === 1 && list[0].children?.length ? list[0] : null;
+    const effective = onlyDir ? onlyDir.children! : list;
+    const layer = effective.reduce<string | null>((acc, n) => shallower(acc, n.layer), null);
+    return { title, layer, items: effective };
+  });
+}
 
 /** 把命中的片段包成 `<mark>`；未命中或关键字为空时原样返回字符串（保持 antd 的纯文本快速路径）。 */
 export function markMatch(text: string, query: string): ReactNode {
@@ -41,11 +98,8 @@ export interface BuildMenuOptions {
 /**
  * 将 ShellMenuItem[] 转换为 antd Menu items。
  *
- * 智能理赔域额外加「作业 / 查询 / 配置 / 治理」**常驻可见**的分组标题：
- * 用 antd `type: 'group'`（MenuItemGroup）而不是折叠 SubMenu —— 子项仍以
- * `.ant-menu-item` 直接渲染、默认全部可见可点，不改名称 / 顺序 / 图标 / 权限码 / hash。
- * 未知 hash 落「未分组」，绝不会因为归类失败丢菜单。依据 NN/g 隐藏导航实测（隐藏后
- * 使用率 48–50% → 27%、任务时间 +39%）与单导航探针「菜单项可见 + 逐个点击」判据。
+ * 一级按 `workspace` 分成常驻分组标题（`type: 'group'`），组内保留原来的目录/菜单层级。
+ * 分组规则见 {@link groupByWorkspace}。
  */
 export function buildMenuItems(
   items: ShellMenuItem[],
@@ -64,60 +118,35 @@ export function buildMenuItems(
     );
   };
 
-  return items.map((item) => {
-    if (item.children && item.children.length > 0) {
-      const renderedChildren = buildMenuItems(item.children, opts);
-      // 命中「理赔域可导航叶子」的，按四空间分组；其余（submenu / 非理赔域）保持原样。
-      // 关键：绝不因为某个子节点是 submenu 就把整组分组丢掉（fail-safe 而非 fail-open）；
-      // 与「未知 hash 落未分组、绝不因归类失败丢菜单」的承诺一致。
-      // 同一谓词严格划分两类子节点，避免叶子既被分组又被原样渲染导致重复。
-      const isClaimLeaf = (child: ShellMenuItem): boolean =>
-        !child.children?.length && isClaimMenuLeaf(child);
-      const leafEntries = item.children
-        .map((child, i) => ({ child, i }))
-        .filter(({ child }) => isClaimLeaf(child));
-      const otherChildren = item.children
-        .map((child, i) => ({ child, i }))
-        .filter(({ child }) => !isClaimLeaf(child))
-        .map(({ i }) => renderedChildren[i]);
-      if (leafEntries.length === 0) {
+  const renderNodes = (nodes: ShellMenuItem[]): NonNullable<MenuProps['items']> =>
+    nodes.map((item) => {
+      if (item.children && item.children.length > 0) {
         return {
           key: item.key,
           icon: item.icon,
           label: labelOf(item.label),
-          children: renderedChildren,
+          children: renderNodes(item.children),
           popupClassName: 'shell-menu-popup',
         };
       }
-      const children = [
-        ...groupClaimMenuItems(
-          leafEntries.map(({ child, i }) => ({
-            hash: child.hash,
-            path: child.path,
-            menuItem: renderedChildren[i],
-          })),
-        ).map((group) => ({
-          type: 'group' as const,
-          key: `${item.key}-group-${group.title}`,
-          label: labelOf(group.title),
-          children: group.items.map((entry) => entry.menuItem),
-        })),
-        ...otherChildren,
-      ];
       return {
         key: item.key,
         icon: item.icon,
-        label: labelOf(item.label),
-        children,
-        popupClassName: 'shell-menu-popup',
+        label: leafLabelOf(item),
       };
-    }
-    return {
-      key: item.key,
-      icon: item.icon,
-      label: leafLabelOf(item),
-    };
-  });
+    });
+
+  return groupByWorkspace(items).map((group) => ({
+    key: `ws-${group.title}`,
+    type: 'group' as const,
+    label: (
+      <span className="sn-ws-title">
+        <span className="sn-ws-name">{labelOf(group.title)}</span>
+        {group.layer ? <span className="sn-ws-layer">{group.layer}</span> : null}
+      </span>
+    ),
+    children: renderNodes(group.items),
+  }));
 }
 
 /** 可导航叶子（置顶 / 最近 / 计数用）。只收有 `path` 的节点，目录与按钮权限点不进。 */
@@ -127,6 +156,13 @@ export interface NavLeaf {
   path: string;
   hash?: string;
   icon: ReactNode;
+  /**
+   * 是否允许用户个性化（隐藏 / 置顶）。
+   *
+   * 由后端按归属层级推导后下发（L2/L3 可个性化，L0/L1 平台内核不可）。
+   * 前端只读不判：推导规则在 `MenuClassification#personalizable`，两处各写一遍必然漂移。
+   */
+  personalizable: boolean;
 }
 
 export function flattenLeaves(items: ShellMenuItem[]): NavLeaf[] {
@@ -144,6 +180,8 @@ export function flattenLeaves(items: ShellMenuItem[]): NavLeaf[] {
         path: node.path,
         hash: node.hash,
         icon: node.icon,
+        // 缺省视为可个性化：历史数据没有该字段时，剥夺用户置顶能力是更坏的失败方向
+        personalizable: node.personalizable !== false,
       });
     }
   };

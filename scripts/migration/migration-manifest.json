@@ -3,7 +3,7 @@
   "frozenAt": "2026-10-30",
   "baseline": "bone-init.sql",
   "journalTable": "schema_migration_journal",
-  "executableCount": 185,
+  "executableCount": 186,
   "retired": [],
   "entries": [
     {
@@ -1161,6 +1161,12 @@
       "file": "0185_menu_classification_backfill.sql",
       "kind": "mixed",
       "summary": "菜单归属落库：iam_menu 补 app_id/layer/workspace/intent_object/intent_action 五列，按分类真源回填全部租户并自校验未归属为 0"
+    },
+    {
+      "order": 186,
+      "file": "0186_claim_section_directories.sql",
+      "kind": "mixed",
+      "summary": "理赔侧栏四段目录化：在「智能理赔」下建 作业/查询/配置/治理 四个分组目录，把 19 条菜单按 path 挂入对应段，替代前端 claimMenuGroups 硬编码；只改 parent_id，可见性与路由不变"
     }
   ],
   "ordinalConflicts": [

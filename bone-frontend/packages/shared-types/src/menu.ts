@@ -33,6 +33,17 @@ export interface MenuNode {
    * 的角色授权走。补齐后 Shell 可据此把按钮权限点单独下发（见 App.tsx 的 actionCodes）。
    */
   type?: number;
+  /** 归属域（十三值之一）；只用于分组展示，不用于拼路由前缀。 */
+  appId?: string | null;
+  /** 归属层级 L0/L1/L2/L3。 */
+  layer?: string | null;
+  /** 岗位工作区：侧栏按它分组；为空表示未归属（归入「未分组」，不得丢弃）。 */
+  workspace?: string | null;
+  /** 语义导航对象 / 动作（C2 Intent 契约）。 */
+  intentObject?: string | null;
+  intentAction?: string | null;
+  /** 是否允许用户个性化；由后端按 layer 推导后下发。 */
+  personalizable?: boolean;
   /** 子菜单 */
   children?: MenuNode[];
 }

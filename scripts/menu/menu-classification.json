@@ -90,6 +90,30 @@
       "workspace": "理赔运营"
     },
     {
+      "name": "作业",
+      "appId": "claim",
+      "layer": "L2",
+      "workspace": "理赔运营"
+    },
+    {
+      "name": "查询",
+      "appId": "claim",
+      "layer": "L2",
+      "workspace": "理赔运营"
+    },
+    {
+      "name": "配置",
+      "appId": "claim",
+      "layer": "L2",
+      "workspace": "理赔运营"
+    },
+    {
+      "name": "治理",
+      "appId": "claim",
+      "layer": "L2",
+      "workspace": "理赔运营"
+    },
+    {
       "name": "报销系统",
       "appId": "expense",
       "layer": "L2",
