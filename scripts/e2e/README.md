@@ -338,6 +338,15 @@ Python 侧（`report.summary()` + atexit）与 Node 侧（`makeChecker()` + `pro
 > - `run.sh` / `lint.sh`：统一入口与零依赖语法门禁。各 agent / CI 无需记住每个脚本名——`./run.sh list`（看有什么）、`lint`、`selftest`、`preflight`、`py-core|py-sweep|py-chain|py-domain|py`、`node-api|node`、`all`（默认 = lint+selftest+preflight+py）、`<脚本名>`（指定脚本）。
 > - 环境变量唯一清单见 [`.env.example`](.env.example)；`config.py` 与 `client.cjs` 的默认值须保持同步。
 
+### 4.8 模块级 API 回归（有断言 · 可单独跑）
+
+覆盖「同一模块的几个端点互为前提」这类回归：跑全链路套件太重，端点扫描又只探活不断言，
+中间这一层需要薄薄的一组断言。
+
+| 脚本 | 意图 |
+|---|---|
+| `api-v1-iam-menus-classification.py` | IAM 菜单归属：台账 `total` 与 `menus/tree` 的导航节点数必须相等（同一份数据的两个视角不能各说各话）、`unclassified` 必须为空（非空即有脏数据绕过接口进库）、归属原值回写幂等且五字段逐项不变、非法层级与缺 `workspace` 被拒且不污染既有值、`current` 的 `personalizable` 与 `layer` 推导一致、匿名被拒。负向探针用 BIGINT 上限当不存在 ID，确保永远不会写到真实数据 |
+
 ## 5. 环境变量（`e2e_lib/config.py` 是唯一真源）
 
 | 变量 | 默认 | 含义 |

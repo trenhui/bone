@@ -1,0 +1,3426 @@
+# comet-execution: managed-run
+change_id: a53cf294-c05c-4017-bf49-e94a954a584b
+workflow: full
+language: zh-CN
+phase: build
+context_compression: off
+build_mode: direct
+build_pause: null
+subagent_dispatch: null
+tdd_mode: direct
+review_mode: off
+isolation: current
+verify_mode: null
+auto_transition: true
+base_ref: c4396b259c0708906768717bf7e9231a5a816e92
+design_doc: openspec/changes/iam-menu-workspace-layer-registry/design.md
+plan: docs/superpowers/plans/iam-menu-workspace-layer-registry.md
+verify_result: pending
+verify_failures: 0
+verification_report: null
+branch_status: pending
+created_at: 2026-12-04
+verified_at: null
+archive_confirmation: null
+archived: false
+bound_branch: dev
+direct_override: true
+handoff_context: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+handoff_hash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+classic_profile: null
+classic_migration: null
+run_checkpoint:
+  schema: comet.workflow-run-checkpoint.v1
+  hash: af304f22177f04a8da5546c7b5eafe36d4344d0e7dd52e47442595c96b1bc5be
+  run:
+    protocolVersion: 1
+    schemaVersion: 1
+    runId: iam-menu-workspace-layer-registry
+    revision: 1
+    workflow:
+      id: comet-classic-full
+      version: "1"
+      hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    definitionHashes:
+      '["comet-classic-full","1"]': ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    initialStateHash: a3d642aa983b9a831ff2a6691bd0c67ede8326b884ec33c33b76919d10ed285a
+    input:
+      change: iam-menu-workspace-layer-registry
+      changeDir: openspec/changes/iam-menu-workspace-layer-registry
+      workspaceBaseline:
+        ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+    state:
+      archiveConfirmation: null
+      archived: false
+      autoTransition: true
+      baseRef: c4396b259c0708906768717bf7e9231a5a816e92
+      boundBranch: dev
+      branchStatus: pending
+      buildMode: direct
+      buildPause: null
+      checkEpoch: 2
+      classicMigration: null
+      classicProfile: null
+      contextCompression: off
+      createdAt: 2026-12-04
+      designDoc: openspec/changes/iam-menu-workspace-layer-registry/design.md
+      directOverride: true
+      handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+      handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+      isolation: current
+      language: zh-CN
+      phase: build
+      plan: docs/superpowers/plans/iam-menu-workspace-layer-registry.md
+      reviewMode: off
+      subagentDispatch: null
+      tddMode: direct
+      verificationReport: null
+      verifiedAt: null
+      verifyFailures: 0
+      verifyMode: null
+      verifyResult: pending
+      workflow: full
+    status: running
+    sequence: 13
+    actions:
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-b187226caafd270686d2b0db898640abb07806db09747334287cfb219be7ab5a
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: iam-menu-workspace-layer-registry:1
+        input:
+          input:
+            change: iam-menu-workspace-layer-registry
+            changeDir: openspec/changes/iam-menu-workspace-layer-registry
+            workspaceBaseline:
+              ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+          outputs: {}
+        inputHash: 14d9886c9fde84f2f181e141895e5b0feba866b9a650138953ba50e138b814c7
+        outcome:
+          actionId: iam-menu-workspace-layer-registry:1
+          attempt: 1
+          claimToken: portable-b187226caafd270686d2b0db898640abb07806db09747334287cfb219be7ab5a
+          inputHash: 14d9886c9fde84f2f181e141895e5b0feba866b9a650138953ba50e138b814c7
+          outcomeId: 4ce6eb68-718c-4d71-b07c-ac1318f5be6f
+          output:
+            event: open-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 79574c9ee2ff2382a004a5e3aac72ad47344213753a357c7f60727ec374d213a
+            outcomeId: 4ce6eb68-718c-4d71-b07c-ac1318f5be6f
+        reconciliations: []
+        ref: comet-open
+        requiredCapabilities: []
+        retry: manual
+        runId: iam-menu-workspace-layer-registry
+        status: succeeded
+        stepId: full.open
+        type: invoke_skill
+      - attempt: 2
+        claim:
+          executorId: comet-classic-open-revalidate
+          token: portable-b13567cd35d3d7fcbc1657b0c6496d62100eb806de3ff239bda7bbe707196958
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: iam-menu-workspace-layer-registry:4
+        input:
+          input:
+            change: iam-menu-workspace-layer-registry
+            changeDir: openspec/changes/iam-menu-workspace-layer-registry
+            workspaceBaseline:
+              ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                    ref: openspec/changes/iam-menu-workspace-layer-registry
+            full.open.evidence:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+              ref: openspec/changes/iam-menu-workspace-layer-registry
+        inputHash: 03aa6072c4dfa93f8f2a7c80f720bd63935f94c554cc5ea8290021f4f9b513b4
+        outcome:
+          actionId: iam-menu-workspace-layer-registry:4
+          attempt: 2
+          claimToken: portable-b13567cd35d3d7fcbc1657b0c6496d62100eb806de3ff239bda7bbe707196958
+          inputHash: 03aa6072c4dfa93f8f2a7c80f720bd63935f94c554cc5ea8290021f4f9b513b4
+          outcomeId: iam-menu-workspace-layer-registry:4:2:executor-result
+          output:
+            contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 744b1523e1ce70342e7671217b46c917c902a7ad65043f8455de31d325bcca96
+            outcomeId: iam-menu-workspace-layer-registry:4:2:executor-result
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: 核对依据四条：(1) recovery.record.status=missing 且 command=null，无任何执行记录；(2)
+                runtime 证据目录
+                classic-sdk-checks/38e120a962884695d413a9164108de58ce3e3dfa56a24c9379ca423b51a10bc3
+                在 /Users/renhui.trh/.comet/workspaces/ed93e457.../runtime
+                下不存在；(3) classic-sdk-checks 下仅有 13:59 创建的 94487f5f... 旧目录，20:30
+                init 后无新增产物；(4) open 产物与 approval-hash 均在该 action 创建前完成，无输入变化。
+            resolution: not-executed
+        ref: classic-open-revalidate
+        requiredCapabilities: []
+        retry: manual
+        runId: iam-menu-workspace-layer-registry
+        status: succeeded
+        stepId: full.open.revalidate
+        type: call_tool
+      - attempt: 2
+        claim:
+          executorId: comet-classic-state
+          token: portable-18d07843acbf5d98b84faa99d660bb3ad7e337dddcdaf490fddeeb5017edf191
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: iam-menu-workspace-layer-registry:5
+        input:
+          input:
+            change: iam-menu-workspace-layer-registry
+            changeDir: openspec/changes/iam-menu-workspace-layer-registry
+            workspaceBaseline:
+              ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                    ref: openspec/changes/iam-menu-workspace-layer-registry
+            full.open.evidence:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+              ref: openspec/changes/iam-menu-workspace-layer-registry
+            full.open.revalidate:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+        inputHash: a3ec953b2881ce08c1c71b8880d77387b6a84f8dfc823b05a5c29487705e3059
+        outcome:
+          actionId: iam-menu-workspace-layer-registry:5
+          attempt: 2
+          claimToken: portable-18d07843acbf5d98b84faa99d660bb3ad7e337dddcdaf490fddeeb5017edf191
+          inputHash: a3ec953b2881ce08c1c71b8880d77387b6a84f8dfc823b05a5c29487705e3059
+          outcomeId: a2f63125-caf5-4bad-bd32-4a7e066b4e08
+          output:
+            handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+            handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+            proposal: >-
+              菜单归属落库：三个候选方案与推荐
+
+
+              【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+              iam_menu 加 app_id / layer / workspace / intent_object /
+              intent_action。
+
+              personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+              分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填 10
+              个租户并自校验未归属=0。
+
+              新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+              前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+              依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+              承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+              代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+              【方案 B · 主表六列（personalizable 也入库）】
+
+              语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+              「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+              Provider 两份并存），不推荐。
+
+
+              【方案 C · 独立分类表 iam_menu_classification】
+
+              不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+              代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+              且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+              【方案 D · 外部 YAML 配置启动加载】
+
+              零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+              推荐 A，理由三条：
+
+              1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+              2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+              3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+              风险与边界：
+
+              - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+              - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+              - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+              - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId switch
+              微应用。
+            requirementsEvidence:
+              contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+              ref: openspec/changes/iam-menu-workspace-layer-registry
+            sourceEvidence:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+              ref: openspec/changes/iam-menu-workspace-layer-registry
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 8bdb702290e42545d4c07b65cf26dbd48e1562ad1df04f031596a57e91c3363f
+            outcomeId: a2f63125-caf5-4bad-bd32-4a7e066b4e08
+        reconciliations:
+          - attempt: 1
+            evidence:
+              summary: 核对依据：(1) recovery.record.status=missing 且 command=null；(2) 本 action 的
+                evidence 目录
+                classic-sdk-checks/38e120a962884695d413a9164108de58ce3e3dfa56a24c9379ca423b51a10bc3
+                在 workspace runtime 下不存在，classic-sdk-checks 仅有 13:59 的 94487f5f
+                旧目录；(3) 20:30 之后该 runtime 新增文件全部是 state-projections 与
+                edit-reviews 审计产物，无 handoff 执行记录。
+            resolution: not-executed
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: iam-menu-workspace-layer-registry
+        status: succeeded
+        stepId: full.design.handoff
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-a5cb349721fb8894272898a2471ff8d41398ba5bd7470f0d64523bb973fa24a0
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: iam-menu-workspace-layer-registry:7
+        input:
+          input:
+            change: iam-menu-workspace-layer-registry
+            changeDir: openspec/changes/iam-menu-workspace-layer-registry
+            workspaceBaseline:
+              ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+          outputs:
+            full.design.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+                    handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+                    proposal: >-
+                      菜单归属落库：三个候选方案与推荐
+
+
+                      【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                      iam_menu 加 app_id / layer / workspace / intent_object /
+                      intent_action。
+
+                      personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                      分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填
+                      10 个租户并自校验未归属=0。
+
+                      新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                      前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                      依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                      承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                      代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                      【方案 B · 主表六列（personalizable 也入库）】
+
+                      语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                      「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                      Provider 两份并存），不推荐。
+
+
+                      【方案 C · 独立分类表 iam_menu_classification】
+
+                      不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                      代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                      且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                      【方案 D · 外部 YAML 配置启动加载】
+
+                      零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                      推荐 A，理由三条：
+
+                      1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                      2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                      3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                      风险与边界：
+
+                      - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                      - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                      - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                      - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId
+                      switch 微应用。
+                    requirementsEvidence:
+                      contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                      ref: openspec/changes/iam-menu-workspace-layer-registry
+                    sourceEvidence:
+                      contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                      ref: openspec/changes/iam-menu-workspace-layer-registry
+            full.design.handoff:
+              handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+              handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+              proposal: >-
+                菜单归属落库：三个候选方案与推荐
+
+
+                【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                iam_menu 加 app_id / layer / workspace / intent_object /
+                intent_action。
+
+                personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填 10
+                个租户并自校验未归属=0。
+
+                新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                【方案 B · 主表六列（personalizable 也入库）】
+
+                语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                Provider 两份并存），不推荐。
+
+
+                【方案 C · 独立分类表 iam_menu_classification】
+
+                不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                【方案 D · 外部 YAML 配置启动加载】
+
+                零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                推荐 A，理由三条：
+
+                1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                风险与边界：
+
+                - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId switch
+                微应用。
+              requirementsEvidence:
+                contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+              sourceEvidence:
+                contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+            full.open:
+              event: open-complete
+            full.open.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                    ref: openspec/changes/iam-menu-workspace-layer-registry
+            full.open.evidence:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+              ref: openspec/changes/iam-menu-workspace-layer-registry
+            full.open.revalidate:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+        inputHash: 2d982c5a5aebedcad7771fba9666c3945fa48b18cdc8acb4b10d130acbba7eb1
+        outcome:
+          actionId: iam-menu-workspace-layer-registry:7
+          attempt: 1
+          claimToken: portable-a5cb349721fb8894272898a2471ff8d41398ba5bd7470f0d64523bb973fa24a0
+          inputHash: 2d982c5a5aebedcad7771fba9666c3945fa48b18cdc8acb4b10d130acbba7eb1
+          outcomeId: 6dd967f4-c3e2-4472-b3b5-1ef729abbc44
+          output:
+            designDoc: openspec/changes/iam-menu-workspace-layer-registry/design.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 6e3f261bd8a4df1fd022cfdb4dfdb56b3e6409cdfbb8927c20423d98e8b4522f
+            outcomeId: 6dd967f4-c3e2-4472-b3b5-1ef729abbc44
+        reconciliations: []
+        ref: comet-design
+        requiredCapabilities: []
+        retry: manual
+        runId: iam-menu-workspace-layer-registry
+        status: succeeded
+        stepId: full.design.document
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-a2bf491580b82fa821e249e20c3b9ea399ca912d20f9ca81dac37cef54411f11
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: iam-menu-workspace-layer-registry:9
+        input:
+          input:
+            change: iam-menu-workspace-layer-registry
+            changeDir: openspec/changes/iam-menu-workspace-layer-registry
+            workspaceBaseline:
+              ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+          outputs:
+            full.design.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+                    handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+                    proposal: >-
+                      菜单归属落库：三个候选方案与推荐
+
+
+                      【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                      iam_menu 加 app_id / layer / workspace / intent_object /
+                      intent_action。
+
+                      personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                      分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填
+                      10 个租户并自校验未归属=0。
+
+                      新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                      前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                      依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                      承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                      代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                      【方案 B · 主表六列（personalizable 也入库）】
+
+                      语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                      「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                      Provider 两份并存），不推荐。
+
+
+                      【方案 C · 独立分类表 iam_menu_classification】
+
+                      不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                      代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                      且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                      【方案 D · 外部 YAML 配置启动加载】
+
+                      零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                      推荐 A，理由三条：
+
+                      1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                      2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                      3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                      风险与边界：
+
+                      - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                      - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                      - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                      - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId
+                      switch 微应用。
+                    requirementsEvidence:
+                      contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                      ref: openspec/changes/iam-menu-workspace-layer-registry
+                    sourceEvidence:
+                      contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                      ref: openspec/changes/iam-menu-workspace-layer-registry
+            full.design.document:
+              designDoc: openspec/changes/iam-menu-workspace-layer-registry/design.md
+            full.design.evidence:
+              contentHash: 6f95657c793a31812ec30c207c38b2f6fc1fe22686aeafd0c8c0ba82ee6ca8f4
+              ref: openspec/changes/iam-menu-workspace-layer-registry/design.md
+            full.design.handoff:
+              handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+              handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+              proposal: >-
+                菜单归属落库：三个候选方案与推荐
+
+
+                【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                iam_menu 加 app_id / layer / workspace / intent_object /
+                intent_action。
+
+                personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填 10
+                个租户并自校验未归属=0。
+
+                新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                【方案 B · 主表六列（personalizable 也入库）】
+
+                语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                Provider 两份并存），不推荐。
+
+
+                【方案 C · 独立分类表 iam_menu_classification】
+
+                不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                【方案 D · 外部 YAML 配置启动加载】
+
+                零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                推荐 A，理由三条：
+
+                1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                风险与边界：
+
+                - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId switch
+                微应用。
+              requirementsEvidence:
+                contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+              sourceEvidence:
+                contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+            full.open:
+              event: open-complete
+            full.open.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                    ref: openspec/changes/iam-menu-workspace-layer-registry
+            full.open.evidence:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+              ref: openspec/changes/iam-menu-workspace-layer-registry
+            full.open.revalidate:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+        inputHash: c6bdd55aacae2218e78abf2ebfb7bd1c4920439ef078308d6c79547bd60ecd01
+        outcome:
+          actionId: iam-menu-workspace-layer-registry:9
+          attempt: 1
+          claimToken: portable-a2bf491580b82fa821e249e20c3b9ea399ca912d20f9ca81dac37cef54411f11
+          inputHash: c6bdd55aacae2218e78abf2ebfb7bd1c4920439ef078308d6c79547bd60ecd01
+          outcomeId: 0cdc3d7f-c8e8-433c-9d2b-296604870e97
+          output:
+            boundBranch: dev
+            buildMode: direct
+            directOverride: true
+            isolation: current
+            reviewMode: off
+            subagentDispatch: null
+            tddMode: direct
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 57dc37031bf75f2238c7969ce843c21b6eba2098c86d093db8edc02bc1bf2ac8
+            outcomeId: 0cdc3d7f-c8e8-433c-9d2b-296604870e97
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: iam-menu-workspace-layer-registry
+        status: succeeded
+        stepId: full.build.configure
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-672d337bd924eee4f7f1281b90c377ba4acc432cb256ee3c7ca4d8bf6badf004
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: iam-menu-workspace-layer-registry:11
+        input:
+          input:
+            change: iam-menu-workspace-layer-registry
+            changeDir: openspec/changes/iam-menu-workspace-layer-registry
+            workspaceBaseline:
+              ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+          outputs:
+            full.build.configure:
+              boundBranch: dev
+              buildMode: direct
+              directOverride: true
+              isolation: current
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+            full.build.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.build.configure:
+                    boundBranch: dev
+                    buildMode: direct
+                    directOverride: true
+                    isolation: current
+                    reviewMode: off
+                    subagentDispatch: null
+                    tddMode: direct
+            full.design.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+                    handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+                    proposal: >-
+                      菜单归属落库：三个候选方案与推荐
+
+
+                      【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                      iam_menu 加 app_id / layer / workspace / intent_object /
+                      intent_action。
+
+                      personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                      分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填
+                      10 个租户并自校验未归属=0。
+
+                      新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                      前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                      依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                      承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                      代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                      【方案 B · 主表六列（personalizable 也入库）】
+
+                      语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                      「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                      Provider 两份并存），不推荐。
+
+
+                      【方案 C · 独立分类表 iam_menu_classification】
+
+                      不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                      代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                      且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                      【方案 D · 外部 YAML 配置启动加载】
+
+                      零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                      推荐 A，理由三条：
+
+                      1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                      2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                      3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                      风险与边界：
+
+                      - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                      - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                      - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                      - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId
+                      switch 微应用。
+                    requirementsEvidence:
+                      contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                      ref: openspec/changes/iam-menu-workspace-layer-registry
+                    sourceEvidence:
+                      contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                      ref: openspec/changes/iam-menu-workspace-layer-registry
+            full.design.document:
+              designDoc: openspec/changes/iam-menu-workspace-layer-registry/design.md
+            full.design.evidence:
+              contentHash: 6f95657c793a31812ec30c207c38b2f6fc1fe22686aeafd0c8c0ba82ee6ca8f4
+              ref: openspec/changes/iam-menu-workspace-layer-registry/design.md
+            full.design.handoff:
+              handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+              handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+              proposal: >-
+                菜单归属落库：三个候选方案与推荐
+
+
+                【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                iam_menu 加 app_id / layer / workspace / intent_object /
+                intent_action。
+
+                personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填 10
+                个租户并自校验未归属=0。
+
+                新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                【方案 B · 主表六列（personalizable 也入库）】
+
+                语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                Provider 两份并存），不推荐。
+
+
+                【方案 C · 独立分类表 iam_menu_classification】
+
+                不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                【方案 D · 外部 YAML 配置启动加载】
+
+                零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                推荐 A，理由三条：
+
+                1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                风险与边界：
+
+                - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId switch
+                微应用。
+              requirementsEvidence:
+                contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+              sourceEvidence:
+                contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+            full.open:
+              event: open-complete
+            full.open.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                    ref: openspec/changes/iam-menu-workspace-layer-registry
+            full.open.evidence:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+              ref: openspec/changes/iam-menu-workspace-layer-registry
+            full.open.revalidate:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+        inputHash: 54101173fd53ba35765859117f8fdf6235dfe72594f3fd69cb635dfcf3ce0002
+        outcome:
+          actionId: iam-menu-workspace-layer-registry:11
+          attempt: 1
+          claimToken: portable-672d337bd924eee4f7f1281b90c377ba4acc432cb256ee3c7ca4d8bf6badf004
+          inputHash: 54101173fd53ba35765859117f8fdf6235dfe72594f3fd69cb635dfcf3ce0002
+          outcomeId: 36424c0b-f5da-4361-8add-f52d1d199bdf
+          output:
+            designEvidence:
+              contentHash: 6f95657c793a31812ec30c207c38b2f6fc1fe22686aeafd0c8c0ba82ee6ca8f4
+              ref: openspec/changes/iam-menu-workspace-layer-registry/design.md
+            plan: docs/superpowers/plans/iam-menu-workspace-layer-registry.md
+            planEvidence:
+              contentHash: d9f7863fdc03c1b7ec86724a0626050c9ea04b8cc18cddf4a8f286851ae5a030
+              ref: docs/superpowers/plans/iam-menu-workspace-layer-registry.md
+            taskRevision: 5fe8bf9012617a6954f6fcabede7030214545f39171ee4d68af97da3169ac7af
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 77e332bf48f29331a7459d504a7f29e330c6a2820201acd4baf8083253579b27
+            outcomeId: 36424c0b-f5da-4361-8add-f52d1d199bdf
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: iam-menu-workspace-layer-registry
+        status: succeeded
+        stepId: full.build.plan
+        type: invoke_skill
+      - attempt: 1
+        id: iam-menu-workspace-layer-registry:13
+        input:
+          input:
+            change: iam-menu-workspace-layer-registry
+            changeDir: openspec/changes/iam-menu-workspace-layer-registry
+            workspaceBaseline:
+              ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+          outputs:
+            full.build.configure:
+              boundBranch: dev
+              buildMode: direct
+              directOverride: true
+              isolation: current
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+            full.build.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.build.configure:
+                    boundBranch: dev
+                    buildMode: direct
+                    directOverride: true
+                    isolation: current
+                    reviewMode: off
+                    subagentDispatch: null
+                    tddMode: direct
+            full.build.plan:
+              designEvidence:
+                contentHash: 6f95657c793a31812ec30c207c38b2f6fc1fe22686aeafd0c8c0ba82ee6ca8f4
+                ref: openspec/changes/iam-menu-workspace-layer-registry/design.md
+              plan: docs/superpowers/plans/iam-menu-workspace-layer-registry.md
+              planEvidence:
+                contentHash: d9f7863fdc03c1b7ec86724a0626050c9ea04b8cc18cddf4a8f286851ae5a030
+                ref: docs/superpowers/plans/iam-menu-workspace-layer-registry.md
+              taskRevision: 5fe8bf9012617a6954f6fcabede7030214545f39171ee4d68af97da3169ac7af
+            full.build.plan.evidence:
+              contentHash: d9f7863fdc03c1b7ec86724a0626050c9ea04b8cc18cddf4a8f286851ae5a030
+              ref: docs/superpowers/plans/iam-menu-workspace-layer-registry.md
+            full.design.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+                    handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+                    proposal: >-
+                      菜单归属落库：三个候选方案与推荐
+
+
+                      【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                      iam_menu 加 app_id / layer / workspace / intent_object /
+                      intent_action。
+
+                      personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                      分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填
+                      10 个租户并自校验未归属=0。
+
+                      新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                      前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                      依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                      承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                      代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                      【方案 B · 主表六列（personalizable 也入库）】
+
+                      语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                      「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                      Provider 两份并存），不推荐。
+
+
+                      【方案 C · 独立分类表 iam_menu_classification】
+
+                      不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                      代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                      且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                      【方案 D · 外部 YAML 配置启动加载】
+
+                      零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                      推荐 A，理由三条：
+
+                      1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                      2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                      3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                      风险与边界：
+
+                      - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                      - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                      - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                      - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId
+                      switch 微应用。
+                    requirementsEvidence:
+                      contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                      ref: openspec/changes/iam-menu-workspace-layer-registry
+                    sourceEvidence:
+                      contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                      ref: openspec/changes/iam-menu-workspace-layer-registry
+            full.design.document:
+              designDoc: openspec/changes/iam-menu-workspace-layer-registry/design.md
+            full.design.evidence:
+              contentHash: 6f95657c793a31812ec30c207c38b2f6fc1fe22686aeafd0c8c0ba82ee6ca8f4
+              ref: openspec/changes/iam-menu-workspace-layer-registry/design.md
+            full.design.handoff:
+              handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+              handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+              proposal: >-
+                菜单归属落库：三个候选方案与推荐
+
+
+                【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                iam_menu 加 app_id / layer / workspace / intent_object /
+                intent_action。
+
+                personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填 10
+                个租户并自校验未归属=0。
+
+                新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                【方案 B · 主表六列（personalizable 也入库）】
+
+                语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                Provider 两份并存），不推荐。
+
+
+                【方案 C · 独立分类表 iam_menu_classification】
+
+                不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                【方案 D · 外部 YAML 配置启动加载】
+
+                零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                推荐 A，理由三条：
+
+                1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                风险与边界：
+
+                - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId switch
+                微应用。
+              requirementsEvidence:
+                contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+              sourceEvidence:
+                contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+            full.open:
+              event: open-complete
+            full.open.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                    ref: openspec/changes/iam-menu-workspace-layer-registry
+            full.open.evidence:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+              ref: openspec/changes/iam-menu-workspace-layer-registry
+            full.open.revalidate:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+        inputHash: b95f756c17ef1401e7ebb139099c2a0d287705c93b7bc2198ab20664854cf5f5
+        protocolVersion: 1
+        receipts: []
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: iam-menu-workspace-layer-registry
+        status: pending
+        stepId: full.build.execute
+        type: invoke_skill
+    actionContexts:
+      iam-menu-workspace-layer-registry:1:
+        results: {}
+        sequence: 1
+      iam-menu-workspace-layer-registry:11:
+        results:
+          full.build.configure:
+            sequence: 9
+            value:
+              boundBranch: dev
+              buildMode: direct
+              directOverride: true
+              isolation: current
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+          full.build.confirm:
+            sequence: 10
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.build.configure:
+                    boundBranch: dev
+                    buildMode: direct
+                    directOverride: true
+                    isolation: current
+                    reviewMode: off
+                    subagentDispatch: null
+                    tddMode: direct
+          full.design.confirm:
+            sequence: 6
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+                    handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+                    proposal: >-
+                      菜单归属落库：三个候选方案与推荐
+
+
+                      【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                      iam_menu 加 app_id / layer / workspace / intent_object /
+                      intent_action。
+
+                      personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                      分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填
+                      10 个租户并自校验未归属=0。
+
+                      新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                      前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                      依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                      承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                      代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                      【方案 B · 主表六列（personalizable 也入库）】
+
+                      语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                      「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                      Provider 两份并存），不推荐。
+
+
+                      【方案 C · 独立分类表 iam_menu_classification】
+
+                      不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                      代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                      且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                      【方案 D · 外部 YAML 配置启动加载】
+
+                      零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                      推荐 A，理由三条：
+
+                      1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                      2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                      3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                      风险与边界：
+
+                      - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                      - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                      - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                      - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId
+                      switch 微应用。
+                    requirementsEvidence:
+                      contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                      ref: openspec/changes/iam-menu-workspace-layer-registry
+                    sourceEvidence:
+                      contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                      ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.design.document:
+            sequence: 7
+            value:
+              designDoc: openspec/changes/iam-menu-workspace-layer-registry/design.md
+          full.design.evidence:
+            sequence: 8
+            value:
+              contentHash: 6f95657c793a31812ec30c207c38b2f6fc1fe22686aeafd0c8c0ba82ee6ca8f4
+              ref: openspec/changes/iam-menu-workspace-layer-registry/design.md
+          full.design.handoff:
+            sequence: 5
+            value:
+              handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+              handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+              proposal: >-
+                菜单归属落库：三个候选方案与推荐
+
+
+                【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                iam_menu 加 app_id / layer / workspace / intent_object /
+                intent_action。
+
+                personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填 10
+                个租户并自校验未归属=0。
+
+                新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                【方案 B · 主表六列（personalizable 也入库）】
+
+                语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                Provider 两份并存），不推荐。
+
+
+                【方案 C · 独立分类表 iam_menu_classification】
+
+                不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                【方案 D · 外部 YAML 配置启动加载】
+
+                零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                推荐 A，理由三条：
+
+                1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                风险与边界：
+
+                - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId switch
+                微应用。
+              requirementsEvidence:
+                contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+              sourceEvidence:
+                contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                    ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+              ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+        sequence: 11
+      iam-menu-workspace-layer-registry:13:
+        results:
+          full.build.configure:
+            sequence: 9
+            value:
+              boundBranch: dev
+              buildMode: direct
+              directOverride: true
+              isolation: current
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+          full.build.confirm:
+            sequence: 10
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.build.configure:
+                    boundBranch: dev
+                    buildMode: direct
+                    directOverride: true
+                    isolation: current
+                    reviewMode: off
+                    subagentDispatch: null
+                    tddMode: direct
+          full.build.plan:
+            sequence: 11
+            value:
+              designEvidence:
+                contentHash: 6f95657c793a31812ec30c207c38b2f6fc1fe22686aeafd0c8c0ba82ee6ca8f4
+                ref: openspec/changes/iam-menu-workspace-layer-registry/design.md
+              plan: docs/superpowers/plans/iam-menu-workspace-layer-registry.md
+              planEvidence:
+                contentHash: d9f7863fdc03c1b7ec86724a0626050c9ea04b8cc18cddf4a8f286851ae5a030
+                ref: docs/superpowers/plans/iam-menu-workspace-layer-registry.md
+              taskRevision: 5fe8bf9012617a6954f6fcabede7030214545f39171ee4d68af97da3169ac7af
+          full.build.plan.evidence:
+            sequence: 12
+            value:
+              contentHash: d9f7863fdc03c1b7ec86724a0626050c9ea04b8cc18cddf4a8f286851ae5a030
+              ref: docs/superpowers/plans/iam-menu-workspace-layer-registry.md
+          full.design.confirm:
+            sequence: 6
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+                    handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+                    proposal: >-
+                      菜单归属落库：三个候选方案与推荐
+
+
+                      【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                      iam_menu 加 app_id / layer / workspace / intent_object /
+                      intent_action。
+
+                      personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                      分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填
+                      10 个租户并自校验未归属=0。
+
+                      新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                      前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                      依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                      承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                      代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                      【方案 B · 主表六列（personalizable 也入库）】
+
+                      语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                      「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                      Provider 两份并存），不推荐。
+
+
+                      【方案 C · 独立分类表 iam_menu_classification】
+
+                      不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                      代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                      且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                      【方案 D · 外部 YAML 配置启动加载】
+
+                      零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                      推荐 A，理由三条：
+
+                      1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                      2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                      3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                      风险与边界：
+
+                      - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                      - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                      - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                      - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId
+                      switch 微应用。
+                    requirementsEvidence:
+                      contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                      ref: openspec/changes/iam-menu-workspace-layer-registry
+                    sourceEvidence:
+                      contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                      ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.design.document:
+            sequence: 7
+            value:
+              designDoc: openspec/changes/iam-menu-workspace-layer-registry/design.md
+          full.design.evidence:
+            sequence: 8
+            value:
+              contentHash: 6f95657c793a31812ec30c207c38b2f6fc1fe22686aeafd0c8c0ba82ee6ca8f4
+              ref: openspec/changes/iam-menu-workspace-layer-registry/design.md
+          full.design.handoff:
+            sequence: 5
+            value:
+              handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+              handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+              proposal: >-
+                菜单归属落库：三个候选方案与推荐
+
+
+                【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                iam_menu 加 app_id / layer / workspace / intent_object /
+                intent_action。
+
+                personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填 10
+                个租户并自校验未归属=0。
+
+                新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                【方案 B · 主表六列（personalizable 也入库）】
+
+                语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                Provider 两份并存），不推荐。
+
+
+                【方案 C · 独立分类表 iam_menu_classification】
+
+                不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                【方案 D · 外部 YAML 配置启动加载】
+
+                零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                推荐 A，理由三条：
+
+                1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                风险与边界：
+
+                - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId switch
+                微应用。
+              requirementsEvidence:
+                contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+              sourceEvidence:
+                contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                    ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+              ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+        sequence: 13
+      iam-menu-workspace-layer-registry:4:
+        results:
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                    ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+              ref: openspec/changes/iam-menu-workspace-layer-registry
+        sequence: 4
+      iam-menu-workspace-layer-registry:5:
+        results:
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                    ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+              ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+        sequence: 5
+      iam-menu-workspace-layer-registry:7:
+        results:
+          full.design.confirm:
+            sequence: 6
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+                    handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+                    proposal: >-
+                      菜单归属落库：三个候选方案与推荐
+
+
+                      【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                      iam_menu 加 app_id / layer / workspace / intent_object /
+                      intent_action。
+
+                      personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                      分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填
+                      10 个租户并自校验未归属=0。
+
+                      新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                      前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                      依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                      承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                      代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                      【方案 B · 主表六列（personalizable 也入库）】
+
+                      语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                      「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                      Provider 两份并存），不推荐。
+
+
+                      【方案 C · 独立分类表 iam_menu_classification】
+
+                      不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                      代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                      且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                      【方案 D · 外部 YAML 配置启动加载】
+
+                      零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                      推荐 A，理由三条：
+
+                      1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                      2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                      3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                      风险与边界：
+
+                      - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                      - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                      - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                      - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId
+                      switch 微应用。
+                    requirementsEvidence:
+                      contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                      ref: openspec/changes/iam-menu-workspace-layer-registry
+                    sourceEvidence:
+                      contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                      ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.design.handoff:
+            sequence: 5
+            value:
+              handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+              handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+              proposal: >-
+                菜单归属落库：三个候选方案与推荐
+
+
+                【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                iam_menu 加 app_id / layer / workspace / intent_object /
+                intent_action。
+
+                personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填 10
+                个租户并自校验未归属=0。
+
+                新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                【方案 B · 主表六列（personalizable 也入库）】
+
+                语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                Provider 两份并存），不推荐。
+
+
+                【方案 C · 独立分类表 iam_menu_classification】
+
+                不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                【方案 D · 外部 YAML 配置启动加载】
+
+                零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                推荐 A，理由三条：
+
+                1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                风险与边界：
+
+                - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId switch
+                微应用。
+              requirementsEvidence:
+                contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+              sourceEvidence:
+                contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                    ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+              ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+        sequence: 7
+      iam-menu-workspace-layer-registry:9:
+        results:
+          full.design.confirm:
+            sequence: 6
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+                    handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+                    proposal: >-
+                      菜单归属落库：三个候选方案与推荐
+
+
+                      【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                      iam_menu 加 app_id / layer / workspace / intent_object /
+                      intent_action。
+
+                      personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                      分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填
+                      10 个租户并自校验未归属=0。
+
+                      新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                      前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                      依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                      承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                      代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                      【方案 B · 主表六列（personalizable 也入库）】
+
+                      语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                      「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                      Provider 两份并存），不推荐。
+
+
+                      【方案 C · 独立分类表 iam_menu_classification】
+
+                      不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                      代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                      且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                      【方案 D · 外部 YAML 配置启动加载】
+
+                      零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                      推荐 A，理由三条：
+
+                      1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                      2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                      3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                      风险与边界：
+
+                      - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                      - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                      - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                      - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId
+                      switch 微应用。
+                    requirementsEvidence:
+                      contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                      ref: openspec/changes/iam-menu-workspace-layer-registry
+                    sourceEvidence:
+                      contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                      ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.design.document:
+            sequence: 7
+            value:
+              designDoc: openspec/changes/iam-menu-workspace-layer-registry/design.md
+          full.design.evidence:
+            sequence: 8
+            value:
+              contentHash: 6f95657c793a31812ec30c207c38b2f6fc1fe22686aeafd0c8c0ba82ee6ca8f4
+              ref: openspec/changes/iam-menu-workspace-layer-registry/design.md
+          full.design.handoff:
+            sequence: 5
+            value:
+              handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+              handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+              proposal: >-
+                菜单归属落库：三个候选方案与推荐
+
+
+                【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                iam_menu 加 app_id / layer / workspace / intent_object /
+                intent_action。
+
+                personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填 10
+                个租户并自校验未归属=0。
+
+                新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                【方案 B · 主表六列（personalizable 也入库）】
+
+                语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                Provider 两份并存），不推荐。
+
+
+                【方案 C · 独立分类表 iam_menu_classification】
+
+                不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                【方案 D · 外部 YAML 配置启动加载】
+
+                零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                推荐 A，理由三条：
+
+                1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                风险与边界：
+
+                - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId switch
+                微应用。
+              requirementsEvidence:
+                contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+              sourceEvidence:
+                contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                    ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+              ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+        sequence: 9
+    waits:
+      - id: iam-menu-workspace-layer-registry:3
+        stepId: full.open.confirm
+        sequence: 3
+        status: resolved
+        proposal:
+          input:
+            change: iam-menu-workspace-layer-registry
+            changeDir: openspec/changes/iam-menu-workspace-layer-registry
+            workspaceBaseline:
+              ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+              ref: openspec/changes/iam-menu-workspace-layer-registry
+        proposalHash: 77bdcfb4f987782132486840025fcf7298e8b58f49cb2acf13f220edd7857c17
+        choices:
+          - approved
+          - rejected
+        results:
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+              ref: openspec/changes/iam-menu-workspace-layer-registry
+        decision:
+          id: classic-open-973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+          choice: approved
+          proposalHash: 77bdcfb4f987782132486840025fcf7298e8b58f49cb2acf13f220edd7857c17
+      - id: iam-menu-workspace-layer-registry:6
+        stepId: full.design.confirm
+        sequence: 6
+        status: resolved
+        proposal:
+          input:
+            change: iam-menu-workspace-layer-registry
+            changeDir: openspec/changes/iam-menu-workspace-layer-registry
+            workspaceBaseline:
+              ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+          outputs:
+            full.design.handoff:
+              handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+              handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+              proposal: >-
+                菜单归属落库：三个候选方案与推荐
+
+
+                【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                iam_menu 加 app_id / layer / workspace / intent_object /
+                intent_action。
+
+                personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填 10
+                个租户并自校验未归属=0。
+
+                新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                【方案 B · 主表六列（personalizable 也入库）】
+
+                语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                Provider 两份并存），不推荐。
+
+
+                【方案 C · 独立分类表 iam_menu_classification】
+
+                不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                【方案 D · 外部 YAML 配置启动加载】
+
+                零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                推荐 A，理由三条：
+
+                1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                风险与边界：
+
+                - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId switch
+                微应用。
+              requirementsEvidence:
+                contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+              sourceEvidence:
+                contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+        proposalHash: 998f216b6dcfefb1d0b3d7e8c3152c91b81c522ad71e16a76756d60e07b60108
+        choices:
+          - approved
+          - rejected
+        results:
+          full.design.handoff:
+            sequence: 5
+            value:
+              handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+              handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+              proposal: >-
+                菜单归属落库：三个候选方案与推荐
+
+
+                【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                iam_menu 加 app_id / layer / workspace / intent_object /
+                intent_action。
+
+                personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填 10
+                个租户并自校验未归属=0。
+
+                新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                【方案 B · 主表六列（personalizable 也入库）】
+
+                语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                Provider 两份并存），不推荐。
+
+
+                【方案 C · 独立分类表 iam_menu_classification】
+
+                不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                【方案 D · 外部 YAML 配置启动加载】
+
+                零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                推荐 A，理由三条：
+
+                1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                风险与边界：
+
+                - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId switch
+                微应用。
+              requirementsEvidence:
+                contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+              sourceEvidence:
+                contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                    ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+              ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+        decision:
+          id: classic-design-998f216b6dcfefb1d0b3d7e8c3152c91b81c522ad71e16a76756d60e07b60108-approved
+          choice: approved
+          proposalHash: 998f216b6dcfefb1d0b3d7e8c3152c91b81c522ad71e16a76756d60e07b60108
+      - id: iam-menu-workspace-layer-registry:10
+        stepId: full.build.confirm
+        sequence: 10
+        status: resolved
+        proposal:
+          input:
+            change: iam-menu-workspace-layer-registry
+            changeDir: openspec/changes/iam-menu-workspace-layer-registry
+            workspaceBaseline:
+              ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+          outputs:
+            full.build.configure:
+              boundBranch: dev
+              buildMode: direct
+              directOverride: true
+              isolation: current
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+        proposalHash: de46b5e55e61857b31397d10042a6dad554c0729b64a10016791da9ee6eabede
+        choices:
+          - approved
+          - rejected
+        results:
+          full.build.configure:
+            sequence: 9
+            value:
+              boundBranch: dev
+              buildMode: direct
+              directOverride: true
+              isolation: current
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+          full.design.confirm:
+            sequence: 6
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+                    handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+                    proposal: >-
+                      菜单归属落库：三个候选方案与推荐
+
+
+                      【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                      iam_menu 加 app_id / layer / workspace / intent_object /
+                      intent_action。
+
+                      personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                      分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填
+                      10 个租户并自校验未归属=0。
+
+                      新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                      前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                      依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                      承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                      代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                      【方案 B · 主表六列（personalizable 也入库）】
+
+                      语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                      「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                      Provider 两份并存），不推荐。
+
+
+                      【方案 C · 独立分类表 iam_menu_classification】
+
+                      不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                      代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                      且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                      【方案 D · 外部 YAML 配置启动加载】
+
+                      零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                      推荐 A，理由三条：
+
+                      1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                      2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                      3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                      风险与边界：
+
+                      - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                      - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                      - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                      - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId
+                      switch 微应用。
+                    requirementsEvidence:
+                      contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                      ref: openspec/changes/iam-menu-workspace-layer-registry
+                    sourceEvidence:
+                      contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                      ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.design.document:
+            sequence: 7
+            value:
+              designDoc: openspec/changes/iam-menu-workspace-layer-registry/design.md
+          full.design.evidence:
+            sequence: 8
+            value:
+              contentHash: 6f95657c793a31812ec30c207c38b2f6fc1fe22686aeafd0c8c0ba82ee6ca8f4
+              ref: openspec/changes/iam-menu-workspace-layer-registry/design.md
+          full.design.handoff:
+            sequence: 5
+            value:
+              handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+              handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+              proposal: >-
+                菜单归属落库：三个候选方案与推荐
+
+
+                【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                iam_menu 加 app_id / layer / workspace / intent_object /
+                intent_action。
+
+                personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填 10
+                个租户并自校验未归属=0。
+
+                新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                【方案 B · 主表六列（personalizable 也入库）】
+
+                语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                Provider 两份并存），不推荐。
+
+
+                【方案 C · 独立分类表 iam_menu_classification】
+
+                不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                【方案 D · 外部 YAML 配置启动加载】
+
+                零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                推荐 A，理由三条：
+
+                1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                风险与边界：
+
+                - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId switch
+                微应用。
+              requirementsEvidence:
+                contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+              sourceEvidence:
+                contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                    ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+              ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+        decision:
+          id: classic-build-de46b5e55e61857b31397d10042a6dad554c0729b64a10016791da9ee6eabede-approved
+          choice: approved
+          proposalHash: de46b5e55e61857b31397d10042a6dad554c0729b64a10016791da9ee6eabede
+    evidenceWaits:
+      - id: iam-menu-workspace-layer-registry:2
+        stepId: full.open.evidence
+        sequence: 2
+        kind: classic-open-artifacts
+        status: resolved
+        results:
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+        receipt:
+          ref: openspec/changes/iam-menu-workspace-layer-registry
+          contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+          submissionId: 0599db13-ded4-420f-a47c-86fb4b95cd64
+      - id: iam-menu-workspace-layer-registry:8
+        stepId: full.design.evidence
+        sequence: 8
+        kind: classic-design-document
+        status: resolved
+        results:
+          full.design.confirm:
+            sequence: 6
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+                    handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+                    proposal: >-
+                      菜单归属落库：三个候选方案与推荐
+
+
+                      【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                      iam_menu 加 app_id / layer / workspace / intent_object /
+                      intent_action。
+
+                      personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                      分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填
+                      10 个租户并自校验未归属=0。
+
+                      新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                      前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                      依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                      承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                      代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                      【方案 B · 主表六列（personalizable 也入库）】
+
+                      语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                      「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                      Provider 两份并存），不推荐。
+
+
+                      【方案 C · 独立分类表 iam_menu_classification】
+
+                      不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                      代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                      且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                      【方案 D · 外部 YAML 配置启动加载】
+
+                      零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                      推荐 A，理由三条：
+
+                      1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                      2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                      3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                      风险与边界：
+
+                      - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                      - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                      - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                      - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId
+                      switch 微应用。
+                    requirementsEvidence:
+                      contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                      ref: openspec/changes/iam-menu-workspace-layer-registry
+                    sourceEvidence:
+                      contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                      ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.design.document:
+            sequence: 7
+            value:
+              designDoc: openspec/changes/iam-menu-workspace-layer-registry/design.md
+          full.design.handoff:
+            sequence: 5
+            value:
+              handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+              handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+              proposal: >-
+                菜单归属落库：三个候选方案与推荐
+
+
+                【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                iam_menu 加 app_id / layer / workspace / intent_object /
+                intent_action。
+
+                personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填 10
+                个租户并自校验未归属=0。
+
+                新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                【方案 B · 主表六列（personalizable 也入库）】
+
+                语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                Provider 两份并存），不推荐。
+
+
+                【方案 C · 独立分类表 iam_menu_classification】
+
+                不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                【方案 D · 外部 YAML 配置启动加载】
+
+                零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                推荐 A，理由三条：
+
+                1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                风险与边界：
+
+                - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId switch
+                微应用。
+              requirementsEvidence:
+                contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+              sourceEvidence:
+                contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                    ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+              ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+        receipt:
+          ref: openspec/changes/iam-menu-workspace-layer-registry/design.md
+          contentHash: 6f95657c793a31812ec30c207c38b2f6fc1fe22686aeafd0c8c0ba82ee6ca8f4
+          submissionId: aa0d7a2d-7f6f-45f0-86c4-8ae4a4c01e13
+      - id: iam-menu-workspace-layer-registry:12
+        stepId: full.build.plan.evidence
+        sequence: 12
+        kind: classic-build-plan
+        status: resolved
+        results:
+          full.build.configure:
+            sequence: 9
+            value:
+              boundBranch: dev
+              buildMode: direct
+              directOverride: true
+              isolation: current
+              reviewMode: off
+              subagentDispatch: null
+              tddMode: direct
+          full.build.confirm:
+            sequence: 10
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.build.configure:
+                    boundBranch: dev
+                    buildMode: direct
+                    directOverride: true
+                    isolation: current
+                    reviewMode: off
+                    subagentDispatch: null
+                    tddMode: direct
+          full.build.plan:
+            sequence: 11
+            value:
+              designEvidence:
+                contentHash: 6f95657c793a31812ec30c207c38b2f6fc1fe22686aeafd0c8c0ba82ee6ca8f4
+                ref: openspec/changes/iam-menu-workspace-layer-registry/design.md
+              plan: docs/superpowers/plans/iam-menu-workspace-layer-registry.md
+              planEvidence:
+                contentHash: d9f7863fdc03c1b7ec86724a0626050c9ea04b8cc18cddf4a8f286851ae5a030
+                ref: docs/superpowers/plans/iam-menu-workspace-layer-registry.md
+              taskRevision: 5fe8bf9012617a6954f6fcabede7030214545f39171ee4d68af97da3169ac7af
+          full.design.confirm:
+            sequence: 6
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.design.handoff:
+                    handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+                    handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+                    proposal: >-
+                      菜单归属落库：三个候选方案与推荐
+
+
+                      【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                      iam_menu 加 app_id / layer / workspace / intent_object /
+                      intent_action。
+
+                      personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                      分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填
+                      10 个租户并自校验未归属=0。
+
+                      新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                      前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                      依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                      承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                      代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                      【方案 B · 主表六列（personalizable 也入库）】
+
+                      语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                      「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                      Provider 两份并存），不推荐。
+
+
+                      【方案 C · 独立分类表 iam_menu_classification】
+
+                      不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                      代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                      且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                      【方案 D · 外部 YAML 配置启动加载】
+
+                      零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                      推荐 A，理由三条：
+
+                      1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                      2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                      3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                      风险与边界：
+
+                      - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                      - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                      - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                      - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId
+                      switch 微应用。
+                    requirementsEvidence:
+                      contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                      ref: openspec/changes/iam-menu-workspace-layer-registry
+                    sourceEvidence:
+                      contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                      ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.design.document:
+            sequence: 7
+            value:
+              designDoc: openspec/changes/iam-menu-workspace-layer-registry/design.md
+          full.design.evidence:
+            sequence: 8
+            value:
+              contentHash: 6f95657c793a31812ec30c207c38b2f6fc1fe22686aeafd0c8c0ba82ee6ca8f4
+              ref: openspec/changes/iam-menu-workspace-layer-registry/design.md
+          full.design.handoff:
+            sequence: 5
+            value:
+              handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+              handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+              proposal: >-
+                菜单归属落库：三个候选方案与推荐
+
+
+                【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                iam_menu 加 app_id / layer / workspace / intent_object /
+                intent_action。
+
+                personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填 10
+                个租户并自校验未归属=0。
+
+                新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                【方案 B · 主表六列（personalizable 也入库）】
+
+                语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                Provider 两份并存），不推荐。
+
+
+                【方案 C · 独立分类表 iam_menu_classification】
+
+                不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                【方案 D · 外部 YAML 配置启动加载】
+
+                零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                推荐 A，理由三条：
+
+                1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                风险与边界：
+
+                - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId switch
+                微应用。
+              requirementsEvidence:
+                contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+              sourceEvidence:
+                contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: iam-menu-workspace-layer-registry
+                  changeDir: openspec/changes/iam-menu-workspace-layer-registry
+                  workspaceBaseline:
+                    ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                    ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+              ref: openspec/changes/iam-menu-workspace-layer-registry
+          full.open.revalidate:
+            sequence: 4
+            value:
+              contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+        receipt:
+          ref: docs/superpowers/plans/iam-menu-workspace-layer-registry.md
+          contentHash: d9f7863fdc03c1b7ec86724a0626050c9ea04b8cc18cddf4a8f286851ae5a030
+          submissionId: 89bb5aa5-6bb1-4182-af96-4e8bb98036d8
+    ready: []
+    joins: {}
+    outputs:
+      full.build.configure:
+        sequence: 9
+        value:
+          boundBranch: dev
+          buildMode: direct
+          directOverride: true
+          isolation: current
+          reviewMode: off
+          subagentDispatch: null
+          tddMode: direct
+      full.build.confirm:
+        sequence: 10
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: iam-menu-workspace-layer-registry
+              changeDir: openspec/changes/iam-menu-workspace-layer-registry
+              workspaceBaseline:
+                ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+            outputs:
+              full.build.configure:
+                boundBranch: dev
+                buildMode: direct
+                directOverride: true
+                isolation: current
+                reviewMode: off
+                subagentDispatch: null
+                tddMode: direct
+      full.build.plan:
+        sequence: 11
+        value:
+          designEvidence:
+            contentHash: 6f95657c793a31812ec30c207c38b2f6fc1fe22686aeafd0c8c0ba82ee6ca8f4
+            ref: openspec/changes/iam-menu-workspace-layer-registry/design.md
+          plan: docs/superpowers/plans/iam-menu-workspace-layer-registry.md
+          planEvidence:
+            contentHash: d9f7863fdc03c1b7ec86724a0626050c9ea04b8cc18cddf4a8f286851ae5a030
+            ref: docs/superpowers/plans/iam-menu-workspace-layer-registry.md
+          taskRevision: 5fe8bf9012617a6954f6fcabede7030214545f39171ee4d68af97da3169ac7af
+      full.build.plan.evidence:
+        sequence: 12
+        value:
+          contentHash: d9f7863fdc03c1b7ec86724a0626050c9ea04b8cc18cddf4a8f286851ae5a030
+          ref: docs/superpowers/plans/iam-menu-workspace-layer-registry.md
+      full.design.confirm:
+        sequence: 6
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: iam-menu-workspace-layer-registry
+              changeDir: openspec/changes/iam-menu-workspace-layer-registry
+              workspaceBaseline:
+                ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+            outputs:
+              full.design.handoff:
+                handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+                handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+                proposal: >-
+                  菜单归属落库：三个候选方案与推荐
+
+
+                  【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+                  iam_menu 加 app_id / layer / workspace / intent_object /
+                  intent_action。
+
+                  personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+                  分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填 10
+                  个租户并自校验未归属=0。
+
+                  新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+                  前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+                  依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+                  承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+                  代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+                  【方案 B · 主表六列（personalizable 也入库）】
+
+                  语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+                  「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+                  Provider 两份并存），不推荐。
+
+
+                  【方案 C · 独立分类表 iam_menu_classification】
+
+                  不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+                  代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+                  且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+                  【方案 D · 外部 YAML 配置启动加载】
+
+                  零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+                  推荐 A，理由三条：
+
+                  1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+                  2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+                  3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+                  风险与边界：
+
+                  - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+                  - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+                  - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+                  - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId
+                  switch 微应用。
+                requirementsEvidence:
+                  contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+                  ref: openspec/changes/iam-menu-workspace-layer-registry
+                sourceEvidence:
+                  contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                  ref: openspec/changes/iam-menu-workspace-layer-registry
+      full.design.document:
+        sequence: 7
+        value:
+          designDoc: openspec/changes/iam-menu-workspace-layer-registry/design.md
+      full.design.evidence:
+        sequence: 8
+        value:
+          contentHash: 6f95657c793a31812ec30c207c38b2f6fc1fe22686aeafd0c8c0ba82ee6ca8f4
+          ref: openspec/changes/iam-menu-workspace-layer-registry/design.md
+      full.design.handoff:
+        sequence: 5
+        value:
+          handoffContext: openspec/changes/iam-menu-workspace-layer-registry/.comet/handoff/design-context.json
+          handoffHash: 353e67aefb2f5d27c8f8566b18e7ce58dfa1d7e0215db04a5b35ad7115ae2f06
+          proposal: >-
+            菜单归属落库：三个候选方案与推荐
+
+
+            【方案 A（推荐）· 主表五列 + 个性化由层级推导】
+
+            iam_menu 加 app_id / layer / workspace / intent_object /
+            intent_action。
+
+            personalizable 不入库，由 layer 推导（L0/L1 管理员基线不可隐藏，L2/L3 可个性化）。
+
+            分类真源固化为 scripts/menu/menu-classification.json，迁移 0185 回填 10
+            个租户并自校验未归属=0。
+
+            新增管理员台账 API（汇总 + 未归属清单）与单条归属维护 API；current 只加字段不改结构。
+
+            前端删除三处硬编码：路由前缀白名单、理赔四空间 hash 映射、九宫格磁贴常量。
+
+            依据：Salesforce App Manager 把归属放在导航项上、SAP Fiori 用 Space/Page
+            承载岗位视图，都是「归属即节点属性」，不是旁表。
+
+            代价：加列需迁移；workspace 初值由 app 推导，跨应用聚合需管理员覆盖。
+
+
+            【方案 B · 主表六列（personalizable 也入库）】
+
+            语义最直白，一次看清全部字段。但 personalizable 与 layer 是同一事实的两种表达，必然出现
+
+            「L0 却允许个性化」的矛盾组合且无机制阻止。本项目已多次因两处配置源吃亏（错误码三处齐、
+
+            Provider 两份并存），不推荐。
+
+
+            【方案 C · 独立分类表 iam_menu_classification】
+
+            不动主表，用 menu_id 关联。好处是主表零改动、可多版本归属。
+
+            代价：菜单读取从单表变 join（登录主路径），双写一致性需自己保证，回填与清理都要跨两张表；
+
+            且与业界「归属是导航节点属性」的做法相反。除非要做归属历史版本，否则是净负担。
+
+
+            【方案 D · 外部 YAML 配置启动加载】
+
+            零 DDL，但无法按租户差异化、管理员不能维护、无法做完整性门禁，与「落库以便门禁化」的目标直接冲突。排除。
+
+
+            推荐 A，理由三条：
+
+            1. 归属成为数据事实后，「未分类」可以变成一条 SQL 门禁，而不是靠人记文档；
+
+            2. 删掉前端三处各自维护的推断后，新增应用只改种子，不再有「漏改前缀就静默消失」；
+
+            3. personalizable 用推导而非存列，避免给未来留一个必然漂移的字段。
+
+
+            风险与边界：
+
+            - 迁移不可逆（回填值），故先备份 bak_iam_menu_0185；
+
+            - 仅在本地 dev 库执行验证，生产执行属发布流程（L4），本次不做；
+
+            - 不做用户偏好表（方案待拍板 #3 建议首期只做管理员基线），个性化仍走前端本地；
+
+            - 不做 iam_app_ui_manifest（L1 注册表），故前端路由仍由 path 决定，不用 appId switch
+            微应用。
+          requirementsEvidence:
+            contentHash: 9e8ff138081aca40a5a87068d89e70379160b02a47c435dd1acae3c1c80e4f85
+            ref: openspec/changes/iam-menu-workspace-layer-registry
+          sourceEvidence:
+            contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+            ref: openspec/changes/iam-menu-workspace-layer-registry
+      full.open:
+        sequence: 1
+        value:
+          event: open-complete
+      full.open.confirm:
+        sequence: 3
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: iam-menu-workspace-layer-registry
+              changeDir: openspec/changes/iam-menu-workspace-layer-registry
+              workspaceBaseline:
+                ref: ab1c495c-98d4-4bdf-b7bf-eeea3bc4cfa1
+            outputs:
+              full.open:
+                event: open-complete
+              full.open.evidence:
+                contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+                ref: openspec/changes/iam-menu-workspace-layer-registry
+      full.open.evidence:
+        sequence: 2
+        value:
+          contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+          ref: openspec/changes/iam-menu-workspace-layer-registry
+      full.open.revalidate:
+        sequence: 4
+        value:
+          contentHash: 973653f789150f09db650749264308e9c6b10f9377f090128fe2f55da52ef639
+    children: []
+    lineage: []
+  sourceRevision: 25
+  sourceHash: e91882f2f9c616a4d912ce1aed59250d0d673ea4b1bd92b0d43af0c0746271bf
+check_epoch: 2

@@ -14,6 +14,16 @@ public class MenuDTO {
   private String permission;
   private Integer type;
   private Long tenantId;
+
+  /** 归属五字段 + 由 layer 推导的个性化开关，语义同 {@link MenuNode}。 */
+  private String appId;
+
+  private String layer;
+  private String workspace;
+  private String intentObject;
+  private String intentAction;
+  private Boolean personalizable;
+
   private LocalDateTime createdAt;
   private LocalDateTime updatedAt;
 }

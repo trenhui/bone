@@ -6,6 +6,7 @@ import com.bone.core.domain.TenantAggregateRoot;
 import com.bone.core.domain.id.GeneratedValue;
 import com.bone.core.domain.id.GenerationStrategy;
 import com.bone.core.exception.DomainException;
+import com.bone.iam.domain.model.menu.valueobject.MenuClassification;
 import com.bone.metadata.sdk.domain.annotation.Table;
 import java.time.LocalDateTime;
 import lombok.AccessLevel;
@@ -42,6 +43,29 @@ public class Menu extends TenantAggregateRoot<Long> {
   private String icon;
   private Integer orderNo;
   private String permission;
+
+  /**
+   * 归属域（iam / system / metadata / masterdata / integration / extension / generator / ai / claim /
+   * procure / commerce / expense / infra），取值校验见 {@link MenuClassification#APP_IDS}。
+   *
+   * <p><b>注意</b>：这是<b>归属</b>不是<b>运行载体</b>。费用报销页面由元数据运行时渲染（path 落 {@code
+   * /metadata#/entities/...}），但归属是 {@code expense}。前端路由仍由 {@code path} 决定， 不能拿 {@code appId} 当前缀去拼
+   * URL，否则报销域菜单会指向不存在的路由。
+   */
+  private String appId;
+
+  /** 归属层级 L0/L1/L2/L3；{@code personalizable} 由它推导，不单独存列。 */
+  private String layer;
+
+  /** 岗位工作区（SAP Fiori Space 语义）：外壳侧栏按它分组。按钮可为空。 */
+  private String workspace;
+
+  /** 语义导航对象（C2 Intent 契约解析键），与 {@link #intentAction} 同空或同非空。 */
+  private String intentObject;
+
+  /** 语义导航动作（display / list / create / approve / adjust）。 */
+  private String intentAction;
+
   private Integer type;
   private LocalDateTime createdAt;
   private LocalDateTime updatedAt;
@@ -78,6 +102,7 @@ public class Menu extends TenantAggregateRoot<Long> {
       Integer orderNo,
       String permission,
       Integer type,
+      MenuClassification classification,
       Long tenantId) {
     Menu menu = new Menu();
     menu.name = name;
@@ -87,6 +112,11 @@ public class Menu extends TenantAggregateRoot<Long> {
     menu.orderNo = orderNo == null ? 0 : orderNo;
     menu.permission = permission;
     menu.type = type == null ? 1 : type;
+    if (classification == null) {
+      throw new DomainException("菜单归属不能为空");
+    }
+    classification.validateFor(menu.type);
+    menu.applyClassification(classification);
     menu.setTenantId(tenantId);
     menu.createdAt = LocalDateTime.now();
     menu.updatedAt = LocalDateTime.now();
@@ -100,14 +130,61 @@ public class Menu extends TenantAggregateRoot<Long> {
       String icon,
       Integer orderNo,
       String permission,
-      Integer type) {
+      Integer type,
+      MenuClassification classification) {
+    // 先确定新 type 再校验归属：workspace 是否必填取决于 type，
+    // 若先校验旧 type，「按钮改成菜单」这条转换会把 null workspace 放过去，落成一条无分组的导航项。
+    Integer effectiveType = type == null ? this.type : type;
+    if (classification == null) {
+      throw new DomainException("菜单归属不能为空");
+    }
+    classification.validateFor(effectiveType);
+
     this.name = name;
     this.parentId = parentId;
     this.path = requireReachablePath(path);
     this.icon = icon;
     this.orderNo = orderNo;
     this.permission = permission;
-    this.type = type;
+    this.type = effectiveType;
+    applyClassification(classification);
     this.updatedAt = LocalDateTime.now();
+  }
+
+  /**
+   * 只改归属，不动名称/父子/路由/权限 —— 归属维护接口（{@code PUT /menus/{id}/classification}）的唯一入口。
+   *
+   * <p><b>为什么单独开一个方法</b>：菜单的「结构性字段」与「归属」由不同角色维护（前者是 IAM 管理员改导航结构， 后者是应用负责人归属自己的功能）。 若共用 {@link
+   * #update}，调用方为了改一个 {@code workspace} 必须把 name/path/permission 一并回传， 任何一个字段回传旧值都可能覆盖掉别人刚做的修改。
+   */
+  public void reclassify(MenuClassification classification) {
+    if (classification == null) {
+      throw new DomainException("菜单归属不能为空");
+    }
+    classification.validateFor(this.type);
+    applyClassification(classification);
+    this.updatedAt = LocalDateTime.now();
+  }
+
+  /** 归属快照：读侧装配 DTO 与「是否可个性化」推导的唯一取值点。 */
+  public MenuClassification classification() {
+    return MenuClassification.of(appId, layer, workspace, intentObject, intentAction);
+  }
+
+  /** 是否允许用户个性化（隐藏 / 置顶）：由 {@code layer} 推导，不落库。 */
+  public boolean personalizable() {
+    return MenuClassification.personalizable(layer);
+  }
+
+  /**
+   * 写入五个归属字段。校验<b>不</b>在这里做：{@code create} 的 type 已定型后才好判 workspace 是否必填， 由调用方在 type 就绪后调 {@link
+   * MenuClassification#validateFor(Integer)}，避免同一规则两处实现。
+   */
+  private void applyClassification(MenuClassification classification) {
+    this.appId = classification.getAppId();
+    this.layer = classification.getLayer();
+    this.workspace = classification.getWorkspace();
+    this.intentObject = classification.getIntentObject();
+    this.intentAction = classification.getIntentAction();
   }
 }

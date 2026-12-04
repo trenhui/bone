@@ -2,7 +2,7 @@
   "schema": "bone.registry.v1",
   "source": "scripts/check.sh",
   "counts": {
-    "checks": 64,
+    "checks": 65,
     "groups": 42
   },
   "groups": [
@@ -462,6 +462,18 @@
       "cmd": [
         "python3",
         "scripts/check-menu-single-entry.py"
+      ]
+    },
+    {
+      "id": "check-menu-classification",
+      "path": "scripts/menu/check-menu-classification.py",
+      "group": "menu",
+      "args": [],
+      "self_tests": [],
+      "scope": [],
+      "cmd": [
+        "python3",
+        "scripts/menu/check-menu-classification.py"
       ]
     },
     {

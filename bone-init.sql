@@ -258,6 +258,11 @@ CREATE TABLE iam_menu (
     icon                VARCHAR(200)    DEFAULT NULL COMMENT '图标',
     order_no            INT             NOT NULL DEFAULT 0 COMMENT '排序',
     permission          VARCHAR(200)    DEFAULT NULL COMMENT '权限标识',
+    app_id              VARCHAR(64)     DEFAULT NULL COMMENT '归属域（iam/system/metadata/masterdata/integration/extension/generator/ai/claim/procure/commerce/expense/infra）',
+    layer               VARCHAR(4)      DEFAULT NULL COMMENT '归属层级 L0 平台内核 / L1 平台能力 / L2 业务应用 / L3 应用私有',
+    workspace           VARCHAR(64)     DEFAULT NULL COMMENT '岗位工作区（SAP Fiori Space），一个 Space 可聚合多应用功能',
+    intent_object       VARCHAR(64)     DEFAULT NULL COMMENT '语义导航对象（C2 Intent 契约解析键）',
+    intent_action       VARCHAR(32)     DEFAULT NULL COMMENT '语义导航动作（display/list/create/approve/adjust）',
     type                TINYINT         NOT NULL DEFAULT 1 COMMENT '类型 0-目录 1-菜单 2-按钮',
     created_by          BIGINT          DEFAULT NULL COMMENT '创建人ID',
     updated_by          BIGINT          DEFAULT NULL COMMENT '修改人ID',
@@ -267,7 +272,9 @@ CREATE TABLE iam_menu (
     version             INT             NOT NULL DEFAULT 0 COMMENT '乐观锁',
     PRIMARY KEY (id),
     KEY idx_iam_menu_tenant (tenant_id),
-    KEY idx_iam_menu_parent (parent_id)
+    KEY idx_iam_menu_parent (parent_id),
+    KEY idx_iam_menu_ws (tenant_id, workspace, type, deleted),
+    KEY idx_iam_menu_cls (tenant_id, layer, app_id, deleted)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='IAM菜单';
 
 -- BONE_IAM_DEMO_PASSWORD_ACK: 演示账号 admin / tenant_admin 默认口令为 123456（仅开发/CI 允许；生产须改密，登录时 requirePasswordChange 会强制提示）

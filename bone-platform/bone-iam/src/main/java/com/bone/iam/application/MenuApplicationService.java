@@ -4,9 +4,12 @@ import com.bone.core.annotation.NoDomainEvent;
 import com.bone.core.security.auth.CurrentAccountResolver;
 import com.bone.iam.application.command.CreateMenuCommand;
 import com.bone.iam.application.command.DeleteMenuCommand;
+import com.bone.iam.application.command.UpdateMenuClassificationCommand;
 import com.bone.iam.application.command.UpdateMenuCommand;
+import com.bone.iam.application.query.dto.MenuClassificationDTO;
 import com.bone.iam.application.query.dto.MenuNode;
 import com.bone.iam.application.query.dto.MenuTreeDTO;
+import com.bone.iam.application.query.qry.MenuClassificationQuery;
 import com.bone.iam.application.query.qry.MenuCurrentQuery;
 import com.bone.iam.application.query.qry.MenuTreeQuery;
 import com.bone.iam.application.support.TenantScopeResolver;
@@ -14,6 +17,7 @@ import com.bone.iam.common.IamErrorCodes;
 import com.bone.iam.common.IamErrors;
 import com.bone.iam.domain.gateway.TenantProvider;
 import com.bone.iam.domain.model.menu.Menu;
+import com.bone.iam.domain.model.menu.valueobject.MenuClassification;
 import com.bone.iam.domain.repository.MenuRepository;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -80,6 +84,12 @@ public class MenuApplicationService {
             cmd.getOrderNo(),
             cmd.getPermission(),
             cmd.getType(),
+            classificationOf(
+                cmd.getAppId(),
+                cmd.getLayer(),
+                cmd.getWorkspace(),
+                cmd.getIntentObject(),
+                cmd.getIntentAction()),
             tenantId);
     menuRepository.save(menu);
     return menu.getId();
@@ -87,10 +97,7 @@ public class MenuApplicationService {
 
   @Transactional
   public Long update(UpdateMenuCommand cmd) {
-    Menu menu = menuRepository.findById(cmd.getId());
-    if (menu == null) {
-      throw IamErrors.of(IamErrorCodes.MENU_NOT_FOUND, cmd.getId());
-    }
+    Menu menu = requireMenu(cmd.getId());
     menu.update(
         cmd.getName(),
         cmd.getParentId(),
@@ -98,9 +105,123 @@ public class MenuApplicationService {
         cmd.getIcon(),
         cmd.getOrderNo(),
         cmd.getPermission(),
-        cmd.getType());
+        cmd.getType(),
+        classificationOf(
+            cmd.getAppId(),
+            cmd.getLayer(),
+            cmd.getWorkspace(),
+            cmd.getIntentObject(),
+            cmd.getIntentAction()));
     menuRepository.update(menu);
     return menu.getId();
+  }
+
+  /**
+   * 只维护归属（{@code PUT /menus/{id}/classification}）。
+   *
+   * <p>不碰 name/path/permission/type，所以两个接口同时被不同角色使用也不会互相覆盖；归属规则只有 {@link Menu#reclassify} 一份实现。
+   */
+  @Transactional
+  public Long reclassify(UpdateMenuClassificationCommand cmd) {
+    Menu menu = requireMenu(cmd.getId());
+    menu.reclassify(
+        classificationOf(
+            cmd.getAppId(),
+            cmd.getLayer(),
+            cmd.getWorkspace(),
+            cmd.getIntentObject(),
+            cmd.getIntentAction()));
+    menuRepository.update(menu);
+    return menu.getId();
+  }
+
+  private Menu requireMenu(Long id) {
+    Menu menu = menuRepository.findById(id);
+    if (menu == null) {
+      throw IamErrors.of(IamErrorCodes.MENU_NOT_FOUND, id);
+    }
+    return menu;
+  }
+
+  private static MenuClassification classificationOf(
+      String appId, String layer, String workspace, String intentObject, String intentAction) {
+    return MenuClassification.of(appId, layer, workspace, intentObject, intentAction);
+  }
+
+  /**
+   * 归属台账：按层级 / 工作区 / 归属域汇总导航节点，并列出未归属项。
+   *
+   * <p>只统计 {@code type ∈ (0,1)}：按钮是操作级权限点，其 workspace 按设计可为空（跟随父级）， 若一并计入会永久产生「未归属」噪音，把真正的导航缺陷淹掉。
+   *
+   * <p>{@code byLayer} 固定输出 L0–L3 四行（缺失补 0）：前端拿它画的是四层归属结构，不是「出现过哪些层」。
+   * 若按数据动态出行，某一层恰好为空时图例就消失了，看起来像层级定义变了。
+   */
+  @Transactional(readOnly = true)
+  public MenuClassificationDTO classification(MenuClassificationQuery qry) {
+    Long effectiveTenant = TenantScopeResolver.resolve(tenantProvider, qry.getTenantId());
+    List<Menu> navRows =
+        menuRepository.listAll().stream()
+            .filter(m -> effectiveTenant == null || effectiveTenant.equals(m.getTenantId()))
+            .filter(m -> m.getType() == null || m.getType() != 2)
+            .toList();
+
+    MenuClassificationDTO dto = new MenuClassificationDTO();
+    dto.setTotal(navRows.size());
+
+    Map<String, Long> layerCounts =
+        navRows.stream()
+            .filter(m -> m.getLayer() != null)
+            .collect(Collectors.groupingBy(Menu::getLayer, Collectors.counting()));
+    for (String layer : List.of("L0", "L1", "L2", "L3")) {
+      dto.getByLayer()
+          .add(
+              new MenuClassificationDTO.LayerCount(
+                  layer, layerCounts.getOrDefault(layer, 0L).intValue()));
+    }
+
+    // 计数降序 + 名称升序兜底：groupingBy 的底层是 HashMap，只按计数排序时并列项的顺序逐次运行都不同，
+    // 台账响应就无法在冒烟/回归里做逐字断言（曾让「同一份数据两次请求结果不同」被当成缓存问题排查）。
+    navRows.stream()
+        .filter(m -> m.getWorkspace() != null)
+        .collect(Collectors.groupingBy(Menu::getWorkspace, Collectors.counting()))
+        .entrySet()
+        .stream()
+        .sorted(
+            Map.Entry.<String, Long>comparingByValue()
+                .reversed()
+                .thenComparing(Map.Entry.comparingByKey()))
+        .forEach(
+            e ->
+                dto.getByWorkspace()
+                    .add(
+                        new MenuClassificationDTO.WorkspaceCount(
+                            e.getKey(), e.getValue().intValue())));
+
+    navRows.stream()
+        .filter(m -> m.getAppId() != null)
+        .collect(Collectors.groupingBy(Menu::getAppId, Collectors.counting()))
+        .entrySet()
+        .stream()
+        .sorted(
+            Map.Entry.<String, Long>comparingByValue()
+                .reversed()
+                .thenComparing(Map.Entry.comparingByKey()))
+        .forEach(
+            e ->
+                dto.getByApp()
+                    .add(new MenuClassificationDTO.AppCount(e.getKey(), e.getValue().intValue())));
+
+    navRows.stream()
+        .filter(m -> m.getAppId() == null || m.getLayer() == null || m.getWorkspace() == null)
+        .sorted(Comparator.comparing(Menu::getId, Comparator.nullsLast(Comparator.naturalOrder())))
+        .forEach(
+            m ->
+                dto.getUnclassified()
+                    .add(
+                        new MenuClassificationDTO.Unclassified(
+                            String.valueOf(m.getId()), m.getName(), m.getPath(), m.getType())));
+
+    return dto;
   }
 
   @Transactional
@@ -270,6 +391,12 @@ public class MenuApplicationService {
     dto.setOrderNo(m.getOrderNo());
     dto.setPermission(m.getPermission());
     dto.setType(m.getType());
+    dto.setAppId(m.getAppId());
+    dto.setLayer(m.getLayer());
+    dto.setWorkspace(m.getWorkspace());
+    dto.setIntentObject(m.getIntentObject());
+    dto.setIntentAction(m.getIntentAction());
+    dto.setPersonalizable(MenuClassification.personalizable(m.getLayer()));
     dto.setChildren(new ArrayList<>());
     return dto;
   }
@@ -284,6 +411,12 @@ public class MenuApplicationService {
     node.setOrder(m.getOrderNo());
     node.setPermission(m.getPermission());
     node.setType(m.getType());
+    node.setAppId(m.getAppId());
+    node.setLayer(m.getLayer());
+    node.setWorkspace(m.getWorkspace());
+    node.setIntentObject(m.getIntentObject());
+    node.setIntentAction(m.getIntentAction());
+    node.setPersonalizable(MenuClassification.personalizable(m.getLayer()));
     node.setChildren(new ArrayList<>());
     return node;
   }

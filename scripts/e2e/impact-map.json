@@ -1565,11 +1565,30 @@
    ]
   },
   {
+   "http": "PUT",
+   "path": "/api/v1/iam/menus/{id}/classification",
+   "controller": "MenuController",
+   "file": "bone-platform/bone-iam/src/main/java/com/bone/iam/adapter/web/controller/MenuController.java",
+   "cases": [
+    "api-v1-iam-menus-classification.py"
+   ]
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/iam/menus/classification",
+   "controller": "MenuController",
+   "file": "bone-platform/bone-iam/src/main/java/com/bone/iam/adapter/web/controller/MenuController.java",
+   "cases": [
+    "api-v1-iam-menus-classification.py"
+   ]
+  },
+  {
    "http": "GET",
    "path": "/api/v1/iam/menus/tree",
    "controller": "MenuController",
    "file": "bone-platform/bone-iam/src/main/java/com/bone/iam/adapter/web/controller/MenuController.java",
    "cases": [
+    "api-v1-iam-menus-classification.py",
     "ui/ui-all-menu-regression.mjs",
     "ui/ui-full-module-crud-probe.mjs",
     "ui/ui-runtime-evidences-regression.mjs"
@@ -1581,6 +1600,7 @@
    "controller": "MenuController",
    "file": "bone-platform/bone-iam/src/main/java/com/bone/iam/adapter/web/controller/MenuController.java",
    "cases": [
+    "api-v1-iam-menus-classification.py",
     "ui/claim-single-nav-probe.mjs",
     "ui/micro-app-matrix-probe.mjs",
     "ui/page-scaffold-consistency-probe.mjs"
@@ -5953,8 +5973,8 @@
   }
  ],
  "summary": {
-  "endpoints": 727,
-  "covered": 274,
+  "endpoints": 729,
+  "covered": 276,
   "uncovered": 453
  }
 }

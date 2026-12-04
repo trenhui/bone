@@ -157,6 +157,7 @@
 | `check-menu-single-entry.py` | 菜单信息架构三条硬规则 |
 | `check-seed-menu-permission.py` | 种子菜单 `permission` 必有对应权限码 |
 | `check-i18n-sync.py` | 国际化 key 同步 |
+| `menu/check-menu-classification.py` | 菜单归属真源 ↔ 活库双向覆盖（库内菜单/目录未分类、幽灵分类项、无菜单项缺理由、别名目标不存在） |
 
 ### 2.5 安全 / 运行时 / 文档事实 / AI 基线
 
@@ -335,6 +336,8 @@
 | `ops/org-coverage-backfill.sql` | 组织覆盖回填 SQL |
 | `ops/claim_assign_gray_report.py` / `ops/claim-assign-gray-stats.sql` | `AUTO_ASSIGN` 灰度窗口报告（按小时命中率 + 回落计数；命中率低于阈值退出码 1，可直接接监控） |
 | `prompts/01-global-anchor.md` / `prompts/02-nightly-design-review.md` | AI 协作提示词锚点 |
+| `menu/build-menu-classification.py` | 从平台外壳设计稿生成菜单归属真源 `menu/menu-classification.json`（含 path 别名、同 path 去重、无菜单项理由） |
+| `menu/gen-migration-0185.py` | 由归属真源生成迁移 `migration/0185_menu_classification_backfill.sql` 的内联 VALUES 段 |
 
 ---
 

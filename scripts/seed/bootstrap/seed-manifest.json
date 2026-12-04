@@ -1,6 +1,6 @@
 {
   "_comment": "bootstrap 种子的行数下限清单。由 scripts/seed-bootstrap.py 生成；--verify 用它判断「灌完 init+seed 的库是否还是空壳」。",
-  "generatedAt": "2026-12-04 18:13:10",
+  "generatedAt": "2026-12-04 21:07:05",
   "tables": {
     "iam_permission": {
       "rows": 127,

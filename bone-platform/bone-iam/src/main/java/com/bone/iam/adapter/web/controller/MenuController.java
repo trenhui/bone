@@ -4,12 +4,15 @@ import com.bone.core.model.ApiResponse;
 import com.bone.core.web.PlatformApiPaths;
 import com.bone.iam.adapter.web.converter.MenuWebConverter;
 import com.bone.iam.adapter.web.dto.request.CreateMenuReq;
+import com.bone.iam.adapter.web.dto.request.UpdateMenuClassificationReq;
 import com.bone.iam.adapter.web.dto.request.UpdateMenuReq;
 import com.bone.iam.application.MenuApplicationService;
 import com.bone.iam.application.command.CreateMenuCommand;
 import com.bone.iam.application.command.DeleteMenuCommand;
+import com.bone.iam.application.query.dto.MenuClassificationDTO;
 import com.bone.iam.application.query.dto.MenuNode;
 import com.bone.iam.application.query.dto.MenuTreeDTO;
+import com.bone.iam.application.query.qry.MenuClassificationQuery;
 import com.bone.iam.application.query.qry.MenuCurrentQuery;
 import com.bone.iam.application.query.qry.MenuTreeQuery;
 import java.util.List;
@@ -52,6 +55,32 @@ public class MenuController {
   public ApiResponse<Void> delete(@PathVariable Long id) {
     menuApplicationService.delete(new DeleteMenuCommand(id));
     return ApiResponse.success();
+  }
+
+  /**
+   * 维护单条菜单的归属五字段。
+   *
+   * <p>与 {@code PUT /menus/{id}} 分开：改归属的通常是应用负责人，改导航结构的通常是 IAM 管理员。 走同一个接口会让前者必须回传
+   * name/path/permission 的当前值，任一回传旧值就覆盖掉后者的修改。
+   */
+  @PutMapping("/{id}/classification")
+  @PreAuthorize("hasAuthority('iam:menus:write')")
+  public ApiResponse<Void> updateClassification(
+      @PathVariable Long id, @RequestBody UpdateMenuClassificationReq req) {
+    menuApplicationService.reclassify(menuWebConverter.toUpdateMenuClassificationCommand(id, req));
+    return ApiResponse.success();
+  }
+
+  /**
+   * 归属台账：按层级 / 工作区 / 归属域汇总，并列出未归属节点。
+   *
+   * <p>{@code unclassified} 正常为空；非空说明有人绕过接口写了脏数据，或新增菜单模板漏填归属 —— 这条接口的存在就是让它在巡检里被看见，
+   * 而不是等用户发现「侧边栏少了几个菜单」。
+   */
+  @GetMapping("/classification")
+  @PreAuthorize("hasAuthority('iam:menus:read')")
+  public ApiResponse<MenuClassificationDTO> classification(MenuClassificationQuery qry) {
+    return ApiResponse.success(menuApplicationService.classification(qry));
   }
 
   @GetMapping("/tree")

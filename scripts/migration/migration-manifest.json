@@ -3,7 +3,7 @@
   "frozenAt": "2026-10-30",
   "baseline": "bone-init.sql",
   "journalTable": "schema_migration_journal",
-  "executableCount": 184,
+  "executableCount": 185,
   "retired": [],
   "entries": [
     {
@@ -1155,6 +1155,12 @@
       "file": "0184_menus_close_orphan_entries_and_drop_e2e_junk.sql",
       "kind": "mixed",
       "summary": "导航完整性：给三个有页面无入口的孤儿页补菜单（扩展总览/沙箱环境/补货管理，复用既有权限码），并软删 5 条 E2E 残留菜单"
+    },
+    {
+      "order": 185,
+      "file": "0185_menu_classification_backfill.sql",
+      "kind": "mixed",
+      "summary": "菜单归属落库：iam_menu 补 app_id/layer/workspace/intent_object/intent_action 五列，按分类真源回填全部租户并自校验未归属为 0"
     }
   ],
   "ordinalConflicts": [
