@@ -3,10 +3,14 @@ import type { ShellMenuItem } from '../shellContext';
 import {
   buildMenuItems,
   collectParentKeys,
+  filterByApp,
   filterMenuTree,
   flattenLeaves,
   groupByWorkspace,
+  isPlatformWorkspace,
   markMatch,
+  PLATFORM_WORKSPACES,
+  splitByPlatform,
   UNGROUPED_WORKSPACE,
 } from './menuItems';
 
@@ -105,11 +109,12 @@ describe('markMatch', () => {
 
 // ── workspace 分组（SAP Fiori Space 语义）─────────────────────────────
 
-const node = (
-  key: string,
-  label: string,
-  extra: Partial<ShellMenuItem> = {},
-): ShellMenuItem => ({ key, label, icon: null, ...extra });
+const node = (key: string, label: string, extra: Partial<ShellMenuItem> = {}): ShellMenuItem => ({
+  key,
+  label,
+  icon: null,
+  ...extra,
+});
 
 describe('groupByWorkspace', () => {
   it('按 workspace 分组，组顺序 = 数据出现顺序（后端已按 order_no 排好，不重排）', () => {
@@ -236,5 +241,93 @@ describe('flattenLeaves · personalizable', () => {
   it('缺字段时视为可个性化 —— 剥夺置顶能力是更坏的失败方向', () => {
     const tree = [node('a', '历史数据', { path: '/a' })];
     expect(flattenLeaves(tree)[0].personalizable).toBe(true);
+  });
+});
+describe('splitByPlatform', () => {
+  it('平台域与业务域按 workspace 分开，顺序不变', () => {
+    const tree = [
+      node('a', '平台治理', {
+        workspace: '平台治理',
+        children: [node('a1', '组织', { path: '/iam' })],
+      }),
+      node('b', '理赔运营', {
+        workspace: '理赔运营',
+        children: [node('b1', '案件', { path: '/c' })],
+      }),
+      node('c', '研发工具', {
+        workspace: '研发工具',
+        children: [node('c1', '生成器', { path: '/g' })],
+      }),
+    ];
+    const { platform, business } = splitByPlatform(tree);
+    expect(platform.map((n) => n.key)).toEqual(['a', 'c']);
+    expect(business.map((n) => n.key)).toEqual(['b']);
+  });
+
+  it('四个平台域全部识别（少认一个就会有 19 个节点漏回业务侧栏）', () => {
+    expect(PLATFORM_WORKSPACES).toEqual(['平台治理', '数据治理', '平台能力', '研发工具']);
+    for (const ws of PLATFORM_WORKSPACES) {
+      expect(isPlatformWorkspace(ws)).toBe(true);
+    }
+  });
+
+  it('未归属（workspace 为空）归业务侧 —— 业务侧漏一条比平台侧多一条更糟', () => {
+    const { platform, business } = splitByPlatform([node('a', '历史页面', { path: '/x' })]);
+    expect(platform).toHaveLength(0);
+    expect(business.map((n) => n.key)).toEqual(['a']);
+  });
+
+  it('空白字符串不算平台域（脏数据不能把业务页吞进 Setup）', () => {
+    expect(isPlatformWorkspace('  ')).toBe(false);
+    expect(isPlatformWorkspace(null)).toBe(false);
+    expect(isPlatformWorkspace('平台治理 ')).toBe(true);
+  });
+});
+
+describe('filterByApp', () => {
+  const TREE = [
+    node('d-iam', '组织与成员', {
+      workspace: '平台治理',
+      children: [
+        node('l-org', '组织机构', { path: '/iam', hash: '/organizations', appId: 'iam' }),
+        node('l-acc', '用户管理', { path: '/iam', hash: '/accounts', appId: 'iam' }),
+      ],
+    }),
+    node('d-sys', '系统管理', {
+      workspace: '平台治理',
+      // 目录自身没有 appId：按目录筛会整块消失，这里就是回归钉子
+      children: [node('l-audit', '审计日志', { path: '/system', hash: '/audit', appId: 'system' })],
+    }),
+    node('l-claim', '理赔申请', { path: '/sclaim/claim/submit', appId: 'claim' }),
+  ];
+
+  it('只留目标应用的叶子，其余剪掉', () => {
+    const out = filterByApp(TREE, 'iam');
+    expect(out.map((n) => n.key)).toEqual(['d-iam']);
+    expect(out[0].children?.map((n) => n.key)).toEqual(['l-org', 'l-acc']);
+  });
+
+  it('目录没 appId 也能保留（子树含目标应用即保留，否则整目录消失）', () => {
+    const out = filterByApp(TREE, 'system');
+    expect(out.map((n) => n.key)).toEqual(['d-sys']);
+  });
+
+  it('子树里没有目标应用时目录一并剪掉（不留空目录）', () => {
+    const out = filterByApp(TREE, 'claim');
+    expect(out.map((n) => n.key)).toEqual(['l-claim']);
+  });
+
+  it('appId 为空时返回原树（拿不到归属时宁可全展示也不清空侧栏）', () => {
+    expect(filterByApp(TREE, '')).toHaveLength(3);
+    expect(filterByApp(TREE, null)).toHaveLength(3);
+  });
+
+  it('未知应用返回空数组，交给调用方渲染空态（不能退化成"显示全部"）', () => {
+    expect(filterByApp(TREE, 'nope')).toEqual([]);
+  });
+
+  it('不修改原树（剪枝必须产出新节点）', () => {
+    filterByApp(TREE, 'iam');
+    expect(TREE[1].children).toHaveLength(1);
   });
 });

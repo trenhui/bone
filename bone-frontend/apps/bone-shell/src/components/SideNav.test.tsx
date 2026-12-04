@@ -11,13 +11,14 @@ import SideNav from './SideNav';
  * 里按 `personalizable` 决定要不要挂的，纯函数测试测不到「图钉到底有没有出现在 DOM 里」。
  */
 
-const node = (
-  key: string,
-  label: string,
-  extra: Partial<ShellMenuItem> = {},
-): ShellMenuItem => ({ key, label, icon: null, ...extra });
+const node = (key: string, label: string, extra: Partial<ShellMenuItem> = {}): ShellMenuItem => ({
+  key,
+  label,
+  icon: null,
+  ...extra,
+});
 
-function renderSideNav(menuConfig: ShellMenuItem[]): void {
+function renderSideNav(menuConfig: ShellMenuItem[], currentPath = '/iam'): void {
   render(
     <SideNav
       collapsed={false}
@@ -33,8 +34,8 @@ function renderSideNav(menuConfig: ShellMenuItem[]): void {
       onNavigate={() => {}}
       theme="light"
       apps={[AGENT_LAUNCHER_APP, ...buildLauncherApps(menuConfig)]}
-      currentPath="/iam"
-    />,
+      currentPath={currentPath}
+    />
   );
 }
 
@@ -86,12 +87,133 @@ describe('SideNav · personalizable 闸门', () => {
   it('陈旧的置顶记录在菜单变成不可个性化后被丢弃', () => {
     window.localStorage.setItem(
       'bone-shell:nav:pins',
-      JSON.stringify([{ key: 'mark', path: '/system', label: '平台内核页' }]),
+      JSON.stringify([{ key: 'mark', path: '/system', label: '平台内核页' }])
     );
     renderSideNav(TREE);
     // 「已置顶」区不渲染，且该项没有取消置顶按钮
     expect(screen.queryByLabelText('已置顶')).toBeNull();
     expect(screen.queryByRole('button', { name: /取消置顶 平台内核页/ })).toBeNull();
+    window.localStorage.removeItem('bone-shell:nav:pins');
+    cleanup();
+  });
+});
+
+/**
+ * 三层一区：侧栏范围收敛。
+ *
+ * <p>核心断言是**平台域不出现在业务侧栏**——那是 58/111 个节点（52%）的去向。
+ * 这一条错了，整个改造就只是把分组换了个名字，用户照样要滚过一半管理员内容。
+ */
+const SCOPED_TREE: ShellMenuItem[] = [
+  node('d-claim', '理赔作业', {
+    workspace: '理赔运营',
+    layer: 'L2',
+    children: [
+      node('l-pre', '初审工作台', {
+        path: '/sclaim/claim/pre-exam',
+        appId: 'claim',
+        layer: 'L2',
+        personalizable: true,
+      }),
+      node('l-sub', '理赔申请', {
+        path: '/sclaim/claim/submit',
+        appId: 'claim',
+        layer: 'L2',
+        personalizable: true,
+      }),
+    ],
+  }),
+  node('d-proc', '采购协同', {
+    workspace: '采购运营',
+    layer: 'L2',
+    children: [
+      node('l-po', '采购订单', {
+        path: '/procurement/orders',
+        appId: 'procure',
+        layer: 'L2',
+        personalizable: true,
+      }),
+    ],
+  }),
+  node('d-plat', '平台治理', {
+    workspace: '平台治理',
+    layer: 'L0',
+    children: [
+      node('l-iam', '组织与成员', {
+        path: '/iam',
+        appId: 'iam',
+        layer: 'L0',
+        personalizable: false,
+      }),
+    ],
+  }),
+];
+
+describe('SideNav · 当前应用聚焦', () => {
+  it('业务应用内只显示该应用自己的节点（不再平铺全租户菜单）', () => {
+    renderSideNav(SCOPED_TREE, '/sclaim/claim/submit');
+    expect(screen.getByText('初审工作台')).not.toBeNull();
+    expect(screen.getByText('理赔申请')).not.toBeNull();
+    // 兄弟应用的页面不能出现在当前应用侧栏里
+    expect(screen.queryByText('采购订单')).toBeNull();
+    // 平台域永远不在业务侧栏
+    expect(screen.queryByText('组织与成员')).toBeNull();
+    cleanup();
+  });
+
+  it('首页（无归属）显示全部业务应用，但平台域仍然不出现', () => {
+    renderSideNav(SCOPED_TREE, '/');
+    expect(screen.getByText('理赔申请')).not.toBeNull();
+    expect(screen.getByText('采购订单')).not.toBeNull();
+    expect(screen.queryByText('组织与成员')).toBeNull();
+    cleanup();
+  });
+
+  it('/admin 下只显示平台域，并给出返回业务导航的出口', () => {
+    renderSideNav(SCOPED_TREE, '/admin');
+    expect(screen.getByText('组织与成员')).not.toBeNull();
+    expect(screen.queryByText('理赔申请')).toBeNull();
+    expect(screen.getByRole('button', { name: /返回业务导航/ })).not.toBeNull();
+    cleanup();
+  });
+
+  it('/admin 的当前应用上下文显示「平台管理」，不会退化成「平台控制台」', () => {
+    renderSideNav(SCOPED_TREE, '/admin');
+    expect(screen.getByText('平台管理')).not.toBeNull();
+    cleanup();
+  });
+
+  it('页脚计数只算当前范围（显示 94 会让人以为侧栏还有 80 条没滚到）', () => {
+    renderSideNav(SCOPED_TREE, '/sclaim/claim/submit');
+    expect(screen.getByText('2 个页面')).not.toBeNull();
+    cleanup();
+  });
+});
+
+describe('SideNav · 平台管理入口闸门', () => {
+  it('有平台域菜单时渲染入口，并标出平台侧页面数', () => {
+    renderSideNav(SCOPED_TREE, '/');
+    const entry = screen.getByRole('button', { name: /平台管理/ });
+    expect(entry.textContent).toContain('1');
+    cleanup();
+  });
+
+  it('没有任何平台域菜单时不渲染入口（普通业务岗一个像素都看不到）', () => {
+    const businessOnly = SCOPED_TREE.filter((n) => n.workspace !== '平台治理');
+    renderSideNav(businessOnly, '/');
+    expect(screen.queryByRole('button', { name: /平台管理/ })).toBeNull();
+    cleanup();
+  });
+
+  it('置顶跨应用仍然有效 —— 这是「侧栏只显示一个应用」后仍能横向跳转的保证', () => {
+    window.localStorage.setItem(
+      'bone-shell:nav:pins',
+      JSON.stringify([{ key: 'l-po', path: '/procurement/orders', label: '采购订单' }])
+    );
+    // 当前在理赔应用内，置顶里仍能看到采购的页面
+    renderSideNav(SCOPED_TREE, '/sclaim/claim/submit');
+    expect(screen.getByLabelText('已置顶')).not.toBeNull();
+    expect(screen.getByRole('button', { name: '取消置顶 采购订单' })).not.toBeNull();
     window.localStorage.removeItem('bone-shell:nav:pins');
     cleanup();
   });

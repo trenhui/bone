@@ -22,7 +22,9 @@
   background: var(--bone-color-bg-secondary);
   cursor: pointer;
   text-align: left;
-  transition: border-color 0.16s, background 0.16s;
+  transition:
+    border-color 0.16s,
+    background 0.16s;
 }
 
 .sn-ctx:hover {
@@ -120,7 +122,9 @@
   border: 1px solid var(--bone-color-border-secondary);
   border-radius: 8px;
   background: var(--bone-color-bg-container);
-  transition: border-color 0.16s, box-shadow 0.16s;
+  transition:
+    border-color 0.16s,
+    box-shadow 0.16s;
 }
 
 .sn-filter:focus-within {
@@ -295,7 +299,9 @@
   font-size: 9px;
   opacity: 0;
   cursor: pointer;
-  transition: opacity 0.14s, color 0.14s;
+  transition:
+    opacity 0.14s,
+    color 0.14s;
 }
 
 .sn-row:hover .sn-row-x,
@@ -352,7 +358,10 @@
   cursor: pointer;
   /* 默认不可见但仍在 Tab 序列内——获得焦点时立刻显形，键盘用户不会"焦点丢失" */
   opacity: 0;
-  transition: opacity 0.14s, color 0.14s, background 0.14s;
+  transition:
+    opacity 0.14s,
+    color 0.14s,
+    background 0.14s;
 }
 
 .ant-menu-item:hover .sn-pin-btn,
@@ -500,6 +509,75 @@
   opacity: 0.6;
 }
 
+/* ── 5.5 平台管理入口（平台域与业务导航的物理隔离带） ────────────
+   固定在侧栏底部、菜单滚动区之外：菜单再长它也始终可见（管理员进得去也出得来）。
+   与业务菜单用一条分隔线断开，视觉上明确「这是另一个地盘」——
+   混在菜单列表里就退化成一个普通条目，隔离感消失。 */
+
+.sn-setup-entry {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% - 20px);
+  margin: 6px 10px 0;
+  padding: 7px 9px;
+  border: 1px solid var(--bone-color-border-secondary);
+  border-radius: 7px;
+  background: var(--bone-color-fill-quaternary);
+  color: var(--bone-color-text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color 0.14s,
+    background 0.14s,
+    border-color 0.14s;
+}
+
+.sn-setup-entry:hover {
+  color: var(--bone-color-primary);
+  border-color: var(--bone-color-primary-border);
+  background: var(--bone-color-primary-bg);
+}
+
+.sn-setup-entry:focus-visible {
+  outline: 2px solid var(--bone-color-primary);
+  outline-offset: 1px;
+}
+
+.sn-setup-entry.on {
+  color: var(--bone-color-primary);
+  border-color: var(--bone-color-primary-border);
+  background: var(--bone-color-primary-bg);
+}
+
+.sn-setup-entry .anticon {
+  font-size: 14px;
+  flex: none;
+}
+
+.sn-setup-text {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 项数徽标：让管理员一眼知道平台侧有多少页，而不是点进去才发现 */
+.sn-setup-count {
+  flex: none;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--bone-color-fill-tertiary);
+  color: var(--bone-color-text-tertiary);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
 /* 折叠态：只剩图标，去掉所有横向留白，让菜单撑满 80px */
 .ant-layout-sider-collapsed .sn-root {
   padding-top: 4px;
@@ -520,7 +598,9 @@
   color: var(--bone-color-text-tertiary);
   font-size: 13px;
   cursor: pointer;
-  transition: color 0.14s, background 0.14s;
+  transition:
+    color 0.14s,
+    background 0.14s;
 }
 
 .sn-collapse-btn {

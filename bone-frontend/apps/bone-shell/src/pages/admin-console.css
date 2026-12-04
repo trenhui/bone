@@ -1,0 +1,214 @@
+/* 平台管理（Setup）总览页 —— 与业务页面同视觉语言，但更"工具化"：高密度、少留白。 */
+
+.admin-console {
+  padding: 24px;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.ac-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--bone-color-border-secondary);
+  border-radius: 10px;
+  background: var(--bone-color-bg-container);
+}
+
+.ac-head-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ac-head-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: var(--bone-color-primary-bg);
+  color: var(--bone-color-primary);
+  font-size: 19px;
+}
+
+.ac-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--bone-color-text);
+  line-height: 1.4;
+}
+
+.ac-sub {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--bone-color-text-tertiary);
+  line-height: 1.6;
+}
+
+.ac-head-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding-top: 4px;
+  font-size: 12px;
+  color: var(--bone-color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ac-empty {
+  margin-top: 48px;
+}
+
+.ac-domain {
+  margin-top: 26px;
+}
+
+.ac-domain-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ac-domain-name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bone-color-text);
+}
+
+.ac-domain-layer {
+  margin: 0;
+  border: 0;
+  border-radius: 4px;
+  font-size: 10.5px;
+  line-height: 17px;
+  padding: 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 层级色与侧栏徽标同源，避免同一概念两套配色 */
+.ac-layer-L0 {
+  background: var(--bone-color-fill-tertiary);
+  color: var(--bone-color-text-secondary);
+}
+
+.ac-layer-L1 {
+  background: var(--bone-color-primary-bg);
+  color: var(--bone-color-primary);
+}
+
+.ac-layer-L2 {
+  background: var(--bone-color-success-bg);
+  color: var(--bone-color-success);
+}
+
+.ac-layer-L3 {
+  background: var(--bone-color-warning-bg);
+  color: var(--bone-color-warning);
+}
+
+.ac-domain-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: var(--bone-color-fill-quaternary);
+  color: var(--bone-color-text-tertiary);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ac-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.ac-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--bone-color-border-secondary);
+  border-radius: 8px;
+  background: var(--bone-color-bg-container);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.14s,
+    box-shadow 0.14s,
+    transform 0.14s;
+}
+
+.ac-card:hover {
+  border-color: var(--bone-color-primary-border);
+  box-shadow: var(--bone-shadow-sm);
+  transform: translateY(-1px);
+}
+
+.ac-card:focus-visible {
+  outline: 2px solid var(--bone-color-primary);
+  outline-offset: 1px;
+}
+
+.ac-card-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--bone-color-fill-quaternary);
+  color: var(--bone-color-text-secondary);
+  font-size: 14px;
+}
+
+.ac-card-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ac-card-name {
+  font-size: 13px;
+  color: var(--bone-color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 路径是给实施/运维看的：出问题时能直接报出地址，比报中文名更快定位 */
+.ac-card-path {
+  font-size: 10.5px;
+  color: var(--bone-color-text-quaternary);
+  font-family: var(--bone-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .admin-console {
+    padding: 14px;
+  }
+
+  .ac-head {
+    flex-direction: column;
+  }
+
+  .ac-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -286,7 +286,7 @@ python3 scripts/check-feature-data-impact.py --write-map   # 刷新 coverage（h
 | `ui/micro-app-matrix-probe.mjs` | 微应用矩阵加载巡检：逐入口实证「微应用加载失败」类故障 |
 | `ui/ui-approval-sendback-probe.mjs` | 审批「驳回退回指定节点」真实点击回归（原地返工、不产生 409 死单） |
 | `ui/ui-approval-suspend-reason-probe.mjs` | 挂起原因可诊断：describe suspendReason 渲染进详情告警 |
-| `ui/sidebar-workspace-probe.mjs` | 侧栏岗位工作区分组：分组标题集合/顺序与 IAM 归属同源、单一目录省略、层级徽标、未分组降级、personalizable 图钉闸门、启动器磁贴与菜单同源 |
+| `ui/sidebar-workspace-probe.mjs` | 导航收敛（三层一区）：首页只出现业务域分组、业务应用内只显示该应用、`/admin` 只出现平台域、平台管理入口计数与真源同源、页脚不再报全量 94 条、单一目录省略、未分组降级 |
 
 > 2026-10-28 单族化收敛：根目录 12 个 `ui-*.mjs` 全部移入 `ui/`、存量 8 个 `ui/*.cjs` 统一转 `.mjs`，
 > 现 **UI 探针只有 `ui/` 一族、全为 `.mjs`**（见 §8 收敛记录）。

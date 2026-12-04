@@ -40,7 +40,11 @@ async function ensureLogin(page) {
 
 /** 等侧栏菜单树渲染完（菜单是异步下发的，太早断言会把"还没到"当成"没有"）。 */
 async function waitSider(page) {
-  await page.waitForSelector('.sn-root .ant-menu-item', { timeout: 20000 });
+  // 叶子与二级目录都算「菜单渲染完」：导航收敛后侧栏只显示当前应用，
+  // 理赔这类应用折叠后可能一个叶子都没有（只剩 4 个段目录），只等 .ant-menu-item 会误超时
+  await page.waitForSelector('.sn-root .ant-menu-item, .sn-root .ant-menu-submenu', {
+    timeout: 20000,
+  });
 }
 
 const browser = await chromium.launch({
@@ -193,13 +197,28 @@ if ((await leafLinks.count()) >= 2) {
 }
 
 // ── 5. 折叠态持久化 ────────────────────────────────────────
+// 先切到「组内有二级目录」的应用：2026-12-04 导航收敛后侧栏只显示当前应用的菜单，
+// 若停在商务交易（9 项全是叶子）则没有 submenu 可弹，断言会误报成"菜单被砍掉"。
+await page.locator('.sn-ctx').click();
+await page.waitForSelector('.app-launcher', { timeout: 8000 });
+await page.locator('.al-tile', { hasText: '智能理赔' }).first().click();
+await page.waitForTimeout(1600);
+check('已切到含二级目录的应用（折叠弹层断言的前提）',
+  (await page.locator('.sn-root .ant-menu-submenu').count()) > 0,
+  `submenu=${await page.locator('.sn-root .ant-menu-submenu').count()}`);
+
 // 宽屏用侧栏底部把手（顶栏汉堡只在窄屏出现），这里显式验宽屏入口存在
 const collapseBtn = page.locator('.sn-collapse-btn');
 check('宽屏存在侧栏收起入口', await collapseBtn.first().isVisible());
 await collapseBtn.first().click();
 await page.waitForTimeout(600);
 check('收起后隐藏上下文头', (await page.locator('.sn-ctx').count()) === 0);
-check('收起后仍保留菜单图标', (await page.locator('.ant-menu-item').count()) > 0);
+// 折叠态下叶子会缩进二级目录里，只有目录图标留在侧栏 —— 叶子与目录都要算
+check(
+  '收起后仍保留菜单图标',
+  (await page.locator('.sn-root .ant-menu-item, .sn-root .ant-menu-submenu').count()) > 0,
+  `item=${await page.locator('.sn-root .ant-menu-item').count()} submenu=${await page.locator('.sn-root .ant-menu-submenu').count()}`,
+);
 await shot(page, 'nav-04-折叠态');
 
 // 折叠态最关键的能力：hover 图标弹出子菜单。拿不到就等于"菜单被砍掉了"
@@ -227,15 +246,13 @@ await page.fill('.sn-filter-input', '误');
 await page.waitForTimeout(400);
 await page.fill('.sn-filter-input', '');
 await page.waitForTimeout(300);
-// 逐个展开所有一级分组，制造一个长菜单，再看选中项是否仍在视口内
-const titles = page.locator('.ant-menu-submenu-title');
-const n = await titles.count();
-for (let i = 0; i < Math.min(n, 4); i += 1) {
-  await titles.nth(i).click();
-  await page.waitForTimeout(150);
-}
-await page.waitForTimeout(400);
-const selectedBox = await page.locator('.ant-menu-item-selected').first().boundingBox();
+// 2026-12-04 导航收敛后，侧栏只显示当前应用，「制造长菜单」不再成立（当前应用往往只有一组）。
+// 改为直接断言：当前页在侧栏必须有选中项，且父级默认展开使得它落在视口内。
+// 注意不能先 toggle 各组 —— 理赔 4 个段里第一个就可能是选中项所在，点一下反而把它折叠掉。
+const selected = page.locator('.sn-root .ant-menu-item-selected').first();
+const selectedCount = await selected.count();
+check('当前页在侧栏有选中项', selectedCount > 0, `count=${selectedCount}`);
+const selectedBox = selectedCount > 0 ? await selected.boundingBox() : null;
 check(
   '选中项在侧栏可视区内',
   !!selectedBox && selectedBox.y >= 0 && selectedBox.y <= 940,

@@ -13,6 +13,77 @@ import type { ShellMenuItem } from '../shellContext';
 /** 未归属工作区的兜底分组名。**不得**因为缺归属而丢弃节点。 */
 export const UNGROUPED_WORKSPACE = '未分组';
 
+/** 平台管理（Setup）的落点。与 SAP `Administration` / Salesforce `Setup` 同位。 */
+export const ADMIN_CONSOLE_PATH = '/admin';
+
+/**
+ * 平台域：管理员与实施人员的工作区，**不进入业务导航**。
+ *
+ * <p>判定用 workspace（岗位工作区）而不是 appId：一个平台域可能横跨多个 appId
+ * （平台治理 = iam + system，数据治理 = masterdata + metadata），按 appId 拆会把
+ * 「平台治理」这一组劈成两半，反而更碎。
+ *
+ * <p>**这张表是业务分类，不是权限**：能不能看仍由 IAM 下发的菜单决定。这里只回答
+ * 「放在哪」——持有平台域权限的业务岗（例如被临时授予主数据查看）看到的菜单会出现在
+ * 平台管理里，而不是混进他手臂边的业务分组。
+ */
+export const PLATFORM_WORKSPACES = ['平台治理', '数据治理', '平台能力', '研发工具'] as const;
+
+export function isPlatformWorkspace(workspace?: string | null): boolean {
+  const key = (workspace ?? '').trim();
+  return (PLATFORM_WORKSPACES as readonly string[]).includes(key);
+}
+
+/**
+ * 把一级菜单拆成「平台域 / 业务域」两棵树。
+ *
+ * <p>只看**一级节点**的 workspace：workspace 只在一级声明，子节点继承父级的归属，
+ * 递归下去既无收益也会在脏数据（子节点 workspace 与父级不一致）时把一组劈开。
+ *
+ * <p>未归属（workspace 为空）归业务侧：历史数据在业务域居多，且业务侧缺一条的代价
+ * （用户找不到入口）远大于平台侧多一条。
+ */
+export function splitByPlatform(items: ShellMenuItem[]): {
+  platform: ShellMenuItem[];
+  business: ShellMenuItem[];
+} {
+  const platform: ShellMenuItem[] = [];
+  const business: ShellMenuItem[] = [];
+  for (const item of items) {
+    if (isPlatformWorkspace(item.workspace)) platform.push(item);
+    else business.push(item);
+  }
+  return { platform, business };
+}
+
+/**
+ * 剪枝到单个归属域（appId），用于「侧栏只显示当前应用」。
+ *
+ * <p>不能只筛叶子就完事：目录节点（`type=0`）的 `appId` 可能为空或与子项不同，
+ * 而它是子项在树上的唯一挂载点。规则是**子树里只要还有该应用的叶子，目录就保留**——
+ * 反过来按目录自身的 appId 筛，会让「业务建模 → 实体管理」这类整目录消失。
+ *
+ * <p>`appId` 为空时原样返回：调用方拿不到归属时，宁可展示全部也不能把侧栏清空。
+ */
+export function filterByApp(items: ShellMenuItem[], appId?: string | null): ShellMenuItem[] {
+  const target = (appId ?? '').trim();
+  if (!target) return items;
+
+  const walk = (nodes: ShellMenuItem[]): ShellMenuItem[] => {
+    const out: ShellMenuItem[] = [];
+    for (const node of nodes) {
+      if (node.children?.length) {
+        const kept = walk(node.children);
+        if (kept.length > 0) out.push({ ...node, children: kept });
+        continue;
+      }
+      if ((node.appId ?? '').trim() === target) out.push(node);
+    }
+    return out;
+  };
+  return walk(items);
+}
+
 export interface WorkspaceGroup {
   /** 分组标题 = 岗位工作区名（或「未分组」）。 */
   title: string;
@@ -103,7 +174,7 @@ export interface BuildMenuOptions {
  */
 export function buildMenuItems(
   items: ShellMenuItem[],
-  opts: BuildMenuOptions = {},
+  opts: BuildMenuOptions = {}
 ): NonNullable<MenuProps['items']> {
   const { query = '', renderLeafExtra } = opts;
   const labelOf = (text: string) => markMatch(text, query);

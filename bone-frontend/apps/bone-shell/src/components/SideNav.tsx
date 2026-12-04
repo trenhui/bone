@@ -14,32 +14,40 @@ import {
   MenuUnfoldOutlined,
   PushpinFilled,
   PushpinOutlined,
+  RollbackOutlined,
+  SafetyCertificateOutlined,
   SearchOutlined,
   SwapOutlined,
 } from '@ant-design/icons';
 import type { ShellMenuItem } from '../shellContext';
 import {
+  ADMIN_CONSOLE_PATH,
   buildMenuItems,
   collectParentKeys,
+  filterByApp,
   filterMenuTree,
   flattenLeaves,
+  splitByPlatform,
   type NavLeaf,
 } from '../utils/menuItems';
 import { LAYER_SHORT, LauncherPanel, resolveCurrentApp, type LauncherApp } from './AppLauncher';
 import './side-nav.css';
 
 /**
- * 侧栏导航。
+ * 侧栏导航（三层一区的第 2 层：当前应用的常驻导航）。
  *
- * <p>升级动机：菜单从 IAM 动态下发后条目数随权限增长（当前 94 条 / 14 个一级），
- * 平铺 + 逐层展开在长菜单上退化成一个"必须记住位置"的列表——找不到、回不去、
- * 不知道自己现在在哪个应用。这里补四件事，都不改变菜单真源与顺序：
+ * <p>信息架构对标 SAP Fiori Spaces / Salesforce Lightning App：**同一时刻只呈现一个应用的菜单**，
+ * 跨应用靠启动器磁贴、置顶和 ⌘K 全局搜索。改造前侧栏把租户全部菜单平铺——8 个岗位工作区、
+ * 111 个导航节点，其中 58 个是只有管理员和研发才用的平台域，长到必须滚动才能看全
+ * （一级项 8 > 7±2，用户只能靠"记住位置"找入口）。
  *
  * <ol>
+ *  <li><b>范围收敛</b>：业务应用内 → 该应用的节点；`/admin` → 平台域；首页 → 全部业务应用。
+ *      平台域不再混进业务列表，改由侧栏底部的「平台管理」物理隔离。</li>
  *  <li><b>当前应用上下文</b>：显示"我在哪个应用"，点击即切换（与九宫格同一份数据）。</li>
- *  <li><b>就地筛选</b>：`/` 聚焦，输入即过滤，命中路径全部自动展开并高亮。</li>
- *  <li><b>置顶 / 最近</b>：高频页面钉在顶部；最近 5 条自动记录。均持久化。</li>
- *  <li><b>不动声色的一致性</b>：折叠态持久化、选中项自动滚入视野。</li>
+ *  <li><b>就地筛选</b>：`/` 聚焦，输入即在当前范围内过滤，命中路径全部自动展开并高亮。</li>
+ *  <li><b>置顶 / 最近</b>：高频页面钉在顶部；最近 5 条自动记录。均持久化，且**跨应用**——
+ *      这正是"侧栏只显示一个应用"之后仍然能横向跳转的原因。</li>
  * </ol>
  *
  * <p><b>不做菜单重排</b>：顺序由后端声明顺序决定，单导航探针要求"菜单顺序 = 路由声明顺序"，
@@ -155,6 +163,43 @@ export default function SideNav({
   const [rawRecent, setRawRecent] = useState<NavRef[]>(() => readRefs(RECENT_KEY));
 
   const leaves = useMemo(() => flattenLeaves(menuConfig), [menuConfig]);
+  /**
+   * 侧栏的**可见范围**（三层一区里的第 2 层）。
+   *
+   * <p>改造前侧栏把租户全部菜单平铺：8 个岗位工作区、111 个导航节点，其中 58 个
+   * （平台治理 / 数据治理 / 平台能力 / 研发工具）只有管理员和研发才用得上。滚出视口
+   * 是信息架构失效的直接体征——一级项超过 7±2，用户就得靠"记住位置"来找入口。
+   *
+   * <p>现在按「我在哪」收敛成三种范围，都不改变菜单真源、顺序和权限：
+   * <ul>
+   *  <li><b>平台管理</b>（`/admin`）→ 平台域 4 组；</li>
+   *  <li><b>业务应用内</b> → 该应用自己的节点（通常 1–3 组），跨应用靠置顶 / ⌘K / 磁贴；</li>
+   *  <li><b>首页与其他</b> → 全部业务应用，平台域不出现。</li>
+   * </ul>
+   */
+  const currentApp = resolveCurrentApp(apps, currentPath);
+  const isAdminArea =
+    currentPath === ADMIN_CONSOLE_PATH || currentPath.startsWith(`${ADMIN_CONSOLE_PATH}/`);
+
+  const { platform: platformTree, business: businessTree } = useMemo(
+    () => splitByPlatform(menuConfig),
+    [menuConfig],
+  );
+
+  const scopedTree = useMemo(() => {
+    if (isAdminArea) return platformTree;
+    // 只对业务应用做应用内聚焦：Agent 协作台 / 首页没有"自己的菜单"，
+    // 显示业务全景比显示空列表更有用（也避免用户被困在一个没有出口的侧栏里）。
+    if (currentApp && currentApp.layer === 'business') {
+      return filterByApp(businessTree, currentApp.id);
+    }
+    return businessTree;
+  }, [isAdminArea, platformTree, businessTree, currentApp]);
+
+  const scopedLeaves = useMemo(() => flattenLeaves(scopedTree), [scopedTree]);
+  /** 是否渲染「平台管理」入口：完全由菜单授权决定，没有平台域菜单就一个像素都不出现。 */
+  const hasPlatformAccess = platformTree.length > 0;
+
   const pins = useMemo(() => reconcile(rawPins, leaves), [rawPins, leaves]);
   const recent = useMemo(
     () => reconcile(rawRecent, leaves).filter((leaf) => leaf.key !== selectedKey),
@@ -217,7 +262,9 @@ export default function SideNav({
   }, [collapsed, onExpandRequest]);
 
   const filtering = query.trim().length > 0;
-  const filtered = useMemo(() => filterMenuTree(menuConfig, query), [menuConfig, query]);
+  // 筛选只在**当前范围内**生效：在全量树里搜出一个别的应用的结果，
+  // 点进去却会换掉侧栏上下文，用户会以为"侧栏自己跳了"。
+  const filtered = useMemo(() => filterMenuTree(scopedTree, query), [scopedTree, query]);
 
   /**
    * 选中项滚入视野。
@@ -292,8 +339,6 @@ export default function SideNav({
     [filtering, filtered],
   );
 
-  const currentApp = resolveCurrentApp(apps, currentPath);
-
   const onFilterKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -334,6 +379,23 @@ export default function SideNav({
         <div className="menu-placeholder">
           <span>暂无可见菜单</span>
           <span className="menu-placeholder-hint">请联系管理员在 IAM 中分配菜单与角色</span>
+        </div>
+      );
+    }
+    // 有菜单、但当前范围里一条都没有：不能说「暂无可见菜单」（用户明明看得到别的应用），
+    // 也不能静默留白——直接把他引到能去的地方。
+    if (scopedTree.length === 0) {
+      const backToBusiness = isAdminArea || !hasPlatformAccess;
+      return (
+        <div className="menu-placeholder">
+          <span>{isAdminArea ? '没有可管理的平台菜单' : '当前应用下没有可见页面'}</span>
+          <button
+            type="button"
+            className="sn-clear-btn"
+            onClick={() => onNavigate(backToBusiness ? '/' : ADMIN_CONSOLE_PATH)}
+          >
+            {backToBusiness ? '返回业务导航' : '打开平台管理'}
+          </button>
         </div>
       );
     }
@@ -391,16 +453,18 @@ export default function SideNav({
           <button
             type="button"
             className="sn-ctx"
-            aria-label={`当前应用：${currentApp?.name ?? '平台控制台'}，点击切换应用`}
+            aria-label={`当前应用：${isAdminArea ? '平台管理' : (currentApp?.name ?? '平台控制台')}，点击切换应用`}
           >
             <span className="sn-ctx-ico" aria-hidden="true">
-              {currentApp?.icon}
+              {isAdminArea ? <SafetyCertificateOutlined /> : currentApp?.icon}
             </span>
             <span className="sn-ctx-text">
               <span className="sn-ctx-kicker">当前应用</span>
-              <span className="sn-ctx-name">{currentApp?.name ?? '平台控制台'}</span>
+              <span className="sn-ctx-name">
+                {isAdminArea ? '平台管理' : (currentApp?.name ?? '平台控制台')}
+              </span>
             </span>
-            {currentApp && (
+            {!isAdminArea && currentApp && (
               <span className={`sn-ctx-layer sn-layer-${currentApp.layer}`} aria-hidden="true">
                 {LAYER_SHORT[currentApp.layer]}
               </span>
@@ -504,12 +568,38 @@ export default function SideNav({
 
       {renderMenuBody()}
 
+      {/*
+        平台管理入口：物理隔离的核心。
+        58/111 个导航节点是平台域（治理 / 数据 / 能力 / 研发工具），只有管理员和实施人员需要。
+        改造前它们靠"没授权"才不出现——权限一放宽就混进业务分组，且没有任何视觉提示。
+        现在固定在这里，权限只决定它渲染与否（hasPlatformAccess），不决定它出现在哪。
+      */}
+      {!collapsed && hasPlatformAccess && (
+        <button
+          type="button"
+          className={`sn-setup-entry${isAdminArea ? ' on' : ''}`}
+          aria-current={isAdminArea ? 'page' : undefined}
+          onClick={() => onNavigate(isAdminArea ? '/' : ADMIN_CONSOLE_PATH)}
+          title={isAdminArea ? '返回业务导航' : '平台管理：治理 / 数据 / 能力 / 研发工具'}
+        >
+          {isAdminArea ? (
+            <RollbackOutlined aria-hidden="true" />
+          ) : (
+            <SafetyCertificateOutlined aria-hidden="true" />
+          )}
+          <span className="sn-setup-text">{isAdminArea ? '返回业务导航' : '平台管理'}</span>
+          {!isAdminArea && (
+            <span className="sn-setup-count">{flattenLeaves(platformTree).length}</span>
+          )}
+        </button>
+      )}
+
       {!collapsed && (
         <div className="sn-foot">
           <span>
             {filtering
-              ? `命中 ${flattenLeaves(filtered).length} / ${leaves.length}`
-              : `${leaves.length} 个页面`}
+              ? `命中 ${flattenLeaves(filtered).length} / ${scopedLeaves.length}`
+              : `${scopedLeaves.length} 个页面`}
           </span>
           {/* 宽屏侧栏是固定宽度，收起入口不能只靠窄屏汉堡——否则宽屏用户腾不出内容空间 */}
           <button

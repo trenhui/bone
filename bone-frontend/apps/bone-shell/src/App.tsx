@@ -50,6 +50,7 @@ import BrandMark from './components/BrandMark';
 import CommandPalette from './components/CommandPalette';
 import MicroAppLoadError, { type MicroAppLoadErrorInfo } from './components/MicroAppLoadError';
 import DashboardPage from './pages/DashboardPage';
+import AdminConsolePage from './pages/AdminConsolePage';
 import ProfilePage from './pages/Profile';
 import AgentStudioPage from './pages/agent-studio/AgentStudioPage';
 import ToolRegistryPage from './pages/agent-studio/ToolRegistryPage';
@@ -62,7 +63,11 @@ import {
   type ShellMenuItem,
 } from './shellContext';
 import Authorized from './auth/Authorized';
-import { buildMenuItems as buildShellMenuItems } from './utils/menuItems';
+import {
+  ADMIN_CONSOLE_PATH,
+  buildMenuItems as buildShellMenuItems,
+  splitByPlatform,
+} from './utils/menuItems';
 import { PermissionCodes, clearScopes, persistScopesFromToken, readScopes } from './auth/jwt';
 import { PERMISSIONS_CHANGE_EVENT } from '@bone/shared-utils';
 
@@ -1137,43 +1142,56 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
   //  2. 「首页仪表盘」是**顶层叶子**（path=/），不在任何分组的 children 里。
   // 旧实现把首页硬编码成字面量 'dashboard'，且只遍历 group.children
   // ⇒ 选中态永远匹配不到，菜单高亮从不亮起（已修复，勿回退）。
-  const { selectedKey, parentKey } = useMemo(() => {
+  const { selectedKey, ancestorKeys } = useMemo(() => {
     const { pathname, hash } = location;
     // '#/audit-logs'.replace('#','') = '/audit-logs'（'#' 后本就带 '/'），直接与 child.hash 比较
     const currentHash = hash.replace('#', '');
     let sKey = '';
-    let pKey = '';
+    let chain: string[] = [];
 
-    // ancestorKey：叶子所属的最外层分组 key（用于自动展开）；顶层叶子为空串
-    const walk = (items: ShellMenuItem[], ancestorKey: string): boolean => {
+    /**
+     * 祖先链 = 叶子到根的**完整** key 路径，用于自动展开。
+     *
+     * <p>只取最外层是不够的：侧栏渲染的是「单一目录省略」后的树
+     * （全量 智能理赔 → 作业 → 初审工作台，省略成 作业 → 初审工作台）。
+     * 拿全量树的最外层 key 去开侧栏，匹配不到任何一个已渲染节点，
+     * 于是深层页面直达或刷新后，选中项静默藏在折叠的段里（2026-12-04 实测 0 个可见选中项）。
+     *
+     * <p>多给几个 key 是安全的：antd 忽略不存在的 openKey，而少给会直接丢展开态。
+     */
+    const walk = (items: ShellMenuItem[], acc: string[]): boolean => {
       for (const item of items) {
         if (item.children && item.children.length > 0) {
-          if (walk(item.children, ancestorKey || item.key)) return true;
+          if (walk(item.children, [...acc, item.key])) return true;
           continue;
         }
         if (item.path !== pathname) continue;
         if (item.hash) {
           if (item.hash === currentHash) {
             sKey = item.key;
-            pKey = ancestorKey;
+            chain = acc;
             return true;
           }
         } else if (!sKey) {
           // 同 path 但无 hash：取第一个命中作为回退（动态路由 / 无 hash 叶子）
           sKey = item.key;
-          pKey = ancestorKey;
+          chain = acc;
         }
       }
       return false;
     };
-    walk(menuConfig, '');
-    return { selectedKey: sKey, parentKey: pKey };
+    walk(menuConfig, []);
+    return { selectedKey: sKey, ancestorKeys: chain };
   }, [location, menuConfig]);
 
   // 顶栏页面标题：随路由实时计算（叶子 = path+hash 双匹配；同 path 无 hash 的动态叶子回退第一个）
   const pageTitle = useMemo(() => {
     const { pathname, hash } = location;
     if (pathname === '/profile') return '个人中心';
+    // 平台管理（Setup）不在业务菜单树里，自报位置
+    if (pathname === ADMIN_CONSOLE_PATH || pathname.startsWith(`${ADMIN_CONSOLE_PATH}/`)) {
+      return '平台管理';
+    }
     // Agent 协作台不在 IAM 菜单树里（平台内置入口），顶栏必须自报位置，否则回退成
     // 「BONE 平台控制台」，用户不知道自己在哪个子页（Nielsen #1）。
     if (pathname.startsWith('/agent-studio')) {
@@ -1220,13 +1238,26 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
     [menuConfig],
   );
 
-  // 初始化展开父分组
+  /**
+   * 是否有平台管理权限 —— 判据是「菜单里有没有平台域节点」，不额外查权限码。
+   *
+   * 菜单本身已按租户 + 角色在服务端裁剪，再写一个 hasRole('ADMIN') 就是第二份真源：
+   * 两者一旦不一致，就会出现「侧栏有入口、点进去全空」或「有权限但看不到入口」。
+   */
+  const hasPlatformAccess = useMemo(
+    () => splitByPlatform(menuConfig).platform.length > 0,
+    [menuConfig],
+  );
+
+  // 初始化展开父分组：把选中项的整条祖先链并进 openKeys
   useEffect(() => {
     setOpenKeys((prev) => {
-      if (!parentKey) return [];
-      return prev.includes(parentKey) ? prev : [parentKey];
+      if (ancestorKeys.length === 0) return [];
+      // 合并而不是覆盖：用户在别的分组里手动展开的节点，不该因为切页被清掉
+      const merged = Array.from(new Set([...prev, ...ancestorKeys]));
+      return merged.length === prev.length ? prev : merged;
     });
-  }, [parentKey]);
+  }, [ancestorKeys]);
 
   /**
    * 顶部横向菜单（`layoutMode === 'top'`）与侧栏共用同一份菜单树构建逻辑。
@@ -1387,6 +1418,23 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
               currentPath={location.pathname}
               onNavigate={(target) => navigate(target)}
             />
+            {/* 平台管理（Setup）：58 个平台域页面不进业务导航，从这里进。
+                只在有平台域菜单时渲染 —— 普通业务岗一个像素都看不到（对标 Salesforce 齿轮）。 */}
+            {hasPlatformAccess && (
+              <Tooltip title="平台管理：治理 / 数据 / 能力 / 研发工具">
+                <button
+                  type="button"
+                  className={`header-button${location.pathname.startsWith(ADMIN_CONSOLE_PATH) ? ' on' : ''}`}
+                  onClick={() => navigate(ADMIN_CONSOLE_PATH)}
+                  aria-label="打开平台管理"
+                  aria-current={
+                    location.pathname.startsWith(ADMIN_CONSOLE_PATH) ? 'page' : undefined
+                  }
+                >
+                  <SettingOutlined style={{ fontSize: 15 }} />
+                </button>
+              </Tooltip>
+            )}
             {/* Agent 协作台常驻入口（三处入口之一，另两处：九宫格磁贴、控制台快捷入口）。
                 平台内置能力，不走 IAM 菜单树，因此不参与菜单选中态。 */}
             <Tooltip title="Agent 协作台：结构化事件流 · 写操作闸门">
@@ -1525,6 +1573,13 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
             {/* Agent 协作台（v5）：三页共享一个前缀，深链 / 刷新可直接恢复到当前页。
                 ⚠ 不包 SYS_CONSOLE_READ：它会挡掉只有 iam:* 作用域的租户管理员（同下方微前端注释）。
                 演示数据无副作用，真实授权由后续工具注册表 + 网关工具调用落地时再收口。 */}
+            {/* 平台管理（Setup）：聚合页按域列出平台域入口，条目全部来自 IAM 菜单树。
+                ⚠ 不包 Authorized：权限已由「菜单里有没有平台域节点」决定（见 hasPlatformAccess），
+                再叠一层权限码等于第二份真源。 */}
+            <Route
+              path="/admin/*"
+              element={<AdminConsolePage menuConfig={menuConfig} onNavigate={navigate} />}
+            />
             <Route path="/agent-studio" element={<AgentStudioPage />} />
             <Route path="/agent-studio/studio" element={<AgentStudioPage />} />
             <Route path="/agent-studio/tools" element={<ToolRegistryPage />} />
