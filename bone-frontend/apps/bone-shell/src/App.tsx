@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, useContext, useMemo, useCallback, Component, ReactNode } from 'react';
 import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { Layout, Menu, Button, Avatar, Dropdown, App as AntdApp, Form, Input, Card, Popover, Tooltip, Badge, Result, List, Tag, Spin, Empty, Select } from 'antd';
-import type { MenuProps } from 'antd';
 const { Password } = Input;
 import axios from 'axios';
 import { createApiClient, notificationService, type NotificationDTO } from '@bone/shared-services';
@@ -44,6 +43,9 @@ import './App.css';
 
 const { Header, Sider, Content } = Layout;
 
+/** 侧栏收起态持久化 key（与 SideNav 的 pins / recent key 同前缀，便于一次性清理）。 */
+const SIDER_COLLAPSED_KEY = 'bone-shell:sider:collapsed';
+
 import BrandMark from './components/BrandMark';
 import CommandPalette from './components/CommandPalette';
 import MicroAppLoadError, { type MicroAppLoadErrorInfo } from './components/MicroAppLoadError';
@@ -53,13 +55,14 @@ import AgentStudioPage from './pages/agent-studio/AgentStudioPage';
 import ToolRegistryPage from './pages/agent-studio/ToolRegistryPage';
 import GuardrailsPage from './pages/agent-studio/GuardrailsPage';
 import AppLauncher from './components/AppLauncher';
+import SideNav from './components/SideNav';
 import {
   LayoutContext,
   ThemeContext,
   type ShellMenuItem,
 } from './shellContext';
 import Authorized from './auth/Authorized';
-import { groupClaimMenuItems, isClaimMenuLeaf } from './utils/claimMenuGroups';
+import { buildMenuItems as buildShellMenuItems } from './utils/menuItems';
 import { PermissionCodes, clearScopes, persistScopesFromToken, readScopes } from './auth/jwt';
 import { PERMISSIONS_CHANGE_EVENT } from '@bone/shared-utils';
 
@@ -447,7 +450,38 @@ function AppContent({
   onThemeChange: (next: Theme) => void;
 }): JSX.Element {
   const { message: messageApi } = AntdApp.useApp();
-  const [collapsed, setCollapsed] = useState(false);
+  /**
+   * 侧栏收起态持久化：宽屏用户把侧栏收成图标栏是稳定偏好，
+   * 每次刷新都弹回展开态等于每次都要重新收一遍。
+   * 只存 '1' / '0'，读不出来（隐私模式）就按展开处理。
+   *
+   * <p>窄屏首帧一律收起：<992px 的侧栏是覆盖式抽屉，展开态会压住内容并挂遮罩，
+   * 不能因为上次在宽屏收起过就打开抽屉。这是布局约束，不写回偏好。
+   */
+  const [collapsed, setCollapsedState] = useState<boolean>(() => {
+    try {
+      if (window.matchMedia('(max-width: 991px)').matches) return true;
+      return window.localStorage.getItem(SIDER_COLLAPSED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  /** 用户主动收起/展开：更新状态并持久化为长期偏好。 */
+  const setCollapsed = useCallback((value: boolean) => {
+    setCollapsedState(value);
+    try {
+      window.localStorage.setItem(SIDER_COLLAPSED_KEY, value ? '1' : '0');
+    } catch {
+      /* 写不进去只影响下次启动，不影响本次 */
+    }
+  }, []);
+  /**
+   * 布局强制收起/展开（断点切换用）：只改当前状态，**不写偏好**。
+   * 若这里也写盘，用户"宽屏收成图标栏"的偏好在一次缩窗/转屏后就被永久改掉。
+   */
+  const applyLayoutCollapsed = useCallback((value: boolean) => {
+    setCollapsedState(value);
+  }, []);
   const [user, setUser] = useState(() => {
     // 从localStorage中读取用户信息
     const savedUser = localStorage.getItem('bone-user');
@@ -948,6 +982,7 @@ function AppContent({
               <MainLayout
                 collapsed={collapsed}
                 setCollapsed={setCollapsed}
+                onLayoutCollapse={applyLayoutCollapsed}
                 resolvedTheme={resolvedTheme}
                 layoutMode={layoutMode}
                 menuConfig={menuConfig}
@@ -981,6 +1016,8 @@ function AppContent({
 interface MainLayoutProps {
   collapsed: boolean;
   setCollapsed: (value: boolean) => void;
+  /** 布局强制收起/展开（断点切换）：不写用户偏好，与 setCollapsed 区分。 */
+  onLayoutCollapse: (value: boolean) => void;
   resolvedTheme: 'light' | 'dark';
   layoutMode: 'side' | 'top' | 'mix';
   menuConfig: ShellMenuItem[];
@@ -1011,7 +1048,7 @@ interface MainLayoutProps {
 
 function MainLayout(props: MainLayoutProps): JSX.Element {
   const {
-    collapsed, setCollapsed, resolvedTheme, layoutMode,
+    collapsed, setCollapsed, onLayoutCollapse, resolvedTheme, layoutMode,
     menuConfig, menuLoading, menuError, canSwitchTenant,
     tenantOptions, actingTenantId, onTenantChange, tenantRevision,
     handleMenuClick,
@@ -1037,15 +1074,17 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 991px)');
-    const sync = (matches: boolean) => {
-      setNarrow(matches);
-      setCollapsed(matches);
+    // 只同步断点，不动 collapsed：首帧的 collapsed 已在 useState 初始化时按断点定好，
+    // 这里再写一次会把刚从 localStorage 读出的偏好覆盖成 "宽屏未收起"。
+    setNarrow(mq.matches);
+    const onChange = (event: MediaQueryListEvent) => {
+      setNarrow(event.matches);
+      // 断点真正变化时才调整布局：切到窄屏 = 抽屉收起；切回宽屏 = 恢复常驻侧栏
+      onLayoutCollapse(event.matches);
     };
-    sync(mq.matches);
-    const onChange = (event: MediaQueryListEvent) => sync(event.matches);
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
-  }, [setCollapsed]);
+  }, [onLayoutCollapse]);
 
   // 收起态对键盘与读屏不可达；展开时恢复
   useEffect(() => {
@@ -1114,49 +1153,6 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
     };
   }, [user]);
 
-  /**
-   * 菜单空态 / 加载态 / 错误态。
-   *
-   * 「空」必须有明确归因：拿到空数组可能是真的没授任何菜单，也可能是后端没配种子数据。
-   * 直接渲染空侧边栏，用户只会认为"系统坏了"；给出原因才是可运维的。
-   */
-  const renderMenuBody = (): JSX.Element => {
-    if (menuLoading && menuConfig.length === 0) {
-      return (
-        <div className="menu-placeholder">
-          <Spin size="small" />
-          <span>加载菜单…</span>
-        </div>
-      );
-    }
-    if (menuError) {
-      return (
-        <div className="menu-placeholder menu-placeholder-error">
-          <AlertOutlined />
-          <span>{menuError}</span>
-        </div>
-      );
-    }
-    if (menuConfig.length === 0) {
-      return (
-        <div className="menu-placeholder">
-          <span>暂无可见菜单</span>
-          <span className="menu-placeholder-hint">请联系管理员在 IAM 中分配菜单与角色</span>
-        </div>
-      );
-    }
-    return (
-      <Menu
-        theme={resolvedTheme === 'dark' ? 'dark' : 'light'}
-        mode="inline"
-        selectedKeys={[selectedKey]}
-        openKeys={openKeys}
-        onOpenChange={onOpenChange}
-        onClick={onMenuClick}
-        items={menuItems}
-      />
-    );
-  };
 
   // 基于当前 pathname + hash 计算 selectedKey 和 openKey
   //
@@ -1276,63 +1272,9 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
    * 未知 hash 落「未分组」，绝不会因为归类失败丢菜单。依据 NN/g 隐藏导航实测（隐藏后
    * 使用率 48–50% → 27%、任务时间 +39%）与单导航探针「菜单项可见 + 逐个点击」判据。
    */
-  const buildMenuItems = (items: ShellMenuItem[]): NonNullable<MenuProps['items']> =>
-    items.map((item) => {
-      if (item.children && item.children.length > 0) {
-        const renderedChildren = buildMenuItems(item.children);
-        // 命中「理赔域可导航叶子」的，按四空间分组；其余（submenu / 非理赔域）保持原样。
-        // 关键：绝不因为某个子节点是 submenu 就把整组分组丢掉（fail-safe 而非 fail-open）；
-        // 与「未知 hash 落未分组、绝不因归类失败丢菜单」的承诺一致。
-        // 同一谓词严格划分两类子节点，避免叶子既被分组又被原样渲染导致重复。
-        const isClaimLeaf = (child: ShellMenuItem): boolean =>
-          !child.children?.length && isClaimMenuLeaf(child);
-        const leafEntries = item.children
-          .map((child, i) => ({ child, i }))
-          .filter(({ child }) => isClaimLeaf(child));
-        const otherChildren = item.children
-          .map((child, i) => ({ child, i }))
-          .filter(({ child }) => !isClaimLeaf(child))
-          .map(({ i }) => renderedChildren[i]);
-        if (leafEntries.length === 0) {
-          return {
-            key: item.key,
-            icon: item.icon,
-            label: item.label,
-            children: renderedChildren,
-            popupClassName: 'shell-menu-popup',
-          };
-        }
-        const children = [
-          ...groupClaimMenuItems(
-            leafEntries.map(({ child, i }) => ({
-              hash: child.hash,
-              path: child.path,
-              menuItem: renderedChildren[i],
-            })),
-          ).map((group) => ({
-            type: 'group' as const,
-            key: `${item.key}-group-${group.title}`,
-            label: group.title,
-            children: group.items.map((entry) => entry.menuItem),
-          })),
-          ...otherChildren,
-        ];
-        return {
-          key: item.key,
-          icon: item.icon,
-          label: item.label,
-          children,
-          popupClassName: 'shell-menu-popup',
-        };
-      }
-      return {
-        key: item.key,
-        icon: item.icon,
-        label: item.label,
-      };
-    });
-
-  const menuItems = buildMenuItems(menuConfig);
+  // 顶部横向菜单（layoutMode='top'）与侧栏共用同一份菜单树构建逻辑；
+  // 侧栏因为要叠加筛选高亮与置顶按钮，自己调 buildShellMenuItems 并传入额外参数。
+  const menuItems = buildShellMenuItems(menuConfig);
 
   const onMenuClick = (info: { key: string }) => {
     handleMenuClick(info, navigate);
@@ -1415,7 +1357,22 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
               </div>
             )}
           </div>
-          {renderMenuBody()}
+          <SideNav
+            collapsed={collapsed}
+            onExpandRequest={() => setCollapsed(false)}
+            onToggleCollapse={() => setCollapsed(!collapsed)}
+            menuConfig={menuConfig}
+            menuLoading={menuLoading}
+            menuError={menuError}
+            selectedKey={selectedKey}
+            openKeys={openKeys}
+            onOpenChange={onOpenChange}
+            onMenuClick={onMenuClick}
+            onNavigate={navigate}
+            theme={resolvedTheme === 'dark' ? 'dark' : 'light'}
+            availablePaths={availablePaths}
+            currentPath={location.pathname}
+          />
         </Sider>
       )}
       {layoutMode !== 'top' && narrow && !collapsed && (

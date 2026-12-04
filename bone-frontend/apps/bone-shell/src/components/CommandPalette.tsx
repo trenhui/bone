@@ -10,7 +10,7 @@ import type { ShellMenuItem } from '../shellContext';
 import { buildCommandItems, type CommandItem } from '../utils/commandItems';
 
 /**
- * Shell 顶栏常驻的全局检索 / 命令面板（⌘K、Ctrl+K 或 `/` 唤起）。
+ * Shell 顶栏常驻的全局检索 / 命令面板（⌘K / Ctrl+K 唤起）。
  *
  * 业界依据：Fiori shell bar 把 enterprise search 与 notifications 并列常驻；Nielsen #7
  * 把键盘快捷键定义为「叠加给熟练用户的 accelerator」，因此侧栏与可见菜单**完全不变**，
@@ -44,8 +44,6 @@ export default function CommandPalette({ menuConfig, onNavigate }: CommandPalett
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
-      const el = e.target as HTMLElement | null;
-      const typing = Boolean(el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable));
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         // 子应用自带命令面板（如界面设计器）时让位：两个 window keydown 监听同时响应
         // 会弹出两层 Modal，后者的命令项被前者提示文案盖住而点不到。
@@ -54,12 +52,9 @@ export default function CommandPalette({ menuConfig, onNavigate }: CommandPalett
         setOpen((prev) => !prev);
         return;
       }
-      // `/` 只在非输入态触发，避免把所有输入框里的斜杠都吃掉。
-      if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
-        e.preventDefault();
-        setOpen(true);
-        return;
-      }
+      // `/` 不再在此处绑定：它是「就地过滤」的通用语义（GitHub / GitLab / Slack 均如此），
+      // 已归属侧栏菜单筛选。全局面板是跨应用检索的重操作，只保留 ⌘K / Ctrl+K —— 顶栏触发器
+      // 上也只标注这一个键。两者共用一个键会互相抢焦点，用户按下后无法预期会发生哪一件事。
       if (e.key === 'Escape' && open) {
         e.preventDefault();
         close();
@@ -90,7 +85,7 @@ export default function CommandPalette({ menuConfig, onNavigate }: CommandPalett
         className="header-button command-palette-trigger"
         icon={<SearchOutlined />}
         onClick={() => setOpen(true)}
-        title="全局检索（⌘K / Ctrl+K / /）"
+        title="全局检索（⌘K / Ctrl+K）"
       >
         <span className="command-palette-trigger-label">搜索 <kbd>⌘K</kbd></span>
       </Button>

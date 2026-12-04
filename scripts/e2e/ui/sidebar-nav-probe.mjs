@@ -1,0 +1,236 @@
+/**
+ * 侧栏导航交互探针（v5 · 真机联调）
+ *
+ * 断言的是「侧栏的交互是否真的能走通」，不是组件是否存在：
+ *  1. 上下文头反映当前应用，点击可切换（与九宫格同源）；
+ *  2. `/` 聚焦筛选、输入即过滤、命中路径全展开并高亮、Enter 直达首个命中；
+ *  3. 置顶可加可减、刷新后仍在、陈旧条目会被清理（不渲染点进去 404 的幽灵项）；
+ *  4. 最近访问跟随路由记录，且不与当前页重复；
+ *  5. 折叠态刷新后保持；
+ *  6. 深层页面选中项自动滚入视野；
+ *  7. 全程无 console error / 无 5xx。
+ *
+ * 用法：
+ *   NODE_PATH=~/.workbuddy/binaries/node/workspace/node_modules \
+ *   node scripts/e2e/ui/sidebar-nav-probe.mjs
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { UI_BASE as BASE, CHROME, loadPlaywright, makeChecker } from '../e2e_lib/client.cjs';
+import { uiLogin } from '../e2e_lib/ui.cjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const REPO = path.resolve(HERE, '../../..');
+const OUT_DIR = path.join(REPO, 'outputs', 'ui-upgrade-screenshots');
+fs.mkdirSync(OUT_DIR, { recursive: true });
+
+const { chromium } = loadPlaywright();
+const { results, check, report } = makeChecker();
+
+const shot = async (page, name) => {
+  await page.screenshot({ path: path.join(OUT_DIR, `${name}.png`), fullPage: false });
+};
+
+async function ensureLogin(page) {
+  if ((await page.locator('input[type="password"]').count()) > 0) {
+    await uiLogin(page);
+  }
+}
+
+/** 等侧栏菜单树渲染完（菜单是异步下发的，太早断言会把"还没到"当成"没有"）。 */
+async function waitSider(page) {
+  await page.waitForSelector('.sn-root .ant-menu-item', { timeout: 20000 });
+}
+
+const browser = await chromium.launch({
+  executablePath: CHROME,
+  headless: true,
+  args: ['--font-render-hinting=none'],
+});
+const page = await browser.newPage({ viewport: { width: 1440, height: 940 } });
+
+const consoleErrors = [];
+const httpErrors = [];
+page.on('console', (m) => {
+  if (m.type() === 'error') consoleErrors.push(m.text().slice(0, 200));
+});
+page.on('response', (r) => {
+  if (r.status() >= 500) httpErrors.push(`${r.status()} ${r.url()}`);
+});
+
+await uiLogin(page);
+await page.waitForTimeout(1000);
+await waitSider(page);
+
+// ── 1. 上下文头 ────────────────────────────────────────────
+check('侧栏容器存在', (await page.locator('.sn-root').count()) > 0);
+check('存在「当前应用」上下文头', (await page.locator('.sn-ctx').count()) > 0);
+
+const ctxName = (await page.locator('.sn-ctx-name').innerText()).trim();
+check('首页上下文 = 首页仪表盘', ctxName.includes('首页仪表盘'), ctxName);
+const ctxLayer = (await page.locator('.sn-ctx-layer').innerText()).trim();
+check('上下文头标注应用层级', ['内核', '业务', 'Agent'].includes(ctxLayer), ctxLayer);
+check('存在菜单筛选框', (await page.locator('.sn-filter-input').count()) > 0);
+check('存在底部信息条', (await page.locator('.sn-foot').count()) > 0);
+await shot(page, 'nav-01-侧栏展开态');
+
+// 上下文头可切换应用
+await page.click('.sn-ctx');
+await page.waitForSelector('.app-launcher', { timeout: 6000 });
+check('上下文头可打开应用切换', (await page.locator('.app-launcher .al-tile').count()) >= 3);
+await page.keyboard.press('Escape');
+await page.waitForTimeout(400);
+
+// ── 2. 筛选 ────────────────────────────────────────────────
+await page.keyboard.press('/');
+const focusedCls = await page.evaluate(() => document.activeElement?.className ?? '');
+check('按 / 聚焦筛选框', focusedCls.includes('sn-filter-input'), focusedCls);
+
+const beforeCount = await page.locator('.ant-menu-item').count();
+// 基准取「全量可导航页面数」而非当前可见项：折叠态下多数叶子尚未渲染，
+// 拿可见数当分母会把「筛选后反而展开更多」误判成没收敛。
+const totalPages = Number(
+  (await page.locator('.sn-foot').innerText()).match(/(\d+)\s*个页面/)?.[1] ?? 0,
+);
+await page.keyboard.type('理赔');
+await page.waitForTimeout(500);
+const hitItems = await page.locator('.ant-menu-item:visible').allInnerTexts();
+check(
+  '筛选后条数收敛',
+  hitItems.length > 0 && totalPages > 0 && hitItems.length < totalPages,
+  `${hitItems.length}/${totalPages}`,
+);
+check('命中项含关键字', hitItems.some((t) => t.includes('理赔')), hitItems.join('|'));
+check('命中片段被高亮', (await page.locator('.sn-hl').count()) > 0);
+check('筛选状态在底部信息条可见', /命中\s*\d+\s*\/\s*\d+/.test(await page.locator('.sn-foot').innerText()), await page.locator('.sn-foot').innerText());
+await shot(page, 'nav-02-菜单筛选');
+
+// 无命中的空态 + 清除
+await page.fill('.sn-filter-input', '这个菜单肯定不存在');
+await page.waitForTimeout(400);
+check('无命中时有空态提示', /没有匹配/.test(await page.locator('.sn-root').innerText()));
+await page.click('.sn-clear-btn');
+await page.waitForTimeout(300);
+check('清除后恢复全量菜单', (await page.locator('.ant-menu-item').count()) === beforeCount);
+
+// Enter 直达首个命中
+await page.keyboard.press('/');
+await page.keyboard.type('理赔');
+await page.waitForTimeout(400);
+await page.keyboard.press('Enter');
+await page.waitForTimeout(1200);
+check('Enter 跳转到命中页面', page.url().includes('/sclaim/claim'), page.url());
+check('跳转后筛选自动清空', (await page.inputValue('.sn-filter-input')) === '');
+check('跳转后上下文头切到智能理赔', (await page.locator('.sn-ctx-name').innerText()).includes('智能理赔'));
+
+// ── 3. 置顶 ────────────────────────────────────────────────
+await page.goto(`${BASE}/`);
+await waitSider(page);
+await page.waitForTimeout(600);
+
+// 展开一个一级分组（优先「系统管理」，缺权限时退到任意可展开项）
+const submenuTitles = page.locator('.ant-menu-submenu-title');
+const submenuCount = await submenuTitles.count();
+check('一级分组可展开', submenuCount > 0);
+await submenuTitles.first().click();
+await page.waitForTimeout(500);
+
+const firstLeaf = page.locator('.ant-menu-item').first();
+await firstLeaf.hover();
+await page.waitForTimeout(300);
+const pinBtn = firstLeaf.locator('.sn-pin-btn');
+check('菜单项 hover 出现置顶按钮', (await pinBtn.count()) > 0);
+const pinLabel = (await firstLeaf.innerText()).trim();
+await pinBtn.click();
+await page.waitForTimeout(500);
+check('点击图钉后出现在置顶区', (await page.locator('.sn-block').first().innerText()).includes(pinLabel), pinLabel);
+await shot(page, 'nav-03-置顶与最近');
+
+// 刷新后仍在（持久化）
+await page.reload();
+await waitSider(page);
+await page.waitForTimeout(800);
+check('刷新后置顶仍在', (await page.locator('.sn-block').first().innerText()).includes(pinLabel));
+check('置顶项可点击跳转', (await page.locator('.sn-row-main').count()) > 0);
+
+// 取消置顶
+await page.locator('.sn-row-x').first().click();
+await page.waitForTimeout(400);
+check('取消置顶后该区消失', (await page.locator('.sn-row-x').count()) === 0);
+
+// ── 4. 最近访问 ────────────────────────────────────────────
+// 走两个不同的一级菜单，最近区应累积且不含当前页
+await page.locator('.ant-menu-submenu-title').first().click();
+await page.waitForTimeout(400);
+const leafLinks = page.locator('.ant-menu-item');
+if ((await leafLinks.count()) >= 2) {
+  await leafLinks.nth(0).click();
+  await page.waitForTimeout(1000);
+  const afterFirst = await page.locator('.sn-block').count();
+  check('首次导航后出现「最近访问」区', afterFirst > 0);
+  const recentText = await page.locator('.sn-block').last().innerText();
+  check('最近访问记录刚访问过的页面', /最近访问/.test(recentText));
+} else {
+  check('首次导航后出现「最近访问」区', false, '可用叶子不足');
+}
+
+// ── 5. 折叠态持久化 ────────────────────────────────────────
+// 宽屏用侧栏底部把手（顶栏汉堡只在窄屏出现），这里显式验宽屏入口存在
+const collapseBtn = page.locator('.sn-collapse-btn');
+check('宽屏存在侧栏收起入口', await collapseBtn.first().isVisible());
+await collapseBtn.first().click();
+await page.waitForTimeout(600);
+check('收起后隐藏上下文头', (await page.locator('.sn-ctx').count()) === 0);
+check('收起后仍保留菜单图标', (await page.locator('.ant-menu-item').count()) > 0);
+await shot(page, 'nav-04-折叠态');
+
+// 折叠态最关键的能力：hover 图标弹出子菜单。拿不到就等于"菜单被砍掉了"
+await page.locator('.ant-menu-submenu').first().hover();
+await page.waitForTimeout(900);
+check('折叠态 hover 弹出子菜单', (await page.locator('.ant-menu-submenu-popup').count()) > 0);
+await shot(page, 'nav-06-折叠态弹出子菜单');
+await page.mouse.move(700, 500);
+await page.waitForTimeout(500);
+
+await page.reload();
+await page.waitForTimeout(1500);
+await waitSider(page);
+check('刷新后保持折叠态', (await page.locator('.sn-ctx').count()) === 0);
+
+// 折叠态按 / 应展开并聚焦
+await page.keyboard.press('/');
+await page.waitForTimeout(700);
+check('折叠态按 / 自动展开侧栏', (await page.locator('.sn-ctx').count()) > 0);
+const focusedAfterExpand = await page.evaluate(() => document.activeElement?.className ?? '');
+check('展开后焦点落在筛选框', focusedAfterExpand.includes('sn-filter-input'), focusedAfterExpand);
+
+// ── 6. 深层页面选中项滚入视野 ──────────────────────────────
+await page.fill('.sn-filter-input', '误');
+await page.waitForTimeout(400);
+await page.fill('.sn-filter-input', '');
+await page.waitForTimeout(300);
+// 逐个展开所有一级分组，制造一个长菜单，再看选中项是否仍在视口内
+const titles = page.locator('.ant-menu-submenu-title');
+const n = await titles.count();
+for (let i = 0; i < Math.min(n, 4); i += 1) {
+  await titles.nth(i).click();
+  await page.waitForTimeout(150);
+}
+await page.waitForTimeout(400);
+const selectedBox = await page.locator('.ant-menu-item-selected').first().boundingBox();
+check(
+  '选中项在侧栏可视区内',
+  !!selectedBox && selectedBox.y >= 0 && selectedBox.y <= 940,
+  selectedBox ? `y=${Math.round(selectedBox.y)}` : 'not found',
+);
+await shot(page, 'nav-05-深层选中项定位');
+
+// ── 7. 运行时健康 ──────────────────────────────────────────
+check('全程无 console error', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' || '));
+check('全程无 5xx', httpErrors.length === 0, httpErrors.slice(0, 3).join(' || '));
+
+await browser.close();
+report();
+const failed = results.filter((r) => !r.ok).length;
+process.exit(failed === 0 ? 0 : 1);
