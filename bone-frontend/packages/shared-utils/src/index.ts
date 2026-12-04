@@ -9,3 +9,5 @@ export * from './i18n/errorMessage';
 export * from './i18n/subscribe';
 // 统一权限判定（纯函数层；UI 层入口见 @bone/ui 的 <Auth> / <AuthButton>）
 export * from './authority/index';
+// URL 深链参数白名单（案件/保单/检索共用同一份正则，防路径穿越与参数注入）
+export * from './url';

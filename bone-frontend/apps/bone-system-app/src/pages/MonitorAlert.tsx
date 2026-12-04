@@ -29,7 +29,7 @@ import {
 } from '@ant-design/icons';
 import type { AlertRule, AlertRecord, Metrics, SystemInfo } from '@/types';
 import { monitorApi } from '@/services/api';
-import { Auth, AuthButton, usePermission } from '@bone/ui';
+import { PageScaffold, Auth, AuthButton, usePermission } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 
 const { Option } = Select;
@@ -308,175 +308,181 @@ const MonitorAlertPage: React.FC = () => {
   ];
 
   return (
-    <div>
-      <div style={{ marginBottom: 16 }}>
-        <Button icon={<ReloadOutlined />} onClick={fetchData}>
-          {t('system.monitorAlert.refreshData')}
-        </Button>
-      </div>
 
-      {/* 系统健康状态 */}
-      {systemInfo && (
-        <Card title={t('system.monitorAlert.systemStatus')} style={{ marginBottom: 16 }}>
-          <Row gutter={16}>
-            <Col span={6}>
-              <Statistic
-                title={t('system.monitorAlert.systemStatus')}
-                value={getHealthStatusLabel(systemInfo.healthStatus)}
-                valueStyle={{ color: getHealthStatusColor(systemInfo.healthStatus) }}
-                prefix={systemInfo.healthStatus === 'HEALTHY' ? <CheckCircleOutlined /> : <CloseCircleOutlined />}
-              />
-            </Col>
-            <Col span={6}>
-              <Statistic title={t('system.monitorAlert.version')} value={systemInfo.version} />
-            </Col>
-            <Col span={6}>
-              <Statistic title={t('system.monitorAlert.uptime')} value={systemInfo.uptime} />
-            </Col>
-            <Col span={6}>
-              <Statistic
-                title={t('system.monitorAlert.serviceCount')}
-                value={systemInfo.services?.length ?? 0}
-              />
-            </Col>
-          </Row>
-        </Card>
-      )}
+    <PageScaffold
+      title="监控告警"
+    >
+      <div>
+        <div style={{ marginBottom: 16 }}>
+          <Button icon={<ReloadOutlined />} onClick={fetchData}>
+            {t('system.monitorAlert.refreshData')}
+          </Button>
+        </div>
 
-      {/* 监控指标 */}
-      {metrics && (
-        <Card title={t('system.monitorAlert.metricName')} style={{ marginBottom: 16 }}>
-          <Row gutter={16}>
-            <Col span={6}>
-              <Card>
-                <Statistic title={t('system.monitorAlert.cpuUsage')} value={metrics.cpu} precision={1} suffix="%" />
-                <Progress percent={metrics.cpu} status={metrics.cpu > 80 ? 'exception' : 'normal'} />
-              </Card>
-            </Col>
-            <Col span={6}>
-              <Card>
-                <Statistic title={t('system.monitorAlert.memoryUsage')} value={metrics.memory} precision={1} suffix="%" />
-                <Progress percent={metrics.memory} status={metrics.memory > 85 ? 'exception' : 'normal'} />
-              </Card>
-            </Col>
-            <Col span={6}>
-              <Card>
-                <Statistic title={t('system.monitorAlert.diskUsage')} value={metrics.disk} precision={1} suffix="%" />
-                <Progress percent={metrics.disk} status={metrics.disk > 90 ? 'exception' : 'normal'} />
-              </Card>
-            </Col>
-            <Col span={6}>
-              <Card>
-                <Statistic title={t('system.monitorAlert.apiErrorRate')} value={metrics.errorRate} precision={2} suffix="%" />
-                <Progress percent={metrics.errorRate} status={metrics.errorRate > 5 ? 'exception' : 'normal'} />
-              </Card>
-            </Col>
-          </Row>
-          <Row gutter={16} style={{ marginTop: 16 }}>
-            <Col span={8}>
-              <Card>
-                <Statistic title={t('system.monitorAlert.apiResponseTime')} value={metrics.apiResponseTime} precision={1} suffix="ms" />
-              </Card>
-            </Col>
-            <Col span={8}>
-              <Card>
-                <Statistic title={t('system.monitorAlert.qps')} value={metrics.qps} precision={2} />
-              </Card>
-            </Col>
-            <Col span={8}>
-              <Card>
-                <Statistic title={t('system.monitorAlert.dbConnections')} value={metrics.dbConnections} precision={0} />
-              </Card>
-            </Col>
-          </Row>
-        </Card>
-      )}
+        {/* 系统健康状态 */}
+        {systemInfo && (
+          <Card title={t('system.monitorAlert.systemStatus')} style={{ marginBottom: 16 }}>
+            <Row gutter={16}>
+              <Col span={6}>
+                <Statistic
+                  title={t('system.monitorAlert.systemStatus')}
+                  value={getHealthStatusLabel(systemInfo.healthStatus)}
+                  valueStyle={{ color: getHealthStatusColor(systemInfo.healthStatus) }}
+                  prefix={systemInfo.healthStatus === 'HEALTHY' ? <CheckCircleOutlined /> : <CloseCircleOutlined />}
+                />
+              </Col>
+              <Col span={6}>
+                <Statistic title={t('system.monitorAlert.version')} value={systemInfo.version} />
+              </Col>
+              <Col span={6}>
+                <Statistic title={t('system.monitorAlert.uptime')} value={systemInfo.uptime} />
+              </Col>
+              <Col span={6}>
+                <Statistic
+                  title={t('system.monitorAlert.serviceCount')}
+                  value={systemInfo.services?.length ?? 0}
+                />
+              </Col>
+            </Row>
+          </Card>
+        )}
 
-      {/* 告警规则 */}
-      <Card
-        title={t('system.monitorAlert.alertRules')}
-        extra={
-          <AuthButton
-            code={BonePermissionCodes.SYS_ALERT_WRITE}
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={handleCreateRule}
-          >
-            {t('system.monitorAlert.createRule')}
-          </AuthButton>
-        }
-        style={{ marginBottom: 16 }}
-      >
-        <Table
-          columns={ruleColumns}
-          dataSource={alertRules}
-          rowKey="id"
-          loading={loading}
-          locale={{ emptyText: t('common.empty') }}
-        />
-      </Card>
+        {/* 监控指标 */}
+        {metrics && (
+          <Card title={t('system.monitorAlert.metricName')} style={{ marginBottom: 16 }}>
+            <Row gutter={16}>
+              <Col span={6}>
+                <Card>
+                  <Statistic title={t('system.monitorAlert.cpuUsage')} value={metrics.cpu} precision={1} suffix="%" />
+                  <Progress percent={metrics.cpu} status={metrics.cpu > 80 ? 'exception' : 'normal'} />
+                </Card>
+              </Col>
+              <Col span={6}>
+                <Card>
+                  <Statistic title={t('system.monitorAlert.memoryUsage')} value={metrics.memory} precision={1} suffix="%" />
+                  <Progress percent={metrics.memory} status={metrics.memory > 85 ? 'exception' : 'normal'} />
+                </Card>
+              </Col>
+              <Col span={6}>
+                <Card>
+                  <Statistic title={t('system.monitorAlert.diskUsage')} value={metrics.disk} precision={1} suffix="%" />
+                  <Progress percent={metrics.disk} status={metrics.disk > 90 ? 'exception' : 'normal'} />
+                </Card>
+              </Col>
+              <Col span={6}>
+                <Card>
+                  <Statistic title={t('system.monitorAlert.apiErrorRate')} value={metrics.errorRate} precision={2} suffix="%" />
+                  <Progress percent={metrics.errorRate} status={metrics.errorRate > 5 ? 'exception' : 'normal'} />
+                </Card>
+              </Col>
+            </Row>
+            <Row gutter={16} style={{ marginTop: 16 }}>
+              <Col span={8}>
+                <Card>
+                  <Statistic title={t('system.monitorAlert.apiResponseTime')} value={metrics.apiResponseTime} precision={1} suffix="ms" />
+                </Card>
+              </Col>
+              <Col span={8}>
+                <Card>
+                  <Statistic title={t('system.monitorAlert.qps')} value={metrics.qps} precision={2} />
+                </Card>
+              </Col>
+              <Col span={8}>
+                <Card>
+                  <Statistic title={t('system.monitorAlert.dbConnections')} value={metrics.dbConnections} precision={0} />
+                </Card>
+              </Col>
+            </Row>
+          </Card>
+        )}
 
-      {/* 最近告警事件 */}
-      <Card title={t('system.monitorAlert.recentEvents')}>
-        <Table
-          columns={eventColumns}
-          dataSource={alertEvents}
-          rowKey="id"
-          loading={loading}
-          pagination={false}
-          locale={{ emptyText: t('common.empty') }}
-        />
-      </Card>
-
-      {/* 弹窗「确定」由 antd 内部渲染，不能替换为 AuthButton；用 <Auth> 包住 Modal，
-          无权限时弹窗与确定按钮都不渲染。 */}
-      <Auth code={BonePermissionCodes.SYS_ALERT_WRITE}>
-        <Modal
-          title={editingRule ? t('system.monitorAlert.editAlertRule') : t('system.monitorAlert.createAlertRule')}
-          open={ruleModalVisible}
-          onOk={handleSaveRule}
-          onCancel={() => setRuleModalVisible(false)}
-          okText={t('common.confirm')}
-          cancelText={t('common.cancel')}
-          width={600}
-        >
-          <Form form={form} layout="vertical">
-            <Form.Item label={t('system.monitorAlert.ruleName')} name="name" rules={[{ required: true }]}>
-              <Input />
-            </Form.Item>
-            <Form.Item label={t('system.monitorAlert.metricName')} name="metricName" rules={[{ required: true }]}>
-              <Select>
-                <Option value="cpu">{t('system.monitorAlert.cpuUsage')}</Option>
-                <Option value="memory">{t('system.monitorAlert.memoryUsage')}</Option>
-                <Option value="disk">{t('system.monitorAlert.diskUsage')}</Option>
-                <Option value="errorRate">{t('system.monitorAlert.apiErrorRate')}</Option>
-                <Option value="apiResponseTime">{t('system.monitorAlert.apiResponseTime')}</Option>
-              </Select>
-            </Form.Item>
-            <Form.Item label={t('system.monitorAlert.threshold')} name="threshold" rules={[{ required: true }]}>
-              <InputNumber style={{ width: '100%' }} />
-            </Form.Item>
-            <Form.Item label={t('system.monitorAlert.alertLevel')} name="alertLevel" rules={[{ required: true }]}>
-              <Select>
-                <Option value="CRITICAL">{t('system.monitorAlert.levelCritical')}</Option>
-                <Option value="WARNING">{t('system.monitorAlert.levelWarning')}</Option>
-                <Option value="INFO">{t('system.monitorAlert.levelInfo')}</Option>
-              </Select>
-            </Form.Item>
-            <Form.Item
-              label={t('system.monitorAlert.notificationChannels')}
-              name="notificationChannels"
-              rules={[{ required: true }]}
+        {/* 告警规则 */}
+        <Card
+          title={t('system.monitorAlert.alertRules')}
+          extra={
+            <AuthButton
+              code={BonePermissionCodes.SYS_ALERT_WRITE}
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={handleCreateRule}
             >
-              <Input placeholder="email, sms, wechat, dingtalk" />
-            </Form.Item>
-            <Form.Item label={t('system.monitorAlert.enabledLabel')} name="enabled" valuePropName="checked" initialValue={true}>
-              <Switch />
-            </Form.Item>
-          </Form>
-        </Modal>
-      </Auth>
-    </div>
+              {t('system.monitorAlert.createRule')}
+            </AuthButton>
+          }
+          style={{ marginBottom: 16 }}
+        >
+          <Table
+            columns={ruleColumns}
+            dataSource={alertRules}
+            rowKey="id"
+            loading={loading}
+            locale={{ emptyText: t('common.empty') }}
+          />
+        </Card>
+
+        {/* 最近告警事件 */}
+        <Card title={t('system.monitorAlert.recentEvents')}>
+          <Table
+            columns={eventColumns}
+            dataSource={alertEvents}
+            rowKey="id"
+            loading={loading}
+            pagination={false}
+            locale={{ emptyText: t('common.empty') }}
+          />
+        </Card>
+
+        {/* 弹窗「确定」由 antd 内部渲染，不能替换为 AuthButton；用 <Auth> 包住 Modal，
+          无权限时弹窗与确定按钮都不渲染。 */}
+        <Auth code={BonePermissionCodes.SYS_ALERT_WRITE}>
+          <Modal
+            title={editingRule ? t('system.monitorAlert.editAlertRule') : t('system.monitorAlert.createAlertRule')}
+            open={ruleModalVisible}
+            onOk={handleSaveRule}
+            onCancel={() => setRuleModalVisible(false)}
+            okText={t('common.confirm')}
+            cancelText={t('common.cancel')}
+            width={600}
+          >
+            <Form form={form} layout="vertical">
+              <Form.Item label={t('system.monitorAlert.ruleName')} name="name" rules={[{ required: true }]}>
+                <Input />
+              </Form.Item>
+              <Form.Item label={t('system.monitorAlert.metricName')} name="metricName" rules={[{ required: true }]}>
+                <Select>
+                  <Option value="cpu">{t('system.monitorAlert.cpuUsage')}</Option>
+                  <Option value="memory">{t('system.monitorAlert.memoryUsage')}</Option>
+                  <Option value="disk">{t('system.monitorAlert.diskUsage')}</Option>
+                  <Option value="errorRate">{t('system.monitorAlert.apiErrorRate')}</Option>
+                  <Option value="apiResponseTime">{t('system.monitorAlert.apiResponseTime')}</Option>
+                </Select>
+              </Form.Item>
+              <Form.Item label={t('system.monitorAlert.threshold')} name="threshold" rules={[{ required: true }]}>
+                <InputNumber style={{ width: '100%' }} />
+              </Form.Item>
+              <Form.Item label={t('system.monitorAlert.alertLevel')} name="alertLevel" rules={[{ required: true }]}>
+                <Select>
+                  <Option value="CRITICAL">{t('system.monitorAlert.levelCritical')}</Option>
+                  <Option value="WARNING">{t('system.monitorAlert.levelWarning')}</Option>
+                  <Option value="INFO">{t('system.monitorAlert.levelInfo')}</Option>
+                </Select>
+              </Form.Item>
+              <Form.Item
+                label={t('system.monitorAlert.notificationChannels')}
+                name="notificationChannels"
+                rules={[{ required: true }]}
+              >
+                <Input placeholder="email, sms, wechat, dingtalk" />
+              </Form.Item>
+              <Form.Item label={t('system.monitorAlert.enabledLabel')} name="enabled" valuePropName="checked" initialValue={true}>
+                <Switch />
+              </Form.Item>
+            </Form>
+          </Modal>
+        </Auth>
+      </div>
+    </PageScaffold>
+  
   );
 };
 

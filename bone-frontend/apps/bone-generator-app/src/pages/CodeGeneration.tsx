@@ -1,3 +1,4 @@
+import { PageScaffold } from '@bone/ui';
 import { Card, Steps } from 'antd';
 import { useCodeGeneration } from './code-generation/useCodeGeneration';
 import MainPanel from './code-generation/MainPanel';
@@ -16,22 +17,28 @@ const CodeGeneration: React.FC = () => {
       : 0;
 
   return (
-    <>
-      <Card style={{ marginBottom: 16 }}>
-        <Steps
-          current={current}
-          items={[
-            { title: '选择数据' },
-            { title: '配置生成' },
-            { title: '获取结果' },
-          ]}
-        />
-      </Card>
-      <MainPanel {...generator} />
-      <SyncTablesModal {...generator} />
-      <GenerateConfigModal {...generator} />
-      <ResultModal {...generator} />
-    </>
+
+    <PageScaffold
+      title="代码生成"
+    >
+      <>
+        <Card style={{ marginBottom: 16 }}>
+          <Steps
+            current={current}
+            items={[
+              { title: '选择数据' },
+              { title: '配置生成' },
+              { title: '获取结果' },
+            ]}
+          />
+        </Card>
+        <MainPanel {...generator} />
+        <SyncTablesModal {...generator} />
+        <GenerateConfigModal {...generator} />
+        <ResultModal {...generator} />
+      </>
+    </PageScaffold>
+  
   );
 };
 

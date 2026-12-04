@@ -1582,7 +1582,8 @@
    "file": "bone-platform/bone-iam/src/main/java/com/bone/iam/adapter/web/controller/MenuController.java",
    "cases": [
     "ui/claim-single-nav-probe.mjs",
-    "ui/micro-app-matrix-probe.mjs"
+    "ui/micro-app-matrix-probe.mjs",
+    "ui/page-scaffold-consistency-probe.mjs"
    ]
   },
   {
@@ -4880,6 +4881,34 @@
    "cases": []
   },
   {
+   "http": "POST",
+   "path": "/api/v1/procurement/flow/purchase-orders/from-contract",
+   "controller": "ProcurementFlowController",
+   "file": "bone-apps/bone-procurement/bone-procurement-app/src/main/java/com/bone/procurement/flow/ProcurementFlowController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/flow/requisitions/{prNo}/sourcing-projects",
+   "controller": "ProcurementFlowController",
+   "file": "bone-apps/bone-procurement/bone-procurement-app/src/main/java/com/bone/procurement/flow/ProcurementFlowController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/flow/purchase-orders/{no}/amend",
+   "controller": "ProcurementFlowController",
+   "file": "bone-apps/bone-procurement/bone-procurement-app/src/main/java/com/bone/procurement/flow/ProcurementFlowController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/flow/purchase-orders/{no}/cancel",
+   "controller": "ProcurementFlowController",
+   "file": "bone-apps/bone-procurement/bone-procurement-app/src/main/java/com/bone/procurement/flow/ProcurementFlowController.java",
+   "cases": []
+  },
+  {
    "http": "GET",
    "path": "/api/v1/procurement/business/{rfxNo}/award",
    "controller": "BusinessController",
@@ -4909,6 +4938,41 @@
   },
   {
    "http": "POST",
+   "path": "/api/v1/procurement/business/quotations/batch",
+   "controller": "BusinessController",
+   "file": "bone-apps/bone-procurement/bone-procurement-business/src/main/java/com/bone/procurement/business/adapter/web/controller/BusinessController.java",
+   "cases": []
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/procurement/business/quotations/template",
+   "controller": "BusinessController",
+   "file": "bone-apps/bone-procurement/bone-procurement-business/src/main/java/com/bone/procurement/business/adapter/web/controller/BusinessController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/business/quotations/{quoteId}/technical-evaluation",
+   "controller": "BusinessController",
+   "file": "bone-apps/bone-procurement/bone-procurement-business/src/main/java/com/bone/procurement/business/adapter/web/controller/BusinessController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/business/{rfxNo}/evaluation-reminders",
+   "controller": "BusinessController",
+   "file": "bone-apps/bone-procurement/bone-procurement-business/src/main/java/com/bone/procurement/business/adapter/web/controller/BusinessController.java",
+   "cases": []
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/procurement/business/{rfxNo}/evaluation-reminders",
+   "controller": "BusinessController",
+   "file": "bone-apps/bone-procurement/bone-procurement-business/src/main/java/com/bone/procurement/business/adapter/web/controller/BusinessController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
    "path": "/api/v1/procurement/business/capa",
    "controller": "BusinessController",
    "file": "bone-apps/bone-procurement/bone-procurement-business/src/main/java/com/bone/procurement/business/adapter/web/controller/BusinessController.java",
@@ -4926,6 +4990,90 @@
    "path": "/api/v1/procurement/business/{rfxNo}/quotations",
    "controller": "BusinessController",
    "file": "bone-apps/bone-procurement/bone-procurement-business/src/main/java/com/bone/procurement/business/adapter/web/controller/BusinessController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/permission-exams",
+   "controller": "CompetenceController",
+   "file": "bone-apps/bone-procurement/bone-procurement-qualification/src/main/java/com/bone/procurement/qualification/adapter/web/controller/CompetenceController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/permission-exams/{no}/publish",
+   "controller": "CompetenceController",
+   "file": "bone-apps/bone-procurement/bone-procurement-qualification/src/main/java/com/bone/procurement/qualification/adapter/web/controller/CompetenceController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/permission-exams/{no}/archive",
+   "controller": "CompetenceController",
+   "file": "bone-apps/bone-procurement/bone-procurement-qualification/src/main/java/com/bone/procurement/qualification/adapter/web/controller/CompetenceController.java",
+   "cases": []
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/procurement/permission-exams/{no}",
+   "controller": "CompetenceController",
+   "file": "bone-apps/bone-procurement/bone-procurement-qualification/src/main/java/com/bone/procurement/qualification/adapter/web/controller/CompetenceController.java",
+   "cases": []
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/procurement/permission-exams/published",
+   "controller": "CompetenceController",
+   "file": "bone-apps/bone-procurement/bone-procurement-qualification/src/main/java/com/bone/procurement/qualification/adapter/web/controller/CompetenceController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/exam-attempts",
+   "controller": "CompetenceController",
+   "file": "bone-apps/bone-procurement/bone-procurement-qualification/src/main/java/com/bone/procurement/qualification/adapter/web/controller/CompetenceController.java",
+   "cases": []
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/procurement/exam-attempts",
+   "controller": "CompetenceController",
+   "file": "bone-apps/bone-procurement/bone-procurement-qualification/src/main/java/com/bone/procurement/qualification/adapter/web/controller/CompetenceController.java",
+   "cases": []
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/procurement/competence/qualified",
+   "controller": "CompetenceController",
+   "file": "bone-apps/bone-procurement/bone-procurement-qualification/src/main/java/com/bone/procurement/qualification/adapter/web/controller/CompetenceController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/supplier-category-certs",
+   "controller": "CompetenceController",
+   "file": "bone-apps/bone-procurement/bone-procurement-qualification/src/main/java/com/bone/procurement/qualification/adapter/web/controller/CompetenceController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/supplier-category-certs/renew",
+   "controller": "CompetenceController",
+   "file": "bone-apps/bone-procurement/bone-procurement-qualification/src/main/java/com/bone/procurement/qualification/adapter/web/controller/CompetenceController.java",
+   "cases": []
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/procurement/supplier-category-certs",
+   "controller": "CompetenceController",
+   "file": "bone-apps/bone-procurement/bone-procurement-qualification/src/main/java/com/bone/procurement/qualification/adapter/web/controller/CompetenceController.java",
+   "cases": []
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/procurement/supplier-category-certs/check",
+   "controller": "CompetenceController",
+   "file": "bone-apps/bone-procurement/bone-procurement-qualification/src/main/java/com/bone/procurement/qualification/adapter/web/controller/CompetenceController.java",
    "cases": []
   },
   {
@@ -4989,6 +5137,55 @@
    "path": "/api/v1/procurement/ai-advisory/capabilities/{code}/advice",
    "controller": "AdvisoryController",
    "file": "bone-apps/bone-procurement/bone-procurement-ai-advisory/src/main/java/com/bone/procurement/advisory/adapter/web/controller/AdvisoryController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/contracts",
+   "controller": "ContractExecutionController",
+   "file": "bone-apps/bone-procurement/bone-procurement-contract/src/main/java/com/bone/procurement/contract/adapter/web/controller/ContractExecutionController.java",
+   "cases": []
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/procurement/contracts",
+   "controller": "ContractExecutionController",
+   "file": "bone-apps/bone-procurement/bone-procurement-contract/src/main/java/com/bone/procurement/contract/adapter/web/controller/ContractExecutionController.java",
+   "cases": []
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/procurement/contracts/{no}",
+   "controller": "ContractExecutionController",
+   "file": "bone-apps/bone-procurement/bone-procurement-contract/src/main/java/com/bone/procurement/contract/adapter/web/controller/ContractExecutionController.java",
+   "cases": []
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/procurement/contracts/{no}/price-items",
+   "controller": "ContractExecutionController",
+   "file": "bone-apps/bone-procurement/bone-procurement-contract/src/main/java/com/bone/procurement/contract/adapter/web/controller/ContractExecutionController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/contracts/{no}/price-items",
+   "controller": "ContractExecutionController",
+   "file": "bone-apps/bone-procurement/bone-procurement-contract/src/main/java/com/bone/procurement/contract/adapter/web/controller/ContractExecutionController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/contracts/{no}/activate",
+   "controller": "ContractExecutionController",
+   "file": "bone-apps/bone-procurement/bone-procurement-contract/src/main/java/com/bone/procurement/contract/adapter/web/controller/ContractExecutionController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/contracts/{no}/close",
+   "controller": "ContractExecutionController",
+   "file": "bone-apps/bone-procurement/bone-procurement-contract/src/main/java/com/bone/procurement/contract/adapter/web/controller/ContractExecutionController.java",
    "cases": []
   },
   {
@@ -5161,6 +5358,48 @@
   },
   {
    "http": "POST",
+   "path": "/api/v1/procurement/rfx/{rfxNo}/due-at",
+   "controller": "SourcingController",
+   "file": "bone-apps/bone-procurement/bone-procurement-sourcing/src/main/java/com/bone/procurement/sourcing/adapter/web/controller/SourcingController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/rfx/{rfxNo}/new-round",
+   "controller": "SourcingController",
+   "file": "bone-apps/bone-procurement/bone-procurement-sourcing/src/main/java/com/bone/procurement/sourcing/adapter/web/controller/SourcingController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/rfx/{rfxNo}/withdraw",
+   "controller": "SourcingController",
+   "file": "bone-apps/bone-procurement/bone-procurement-sourcing/src/main/java/com/bone/procurement/sourcing/adapter/web/controller/SourcingController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/rfx/{rfxNo}/void-to-demand-pool",
+   "controller": "SourcingController",
+   "file": "bone-apps/bone-procurement/bone-procurement-sourcing/src/main/java/com/bone/procurement/sourcing/adapter/web/controller/SourcingController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/sourcing-projects/{projectNo}/transfer",
+   "controller": "SourcingController",
+   "file": "bone-apps/bone-procurement/bone-procurement-sourcing/src/main/java/com/bone/procurement/sourcing/adapter/web/controller/SourcingController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/rfx/{rfxNo}/comparison-approval",
+   "controller": "SourcingController",
+   "file": "bone-apps/bone-procurement/bone-procurement-sourcing/src/main/java/com/bone/procurement/sourcing/adapter/web/controller/SourcingController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
    "path": "/api/v1/procurement/finance/inbound",
    "controller": "FinanceMatchWebhookController",
    "file": "bone-apps/bone-procurement/bone-procurement-fulfillment/src/main/java/com/bone/procurement/fulfillment/adapter/web/controller/FinanceMatchWebhookController.java",
@@ -5210,6 +5449,76 @@
   },
   {
    "http": "POST",
+   "path": "/api/v1/procurement/goods-receipts",
+   "controller": "FulfillmentController",
+   "file": "bone-apps/bone-procurement/bone-procurement-fulfillment/src/main/java/com/bone/procurement/fulfillment/adapter/web/controller/FulfillmentController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/goods-returns",
+   "controller": "FulfillmentController",
+   "file": "bone-apps/bone-procurement/bone-procurement-fulfillment/src/main/java/com/bone/procurement/fulfillment/adapter/web/controller/FulfillmentController.java",
+   "cases": []
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/procurement/payment-requests",
+   "controller": "FulfillmentController",
+   "file": "bone-apps/bone-procurement/bone-procurement-fulfillment/src/main/java/com/bone/procurement/fulfillment/adapter/web/controller/FulfillmentController.java",
+   "cases": []
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/procurement/purchase-orders/{no}/payment-requests",
+   "controller": "FulfillmentController",
+   "file": "bone-apps/bone-procurement/bone-procurement-fulfillment/src/main/java/com/bone/procurement/fulfillment/adapter/web/controller/FulfillmentController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/payment-requests/{no}/mark-paid",
+   "controller": "FulfillmentController",
+   "file": "bone-apps/bone-procurement/bone-procurement-fulfillment/src/main/java/com/bone/procurement/fulfillment/adapter/web/controller/FulfillmentController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/finance/inbound",
+   "controller": "PaymentWebhookController",
+   "file": "bone-apps/bone-procurement/bone-procurement-fulfillment/src/main/java/com/bone/procurement/fulfillment/adapter/web/controller/PaymentWebhookController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/catalog/bundles",
+   "controller": "CatalogBundleController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/CatalogBundleController.java",
+   "cases": []
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/procurement/catalog/bundles",
+   "controller": "CatalogBundleController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/CatalogBundleController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/catalog/bundles/{bundleId}/deactivate",
+   "controller": "CatalogBundleController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/CatalogBundleController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/catalog/bundles/requisitions",
+   "controller": "CatalogBundleController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/CatalogBundleController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
    "path": "/api/v1/procurement/purchase-orders",
    "controller": "PurchaseOrderController",
    "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/PurchaseOrderController.java",
@@ -5231,6 +5540,13 @@
   },
   {
    "http": "POST",
+   "path": "/api/v1/procurement/purchase-orders/{no}/approve",
+   "controller": "PurchaseOrderController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/PurchaseOrderController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
    "path": "/api/v1/procurement/purchase-orders/{no}/send",
    "controller": "PurchaseOrderController",
    "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/PurchaseOrderController.java",
@@ -5244,6 +5560,69 @@
    "cases": []
   },
   {
+   "http": "GET",
+   "path": "/api/v1/procurement/purchase-orders/{no}/lines",
+   "controller": "PurchaseOrderController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/PurchaseOrderController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/purchase-orders/{no}/amend",
+   "controller": "PurchaseOrderController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/PurchaseOrderController.java",
+   "cases": []
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/procurement/purchase-orders/{no}/amendments",
+   "controller": "PurchaseOrderController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/PurchaseOrderController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/purchase-orders/{no}/close",
+   "controller": "PurchaseOrderController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/PurchaseOrderController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/catalog/items",
+   "controller": "CatalogController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/CatalogController.java",
+   "cases": []
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/procurement/catalog/items",
+   "controller": "CatalogController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/CatalogController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/catalog/items/{id}/deactivate",
+   "controller": "CatalogController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/CatalogController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/catalog/requisitions",
+   "controller": "CatalogController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/CatalogController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/catalog/merged-requisitions",
+   "controller": "CatalogController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/CatalogController.java",
+   "cases": []
+  },
+  {
    "http": "POST",
    "path": "/api/v1/procurement/requisitions",
    "controller": "RequisitionController",
@@ -5253,6 +5632,104 @@
   {
    "http": "POST",
    "path": "/api/v1/procurement/requisitions/{no}/convert",
+   "controller": "RequisitionController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/RequisitionController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/requisitions/{no}/convert-lines",
+   "controller": "RequisitionController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/RequisitionController.java",
+   "cases": []
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/procurement/requisitions",
+   "controller": "RequisitionController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/RequisitionController.java",
+   "cases": []
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/procurement/requisitions/mine",
+   "controller": "RequisitionController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/RequisitionController.java",
+   "cases": []
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/procurement/requisitions/pending-approval",
+   "controller": "RequisitionController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/RequisitionController.java",
+   "cases": []
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/procurement/requisitions/handled-by-me",
+   "controller": "RequisitionController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/RequisitionController.java",
+   "cases": []
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/procurement/requisitions/{no}",
+   "controller": "RequisitionController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/RequisitionController.java",
+   "cases": []
+  },
+  {
+   "http": "GET",
+   "path": "/api/v1/procurement/requisitions/{no}/lines",
+   "controller": "RequisitionController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/RequisitionController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/requisitions/{no}/submit",
+   "controller": "RequisitionController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/RequisitionController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/requisitions/{no}/approve",
+   "controller": "RequisitionController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/RequisitionController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/requisitions/{no}/cancel",
+   "controller": "RequisitionController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/RequisitionController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/requisitions/{no}/split-line",
+   "controller": "RequisitionController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/RequisitionController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/requisitions/{no}/transfer",
+   "controller": "RequisitionController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/RequisitionController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/requisitions/{no}/category",
+   "controller": "RequisitionController",
+   "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/RequisitionController.java",
+   "cases": []
+  },
+  {
+   "http": "POST",
+   "path": "/api/v1/procurement/requisitions/bulk-transfer",
    "controller": "RequisitionController",
    "file": "bone-apps/bone-procurement/bone-procurement-transaction/src/main/java/com/bone/procurement/transaction/adapter/web/controller/RequisitionController.java",
    "cases": []
@@ -5476,8 +5953,8 @@
   }
  ],
  "summary": {
-  "endpoints": 659,
+  "endpoints": 727,
   "covered": 274,
-  "uncovered": 385
+  "uncovered": 453
  }
 }

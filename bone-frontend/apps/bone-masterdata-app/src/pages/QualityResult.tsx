@@ -1,3 +1,4 @@
+import { PageScaffold } from '@bone/ui';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Button, Card, Input, Space, Table, Tag, Tooltip } from 'antd';
 import { ReloadOutlined, SearchOutlined } from '@ant-design/icons';
@@ -71,76 +72,80 @@ const QualityResult: React.FC = () => {
   }, [isDetail]);
 
   return (
-    <Card
-      title="质量检查结果"
-      extra={
-        <Space wrap>
-          <EntityScopeSelect width={240} />
-          {/* 记录 ID 是雪花 ID（19 位），必须用文本输入：InputNumber 走 number 会丢精度 */}
-          <Input
-            style={{ width: 190 }}
-            placeholder="记录 ID（下钻，可空）"
-            value={recordId}
-            onChange={(e) => setRecordId(e.target.value || undefined)}
-            onPressEnter={() => setAppliedRecordId(recordId)}
-          />
-          <Tooltip title="按记录查看逐规则判定明细">
-            <Button
-              icon={<SearchOutlined />}
-              disabled={!entityId}
-              onClick={() => setAppliedRecordId(recordId)}
-            >
-              下钻
-            </Button>
-          </Tooltip>
-          <Button
-            icon={<ReloadOutlined />}
-            disabled={!entityId}
-            onClick={() => void fetchResults(entityId, appliedRecordId)}
-          >
-            刷新
-          </Button>
-        </Space>
-      }
+
+    <PageScaffold
+      title="质量结果"
     >
-      <Alert
-        type="info"
-        showIcon
-        style={{ marginBottom: 16 }}
-        message={
-          isDetail
-            ? `当前展示记录 ${appliedRecordId} 的逐规则判定明细（每行 = 某规则 × 该记录）。`
-            : '当前展示该模型下各次质检任务的整体结论。'
+      <Card
+        extra={
+          <Space wrap>
+            <EntityScopeSelect width={240} />
+            {/* 记录 ID 是雪花 ID（19 位），必须用文本输入：InputNumber 走 number 会丢精度 */}
+            <Input
+              style={{ width: 190 }}
+              placeholder="记录 ID（下钻，可空）"
+              value={recordId}
+              onChange={(e) => setRecordId(e.target.value || undefined)}
+              onPressEnter={() => setAppliedRecordId(recordId)} />
+            <Tooltip title="按记录查看逐规则判定明细">
+              <Button
+                icon={<SearchOutlined />}
+                disabled={!entityId}
+                onClick={() => setAppliedRecordId(recordId)}
+              >
+              下钻
+              </Button>
+            </Tooltip>
+            <Button
+              icon={<ReloadOutlined />}
+              disabled={!entityId}
+              onClick={() => void fetchResults(entityId, appliedRecordId)}
+            >
+            刷新
+            </Button>
+          </Space>
         }
-        description="质量明细在每次执行质量检查时写入（规则 × 记录）。若某次任务查不到明细，说明它是在明细链路补齐之前执行的，重新执行一次检查即可。"
-      />
-      {isDetail && (
-        <Button size="small" style={{ marginBottom: 12 }} onClick={() => setAppliedRecordId(undefined)}>
+      >
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginBottom: 16 }}
+          message={
+            isDetail
+              ? `当前展示记录 ${appliedRecordId} 的逐规则判定明细（每行 = 某规则 × 该记录）。`
+              : '当前展示该模型下各次质检任务的整体结论。'
+          }
+          description="质量明细在每次执行质量检查时写入（规则 × 记录）。若某次任务查不到明细，说明它是在明细链路补齐之前执行的，重新执行一次检查即可。"
+        />
+        {isDetail && (
+          <Button size="small" style={{ marginBottom: 12 }} onClick={() => setAppliedRecordId(undefined)}>
           返回任务汇总
-        </Button>
-      )}
-      <Table
-        rowKey={(row) => `${row.level}-${row.id}`}
-        columns={columns}
-        dataSource={results}
-        loading={loading}
-        locale={{
-          emptyText: !entityId
-            ? '请先选择主数据模型'
-            : isDetail
-              ? '该记录暂无质量明细（可能尚未执行过覆盖它的检查）'
-              : '该模型下暂无质量结果，可先在质量规则页执行检查',
-        }}
-        scroll={{ x: 900 }}
-        pagination={{ pageSize: 10 }}
-      />
-      {entityId && currentEntity && (
-        <div style={{ color: 'rgba(0,0,0,0.45)' }}>
+          </Button>
+        )}
+        <Table
+          rowKey={(row) => `${row.level}-${row.id}`}
+          columns={columns}
+          dataSource={results}
+          loading={loading}
+          locale={{
+            emptyText: !entityId
+              ? '请先选择主数据模型'
+              : isDetail
+                ? '该记录暂无质量明细（可能尚未执行过覆盖它的检查）'
+                : '该模型下暂无质量结果，可先在质量规则页执行检查',
+          }}
+          scroll={{ x: 900 }}
+          pagination={{ pageSize: 10 }}
+        />
+        {entityId && currentEntity && (
+          <div style={{ color: 'rgba(0,0,0,0.45)' }}>
           当前模型：{currentEntity.name}
-          {currentEntity.status === 'PUBLISHED' ? '（已发布）' : '（草稿）'}
-        </div>
-      )}
-    </Card>
+            {currentEntity.status === 'PUBLISHED' ? '（已发布）' : '（草稿）'}
+          </div>
+        )}
+      </Card>
+    </PageScaffold>
+  
   );
 };
 

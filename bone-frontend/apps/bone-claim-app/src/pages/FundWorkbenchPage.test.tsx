@@ -26,21 +26,26 @@ vi.mock('../services/claimApi', () => ({
   stableSettlementKey: vi.fn(() => 'action-key'),
 }));
 
-vi.mock('@bone/ui', () => ({
-  AuthButton: ({
-    children,
-    onClick,
-    disabled,
-  }: {
-    children?: ReactNode;
-    onClick?: () => void;
-    disabled?: boolean;
-  }) => (
-    <button type="button" onClick={onClick} disabled={disabled}>
-      {children}
-    </button>
-  ),
-}));
+// 仅替 AuthButton，其余导出（useUrlState 等）保留真实实现——整模块替身会让 hook 变 undefined。
+vi.mock('@bone/ui', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@bone/ui')>();
+  return {
+    ...actual,
+    AuthButton: ({
+      children,
+      onClick,
+      disabled,
+    }: {
+      children?: ReactNode;
+      onClick?: () => void;
+      disabled?: boolean;
+    }) => (
+      <button type="button" onClick={onClick} disabled={disabled}>
+        {children}
+      </button>
+    ),
+  };
+});
 
 import { quotaApi } from '../services/claimApi';
 import { FundWorkbenchPage } from './FundWorkbenchPage';

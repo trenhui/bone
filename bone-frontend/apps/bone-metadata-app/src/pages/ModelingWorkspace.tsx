@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { PageScaffold, clickableProps } from '@bone/ui';
 import { useNavigate } from 'react-router-dom';
 import {
   Button, Card, Col, Collapse, Empty, Form, Input, Modal, Row, Skeleton, Statistic, Steps,
@@ -14,7 +15,7 @@ import { listRecent, recentPath, type RecentEntityItem } from '../utils/recent';
 import PublishPreviewModal from '../components/PublishPreviewModal';
 import CommandPalette from '../components/CommandPalette';
 import type { MetaEntity, WorkspaceAppModules } from '../types';
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 /** 标识符白名单（与后端 validate 规则一致：字母开头，仅字母/数字/下划线） */
 const CODE_RULE = { pattern: /^[a-zA-Z][a-zA-Z0-9_]*$/, message: '以字母开头，仅字母/数字/下划线' };
@@ -317,18 +318,16 @@ const ModelingWorkspace: React.FC = () => {
   };
 
   return (
-    <div className="page">
-      <CommandPalette />
-      {/* 页头：只留标题与一句话职责，不再堆说明段落 */}
-      <div style={{ marginBottom: 12 }}>
-        <Space size={8} wrap>
-          <Title level={4} style={{ margin: 0 }}>模型设计</Title>
-          <Tag color="blue" style={{ fontSize: 12 }}>建模入口 · 从零建一个模型</Tag>
-        </Space>
-        <Text type="secondary">选基线（模板 / 空白 / 存量表）→ 定义对象与字段 → 校验 → 发布。</Text>
-      </div>
 
-      {/* 无可写应用：空状态替代被禁用的磁贴（O1）。
+    <PageScaffold
+      title="模型设计"
+      subtitle="选基线（模板 / 空白 / 存量表）→ 定义对象与字段 → 校验 → 发布。"
+      meta={<Tag color="blue" style={{ fontSize: 12 }}>建模入口 · 从零建一个模型</Tag>}
+    >
+      <div className="page">
+        <CommandPalette />
+
+        {/* 无可写应用：空状态替代被禁用的磁贴（O1）。
           此前此处是「按钮灰掉 + 一条让用户去 IAM 建应用的 Alert」——首次使用者在建模流
           遇到死路，还被要求理解另一个微应用。对标 NocoBase / 飞书宜搭：零容器时同页创建，
           创建后立刻回到主路径。
@@ -336,443 +335,451 @@ const ModelingWorkspace: React.FC = () => {
           ⚠ 判据是 `writableApps` 而非 `apps`：只被授予 viewer 角色的用户 apps 非空但
           全部不可写，此前会渲染出磁贴 → 点「空白建模」打开一个**没有任何选项**的
           应用下拉 → okButton 永久禁用，是比空状态更糟的死胡同。 */}
-      {writableApps.length === 0 && !loading ? (
-        <Card size="small" style={{ marginBottom: 16 }}>
-          <Empty
-            image={Empty.PRESENTED_IMAGE_SIMPLE}
-            description={(
-              <Space direction="vertical" size={2}>
-                <Text strong>{apps.length === 0 ? '还没有可建模的应用' : '没有可写入的应用'}</Text>
-                <Text type="secondary" style={{ fontSize: 12 }}>
-                  {apps.length === 0
-                    ? '应用是对象的归属容器。先创建一个应用（或模块），即可开始定义业务对象。'
-                    : '你在现有应用中均为「只读（viewer）」角色，无法建模。请联系应用管理员授予 ADMIN / DEVELOPER 角色，或创建一个属于自己的应用。'}
-                </Text>
+        {writableApps.length === 0 && !loading ? (
+          <Card size="small" style={{ marginBottom: 16 }}>
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description={(
+                <Space direction="vertical" size={2}>
+                  <Text strong>{apps.length === 0 ? '还没有可建模的应用' : '没有可写入的应用'}</Text>
+                  <Text type="secondary" style={{ fontSize: 12 }}>
+                    {apps.length === 0
+                      ? '应用是对象的归属容器。先创建一个应用（或模块），即可开始定义业务对象。'
+                      : '你在现有应用中均为「只读（viewer）」角色，无法建模。请联系应用管理员授予 ADMIN / DEVELOPER 角色，或创建一个属于自己的应用。'}
+                  </Text>
+                </Space>
+              )}
+            >
+              <Space>
+                <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreatingApp(true)}>
+                  {apps.length === 0 ? '创建第一个应用' : '创建应用并开始建模'}
+                </Button>
+                <Button onClick={() => navigate('/entities')}>先浏览已有业务对象</Button>
               </Space>
-            )}
-          >
-            <Space>
-              <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreatingApp(true)}>
-                {apps.length === 0 ? '创建第一个应用' : '创建应用并开始建模'}
-              </Button>
-              <Button onClick={() => navigate('/entities')}>先浏览已有业务对象</Button>
-            </Space>
-            <div style={{ marginTop: 10 }}>
-              <Text type="secondary" style={{ fontSize: 12 }}>
+              <div style={{ marginTop: 10 }}>
+                <Text type="secondary" style={{ fontSize: 12 }}>
                 应用的成员授权与权限管理归 IAM「应用管理」，此处仅创建容器。
-              </Text>
-            </div>
-          </Empty>
-        </Card>
-      ) : loading ? (
+                </Text>
+              </div>
+            </Empty>
+          </Card>
+        ) : loading ? (
         /* 首屏加载：给骨架而非空白，避免磁贴闪现后又消失（布局抖动） */
-        <Card size="small" style={{ marginBottom: 16 }}>
-          <Skeleton active title={false} paragraph={{ rows: 4 }} />
-        </Card>
-      ) : (
-        <>
-          {/* 建模生命周期步骤引导条（综述 §1.1「步骤引导条（选起点→定义结构→发布）」）：
+          <Card size="small" style={{ marginBottom: 16 }}>
+            <Skeleton active title={false} paragraph={{ rows: 4 }} />
+          </Card>
+        ) : (
+          <>
+            {/* 建模生命周期步骤引导条（综述 §1.1「步骤引导条（选起点→定义结构→发布）」）：
               入口页首屏是 Action-first 的磁贴，但首次用户仍会问「建模到底分几步、我现在在哪」。
               对标 Salesforce Setup / NocoBase onboarding：用一条轻量 Steps 把生命周期可视化，
               步骤可点击下钻到对应动作，current 随草稿数推进（有草稿 = 已过「选起点」）。
               不喧宾夺主：size=small、放在磁贴上方，纯引导不阻断主行动。 */}
-          <Card size="small" style={{ marginBottom: 16 }} styles={{ body: { padding: '12px 16px' } }}>
-            <Steps
-              size="small"
-              current={modelingHasDraft ? 1 : 0}
-              items={[
-                {
-                  title: <a onClick={() => navigate('/template-wizard')}>选起点</a>,
-                  description: '模板 / 空白 / 存量表',
-                  status: modelingHasDraft ? 'finish' : 'process',
-                },
-                {
-                  title: (
-                    <a onClick={() => (myEntities.length > 0 ? navigate(entityPath(myEntities[0])) : navigate('/entities'))}>
+            <Card size="small" style={{ marginBottom: 16 }} styles={{ body: { padding: '12px 16px' } }}>
+              <Steps
+                size="small"
+                current={modelingHasDraft ? 1 : 0}
+                items={[
+                  {
+                    title: <a onClick={() => navigate('/template-wizard')}>选起点</a>,
+                    description: '模板 / 空白 / 存量表',
+                    status: modelingHasDraft ? 'finish' : 'process',
+                  },
+                  {
+                    title: (
+                      <a onClick={() => (myEntities.length > 0 ? navigate(entityPath(myEntities[0])) : navigate('/entities'))}>
                       定义对象与字段
-                    </a>
-                  ),
-                  description: '在对象工作区补齐字段与界面',
-                  status: modelingHasDraft ? 'process' : 'wait',
-                },
-                {
-                  title: <a onClick={() => navigate('/entities?status=0')}>校验并发布</a>,
-                  description: '发布后生成物理表，即可录入数据',
-                  status: 'wait',
-                },
-              ]}
-            />
-          </Card>
+                      </a>
+                    ),
+                    description: '在对象工作区补齐字段与界面',
+                    status: modelingHasDraft ? 'process' : 'wait',
+                  },
+                  {
+                    title: <a onClick={() => navigate('/entities?status=0')}>校验并发布</a>,
+                    description: '发布后生成物理表，即可录入数据',
+                    status: 'wait',
+                  },
+                ]}
+              />
+            </Card>
 
-          {/* 主行动区置顶（Action-first）：三种建模入口是第一视觉落点。
+            {/* 主行动区置顶（Action-first）：三种建模入口是第一视觉落点。
               对标飞书/钉钉「快速创建」、NocoBase 首页——入口页要先回答「我该点哪个」。
               ⚠ 落点选择器需要应用列表才能选位：apps 未就绪时必须禁用，
               否则用户点「空白建模」会打开一个空下拉的死胡同（实测首屏竞态）。 */}
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
-            {/* 「推荐」标记已于模板级状态机产物落地后恢复（迁移 0040）：
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
+              {/* 「推荐」标记已于模板级状态机产物落地后恢复（迁移 0040）：
                 实例化现在同步写出 meta_entity_action_def ⇒ 入口状态被平台注入、状态流转可用，
                 UI 实测「新建记录 201 + 状态流转成功」——此时「推荐」才是一条真能走通的路径。 */}
-            <QuickStartTile
-              icon={<SolutionOutlined />}
-              title="从场景模板开始"
-              desc="开箱即用的行业模型，实例化即可录入数据"
-              badge="推荐"
-              subHint="基于常见场景，最快出数据（含字段与界面）"
-              onClick={() => navigate('/template-wizard')}
-            />
-            <QuickStartTile
-              icon={<PlusOutlined />}
-              title="空白建模"
-              desc="从零定义对象与字段，发布后即可录数据"
-              disabled={loading}
-              onClick={() => openTargetPicker('new')}
-            />
-            <QuickStartTile
-              icon={<DatabaseOutlined />}
-              title="从存量表导入"
-              desc="已有物理表反向生成模型草稿"
-              disabled={loading}
-              onClick={() => openTargetPicker('import')}
-            />
-          </div>
-
-          {/* 双栏：左=待发布待办（主区），右=概览与快捷重入的 rail。
-              对标 Salesforce Setup 右栏 rail：一屏零滚动掌握全部状态，避免 5 段纵向堆叠。 */}
-          <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <Card
-                size="small"
-                title={(
-                  <Space>
-                    <span>待发布业务对象</span>
-                    {draftTotal != null && (
-                      <Tag color={draftTotal > 0 ? 'blue' : 'green'}>{draftTotal} 个草稿待发布</Tag>
-                    )}
-                  </Space>
-                )}
-                extra={(
-                  <Button type="link" size="small" onClick={() => navigate('/entities?status=0')}>
-                    查看全部 <ArrowRightOutlined />
-                  </Button>
-                )}
-              >
-                {entitiesLoading && myEntities.length === 0 ? (
-                  /* 骨架屏而非空白：待办区是本页主视觉，闪现空容器会让用户以为「没有草稿」 */
-                  <div style={{ padding: '4px 0' }}>
-                    <Skeleton active title={false} paragraph={{ rows: 3 }} />
-                  </div>
-                ) : myEntities.length === 0 ? (
-                  <Text type="secondary" style={{ fontSize: 12 }}>
-                    没有待发布的草稿；用上方三个入口创建。完整清单（搜索 / 筛选 / 批量发布）见左侧菜单「业务对象」。
-                  </Text>
-                ) : (
-                  /* 行列表而非卡片网格：待办是「要去处理的事」，不是第二个对象清单。
-                     卡片网格视觉上像一份可浏览的清单，与「业务对象=唯一真源」的边界冲突（D3）。 */
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    {myEntities.map((e, idx) => (
-                      <div
-                        key={e.id}
-                        onClick={() => navigate(entityPath(e))}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 12,
-                          padding: '9px 4px',
-                          borderTop: idx === 0 ? 'none' : '1px solid #f0f0f0',
-                          cursor: 'pointer',
-                        }}
-                        onMouseEnter={(ev) => { ev.currentTarget.style.background = '#fafafa'; }}
-                        onMouseLeave={(ev) => { ev.currentTarget.style.background = 'transparent'; }}
-                      >
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <Space size={6} wrap>
-                            <Text strong style={{ fontSize: 13 }}>{e.displayName}</Text>
-                            <Text code style={{ fontSize: 12 }}>{e.code}</Text>
-                            <Tag color="blue">草稿</Tag>
-                          </Space>
-                          <div>
-                            <Text type="secondary" style={{ fontSize: 12 }}>
-                              草稿尚未生成物理表，发布后才能录入业务数据
-                            </Text>
-                          </div>
-                        </div>
-                        {/* 待办的主动作即「发布」：一次点击走完待办的终点（PublishPreview 内含校验摘要），
-                            「去设计」退为次级（还要补字段时才用）。两者都是行内直达，不外跳。 */}
-                        <Tooltip title="校验字段后发布，发布完成即建出物理表">
-                          <Button
-                            size="small"
-                            type="primary"
-                            icon={<ThunderboltOutlined />}
-                            onClick={(ev) => { ev.stopPropagation(); setPublishTarget(e); }}
-                          >
-                            发布
-                          </Button>
-                        </Tooltip>
-                        <Tooltip title="进入对象工作区（结构 / 界面 / 数据 / 发布）">
-                          <Button
-                            size="small"
-                            onClick={(ev) => { ev.stopPropagation(); navigate(entityPath(e)); }}
-                          >
-                            去设计
-                          </Button>
-                        </Tooltip>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </Card>
+              <QuickStartTile
+                icon={<SolutionOutlined />}
+                title="从场景模板开始"
+                desc="开箱即用的行业模型，实例化即可录入数据"
+                badge="推荐"
+                subHint="基于常见场景，最快出数据（含字段与界面）"
+                onClick={() => navigate('/template-wizard')}
+              />
+              <QuickStartTile
+                icon={<PlusOutlined />}
+                title="空白建模"
+                desc="从零定义对象与字段，发布后即可录数据"
+                disabled={loading}
+                onClick={() => openTargetPicker('new')}
+              />
+              <QuickStartTile
+                icon={<DatabaseOutlined />}
+                title="从存量表导入"
+                desc="已有物理表反向生成模型草稿"
+                disabled={loading}
+                onClick={() => openTargetPicker('import')}
+              />
             </div>
 
-            {/* 右栏 rail：概览 + 最近 + 应用导航 */}
-            <div style={{ width: 280, flexShrink: 0 }}>
-              {/* 概览行式（rail 宽度有限，行式比三张大卡省空间；口径独立于列表筛选） */}
-              <Card size="small" title="建模概览" style={{ marginBottom: 12 }} styles={{ body: { padding: '10px 14px' } }}>
-                <Row gutter={[12, 8]}>
-                  <Col span={12}>
-                    <Statistic title="业务对象" value={entityTotal ?? 0} valueStyle={{ fontSize: 18 }} />
-                  </Col>
-                  <Col span={12}>
-                    <Statistic title="已发布" value={publishedTotal ?? 0} valueStyle={{ fontSize: 18, color: '#52c41a' }} />
-                  </Col>
-                </Row>
-              </Card>
-
-              {/* 继续建模：最近编辑（localStorage），chip 化便于扫读重入（D4） */}
-              {recent.length > 0 && (
+            {/* 双栏：左=待发布待办（主区），右=概览与快捷重入的 rail。
+              对标 Salesforce Setup 右栏 rail：一屏零滚动掌握全部状态，避免 5 段纵向堆叠。 */}
+            <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
                 <Card
                   size="small"
-                  title={<Space><ClockCircleOutlined /><span>继续建模</span></Space>}
-                  style={{ marginBottom: 12 }}
+                  title={(
+                    <Space>
+                      <span>待发布业务对象</span>
+                      {draftTotal != null && (
+                        <Tag color={draftTotal > 0 ? 'blue' : 'green'}>{draftTotal} 个草稿待发布</Tag>
+                      )}
+                    </Space>
+                  )}
+                  extra={(
+                    <Button type="link" size="small" onClick={() => navigate('/entities?status=0')}>
+                    查看全部 <ArrowRightOutlined />
+                    </Button>
+                  )}
                 >
-                  <Space wrap size={[6, 6]}>
-                    {recent.map((r) => (
-                      <Tag
-                        key={r.id}
-                        color="blue"
-                        style={{ cursor: 'pointer', marginInlineEnd: 0 }}
-                        onClick={() => navigate(recentPath(r))}
-                      >
-                        {r.displayName || r.code}
-                      </Tag>
-                    ))}
-                  </Space>
-                </Card>
-              )}
-
-              {/* 应用导航收进折叠区（低频） */}
-              <Collapse
-                size="small"
-                items={[{
-                  key: 'apps',
-                  label: <Space><AppstoreOutlined /><span>我的应用</span></Space>,
-                  children: (
-                    <Space direction="vertical" style={{ width: '100%' }} size={6}>
-                      {apps.map((app) => (
+                  {entitiesLoading && myEntities.length === 0 ? (
+                  /* 骨架屏而非空白：待办区是本页主视觉，闪现空容器会让用户以为「没有草稿」 */
+                    <div style={{ padding: '4px 0' }}>
+                      <Skeleton active title={false} paragraph={{ rows: 3 }} />
+                    </div>
+                  ) : myEntities.length === 0 ? (
+                    <Text type="secondary" style={{ fontSize: 12 }}>
+                    没有待发布的草稿；用上方三个入口创建。完整清单（搜索 / 筛选 / 批量发布）见左侧菜单「业务对象」。
+                    </Text>
+                  ) : (
+                  /* 行列表而非卡片网格：待办是「要去处理的事」，不是第二个对象清单。
+                     卡片网格视觉上像一份可浏览的清单，与「业务对象=唯一真源」的边界冲突（D3）。 */
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      {myEntities.map((e, idx) => (
                         <div
-                          key={app.id}
-                          onClick={() => navigate(`/apps/${app.id}/modules`)}
+                          key={e.id}
+                          {...clickableProps({
+                            onClick: () => navigate(entityPath(e)),
+                            label: `打开业务对象 ${e.displayName}`,
+                          })}
                           style={{
                             display: 'flex',
                             alignItems: 'center',
-                            gap: 8,
-                            padding: '6px 8px',
-                            borderRadius: 6,
+                            gap: 12,
+                            padding: '9px 4px',
+                            borderTop: idx === 0 ? 'none' : '1px solid #f0f0f0',
                             cursor: 'pointer',
                           }}
-                          onMouseEnter={(ev) => { ev.currentTarget.style.background = '#f5f5f5'; }}
+                          onMouseEnter={(ev) => { ev.currentTarget.style.background = '#fafafa'; }}
                           onMouseLeave={(ev) => { ev.currentTarget.style.background = 'transparent'; }}
                         >
-                          <span style={{ fontSize: 18 }}>{appEmoji(app.icon)}</span>
                           <div style={{ flex: 1, minWidth: 0 }}>
-                            <Text style={{ fontSize: 13 }} ellipsis>{app.name}</Text>
+                            <Space size={6} wrap>
+                              <Text strong style={{ fontSize: 13 }}>{e.displayName}</Text>
+                              <Text code style={{ fontSize: 12 }}>{e.code}</Text>
+                              <Tag color="blue">草稿</Tag>
+                            </Space>
                             <div>
                               <Text type="secondary" style={{ fontSize: 12 }}>
-                                <BlockOutlined /> {app.moduleCount} 模块
+                              草稿尚未生成物理表，发布后才能录入业务数据
                               </Text>
                             </div>
                           </div>
-                          {app.myRole && (
-                            <Tag color={PERM_COLORS[app.myRole]} style={{ marginInlineEnd: 0, fontSize: 11 }}>
-                              {PERM_LABELS[app.myRole]}
-                            </Tag>
-                          )}
+                          {/* 待办的主动作即「发布」：一次点击走完待办的终点（PublishPreview 内含校验摘要），
+                            「去设计」退为次级（还要补字段时才用）。两者都是行内直达，不外跳。 */}
+                          <Tooltip title="校验字段后发布，发布完成即建出物理表">
+                            <Button
+                              size="small"
+                              type="primary"
+                              icon={<ThunderboltOutlined />}
+                              onClick={(ev) => { ev.stopPropagation(); setPublishTarget(e); }}
+                            >
+                            发布
+                            </Button>
+                          </Tooltip>
+                          <Tooltip title="进入对象工作区（结构 / 界面 / 数据 / 发布）">
+                            <Button
+                              size="small"
+                              onClick={(ev) => { ev.stopPropagation(); navigate(entityPath(e)); }}
+                            >
+                            去设计
+                            </Button>
+                          </Tooltip>
                         </div>
                       ))}
+                    </div>
+                  )}
+                </Card>
+              </div>
+
+              {/* 右栏 rail：概览 + 最近 + 应用导航 */}
+              <div style={{ width: 280, flexShrink: 0 }}>
+                {/* 概览行式（rail 宽度有限，行式比三张大卡省空间；口径独立于列表筛选） */}
+                <Card size="small" title="建模概览" style={{ marginBottom: 12 }} styles={{ body: { padding: '10px 14px' } }}>
+                  <Row gutter={[12, 8]}>
+                    <Col span={12}>
+                      <Statistic title="业务对象" value={entityTotal ?? 0} valueStyle={{ fontSize: 18 }} />
+                    </Col>
+                    <Col span={12}>
+                      <Statistic title="已发布" value={publishedTotal ?? 0} valueStyle={{ fontSize: 18, color: '#52c41a' }} />
+                    </Col>
+                  </Row>
+                </Card>
+
+                {/* 继续建模：最近编辑（localStorage），chip 化便于扫读重入（D4） */}
+                {recent.length > 0 && (
+                  <Card
+                    size="small"
+                    title={<Space><ClockCircleOutlined /><span>继续建模</span></Space>}
+                    style={{ marginBottom: 12 }}
+                  >
+                    <Space wrap size={[6, 6]}>
+                      {recent.map((r) => (
+                        <Tag
+                          key={r.id}
+                          color="blue"
+                          style={{ cursor: 'pointer', marginInlineEnd: 0 }}
+                          onClick={() => navigate(recentPath(r))}
+                        >
+                          {r.displayName || r.code}
+                        </Tag>
+                      ))}
                     </Space>
-                  ),
-                }]}
-              />
+                  </Card>
+                )}
+
+                {/* 应用导航收进折叠区（低频） */}
+                <Collapse
+                  size="small"
+                  items={[{
+                    key: 'apps',
+                    label: <Space><AppstoreOutlined /><span>我的应用</span></Space>,
+                    children: (
+                      <Space direction="vertical" style={{ width: '100%' }} size={6}>
+                        {apps.map((app) => (
+                          <div
+                            key={app.id}
+                            {...clickableProps({
+                              onClick: () => navigate(`/apps/${app.id}/modules`),
+                              label: `打开应用 ${app.name}`,
+                            })}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 8,
+                              padding: '6px 8px',
+                              borderRadius: 6,
+                              cursor: 'pointer',
+                            }}
+                            onMouseEnter={(ev) => { ev.currentTarget.style.background = '#f5f5f5'; }}
+                            onMouseLeave={(ev) => { ev.currentTarget.style.background = 'transparent'; }}
+                          >
+                            <span style={{ fontSize: 18 }}>{appEmoji(app.icon)}</span>
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <Text style={{ fontSize: 13 }} ellipsis>{app.name}</Text>
+                              <div>
+                                <Text type="secondary" style={{ fontSize: 12 }}>
+                                  <BlockOutlined /> {app.moduleCount} 模块
+                                </Text>
+                              </div>
+                            </div>
+                            {app.myRole && (
+                              <Tag color={PERM_COLORS[app.myRole]} style={{ marginInlineEnd: 0, fontSize: 11 }}>
+                                {PERM_LABELS[app.myRole]}
+                              </Tag>
+                            )}
+                          </div>
+                        ))}
+                      </Space>
+                    ),
+                  }]}
+                />
+              </div>
             </div>
-          </div>
-        </>
-      )}
+          </>
+        )}
 
-      {/* 待办就地发布：与「业务对象」页复用同一发布预览组件（单一真源，不复制校验摘要逻辑）。
+        {/* 待办就地发布：与「业务对象」页复用同一发布预览组件（单一真源，不复制校验摘要逻辑）。
           发布成功后刷新待发布列表（该条应从待办中消失）并给出前向引导。 */}
-      <PublishPreviewModal
-        open={publishTarget != null}
-        entityId={publishTarget?.id ?? null}
-        entityName={publishTarget?.displayName}
-        onClose={() => setPublishTarget(null)}
-        onPublished={() => {
-          loadWorkspace();
-        }}
-        onViewInterface={() => {
-          if (publishTarget?.id) navigate(`/entities/${publishTarget.id}?tab=ui`);
-          setPublishTarget(null);
-        }}
-        onOpenData={() => {
-          if (publishTarget?.id) navigate(`/entities/${publishTarget.id}/data`);
-          setPublishTarget(null);
-        }}
-        onAddField={() => {
-          if (publishTarget?.id) navigate(`/entities/${publishTarget.id}?tab=structure`);
-          setPublishTarget(null);
-        }}
-      />
+        <PublishPreviewModal
+          open={publishTarget != null}
+          entityId={publishTarget?.id ?? null}
+          entityName={publishTarget?.displayName}
+          onClose={() => setPublishTarget(null)}
+          onPublished={() => {
+            loadWorkspace();
+          }}
+          onViewInterface={() => {
+            if (publishTarget?.id) navigate(`/entities/${publishTarget.id}?tab=ui`);
+            setPublishTarget(null);
+          }}
+          onOpenData={() => {
+            if (publishTarget?.id) navigate(`/entities/${publishTarget.id}/data`);
+            setPublishTarget(null);
+          }}
+          onAddField={() => {
+            if (publishTarget?.id) navigate(`/entities/${publishTarget.id}?tab=structure`);
+            setPublishTarget(null);
+          }}
+        />
 
-      {/* 新建/导入落点选择：应用+模块 → 直达实体列表并自动开对话框。
+        {/* 新建/导入落点选择：应用+模块 → 直达实体列表并自动开对话框。
           两个下拉都带「＋ 新建」（O2）：缺容器时就地创建并自动选中，不外跳 IAM。 */}
-      <Modal
-        open={targetOpen}
-        title={targetIntent === 'new' ? '选择新建位置' : '选择导入位置'}
-        okText="进入"
-        okButtonProps={{ disabled: !targetAppId || !targetModuleId }}
-        onOk={confirmTarget}
-        onCancel={() => setTargetOpen(false)}
-        width={480}
-      >
-        <Space direction="vertical" style={{ width: '100%' }} size="middle">
-          <div>
-            <Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>应用（仅可建模）</Text>
-            {/* 零可写应用时给出内联创建入口，而不是一个空下拉 + 永久禁用的「进入」 */}
-            {writableApps.length === 0 ? (
-              <Button block icon={<PlusOutlined />} onClick={() => setCreatingApp(true)}>
+        <Modal
+          open={targetOpen}
+          title={targetIntent === 'new' ? '选择新建位置' : '选择导入位置'}
+          okText="进入"
+          okButtonProps={{ disabled: !targetAppId || !targetModuleId }}
+          onOk={confirmTarget}
+          onCancel={() => setTargetOpen(false)}
+          width={480}
+        >
+          <Space direction="vertical" style={{ width: '100%' }} size="middle">
+            <div>
+              <Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>应用（仅可建模）</Text>
+              {/* 零可写应用时给出内联创建入口，而不是一个空下拉 + 永久禁用的「进入」 */}
+              {writableApps.length === 0 ? (
+                <Button block icon={<PlusOutlined />} onClick={() => setCreatingApp(true)}>
                 先创建一个应用
-              </Button>
-            ) : (
+                </Button>
+              ) : (
+                <Select
+                  style={{ width: '100%' }}
+                  placeholder="选择应用"
+                  value={targetAppId}
+                  onChange={(v) => { setTargetAppId(v); setTargetModuleId(undefined); }}
+                  options={writableApps.map((a) => ({ value: a.id, label: a.name }))}
+                  popupRender={(menu) => (
+                    <>
+                      {menu}
+                      <div style={{ padding: 4, borderTop: '1px solid #f0f0f0' }}>
+                        <Button type="text" size="small" icon={<PlusOutlined />} onClick={() => setCreatingApp(true)}>
+                        新建应用
+                        </Button>
+                      </div>
+                    </>
+                  )}
+                />
+              )}
+            </div>
+            <div>
+              <Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>模块</Text>
               <Select
                 style={{ width: '100%' }}
-                placeholder="选择应用"
-                value={targetAppId}
-                onChange={(v) => { setTargetAppId(v); setTargetModuleId(undefined); }}
-                options={writableApps.map((a) => ({ value: a.id, label: a.name }))}
+                placeholder={targetAppId ? '选择模块' : '先选应用'}
+                disabled={!targetAppId}
+                value={targetModuleId}
+                onChange={setTargetModuleId}
+                options={moduleOptions.map((m) => ({ value: m.id, label: m.name }))}
+                /* 选了应用但该应用还没有模块 = 死路（okButton 永久禁用且无提示）。
+                 直接把「新建模块」提到空态位，用户不必先打开下拉再点底部的加号。 */
+                notFoundContent={
+                  moduleOptions.length === 0 ? (
+                    <div style={{ padding: 8 }}>
+                      <Text type="secondary" style={{ display: 'block', marginBottom: 6 }}>
+                      该应用下还没有模块
+                      </Text>
+                      <Button type="link" size="small" icon={<PlusOutlined />} onClick={() => setCreatingModule(true)}>
+                      新建模块
+                      </Button>
+                    </div>
+                  ) : undefined
+                }
                 popupRender={(menu) => (
                   <>
                     {menu}
                     <div style={{ padding: 4, borderTop: '1px solid #f0f0f0' }}>
-                      <Button type="text" size="small" icon={<PlusOutlined />} onClick={() => setCreatingApp(true)}>
-                        新建应用
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<PlusOutlined />}
+                        disabled={!targetAppId}
+                        onClick={() => setCreatingModule(true)}
+                      >
+                      新建模块
                       </Button>
                     </div>
                   </>
                 )}
               />
-            )}
-          </div>
-          <div>
-            <Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>模块</Text>
-            <Select
-              style={{ width: '100%' }}
-              placeholder={targetAppId ? '选择模块' : '先选应用'}
-              disabled={!targetAppId}
-              value={targetModuleId}
-              onChange={setTargetModuleId}
-              options={moduleOptions.map((m) => ({ value: m.id, label: m.name }))}
-              /* 选了应用但该应用还没有模块 = 死路（okButton 永久禁用且无提示）。
-                 直接把「新建模块」提到空态位，用户不必先打开下拉再点底部的加号。 */
-              notFoundContent={
-                moduleOptions.length === 0 ? (
-                  <div style={{ padding: 8 }}>
-                    <Text type="secondary" style={{ display: 'block', marginBottom: 6 }}>
-                      该应用下还没有模块
-                    </Text>
-                    <Button type="link" size="small" icon={<PlusOutlined />} onClick={() => setCreatingModule(true)}>
-                      新建模块
-                    </Button>
-                  </div>
-                ) : undefined
-              }
-              popupRender={(menu) => (
-                <>
-                  {menu}
-                  <div style={{ padding: 4, borderTop: '1px solid #f0f0f0' }}>
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<PlusOutlined />}
-                      disabled={!targetAppId}
-                      onClick={() => setCreatingModule(true)}
-                    >
-                      新建模块
-                    </Button>
-                  </div>
-                </>
-              )}
-            />
-          </div>
-          <Text type="secondary" style={{ fontSize: 12 }}>
+            </div>
+            <Text type="secondary" style={{ fontSize: 12 }}>
             应用是对象的归属容器（模块 → 物理表归属的硬约束），因此新建对象必须落在某个模块下。
-          </Text>
-        </Space>
-      </Modal>
+            </Text>
+          </Space>
+        </Modal>
 
-      {/* 内联新建应用（O2）：仅创建容器，成员授权仍归 IAM */}
-      <Modal
-        open={creatingApp}
-        title="新建应用"
-        okText="创建"
-        onOk={handleCreateApp}
-        onCancel={() => setCreatingApp(false)}
-        destroyOnHidden
-        width={440}
-      >
-        <Form form={appForm} layout="vertical" style={{ marginTop: 12 }}>
-          <Form.Item name="name" label="应用名称" rules={[{ required: true, message: '请输入应用名称' }]}>
-            <Input placeholder="如：费用报销" />
-          </Form.Item>
-          <Form.Item
-            name="code"
-            label="应用编码"
-            rules={[{ required: true, message: '请输入应用编码' }, CODE_RULE]}
-            tooltip="全局唯一，仅字母开头，可用字母/数字/下划线"
-          >
-            <Input placeholder="如：expense" />
-          </Form.Item>
-          <Form.Item name="description" label="描述">
-            <Input.TextArea rows={2} placeholder="这个应用承载什么业务" />
-          </Form.Item>
-        </Form>
-      </Modal>
+        {/* 内联新建应用（O2）：仅创建容器，成员授权仍归 IAM */}
+        <Modal
+          open={creatingApp}
+          title="新建应用"
+          okText="创建"
+          onOk={handleCreateApp}
+          onCancel={() => setCreatingApp(false)}
+          destroyOnHidden
+          width={440}
+        >
+          <Form form={appForm} layout="vertical" style={{ marginTop: 12 }}>
+            <Form.Item name="name" label="应用名称" rules={[{ required: true, message: '请输入应用名称' }]}>
+              <Input placeholder="如：费用报销" />
+            </Form.Item>
+            <Form.Item
+              name="code"
+              label="应用编码"
+              rules={[{ required: true, message: '请输入应用编码' }, CODE_RULE]}
+              tooltip="全局唯一，仅字母开头，可用字母/数字/下划线"
+            >
+              <Input placeholder="如：expense" />
+            </Form.Item>
+            <Form.Item name="description" label="描述">
+              <Input.TextArea rows={2} placeholder="这个应用承载什么业务" />
+            </Form.Item>
+          </Form>
+        </Modal>
 
-      {/* 内联新建模块（O2） */}
-      <Modal
-        open={creatingModule}
-        title={targetAppId ? `在「${writableApps.find((a) => a.id === targetAppId)?.name ?? ''}」下新建模块` : '新建模块'}
-        okText="创建"
-        onOk={handleCreateModule}
-        onCancel={() => setCreatingModule(false)}
-        destroyOnHidden
-        width={440}
-      >
-        <Form form={moduleForm} layout="vertical" style={{ marginTop: 12 }}>
-          <Form.Item name="name" label="模块名称" rules={[{ required: true, message: '请输入模块名称' }]}>
-            <Input placeholder="如：报销单" />
-          </Form.Item>
-          <Form.Item
-            name="code"
-            label="模块编码"
-            rules={[{ required: true, message: '请输入模块编码' }, CODE_RULE]}
-            tooltip="应用内唯一，仅字母开头"
-          >
-            <Input placeholder="如：claim" />
-          </Form.Item>
-          <Form.Item name="description" label="描述">
-            <Input.TextArea rows={2} />
-          </Form.Item>
-        </Form>
-      </Modal>
-    </div>
+        {/* 内联新建模块（O2） */}
+        <Modal
+          open={creatingModule}
+          title={targetAppId ? `在「${writableApps.find((a) => a.id === targetAppId)?.name ?? ''}」下新建模块` : '新建模块'}
+          okText="创建"
+          onOk={handleCreateModule}
+          onCancel={() => setCreatingModule(false)}
+          destroyOnHidden
+          width={440}
+        >
+          <Form form={moduleForm} layout="vertical" style={{ marginTop: 12 }}>
+            <Form.Item name="name" label="模块名称" rules={[{ required: true, message: '请输入模块名称' }]}>
+              <Input placeholder="如：报销单" />
+            </Form.Item>
+            <Form.Item
+              name="code"
+              label="模块编码"
+              rules={[{ required: true, message: '请输入模块编码' }, CODE_RULE]}
+              tooltip="应用内唯一，仅字母开头"
+            >
+              <Input placeholder="如：claim" />
+            </Form.Item>
+            <Form.Item name="description" label="描述">
+              <Input.TextArea rows={2} />
+            </Form.Item>
+          </Form>
+        </Modal>
+      </div>
+    </PageScaffold>
+  
   );
 };
 

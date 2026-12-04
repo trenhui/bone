@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Card, Descriptions, Empty, Form, Input, List, Modal, Space, Table, Tag, Typography } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
-import { AuthButton } from '@bone/ui';
+import { PageScaffold, AuthButton } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import { normalizeTotal } from '@bone/shared-utils';
 import { supplierApi, resolveTenantId } from '../services/supplierApi';
@@ -18,7 +18,7 @@ import {
 } from './supplierView';
 import { useMessage } from '../App';
 
-const { Title, Text, Paragraph } = Typography;
+const { Text, Paragraph } = Typography;
 
 /**
  * 采购供应商治理控制台。
@@ -173,146 +173,150 @@ const SupplierManagement: React.FC = () => {
   const pages = pageCount(total, size);
 
   return (
-    <div style={{ maxWidth: 1100 }}>
-      <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Title level={4} style={{ margin: 0 }}>
-            供应商治理
-          </Title>
-          <Space>
-            <AuthButton
-              code={BonePermissionCodes.MASTERDATA_GOVERNANCE_WRITE}
-              type="primary"
-              onClick={() => setRegisterOpen(true)}
-            >
-              登记供应商
-            </AuthButton>
-            <Button icon={<ReloadOutlined />} onClick={() => void loadPage()}>
-              刷新
-            </Button>
-          </Space>
-        </div>
 
-        {degraded && (
-          <Card>
-            <Empty description={degraded} />
-          </Card>
-        )}
+    <PageScaffold
+      title="供应商治理"
+      subtitle="合作资格与交易付款资格分开治理，状态推进由后端裁决。"
+      actions={
+        <>
+          <AuthButton
+            code={BonePermissionCodes.MASTERDATA_GOVERNANCE_WRITE}
+            type="primary"
+            onClick={() => setRegisterOpen(true)}
+          >
+            登记供应商
+          </AuthButton>
+          <Button icon={<ReloadOutlined />} onClick={() => void loadPage()}>
+            刷新
+          </Button>
+        </>
+      }
+    >
+      <div style={{ maxWidth: 1100 }}>
+        <Space direction="vertical" size="middle" style={{ width: '100%' }}>
 
-        <Card title="供应商列表">
-          <Table
-            rowKey="partyId"
-            columns={columns}
-            dataSource={records}
-            pagination={{
-              current: page,
-              pageSize: size,
-              total,
-              showTotal: () => `共 ${total} 条 / 共 ${pages} 页`,
-              onChange: (p) => setPage(p),
-            }}
-            locale={{ emptyText: '暂无供应商（列表为空）' }}
-          />
-        </Card>
-
-        <Card title="当前供应商 · 双角色状态">
-          {!current ? (
-            <Empty description="请先查询供应商" />
-          ) : (
-            <Space direction="vertical" size="large" style={{ width: '100%' }}>
-              <Descriptions bordered size="small" column={2}>
-                <Descriptions.Item label="主体标识">{current.partyId}</Descriptions.Item>
-                <Descriptions.Item label="上游状态">—</Descriptions.Item>
-              </Descriptions>
-              <div style={{ display: 'flex', gap: 16 }}>
-                <Card title="Supplier · 合作资格" size="small" style={{ flex: 1 }}>
-                  <Paragraph>
-                    <Text>状态：</Text>
-                    <Tag color="blue">{current.supplierState}</Tag>
-                    <Text type="secondary"> v{String(current.supplierVersion)}</Text>
-                  </Paragraph>
-                  <Text type="secondary">迁移历史（最新在后）：</Text>
-                  <List
-                    size="small"
-                    dataSource={formatHistory(current.supplierHistory)}
-                    renderItem={(h) => <List.Item>{h}</List.Item>}
-                    locale={{ emptyText: '无迁移记录' }}
-                  />
-                  <Space wrap style={{ marginTop: 8 }}>
-                    {supplierOptions.map((opt) => (
-                      <AuthButton
-                        key={opt.event}
-                        code={BonePermissionCodes.MASTERDATA_GOVERNANCE_WRITE}
-                        size="small"
-                        onClick={() => void doTransition('SUPPLIER', opt)}
-                      >
-                        {opt.label}
-                      </AuthButton>
-                    ))}
-                  </Space>
-                </Card>
-                <Card title="Vendor · 交易付款资格" size="small" style={{ flex: 1 }}>
-                  <Paragraph>
-                    <Text>状态：</Text>
-                    <Tag color="gold">{current.vendorState}</Tag>
-                    <Text type="secondary"> v{String(current.vendorVersion)}</Text>
-                  </Paragraph>
-                  <Text type="secondary">迁移历史（最新在后）：</Text>
-                  <List
-                    size="small"
-                    dataSource={formatHistory(current.vendorHistory)}
-                    renderItem={(h) => <List.Item>{h}</List.Item>}
-                    locale={{ emptyText: '无迁移记录' }}
-                  />
-                  <Space wrap style={{ marginTop: 8 }}>
-                    {vendorOptions.map((opt) => (
-                      <AuthButton
-                        key={`${opt.event}-${opt.source}`}
-                        code={BonePermissionCodes.MASTERDATA_GOVERNANCE_WRITE}
-                        size="small"
-                        onClick={() => void doTransition('VENDOR', opt)}
-                      >
-                        {opt.label}
-                      </AuthButton>
-                    ))}
-                  </Space>
-                </Card>
-              </div>
-            </Space>
+          {degraded && (
+            <Card>
+              <Empty description={degraded} />
+            </Card>
           )}
-        </Card>
-      </Space>
 
-      <Modal
-        title="登记供应商"
-        open={registerOpen}
-        onCancel={() => {
-          setRegisterOpen(false);
-          form.resetFields();
-        }}
-        onOk={() => void form.validateFields().then(doRegister)}
-        okText="提交登记"
-        cancelText="取消"
-      >
-        <Form form={form} layout="vertical">
-          <Form.Item name="mergeId" label="合并批次号" rules={[{ required: true, message: '请输入合并批次号' }]}>
-            <Input placeholder="如 merge-2026-001" />
-          </Form.Item>
-          <Form.Item name="partyId" label="统一主体标识（可选）">
-            <Input placeholder="由上游治理流程分配" />
-          </Form.Item>
-          <Form.Item name="sourceSystem" label="来源系统">
-            <Input placeholder="如 ERP / SRM" />
-          </Form.Item>
-          <Form.Item name="localId" label="本系统记录号（可选）">
-            <Input />
-          </Form.Item>
-          <Form.Item name="uscc" label="统一社会信用代码（仅用于身份解析，不在界面回显）">
-            <Input />
-          </Form.Item>
-        </Form>
-      </Modal>
-    </div>
+          <Card title="供应商列表">
+            <Table
+              rowKey="partyId"
+              columns={columns}
+              dataSource={records}
+              pagination={{
+                current: page,
+                pageSize: size,
+                total,
+                showTotal: () => `共 ${total} 条 / 共 ${pages} 页`,
+                onChange: (p) => setPage(p),
+              }}
+              locale={{ emptyText: '暂无供应商（列表为空）' }}
+            />
+          </Card>
+
+          <Card title="当前供应商 · 双角色状态">
+            {!current ? (
+              <Empty description="请先查询供应商" />
+            ) : (
+              <Space direction="vertical" size="large" style={{ width: '100%' }}>
+                <Descriptions bordered size="small" column={2}>
+                  <Descriptions.Item label="主体标识">{current.partyId}</Descriptions.Item>
+                  <Descriptions.Item label="上游状态">—</Descriptions.Item>
+                </Descriptions>
+                <div style={{ display: 'flex', gap: 16 }}>
+                  <Card title="Supplier · 合作资格" size="small" style={{ flex: 1 }}>
+                    <Paragraph>
+                      <Text>状态：</Text>
+                      <Tag color="blue">{current.supplierState}</Tag>
+                      <Text type="secondary"> v{String(current.supplierVersion)}</Text>
+                    </Paragraph>
+                    <Text type="secondary">迁移历史（最新在后）：</Text>
+                    <List
+                      size="small"
+                      dataSource={formatHistory(current.supplierHistory)}
+                      renderItem={(h) => <List.Item>{h}</List.Item>}
+                      locale={{ emptyText: '无迁移记录' }}
+                    />
+                    <Space wrap style={{ marginTop: 8 }}>
+                      {supplierOptions.map((opt) => (
+                        <AuthButton
+                          key={opt.event}
+                          code={BonePermissionCodes.MASTERDATA_GOVERNANCE_WRITE}
+                          size="small"
+                          onClick={() => void doTransition('SUPPLIER', opt)}
+                        >
+                          {opt.label}
+                        </AuthButton>
+                      ))}
+                    </Space>
+                  </Card>
+                  <Card title="Vendor · 交易付款资格" size="small" style={{ flex: 1 }}>
+                    <Paragraph>
+                      <Text>状态：</Text>
+                      <Tag color="gold">{current.vendorState}</Tag>
+                      <Text type="secondary"> v{String(current.vendorVersion)}</Text>
+                    </Paragraph>
+                    <Text type="secondary">迁移历史（最新在后）：</Text>
+                    <List
+                      size="small"
+                      dataSource={formatHistory(current.vendorHistory)}
+                      renderItem={(h) => <List.Item>{h}</List.Item>}
+                      locale={{ emptyText: '无迁移记录' }}
+                    />
+                    <Space wrap style={{ marginTop: 8 }}>
+                      {vendorOptions.map((opt) => (
+                        <AuthButton
+                          key={`${opt.event}-${opt.source}`}
+                          code={BonePermissionCodes.MASTERDATA_GOVERNANCE_WRITE}
+                          size="small"
+                          onClick={() => void doTransition('VENDOR', opt)}
+                        >
+                          {opt.label}
+                        </AuthButton>
+                      ))}
+                    </Space>
+                  </Card>
+                </div>
+              </Space>
+            )}
+          </Card>
+        </Space>
+
+        <Modal
+          title="登记供应商"
+          open={registerOpen}
+          onCancel={() => {
+            setRegisterOpen(false);
+            form.resetFields();
+          }}
+          onOk={() => void form.validateFields().then(doRegister)}
+          okText="提交登记"
+          cancelText="取消"
+        >
+          <Form form={form} layout="vertical">
+            <Form.Item name="mergeId" label="合并批次号" rules={[{ required: true, message: '请输入合并批次号' }]}>
+              <Input placeholder="如 merge-2026-001" />
+            </Form.Item>
+            <Form.Item name="partyId" label="统一主体标识（可选）">
+              <Input placeholder="由上游治理流程分配" />
+            </Form.Item>
+            <Form.Item name="sourceSystem" label="来源系统">
+              <Input placeholder="如 ERP / SRM" />
+            </Form.Item>
+            <Form.Item name="localId" label="本系统记录号（可选）">
+              <Input />
+            </Form.Item>
+            <Form.Item name="uscc" label="统一社会信用代码（仅用于身份解析，不在界面回显）">
+              <Input />
+            </Form.Item>
+          </Form>
+        </Modal>
+      </div>
+    </PageScaffold>
+  
   );
 };
 

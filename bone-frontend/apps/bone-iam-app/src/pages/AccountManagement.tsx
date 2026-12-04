@@ -9,7 +9,6 @@ import {
   Popconfirm,
   Select,
   Space,
-  Table,
   Tag,
   Tooltip,
   Tree,
@@ -31,7 +30,7 @@ import {
   UnlockOutlined,
   UserOutlined,
 } from '@ant-design/icons';
-import { Auth, AuthButton } from '@bone/ui';
+import { Auth, AuthButton, ListReport } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import { StatisticCard } from '@ant-design/pro-components';
 import * as api from '../services/api';
@@ -433,7 +432,7 @@ const AccountManagement: React.FC = () => {
         <Space size={2}>
           <Auth code={BonePermissionCodes.IAM_ACCOUNTS_WRITE}>
             <Tooltip title="编辑">
-              <Button type="text" size="small" icon={<EditOutlined />} onClick={() => handleEdit(record)} />
+              <Button type="text" size="small" icon={<EditOutlined />} aria-label="编辑账号" onClick={() => handleEdit(record)} />
             </Tooltip>
           </Auth>
           <Auth code={BonePermissionCodes.IAM_ACCOUNTS_WRITE}>
@@ -442,13 +441,14 @@ const AccountManagement: React.FC = () => {
                 type="text"
                 size="small"
                 icon={record.status === 1 ? <LockOutlined /> : <UnlockOutlined />}
+                aria-label={record.status === 1 ? '禁用账号' : '启用账号'}
                 onClick={() => handleToggleStatus(record)}
               />
             </Tooltip>
           </Auth>
           <Auth code={BonePermissionCodes.IAM_ACCOUNTS_WRITE}>
             <Tooltip title="重置密码">
-              <Button type="text" size="small" icon={<KeyOutlined />} onClick={() => handleResetPassword(record)} />
+              <Button type="text" size="small" icon={<KeyOutlined />} aria-label="重置密码" onClick={() => handleResetPassword(record)} />
             </Tooltip>
           </Auth>
           <Auth code={BonePermissionCodes.IAM_ACCOUNTS_WRITE}>
@@ -461,7 +461,7 @@ const AccountManagement: React.FC = () => {
               cancelText="取消"
             >
               <Tooltip title="删除">
-                <Button type="text" size="small" danger icon={<DeleteOutlined />} />
+                <Button type="text" size="small" danger icon={<DeleteOutlined />} aria-label="删除账号" />
               </Tooltip>
             </Popconfirm>
           </Auth>
@@ -536,7 +536,7 @@ const AccountManagement: React.FC = () => {
 
   return (
     <ModulePage
-      title="账号管理"
+      title="用户管理"
       description="管理平台用户账号，支持按部门筛选、搜索、启用/禁用、重置密码与角色分配。"
       extra={toolbar}
       statistics={statistics}
@@ -544,23 +544,22 @@ const AccountManagement: React.FC = () => {
       <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
         {deptFilterPanel}
         <div style={{ flex: 1, minWidth: 0 }}>
-          <Table
-            columns={columns}
-            dataSource={accounts}
+          <ListReport
+            ariaLabel="账号列表"
             rowKey="id"
+            rows={accounts}
+            columns={columns}
             loading={loading}
-            scroll={{ x: 640 }}
             pagination={{
-              current: page,
-              pageSize: pageSize,
-              total: total,
-              showSizeChanger: true,
-              showTotal: (t) => `共 ${t} 个账号`,
+              page,
+              size: pageSize,
+              total,
               onChange: (p, ps) => {
                 setPage(p);
                 if (ps) setPageSize(ps);
               },
             }}
+            empty={{ title: '没有符合条件的账号', description: '调整部门或搜索词后重试。' }}
           />
         </div>
       </div>

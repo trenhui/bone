@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { ScheduleTask, ScheduleTaskLog } from '@/types';
 import { scheduleTaskApi } from '@/services/api';
 import { normalizeTotal, formatDate } from '@bone/shared-utils';
-import { Auth, AuthButton, usePermission } from '@bone/ui';
+import { PageScaffold, Auth, AuthButton, usePermission } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 
 const ScheduleTaskManagement: React.FC = () => {
@@ -221,162 +221,168 @@ const ScheduleTaskManagement: React.FC = () => {
   ];
 
   return (
-    <Card>
-      <Space style={{ marginBottom: 16 }} wrap>
-        <Input
-          placeholder={t('system.scheduleTaskManagement.searchPlaceholder')}
-          prefix={<SearchOutlined />}
-          allowClear
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-          onPressEnter={() => fetchData(1, pagination.pageSize)}
-          onClear={() => {
-            setKeyword('');
-            fetchData(1, pagination.pageSize, '');
-          }}
-          style={{ width: 240 }}
+
+    <PageScaffold
+      title="定时任务"
+    >
+      <Card>
+        <Space style={{ marginBottom: 16 }} wrap>
+          <Input
+            placeholder={t('system.scheduleTaskManagement.searchPlaceholder')}
+            prefix={<SearchOutlined />}
+            allowClear
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+            onPressEnter={() => fetchData(1, pagination.pageSize)}
+            onClear={() => {
+              setKeyword('');
+              fetchData(1, pagination.pageSize, '');
+            }}
+            style={{ width: 240 }}
+          />
+          <Button icon={<ReloadOutlined />} onClick={() => fetchData(pagination.current, pagination.pageSize)}>
+            {t('system.scheduleTaskManagement.refresh')}
+          </Button>
+          <AuthButton
+            code={BonePermissionCodes.SYS_SCHEDULE_WRITE}
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={openCreate}
+          >
+            {t('system.scheduleTaskManagement.createTask')}
+          </AuthButton>
+        </Space>
+        <Table
+          rowKey="id"
+          columns={columns}
+          dataSource={data}
+          loading={loading}
+          scroll={{ x: 1300 }}
+          pagination={false}
         />
-        <Button icon={<ReloadOutlined />} onClick={() => fetchData(pagination.current, pagination.pageSize)}>
-          {t('system.scheduleTaskManagement.refresh')}
-        </Button>
-        <AuthButton
-          code={BonePermissionCodes.SYS_SCHEDULE_WRITE}
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={openCreate}
-        >
-          {t('system.scheduleTaskManagement.createTask')}
-        </AuthButton>
-      </Space>
-      <Table
-        rowKey="id"
-        columns={columns}
-        dataSource={data}
-        loading={loading}
-        scroll={{ x: 1300 }}
-        pagination={false}
-      />
-      <Pagination
-        style={{ marginTop: 16, textAlign: 'right' }}
-        current={pagination.current}
-        pageSize={pagination.pageSize}
-        total={pagination.total}
-        showSizeChanger
-        showTotal={(total) => t('system.scheduleTaskManagement.totalItems', { total })}
-        onChange={(page, pageSize) => fetchData(page, pageSize)}
-      />
-      {/* 弹窗「确定」由 antd 内部渲染，用 <Auth> 包住 Modal，无权限时弹窗不渲染。 */}
-      <Auth code={BonePermissionCodes.SYS_SCHEDULE_WRITE}>
-        <Modal
-          title={editing ? t('system.scheduleTaskManagement.editModalTitle') : t('system.scheduleTaskManagement.createModalTitle')}
-          open={modalOpen}
-          onCancel={() => setModalOpen(false)}
-          onOk={submit}
-          okText={t('common.confirm')}
-          cancelText={t('common.cancel')}
-          width={520}
-        >
-          <Form form={form} layout="vertical">
-            <Form.Item name="name" label={t('system.scheduleTaskManagement.taskName')} rules={[{ required: true, message: t('system.scheduleTaskManagement.ruleNameRequired') }]}>
-              <Input placeholder={t('system.scheduleTaskManagement.namePlaceholder')} />
-            </Form.Item>
-            <Form.Item name="cron" label={t('system.scheduleTaskManagement.cronLabel')} rules={[{ required: true, message: t('system.scheduleTaskManagement.ruleCronRequired') }]}>
-              <Input placeholder={t('system.scheduleTaskManagement.cronPlaceholder')} />
-            </Form.Item>
-            <Form.Item name="handler" label={t('system.scheduleTaskManagement.handlerLabel')} rules={[{ required: true, message: t('system.scheduleTaskManagement.ruleHandlerRequired') }]}>
-              <Input placeholder={t('system.scheduleTaskManagement.handlerPlaceholder')} />
-            </Form.Item>
-            {!editing && (
-              <Form.Item name="status" label={t('system.scheduleTaskManagement.initialStatusLabel')}>
-                {/*
+        <Pagination
+          style={{ marginTop: 16, textAlign: 'right' }}
+          current={pagination.current}
+          pageSize={pagination.pageSize}
+          total={pagination.total}
+          showSizeChanger
+          showTotal={(total) => t('system.scheduleTaskManagement.totalItems', { total })}
+          onChange={(page, pageSize) => fetchData(page, pageSize)}
+        />
+        {/* 弹窗「确定」由 antd 内部渲染，用 <Auth> 包住 Modal，无权限时弹窗不渲染。 */}
+        <Auth code={BonePermissionCodes.SYS_SCHEDULE_WRITE}>
+          <Modal
+            title={editing ? t('system.scheduleTaskManagement.editModalTitle') : t('system.scheduleTaskManagement.createModalTitle')}
+            open={modalOpen}
+            onCancel={() => setModalOpen(false)}
+            onOk={submit}
+            okText={t('common.confirm')}
+            cancelText={t('common.cancel')}
+            width={520}
+          >
+            <Form form={form} layout="vertical">
+              <Form.Item name="name" label={t('system.scheduleTaskManagement.taskName')} rules={[{ required: true, message: t('system.scheduleTaskManagement.ruleNameRequired') }]}>
+                <Input placeholder={t('system.scheduleTaskManagement.namePlaceholder')} />
+              </Form.Item>
+              <Form.Item name="cron" label={t('system.scheduleTaskManagement.cronLabel')} rules={[{ required: true, message: t('system.scheduleTaskManagement.ruleCronRequired') }]}>
+                <Input placeholder={t('system.scheduleTaskManagement.cronPlaceholder')} />
+              </Form.Item>
+              <Form.Item name="handler" label={t('system.scheduleTaskManagement.handlerLabel')} rules={[{ required: true, message: t('system.scheduleTaskManagement.ruleHandlerRequired') }]}>
+                <Input placeholder={t('system.scheduleTaskManagement.handlerPlaceholder')} />
+              </Form.Item>
+              {!editing && (
+                <Form.Item name="status" label={t('system.scheduleTaskManagement.initialStatusLabel')}>
+                  {/*
                   ★ 枚举必须走 Select，不能用自由文本 Input。
                   原写法 `<Input placeholder="ENABLED / DISABLED" />` 把「初始状态」交给用户手打：
                   打错一个字符（或大小写不符）服务端就回 400 SYS_SCHEDULE_TASK_STATUS_INVALID，
                   而用户在填表时完全无从知道合法取值只有两个。（2026-10-16 全模块联调实证：
                   新建定时任务填任意文本 ⇒ 400，弹窗卡住不关，用户只能靠猜。）
                 */}
-                <Select
-                  options={[
-                    { value: 'ENABLED', label: t('system.scheduleTaskManagement.statusEnabled') },
-                    { value: 'DISABLED', label: t('system.scheduleTaskManagement.statusDisabled') },
-                  ]}
-                />
-              </Form.Item>
-            )}
-          </Form>
-        </Modal>
-      </Auth>
+                  <Select
+                    options={[
+                      { value: 'ENABLED', label: t('system.scheduleTaskManagement.statusEnabled') },
+                      { value: 'DISABLED', label: t('system.scheduleTaskManagement.statusDisabled') },
+                    ]}
+                  />
+                </Form.Item>
+              )}
+            </Form>
+          </Modal>
+        </Auth>
 
-      {/* 执行记录抽屉：某任务的执行流水（append-only），失败可追溯。 */}
-      <Drawer
-        title={
-          execTask
-            ? t('system.scheduleTaskManagement.executionsTitle', { name: execTask.name })
-            : t('system.scheduleTaskManagement.executions')
-        }
-        width={720}
-        open={execVisible}
-        onClose={() => setExecVisible(false)}
-      >
-        <Table<ScheduleTaskLog>
-          rowKey="id"
-          columns={[
-            {
-              title: t('system.scheduleTaskManagement.columnStartedAt'),
-              dataIndex: 'startedAt',
-              width: 180,
-              render: (v?: string) => (v ? formatDate(v) : '-'),
-            },
-            {
-              title: t('system.scheduleTaskManagement.columnTriggerType'),
-              dataIndex: 'triggerType',
-              width: 100,
-              render: (v: string) =>
-                v === 'MANUAL' ? (
-                  <Tag color="blue">{t('system.scheduleTaskManagement.triggerManual')}</Tag>
-                ) : (
-                  <Tag>{t('system.scheduleTaskManagement.triggerCron')}</Tag>
-                ),
-            },
-            {
-              title: t('system.scheduleTaskManagement.columnRunStatus'),
-              dataIndex: 'runStatus',
-              width: 90,
-              render: (v: string) =>
-                v === 'SUCCESS' ? (
-                  <Tag color="green">{t('system.scheduleTaskManagement.runStatusSuccess')}</Tag>
-                ) : (
-                  <Tag color="red">{t('system.scheduleTaskManagement.runStatusFailed')}</Tag>
-                ),
-            },
-            {
-              title: t('system.scheduleTaskManagement.columnDuration'),
-              dataIndex: 'durationMs',
-              width: 100,
-              render: (v?: number) => (v == null ? '-' : `${v} ms`),
-            },
-            {
-              title: t('system.scheduleTaskManagement.columnMessage'),
-              dataIndex: 'message',
-              ellipsis: true,
-              render: (v?: string) => v || '-',
-            },
-          ]}
-          dataSource={execData}
-          loading={execLoading}
-          pagination={false}
-          locale={{ emptyText: t('system.scheduleTaskManagement.executionsEmpty') }}
-        />
-        <Pagination
-          style={{ marginTop: 16, textAlign: 'right' }}
-          current={execPagination.current}
-          pageSize={execPagination.pageSize}
-          total={execPagination.total}
-          showSizeChanger
-          onChange={(page, pageSize) => execTask && fetchExecutions(execTask, page, pageSize)}
-        />
-      </Drawer>
-    </Card>
+        {/* 执行记录抽屉：某任务的执行流水（append-only），失败可追溯。 */}
+        <Drawer
+          title={
+            execTask
+              ? t('system.scheduleTaskManagement.executionsTitle', { name: execTask.name })
+              : t('system.scheduleTaskManagement.executions')
+          }
+          width={720}
+          open={execVisible}
+          onClose={() => setExecVisible(false)}
+        >
+          <Table<ScheduleTaskLog>
+            rowKey="id"
+            columns={[
+              {
+                title: t('system.scheduleTaskManagement.columnStartedAt'),
+                dataIndex: 'startedAt',
+                width: 180,
+                render: (v?: string) => (v ? formatDate(v) : '-'),
+              },
+              {
+                title: t('system.scheduleTaskManagement.columnTriggerType'),
+                dataIndex: 'triggerType',
+                width: 100,
+                render: (v: string) =>
+                  v === 'MANUAL' ? (
+                    <Tag color="blue">{t('system.scheduleTaskManagement.triggerManual')}</Tag>
+                  ) : (
+                    <Tag>{t('system.scheduleTaskManagement.triggerCron')}</Tag>
+                  ),
+              },
+              {
+                title: t('system.scheduleTaskManagement.columnRunStatus'),
+                dataIndex: 'runStatus',
+                width: 90,
+                render: (v: string) =>
+                  v === 'SUCCESS' ? (
+                    <Tag color="green">{t('system.scheduleTaskManagement.runStatusSuccess')}</Tag>
+                  ) : (
+                    <Tag color="red">{t('system.scheduleTaskManagement.runStatusFailed')}</Tag>
+                  ),
+              },
+              {
+                title: t('system.scheduleTaskManagement.columnDuration'),
+                dataIndex: 'durationMs',
+                width: 100,
+                render: (v?: number) => (v == null ? '-' : `${v} ms`),
+              },
+              {
+                title: t('system.scheduleTaskManagement.columnMessage'),
+                dataIndex: 'message',
+                ellipsis: true,
+                render: (v?: string) => v || '-',
+              },
+            ]}
+            dataSource={execData}
+            loading={execLoading}
+            pagination={false}
+            locale={{ emptyText: t('system.scheduleTaskManagement.executionsEmpty') }}
+          />
+          <Pagination
+            style={{ marginTop: 16, textAlign: 'right' }}
+            current={execPagination.current}
+            pageSize={execPagination.pageSize}
+            total={execPagination.total}
+            showSizeChanger
+            onChange={(page, pageSize) => execTask && fetchExecutions(execTask, page, pageSize)}
+          />
+        </Drawer>
+      </Card>
+    </PageScaffold>
+  
   );
 };
 

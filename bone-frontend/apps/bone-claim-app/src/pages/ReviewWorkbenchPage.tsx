@@ -10,9 +10,7 @@ import {
   Form,
   Input,
   InputNumber,
-  List,
   Modal,
-  Popconfirm,
   Select,
   Space,
   Statistic,
@@ -55,13 +53,8 @@ import { claimStatusMeta } from '../services/claimStatus';
 import { consumptionReasonMeta } from '../services/decisionConsumption';
 import { rejectReasonGroups } from '../services/rejectReason';
 import { resolveErrorCode, resolveErrorMessage } from '@bone/shared-utils';
-import { Auth, AuthButton } from '@bone/ui';
-import {
-  MAX_BATCH_DECISION,
-  isBatchDecisionAllowed,
-  type BatchDecisionItem,
-  type BatchDecisionResp,
-} from '../services/reviewTask';
+import { Auth, AuthButton, useBatchAction } from '@bone/ui';
+import { MAX_BATCH_DECISION, isBatchDecisionAllowed } from '../services/reviewTask';
 import { PERMISSIONS } from '../constants/permissions';
 import { useDualReviewThreshold } from '../hooks/useDualReviewThreshold';
 import { MoneyText } from '../components/Money';
@@ -132,7 +125,6 @@ export function ReviewWorkbenchPage(): ReactElement {
   const [actingId, setActingId] = useState<string | null>(null);
   /** 批量处置选择：rowKey 即 claimId；后端整批上限 20，前端同步收口。 */
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
-  const [batching, setBatching] = useState(false);
   /**
    * 查询状态进 URL（统一查询基座）：任务维 / 关键字 / 状态 / 案件ID / 时间 / 金额都可分享。
    *
@@ -316,10 +308,10 @@ export function ReviewWorkbenchPage(): ReactElement {
       // 默认待办口径由后端 ReviewTaskStatusMapper 决定（40+41）；查询态切到专用接口做服务端过滤。
       const resp = hasQuery
         ? await claimApi.query({
-            ...queryParamsFromState(query),
-            statuses: undefined,
-            taskStatus: taskFilter,
-          })
+          ...queryParamsFromState(query),
+          statuses: undefined,
+          taskStatus: taskFilter,
+        })
         : await reviewTaskApi.tasks({ status: taskFilter, page, size: pageSize });
       setRows(resp?.data?.records ?? []);
       setTotal(normalizeTotal(resp?.data?.total));
@@ -450,95 +442,58 @@ export function ReviewWorkbenchPage(): ReactElement {
     }
   };
 
-  /** 批量请求出口：成功/失败数用 message 汇总，业务失败体按 code 交调用方逐条展示。 */
-  const callBatch = async (items: BatchDecisionItem[]) => {
-    const resp = await reviewTaskApi.batchDecide(items);
-    if (resp?.code !== 200) {
-      message.error({ content: resp?.message || '批量决策失败', key: MSG_KEY_ACTION });
-      return null;
-    }
-    const failed = resp.data?.failed ?? [];
-    const succeeded = resp.data?.succeeded?.length ?? 0;
-    message.success({ content: `成功 ${succeeded} / 失败 ${failed.length}`, key: MSG_KEY_ACTION });
-    return { succeeded, failed };
-  };
-
-  function showBatchFailures(failed: BatchDecisionResp['failed'], decision: Decision) {
-    Modal.warning({
-      title: `${failed.length} 单未处置（保留选中，可重试）`,
-      content: (
-        <List
-          size="small"
-          dataSource={failed}
-          renderItem={(f) => (
-            <List.Item
-              actions={[
-                <Button key="retry" size="small" type="link"
-                  onClick={() => void retryFailed(String(f.claimId), decision)}>
-                  重试
-                </Button>,
-              ]}
-            >
-              <Typography.Text>{String(f.claimId)} · {f.code} · {f.message}</Typography.Text>
-            </List.Item>
-          )}
-        />
-      ),
-    });
-  }
-
-  async function runBatch(decision: Decision) {
-    // 拒赔不可批量：后端批量 DTO 无五要素字段，且一批案件的事实/条款各不相同，共用一套五要素不合规。
-    // 前端按钮已禁用，此处为纵深防御（防止程序化调用绕过 UI）。
-    if (!isBatchDecisionAllowed(decision)) {
-      message.warning('拒赔须逐案填写结构化五要素，不支持批量；请逐案进入详情拒赔');
-      return;
-    }
-    const ids = selectedRowKeys.map(String);
-    if (ids.length === 0) return;
-    if (ids.length > MAX_BATCH_DECISION) {
-      message.warning(`单次批量最多 ${MAX_BATCH_DECISION} 单，请减少选择后重试`);
-      return;
-    }
-    setBatching(true);
-    try {
-      const outcome = await callBatch(ids.map((claimId) => ({ claimId, decision })));
-      if (!outcome) return;
-      if (outcome.failed.length > 0) {
-        setSelectedRowKeys(outcome.failed.map((f) => String(f.claimId)));
-        showBatchFailures(outcome.failed, decision);
-      } else {
-        setSelectedRowKeys([]);
+  /**
+   * 批量处置唯一出口（收口到 `@bone/ui` 的 useBatchAction）。
+   *
+   * 由它统一负责：二次确认 → 执行 → 结果汇总（部分失败列明细）→ 读屏播报。
+   * 本页只回答两件业务问题：**允不允许批量**（白名单只放 APPROVED）、**怎么调接口**。
+   *
+   * 失败后保留失败项选中，用户再点一次「批量通过」即重试 —— 不再单独维护重试弹窗：
+   * 两套重试入口各自刷新列表，容易把已成功的单重复提交，也让结果口径出现两个真源。
+   */
+  const decision: Decision = 'APPROVED';
+  const batchAction = useBatchAction<ClaimHeadProjection>({
+    rows,
+    selectedKeys: selectedRowKeys,
+    keyOf: (row) => String(row.claimId),
+    actions: [
+      {
+        id: 'approve',
+        label: '批量通过',
+        confirm: {
+          title: `批量通过 ${selectedRowKeys.length} 单？`,
+          content: '逐案写入通过决策；不满足前置状态的案件会进入失败列表并保留选中，可再次提交。',
+        },
+      },
+    ],
+    run: async (_actionId, keys) => {
+      // 纵深防御：拒赔必须逐案填写五要素，批量 DTO 无对应字段（后端会 100% 进 failed）。
+      if (!isBatchDecisionAllowed(decision)) {
+        throw new Error('该决策不支持批量，请逐案进入详情处理');
       }
+      if (keys.length > MAX_BATCH_DECISION) {
+        throw new Error(`单次批量最多 ${MAX_BATCH_DECISION} 单，请减少选择后重试`);
+      }
+      const resp = await reviewTaskApi.batchDecide(
+        keys.map((claimId) => ({ claimId, decision })),
+      );
+      if (resp?.code !== 200) {
+        throw new Error(resp?.message || '批量决策失败');
+      }
+      const failed = (resp.data?.failed ?? []).map((item) => ({
+        key: String(item.claimId),
+        reason: `${item.code} · ${item.message}`,
+      }));
+      return { ok: resp.data?.succeeded?.length ?? 0, failed };
+    },
+    onSettled: (result) => {
+      // 失败项保持选中（再点一次即重试）；全成功才清空。
+      setSelectedRowKeys(result.failed.map((item) => item.key));
       void load();
-    } catch (err) {
-      message.error({ content: resolveErrorMessage(err, '批量决策失败'), key: MSG_KEY_ACTION });
-    } finally {
-      setBatching(false);
-    }
-  }
-
-  async function retryFailed(claimId: string, decision: Decision) {
-    if (!isBatchDecisionAllowed(decision)) {
-      message.warning('拒赔须逐案填写结构化五要素，不支持批量重试；请逐案进入详情拒赔');
-      return;
-    }
-    setBatching(true);
-    try {
-      const outcome = await callBatch([{ claimId, decision }]);
-      if (!outcome) return;
-      if (outcome.failed.length === 0) {
-        setSelectedRowKeys((prev) => prev.filter((key) => key !== claimId));
-        void load();
-      } else {
-        showBatchFailures(outcome.failed, decision);
-      }
-    } catch (err) {
-      message.error({ content: resolveErrorMessage(err, '重试失败'), key: MSG_KEY_ACTION });
-    } finally {
-      setBatching(false);
-    }
-  }
+      void loadCounts();
+    },
+    successText: (count) => `批量通过 ${count} 单`,
+  });
 
   const navigate = useNavigate();
   /**
@@ -644,16 +599,17 @@ export function ReviewWorkbenchPage(): ReactElement {
             <Typography.Text type="secondary">单次上限 {MAX_BATCH_DECISION} 单</Typography.Text>
             <Auth code={PERMISSIONS.REVIEW_WRITE}>
               <Space wrap>
-                <Popconfirm
-                  title={`批量通过 ${selectedRowKeys.length} 单？`}
-                  description="逐案写入通过决策；不满足前置状态的案件会进入失败列表供重试。"
-                  okText="确认"
-                  cancelText="取消"
-                  onConfirm={() => void runBatch('APPROVED')}
+                <Button
+                  type="primary"
+                  loading={batchAction.running}
+                  disabled={
+                    selectedRowKeys.length > MAX_BATCH_DECISION
+                    || !isBatchDecisionAllowed(decision)
+                  }
+                  onClick={() => void batchAction.run('approve')}
                 >
-                  <Button type="primary" loading={batching}
-                    disabled={selectedRowKeys.length > MAX_BATCH_DECISION}>批量通过</Button>
-                </Popconfirm>
+                  批量通过
+                </Button>
                 <Tooltip title="拒赔须逐案填写结构化五要素（事实认定/条款依据/证据位置/申诉渠道/法定时限），不可批量；请逐案进入详情拒赔">
                   <Button danger disabled>
                     批量拒赔（需逐案填写五要素）
@@ -1003,8 +959,8 @@ export function ReviewWorkbenchPage(): ReactElement {
                           return ok
                             ? Promise.resolve()
                             : Promise.reject(
-                                new Error('须为可定位原件的位置，如 EV-001 或 EV-001#p2（#p 为影像页码）'),
-                              );
+                              new Error('须为可定位原件的位置，如 EV-001 或 EV-001#p2（#p 为影像页码）'),
+                            );
                         },
                       },
                     ]}

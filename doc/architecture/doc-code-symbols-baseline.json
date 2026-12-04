@@ -169,14 +169,6 @@
       "note": "模块详设沿用旧 Handler 命名；代码已按 ADR-0028 收敛为 ApplicationService，待按模块统一修订"
     },
     {
-      "symbol": "CatalogController",
-      "docs": [
-        "doc/design/modules/2. 元数据管理模块详细设计方案.md"
-      ],
-      "reason": "handler-era-naming",
-      "note": "模块详设沿用旧 Handler 命名；代码已按 ADR-0028 收敛为 ApplicationService，待按模块统一修订"
-    },
-    {
       "symbol": "CodeGenerationCleanupJob",
       "docs": [
         "doc/design/modules/2. 元数据管理模块详细设计方案.md"
@@ -851,14 +843,6 @@
     },
     {
       "symbol": "ClauseController",
-      "docs": [
-        "doc/ai-product/procuraAI/detailed-design/03-合同风险绩效与AI模块详细设计.md"
-      ],
-      "reason": "tobe-named",
-      "note": "procuraAI 一期详细设计为 To-Be 规划态，该类名是示意名、代码尚未实现（2026-11-09 合并引入）；实现落地或文档改写后按 shrinkOnly 删除本条目"
-    },
-    {
-      "symbol": "ContractApplicationService",
       "docs": [
         "doc/ai-product/procuraAI/detailed-design/03-合同风险绩效与AI模块详细设计.md"
       ],

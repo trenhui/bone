@@ -1306,3 +1306,70 @@
   overflow-x: auto;
   white-space: pre;
 }
+
+/* ============================================================
+   窄屏导航（<992px）：覆盖式抽屉
+   桌面端侧栏常驻 fixed；窄屏收起时宽度 0 且 inert，
+   展开时压在内容之上，配遮罩与 Esc 关闭。
+   ============================================================ */
+.shell-nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-right: 4px;
+  flex: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--bone-color-text);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.shell-nav-toggle:hover {
+  background: var(--bone-color-fill-secondary, var(--bone-color-bg-container));
+  border-color: var(--bone-color-border-secondary);
+  color: var(--bone-color-primary);
+}
+
+.shell-nav-toggle:focus-visible {
+  outline: 2px solid var(--bone-color-primary);
+  outline-offset: 2px;
+}
+
+.shell-nav-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: rgba(15, 25, 36, 0.28);
+}
+
+@media (max-width: 991px) {
+  .shell-nav-toggle {
+    display: inline-flex;
+  }
+
+  /* 内容区不再为侧栏让位 */
+  .site-layout,
+  .site-layout.sider-collapsed {
+    margin-left: 0;
+  }
+
+  /* 收起态宽度 0：去掉右边框，否则 border-box 下仍留 1px 竖线 */
+  .shell-sider.ant-layout-sider-zero-width {
+    border-right: 0;
+  }
+
+  /* 展开态压住内容；收起态宽度由 antd collapsedWidth=0 负责 */
+  .shell-sider.ant-layout-sider {
+    z-index: 100;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.12);
+  }
+
+  .site-layout-background {
+    margin: 12px 12px;
+    padding: 16px;
+  }
+}

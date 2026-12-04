@@ -1,4 +1,6 @@
+import { useCallback } from 'react';
 import { App as AntApp } from 'antd';
+import { askDiscardConfirm } from '@bone/ui';
 
 export interface DiscardOptions {
   title?: string;
@@ -16,25 +18,14 @@ export interface DiscardOptions {
  * 本 hook 确认的是**离开编辑态**（没有写请求）。返回 Promise 而非 void，
  * 才能写出 `if (dirty && !(await confirmDiscard())) return;` 这种不会误关弹窗的控制流。
  *
+ * <p>弹窗实现已上提到 `@bone/ui` 的 `askDiscardConfirm`（与 `useUnsavedGuard` 共用一份）：
+ * 这里只保留「调用点自己决定要不要问」这一层语义差异，不再复制按钮文案与 danger 样式。
+ * 不能直接换成 `useUnsavedGuard(dirty)`：dirty 为假时它不注册 `beforeunload` 但也无法
+ * 在调用点强制询问；而本 hook 的调用方（手工点关闭）需要「问不问由调用点定」。
+ *
  * <p>权限与数据真源不在此处：按钮可见性仍走 Auth/AuthButton，服务端仍是最终门禁。
  */
 export function useConfirmDiscard(): (opts?: DiscardOptions) => Promise<boolean> {
   const { modal } = AntApp.useApp();
-  return ({
-    title = '有未保存的修改',
-    content = '关闭后本次修改将丢失，且无法恢复。确定放弃吗？',
-    stayText = '继续编辑',
-    discardText = '放弃修改',
-  }: DiscardOptions = {}) =>
-    new Promise<boolean>((resolve) => {
-      modal.confirm({
-        title,
-        content,
-        okText: discardText,
-        okButtonProps: { danger: true },
-        cancelText: stayText,
-        onOk: () => resolve(true),
-        onCancel: () => resolve(false),
-      });
-    });
+  return useCallback((opts: DiscardOptions = {}) => askDiscardConfirm(modal, opts), [modal]);
 }

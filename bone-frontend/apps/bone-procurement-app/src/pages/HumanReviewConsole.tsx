@@ -1,3 +1,4 @@
+import { PageScaffold } from '@bone/ui';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, Card, Descriptions, Space, Tag, Typography } from 'antd';
 import { useSearchParams } from 'react-router-dom';
@@ -56,47 +57,55 @@ const HumanReviewConsole: React.FC = () => {
 
   if (!qualificationId || !tenantId) {
     return (
-      <Card title="人工终决工作台">
-        <Alert
-          type="warning"
-          showIcon
-          message="缺少证照编号或租户上下文，无法终决"
-          description="请在 URL 中显式提供 qualificationId 与 tenantId，不接受默认租户。"
-        />
-      </Card>
+      <PageScaffold title="OCR 人工终决">
+        <Card>
+          <Alert
+            type="warning"
+            showIcon
+            message="缺少证照编号或租户上下文，无法终决"
+            description="请在 URL 中显式提供 qualificationId 与 tenantId，不接受默认租户。"
+          />
+        </Card>
+      </PageScaffold>
     );
   }
 
   const final = data?.verifyStatus === 'VERIFIED' || data?.verifyStatus === 'REJECTED';
 
   return (
-    <Card title="人工终决工作台" loading={!data && !error}>
-      {error && <Alert type="error" message={error} showIcon />}
-      {data && !error && (
-        <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-          <Descriptions bordered size="small" column={1}>
-            <Descriptions.Item label="证照编号">{data.id}</Descriptions.Item>
-            <Descriptions.Item label="供应商">{data.supplierId}</Descriptions.Item>
-            <Descriptions.Item label="证照类型">{data.certType}</Descriptions.Item>
-            <Descriptions.Item label="OCR 自报结果">
-              <Tag>待人工确认（不作自动结论）</Tag>
-            </Descriptions.Item>
-            <Descriptions.Item label="终决状态">{data.verifyStatus}</Descriptions.Item>
-            <Descriptions.Item label="复核人">{data.reviewedBy ?? '尚未复核'}</Descriptions.Item>
-          </Descriptions>
-          <Typography.Text type="secondary">复核人与租户由后端按登录态权威记录，前端不自报。</Typography.Text>
-          <Space>
-            <Button type="primary" onClick={() => decide(true)} loading={submitting} disabled={final}>
+
+    <PageScaffold
+      title="OCR 人工终决"
+    >
+      <Card  loading={!data && !error}>
+        {error && <Alert type="error" message={error} showIcon />}
+        {data && !error && (
+          <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+            <Descriptions bordered size="small" column={1}>
+              <Descriptions.Item label="证照编号">{data.id}</Descriptions.Item>
+              <Descriptions.Item label="供应商">{data.supplierId}</Descriptions.Item>
+              <Descriptions.Item label="证照类型">{data.certType}</Descriptions.Item>
+              <Descriptions.Item label="OCR 自报结果">
+                <Tag>待人工确认（不作自动结论）</Tag>
+              </Descriptions.Item>
+              <Descriptions.Item label="终决状态">{data.verifyStatus}</Descriptions.Item>
+              <Descriptions.Item label="复核人">{data.reviewedBy ?? '尚未复核'}</Descriptions.Item>
+            </Descriptions>
+            <Typography.Text type="secondary">复核人与租户由后端按登录态权威记录，前端不自报。</Typography.Text>
+            <Space>
+              <Button type="primary" onClick={() => decide(true)} loading={submitting} disabled={final}>
               确认 OCR 准确
-            </Button>
-            <Button danger onClick={() => decide(false)} loading={submitting} disabled={final}>
+              </Button>
+              <Button danger onClick={() => decide(false)} loading={submitting} disabled={final}>
               驳回（OCR 不准确）
-            </Button>
+              </Button>
+            </Space>
+            {final && <Alert type="info" showIcon message="该证照已人工终决，不可由他人覆写。" />}
           </Space>
-          {final && <Alert type="info" showIcon message="该证照已人工终决，不可由他人覆写。" />}
-        </Space>
-      )}
-    </Card>
+        )}
+      </Card>
+    </PageScaffold>
+  
   );
 };
 

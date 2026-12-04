@@ -15,7 +15,7 @@ import {
   Descriptions,
 } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, RocketOutlined, CloseCircleOutlined, SendOutlined, CheckCircleOutlined, RollbackOutlined } from '@ant-design/icons';
-import { Auth, AuthButton } from '@bone/ui';
+import { Auth, AuthButton, PageScaffold } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import { ProTable } from '@ant-design/pro-components';
 import type { ProColumns } from '@ant-design/pro-components';
@@ -383,96 +383,94 @@ const EntityManagement: React.FC = () => {
 
   return (
     <div style={{ padding: 24 }}>
-      {/* 页头 */}
-      <div style={{ marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <div>
-          <div style={{ fontSize: 20, fontWeight: 500, color: 'rgba(0,0,0,0.88)' }}>主数据模型管理</div>
-          <div style={{ marginTop: 4, color: 'rgba(0,0,0,0.55)' }}>
-            定义主数据域的结构与发布状态；全流程治理（质检/订阅/漂移/反馈）请进入「域工作台」
-          </div>
-        </div>
-        <AuthButton code={BonePermissionCodes.MASTERDATA_ENTITIES_WRITE} type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
-          创建模型
-        </AuthButton>
-      </div>
+      <PageScaffold
+        title="主数据模型"
+        subtitle="定义主数据域的结构与发布状态；全流程治理（质检/订阅/漂移/反馈）请进入「域工作台」"
+        actions={(
+          <AuthButton code={BonePermissionCodes.MASTERDATA_ENTITIES_WRITE} type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+            创建模型
+          </AuthButton>
+        )}
+      >
 
-      {/* 统计卡片 */}
-      <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
-        <Col xs={8} sm={8} lg={4}>
-          <Card styles={{ body: { padding: '16px 20px' } }}>
-            <Statistic title="模型总数" value={stats.total} valueStyle={{ fontSize: 24, color: '#185FA5' }} />
-          </Card>
-        </Col>
-        <Col xs={8} sm={8} lg={4}>
-          <Card styles={{ body: { padding: '16px 20px' } }}>
-            <Statistic title="已发布" value={stats.published} valueStyle={{ fontSize: 24, color: '#0F6E56' }} />
-          </Card>
-        </Col>
-        <Col xs={8} sm={8} lg={4}>
-          <Card styles={{ body: { padding: '16px 20px' } }}>
-            <Statistic title="草稿" value={stats.draft} valueStyle={{ fontSize: 24, color: '#854F0B' }} />
-          </Card>
-        </Col>
-        <Col xs={8} sm={8} lg={4}>
-          <Card styles={{ body: { padding: '16px 20px' } }}>
-            <Statistic title="待评审" value={stats.pending} valueStyle={{ fontSize: 24, color: '#AD4E00' }} />
-          </Card>
-        </Col>
-      </Row>
+        {/* 统计卡片 */}
+        <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
+          <Col xs={8} sm={8} lg={4}>
+            <Card styles={{ body: { padding: '16px 20px' } }}>
+              <Statistic title="模型总数" value={stats.total} valueStyle={{ fontSize: 24, color: '#185FA5' }} />
+            </Card>
+          </Col>
+          <Col xs={8} sm={8} lg={4}>
+            <Card styles={{ body: { padding: '16px 20px' } }}>
+              <Statistic title="已发布" value={stats.published} valueStyle={{ fontSize: 24, color: '#0F6E56' }} />
+            </Card>
+          </Col>
+          <Col xs={8} sm={8} lg={4}>
+            <Card styles={{ body: { padding: '16px 20px' } }}>
+              <Statistic title="草稿" value={stats.draft} valueStyle={{ fontSize: 24, color: '#854F0B' }} />
+            </Card>
+          </Col>
+          <Col xs={8} sm={8} lg={4}>
+            <Card styles={{ body: { padding: '16px 20px' } }}>
+              <Statistic title="待评审" value={stats.pending} valueStyle={{ fontSize: 24, color: '#AD4E00' }} />
+            </Card>
+          </Col>
+        </Row>
 
-      <Card>
-        {/* 搜索表单 */}
-        <Form
-          layout="inline"
-          style={{ marginBottom: 16 }}
-          onFinish={(values) => {
-            setSearchParams(values);
-            setPage(1);
-          }}
-        >
-          <Form.Item name="name" label="模型名称">
-            <Input placeholder="请输入模型名称" />
-          </Form.Item>
-          <Form.Item name="category" label="分类">
-            <Input placeholder="请输入分类" />
-          </Form.Item>
-          <Form.Item name="status" label="状态">
-            <Select placeholder="请选择状态">
-              <Option value="DRAFT">草稿</Option>
-              <Option value="PENDING_REVIEW">待评审</Option>
-              <Option value="APPROVED">已审批</Option>
-              <Option value="PUBLISHED">已发布</Option>
-              <Option value="DISABLED">已停用</Option>
-              <Option value="RETIRED">已退役</Option>
-            </Select>
-          </Form.Item>
-          <Form.Item>
-            <Button type="primary" htmlType="submit">搜索</Button>
-          </Form.Item>
-          <Form.Item>
-            <Button onClick={() => setSearchParams({})}>重置</Button>
-          </Form.Item>
-        </Form>
+        <Card>
+          {/* 搜索表单 */}
+          <Form
+            layout="inline"
+            style={{ marginBottom: 16 }}
+            onFinish={(values) => {
+              setSearchParams(values);
+              setPage(1);
+            }}
+          >
+            <Form.Item name="name" label="模型名称">
+              <Input placeholder="请输入模型名称" />
+            </Form.Item>
+            <Form.Item name="category" label="分类">
+              <Input placeholder="请输入分类" />
+            </Form.Item>
+            <Form.Item name="status" label="状态">
+              <Select placeholder="请选择状态">
+                <Option value="DRAFT">草稿</Option>
+                <Option value="PENDING_REVIEW">待评审</Option>
+                <Option value="APPROVED">已审批</Option>
+                <Option value="PUBLISHED">已发布</Option>
+                <Option value="DISABLED">已停用</Option>
+                <Option value="RETIRED">已退役</Option>
+              </Select>
+            </Form.Item>
+            <Form.Item>
+              <Button type="primary" htmlType="submit">搜索</Button>
+            </Form.Item>
+            <Form.Item>
+              <Button onClick={() => setSearchParams({})}>重置</Button>
+            </Form.Item>
+          </Form>
 
-        {/* 模型列表 */}
-        <ProTable
-          options={false}
-          rowKey="id"
-          columns={columns as ProColumns<MasterDataEntity>[]}
-          dataSource={data}
-          loading={loading}
-          scroll={{ x: 'max-content' }}
-          pagination={{
-            total,
-            pageSize,
-            current: page,
-            onChange: (current, size) => {
-              setPage(current);
-              setPageSize(size);
-            }
-          }}
-        />
-      </Card>
+          {/* 模型列表 */}
+          <ProTable
+            options={false}
+            rowKey="id"
+            columns={columns as ProColumns<MasterDataEntity>[]}
+            dataSource={data}
+            loading={loading}
+            scroll={{ x: 'max-content' }}
+            pagination={{
+              total,
+              pageSize,
+              current: page,
+              onChange: (current, size) => {
+                setPage(current);
+                setPageSize(size);
+              }
+            }}
+          />
+        </Card>
+      </PageScaffold>
 
       {/* 创建/编辑模态框 */}
       <Modal

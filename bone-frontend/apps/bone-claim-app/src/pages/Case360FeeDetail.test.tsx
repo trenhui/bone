@@ -42,11 +42,18 @@ vi.mock('../services/aiFeedback', () => ({
   // 把费用明细断言全部打成假失败（与本测试要验的医保事实列无关）。
   claimSearchApi: { search: vi.fn(() => ok([])), relatedCases: vi.fn(() => ok([])) },
 }));
-vi.mock('@bone/ui', () => ({
-  AuthButton: ({ children, onClick, disabled, title }: {
-    children?: ReactNode; onClick?: () => void; disabled?: boolean; title?: string;
-  }) => <button type="button" onClick={onClick} disabled={disabled} title={title}>{children}</button>,
-}));
+vi.mock('@bone/ui', async (importOriginal) => {
+  // 只替换 AuthButton（避免真实鉴权上下文），其余导出保留真实实现：
+  // 整模块替换会让页面新引用的 ObjectPage / PageScaffold 变成 undefined，
+  // 把与本用例无关的骨架渲染打成假失败。
+  const actual = await importOriginal<typeof import('@bone/ui')>();
+  return {
+    ...actual,
+    AuthButton: ({ children, onClick, disabled, title }: {
+      children?: ReactNode; onClick?: () => void; disabled?: boolean; title?: string;
+    }) => <button type="button" onClick={onClick} disabled={disabled} title={title}>{children}</button>,
+  };
+});
 vi.mock('@bone/ui-schema', () => ({
   SchemaRenderer: () => <div data-testid="schema-renderer" />,
   resolveVisibleActions: () => [],

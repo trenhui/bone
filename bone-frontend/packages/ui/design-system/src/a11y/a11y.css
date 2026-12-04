@@ -1,0 +1,81 @@
+/* ============================================================
+   Bone a11y primitives — 视觉隐藏 / 跳转锚点
+   变量来自 @bone/ui applyThemeCss 注入的 --bone-color-*
+   ============================================================ */
+.bone-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 跳过导航：默认移出视口，键盘聚焦时落到左上角 */
+.bone-skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2000;
+  transform: translateY(-200%);
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--bone-color-primary, #1677ff);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  transition: transform 0.15s ease;
+}
+
+.bone-skip-link:focus,
+.bone-skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--bone-color-primary, #1677ff);
+  outline-offset: 2px;
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bone-skip-link {
+    transition: none;
+  }
+}
+
+/* ============================================================
+   自定义可交互元素（行/卡片/标签页）的焦点基线
+   ------------------------------------------------------------
+   antd 只给自家组件写 :focus-visible；把 div 变成可点击行之后，
+   浏览器默认焦点环在深色底上几乎不可见（WCAG 2.4.7）。
+   统一挂在 data-bone-clickable 上，由 clickableProps() 自动写入。
+   ============================================================ */
+[data-bone-clickable] {
+  cursor: pointer;
+}
+
+[data-bone-clickable]:focus-visible {
+  outline: 2px solid var(--bone-color-primary, #1677ff);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* 禁用态：不响应指针、不进 Tab 序列（tabIndex=-1 由 helper 负责） */
+[data-bone-clickable][aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Windows 高对比度模式：outline 被系统覆盖，补一条 1px 边框保证焦点仍可辨 */
+@media (forced-colors: active) {
+  [data-bone-clickable]:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  .bone-skip-link {
+    border: 1px solid ButtonText;
+  }
+}

@@ -1,3 +1,4 @@
+import { PageScaffold } from '@bone/ui';
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -217,154 +218,160 @@ const LogManagementPage: React.FC = () => {
   ];
 
   return (
-    <div>
-      {/* 搜索表单 */}
-      <Card style={{ marginBottom: 16 }}>
-        <Form form={form} layout="inline">
-          <Form.Item name="dateRange" label={t('system.logManagement.labelTimeRange')}>
-            <RangePicker showTime style={{ width: 400 }} />
-          </Form.Item>
-          <Form.Item name="level" label={t('system.logManagement.labelLogLevel')}>
-            <Select placeholder={t('system.logManagement.placeholderAll')} style={{ width: 120 }} allowClear>
-              <Option value="ERROR">ERROR</Option>
-              <Option value="WARN">WARN</Option>
-              <Option value="INFO">INFO</Option>
-              <Option value="DEBUG">DEBUG</Option>
-              <Option value="TRACE">TRACE</Option>
-            </Select>
-          </Form.Item>
-          <Form.Item name="service" label={t('system.logManagement.colService')}>
-            <Input placeholder={t('system.logManagement.placeholderServiceName')} style={{ width: 150 }} />
-          </Form.Item>
-          <Form.Item name="keyword" label={t('system.logManagement.labelKeyword')}>
-            <Input placeholder={t('system.logManagement.placeholderSearchKeyword')} style={{ width: 200 }} />
-          </Form.Item>
-          <Form.Item>
+
+    <PageScaffold
+      title="日志管理"
+    >
+      <div>
+        {/* 搜索表单 */}
+        <Card style={{ marginBottom: 16 }}>
+          <Form form={form} layout="inline">
+            <Form.Item name="dateRange" label={t('system.logManagement.labelTimeRange')}>
+              <RangePicker showTime style={{ width: 400 }} />
+            </Form.Item>
+            <Form.Item name="level" label={t('system.logManagement.labelLogLevel')}>
+              <Select placeholder={t('system.logManagement.placeholderAll')} style={{ width: 120 }} allowClear>
+                <Option value="ERROR">ERROR</Option>
+                <Option value="WARN">WARN</Option>
+                <Option value="INFO">INFO</Option>
+                <Option value="DEBUG">DEBUG</Option>
+                <Option value="TRACE">TRACE</Option>
+              </Select>
+            </Form.Item>
+            <Form.Item name="service" label={t('system.logManagement.colService')}>
+              <Input placeholder={t('system.logManagement.placeholderServiceName')} style={{ width: 150 }} />
+            </Form.Item>
+            <Form.Item name="keyword" label={t('system.logManagement.labelKeyword')}>
+              <Input placeholder={t('system.logManagement.placeholderSearchKeyword')} style={{ width: 200 }} />
+            </Form.Item>
+            <Form.Item>
+              <Space>
+                <Button type="primary" icon={<SearchOutlined />} onClick={handleSearch}>
+                  {t('system.logManagement.search')}
+                </Button>
+                <Button icon={<ReloadOutlined />} onClick={handleReset}>
+                  {t('system.logManagement.reset')}
+                </Button>
+              </Space>
+            </Form.Item>
+          </Form>
+          <div style={{ marginTop: 16 }}>
             <Space>
-              <Button type="primary" icon={<SearchOutlined />} onClick={handleSearch}>
-                {t('system.logManagement.search')}
+              <Button icon={<DownloadOutlined />} onClick={handleExport}>
+                {t('system.logManagement.exportLog')}
               </Button>
-              <Button icon={<ReloadOutlined />} onClick={handleReset}>
-                {t('system.logManagement.reset')}
+              <Button icon={<BarChartOutlined />} onClick={handleAnalyze}>
+                {t('system.logManagement.analyzeLog')}
               </Button>
             </Space>
-          </Form.Item>
-        </Form>
-        <div style={{ marginTop: 16 }}>
-          <Space>
-            <Button icon={<DownloadOutlined />} onClick={handleExport}>
-              {t('system.logManagement.exportLog')}
-            </Button>
-            <Button icon={<BarChartOutlined />} onClick={handleAnalyze}>
-              {t('system.logManagement.analyzeLog')}
-            </Button>
-          </Space>
-        </div>
-      </Card>
-
-      {/* 日志表格 */}
-      <Card>
-        <Table
-          columns={columns}
-          dataSource={logs}
-          rowKey="id"
-          loading={loading}
-          pagination={{
-            ...pagination,
-            showSizeChanger: true,
-            showQuickJumper: true,
-            showTotal: (total) => t('system.logManagement.totalItems', { total }),
-            onChange: (page, pageSize) => {
-              const values = form.getFieldsValue();
-              fetchLogs(page, pageSize, buildPageFilters(values));
-            },
-          }}
-          scroll={{ x: 1200 }}
-        />
-      </Card>
-
-      {/* 日志详情弹窗 */}
-      <Modal
-        title={t('system.logManagement.logDetail')}
-        open={detailModalVisible}
-        onCancel={() => setDetailModalVisible(false)}
-        footer={null}
-        width={800}
-      >
-        {selectedLog && (
-          <div>
-            <p><strong>{t('system.logManagement.fieldTime')}</strong>{selectedLog.createdAt}</p>
-            <p><strong>{t('system.logManagement.fieldLevel')}</strong>{getLevelTag(selectedLog.logLevel)}</p>
-            <p><strong>{t('system.logManagement.fieldService')}</strong>{selectedLog.serviceName}</p>
-            <p><strong>{t('system.logManagement.fieldTraceId')}</strong>{selectedLog.traceId || '-'}</p>
-            <p><strong>{t('system.logManagement.fieldContent')}</strong></p>
-            <pre style={{
-              background: '#f5f5f5',
-              padding: 16,
-              borderRadius: 4,
-              overflow: 'auto',
-              maxHeight: 400,
-            }}>
-              {selectedLog.content}
-            </pre>
           </div>
-        )}
-      </Modal>
+        </Card>
 
-      {/* 分析结果弹窗 */}
-      <Modal
-        title={t('system.logManagement.analyzeResult')}
-        open={analyzeModalVisible}
-        onCancel={() => setAnalyzeModalVisible(false)}
-        footer={null}
-        width={800}
-      >
-        {analyzeResult && (
-          <div>
-            <Row gutter={16} style={{ marginBottom: 24 }}>
-              <Col span={6}>
-                <Card>
-                  <Statistic title={t('system.logManagement.statTotalLogs')} value={analyzeResult.totalCount || 0} />
+        {/* 日志表格 */}
+        <Card>
+          <Table
+            columns={columns}
+            dataSource={logs}
+            rowKey="id"
+            loading={loading}
+            pagination={{
+              ...pagination,
+              showSizeChanger: true,
+              showQuickJumper: true,
+              showTotal: (total) => t('system.logManagement.totalItems', { total }),
+              onChange: (page, pageSize) => {
+                const values = form.getFieldsValue();
+                fetchLogs(page, pageSize, buildPageFilters(values));
+              },
+            }}
+            scroll={{ x: 1200 }}
+          />
+        </Card>
+
+        {/* 日志详情弹窗 */}
+        <Modal
+          title={t('system.logManagement.logDetail')}
+          open={detailModalVisible}
+          onCancel={() => setDetailModalVisible(false)}
+          footer={null}
+          width={800}
+        >
+          {selectedLog && (
+            <div>
+              <p><strong>{t('system.logManagement.fieldTime')}</strong>{selectedLog.createdAt}</p>
+              <p><strong>{t('system.logManagement.fieldLevel')}</strong>{getLevelTag(selectedLog.logLevel)}</p>
+              <p><strong>{t('system.logManagement.fieldService')}</strong>{selectedLog.serviceName}</p>
+              <p><strong>{t('system.logManagement.fieldTraceId')}</strong>{selectedLog.traceId || '-'}</p>
+              <p><strong>{t('system.logManagement.fieldContent')}</strong></p>
+              <pre style={{
+                background: '#f5f5f5',
+                padding: 16,
+                borderRadius: 4,
+                overflow: 'auto',
+                maxHeight: 400,
+              }}>
+                {selectedLog.content}
+              </pre>
+            </div>
+          )}
+        </Modal>
+
+        {/* 分析结果弹窗 */}
+        <Modal
+          title={t('system.logManagement.analyzeResult')}
+          open={analyzeModalVisible}
+          onCancel={() => setAnalyzeModalVisible(false)}
+          footer={null}
+          width={800}
+        >
+          {analyzeResult && (
+            <div>
+              <Row gutter={16} style={{ marginBottom: 24 }}>
+                <Col span={6}>
+                  <Card>
+                    <Statistic title={t('system.logManagement.statTotalLogs')} value={analyzeResult.totalCount || 0} />
+                  </Card>
+                </Col>
+                <Col span={6}>
+                  <Card>
+                    <Statistic title={t('system.logManagement.statErrorCount')} value={analyzeResult.errorCount || 0} valueStyle={{ color: '#cf1322' }} />
+                  </Card>
+                </Col>
+                <Col span={6}>
+                  <Card>
+                    <Statistic title={t('system.logManagement.statWarnCount')} value={analyzeResult.warnCount || 0} valueStyle={{ color: '#fa8c16' }} />
+                  </Card>
+                </Col>
+                <Col span={6}>
+                  <Card>
+                    <Statistic title={t('system.logManagement.statErrorRate')} value={`${analyzeResult.errorRate || 0}%`} />
+                  </Card>
+                </Col>
+              </Row>
+              {analyzeResult.hotServices && (
+                <Card title={t('system.logManagement.hotServices')} style={{ marginBottom: 16 }}>
+                  <ul>
+                    {analyzeResult.hotServices.map((item, index) => (
+                      <li key={index}>{t('system.logManagement.hotServiceItem', { service: item.service, count: item.count })}</li>
+                    ))}
+                  </ul>
                 </Card>
-              </Col>
-              <Col span={6}>
-                <Card>
-                  <Statistic title={t('system.logManagement.statErrorCount')} value={analyzeResult.errorCount || 0} valueStyle={{ color: '#cf1322' }} />
+              )}
+              {analyzeResult.errorDistribution && (
+                <Card title={t('system.logManagement.errorDistribution')}>
+                  <ul>
+                    {analyzeResult.errorDistribution.map((item, index) => (
+                      <li key={index}>{t('system.logManagement.errorDistributionItem', { type: item.type, count: item.count })}</li>
+                    ))}
+                  </ul>
                 </Card>
-              </Col>
-              <Col span={6}>
-                <Card>
-                  <Statistic title={t('system.logManagement.statWarnCount')} value={analyzeResult.warnCount || 0} valueStyle={{ color: '#fa8c16' }} />
-                </Card>
-              </Col>
-              <Col span={6}>
-                <Card>
-                  <Statistic title={t('system.logManagement.statErrorRate')} value={`${analyzeResult.errorRate || 0}%`} />
-                </Card>
-              </Col>
-            </Row>
-            {analyzeResult.hotServices && (
-              <Card title={t('system.logManagement.hotServices')} style={{ marginBottom: 16 }}>
-                <ul>
-                  {analyzeResult.hotServices.map((item, index) => (
-                    <li key={index}>{t('system.logManagement.hotServiceItem', { service: item.service, count: item.count })}</li>
-                  ))}
-                </ul>
-              </Card>
-            )}
-            {analyzeResult.errorDistribution && (
-              <Card title={t('system.logManagement.errorDistribution')}>
-                <ul>
-                  {analyzeResult.errorDistribution.map((item, index) => (
-                    <li key={index}>{t('system.logManagement.errorDistributionItem', { type: item.type, count: item.count })}</li>
-                  ))}
-                </ul>
-              </Card>
-            )}
-          </div>
-        )}
-      </Modal>
-    </div>
+              )}
+            </div>
+          )}
+        </Modal>
+      </div>
+    </PageScaffold>
+  
   );
 };
 

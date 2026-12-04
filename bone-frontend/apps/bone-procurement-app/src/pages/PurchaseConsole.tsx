@@ -14,6 +14,7 @@ import {
   Tag,
   Typography,
 } from 'antd';
+import { PageScaffold } from '@bone/ui';
 import { purchaseApi } from '../services/purchaseApi';
 import {
   allowedPoEvents,
@@ -185,6 +186,12 @@ export default function PurchaseConsole(): JSX.Element {
       await load();
       message.success('采购订单已创建（DRAFT）');
     } catch (err) {
+      // 表单校验失败不是接口错误：antd 已把字段标红，再把 errorFields 当错误码
+      // 归一成 "UNKNOWN" 弹出来，用户既看不懂也不知道改哪里。
+      if (err && typeof err === 'object' && 'errorFields' in err) {
+        message.error('请先修正表单中标红的字段后再提交');
+        return;
+      }
       const code = fromApiError(err);
       setErrorText(degradeMessage(code));
       message.error(degradeMessage(code));
@@ -349,14 +356,14 @@ export default function PurchaseConsole(): JSX.Element {
   }, [approvalView, loadApproval, message, poolForm, tenantId]);
 
   const openAmendHistory = useCallback(    async (poNo: string) => {
-      try {
-        const resp = await purchaseApi.listPurchaseOrderAmendments(poNo, tenantId);
-        setAmendHistory({ poNo, rows: resp.data ?? [] });
-      } catch (err) {
-        message.error(`改单历史加载失败：${degradeMessage(fromApiError(err))}`);
-      }
-    },
-    [message, tenantId],
+    try {
+      const resp = await purchaseApi.listPurchaseOrderAmendments(poNo, tenantId);
+      setAmendHistory({ poNo, rows: resp.data ?? [] });
+    } catch (err) {
+      message.error(`改单历史加载失败：${degradeMessage(fromApiError(err))}`);
+    }
+  },
+  [message, tenantId],
   );
 
   const startSourcing = useCallback(async () => {
@@ -405,29 +412,38 @@ export default function PurchaseConsole(): JSX.Element {
 
   if (access === 'unavailable') {
     return (
-      <Card>
-        <Title level={4}>采购交易</Title>
-        <Empty description="能力未启用" />
-      </Card>
+      <PageScaffold title="交易控制台" subtitle="请购、采购订单与审批队列。">
+        <Card>
+          <Empty description="能力未启用" />
+        </Card>
+      </PageScaffold>
     );
   }
 
+  // 页级操作收进 PageScaffold.actions（与其它应用同一位置），正文只留数据区；
+  // 「权限：只读/可写」跟随操作区一起展示——它解释的正是这些按钮为什么禁用。
+  const pageActions = (
+    <>
+      <Button type="primary" disabled={access !== 'readwrite'} onClick={() => setPrOpen(true)}>
+        新建请购
+      </Button>
+      <Button disabled={access !== 'readwrite'} onClick={() => setPoOpen(true)}>
+        新建采购订单
+      </Button>
+      <Button disabled={access !== 'readwrite'} onClick={() => setContractOpen(true)}>
+        从合同下单
+      </Button>
+      <Text type="secondary">权限：{access === 'readonly' ? '只读' : '可写'}</Text>
+    </>
+  );
+
   return (
-    <Card>
-      <Title level={4}>采购交易</Title>
-      {errorText && <Alert type="error" message={errorText} showIcon />}
-      <Space style={{ marginBottom: 16 }}>
-        <Button type="primary" disabled={access !== 'readwrite'} onClick={() => setPrOpen(true)}>
-          新建请购
-        </Button>
-        <Button disabled={access !== 'readwrite'} onClick={() => setPoOpen(true)}>
-          新建采购订单
-        </Button>
-        <Button disabled={access !== 'readwrite'} onClick={() => setContractOpen(true)}>
-          从合同下单
-        </Button>
-        <Text type="secondary">权限：{access === 'readonly' ? '只读' : '可写'}</Text>
-      </Space>
+    <PageScaffold
+      title="交易控制台"
+      subtitle="请购、采购订单与审批队列。状态迁移由后端状态机裁决，页面不本地推进。"
+      actions={pageActions}
+    >
+      {errorText && <Alert type="error" message={errorText} showIcon style={{ marginBottom: 12 }} />}
 
       <Title level={5} style={{ marginTop: 24 }}>
         审批中心
@@ -966,7 +982,7 @@ export default function PurchaseConsole(): JSX.Element {
           </Form.Item>
         </Form>
       </Modal>
-    </Card>
+    </PageScaffold>
   );
 }
 

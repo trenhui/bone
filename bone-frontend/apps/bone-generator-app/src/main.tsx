@@ -7,6 +7,7 @@ import { subscribeLocaleChange } from '@bone/shared-utils';
 // 必须早于 App：Monaco 自托管配置要在渲染任何 Editor 之前生效
 import './setupMonaco';
 import './index.css';
+import { BoneAppProvider } from '@bone/ui';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -33,7 +34,9 @@ function render(props?: QiankunProps) {
   root.render(
     <React.StrictMode>
       <QueryClientProvider client={queryClient}>
-        <App />
+        <BoneAppProvider>
+          <App />
+        </BoneAppProvider>
       </QueryClientProvider>
     </React.StrictMode>,
   );

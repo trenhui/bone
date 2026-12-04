@@ -3,7 +3,7 @@
   "frozenAt": "2026-10-30",
   "baseline": "bone-init.sql",
   "journalTable": "schema_migration_journal",
-  "executableCount": 183,
+  "executableCount": 184,
   "retired": [],
   "entries": [
     {
@@ -1149,6 +1149,12 @@
       "file": "0183_procurement_requisition_legal_entity.sql",
       "kind": "ddl",
       "summary": "目录自动下单补齐：t_proc_requisition 增加 legal_entity_id（法人实体），支撑审批后直接建 PO；为空时保持 APPROVED 人工转单。"
+    },
+    {
+      "order": 184,
+      "file": "0184_menus_close_orphan_entries_and_drop_e2e_junk.sql",
+      "kind": "mixed",
+      "summary": "导航完整性：给三个有页面无入口的孤儿页补菜单（扩展总览/沙箱环境/补货管理，复用既有权限码），并软删 5 条 E2E 残留菜单"
     }
   ],
   "ordinalConflicts": [

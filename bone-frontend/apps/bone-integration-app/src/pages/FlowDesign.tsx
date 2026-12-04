@@ -5,7 +5,7 @@ import { Graph, Shape, type Node } from '@antv/x6';
 import { Snapline } from '@antv/x6-plugin-snapline';
 import { flowApi, connectorApi } from '../services/api';
 import { normalizeTotal, resolveErrorMessage } from '@bone/shared-utils';
-import { AuthButton } from '@bone/ui';
+import { PageScaffold, AuthButton } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import type { IntegrationFlow, CreateFlowReq, UpdateFlowReq, Connector } from '../types';
 
@@ -488,185 +488,191 @@ export const FlowDesign: React.FC = () => {
   ];
 
   return (
-    <div>
-      <Card
-        title="流程设计"
-        extra={
-          <AuthButton
-            code={BonePermissionCodes.INTEGRATION_FLOWS_WRITE}
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={handleAdd}
-          >
+
+    <PageScaffold
+      title="流程编排"
+    >
+      <div>
+        <Card
+          title="流程设计"
+          extra={
+            <AuthButton
+              code={BonePermissionCodes.INTEGRATION_FLOWS_WRITE}
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={handleAdd}
+            >
             新建流程
-          </AuthButton>
-        }
-      >
-        <Table
-          columns={columns}
-          dataSource={flows}
-          rowKey="id"
-          loading={loading}
-          pagination={{
-            current: page,
-            pageSize,
-            total,
-            onChange: (page) => setPage(page),
-            onShowSizeChange: (_, size) => setPageSize(size),
-          }}
-        />
-      </Card>
+            </AuthButton>
+          }
+        >
+          <Table
+            columns={columns}
+            dataSource={flows}
+            rowKey="id"
+            loading={loading}
+            pagination={{
+              current: page,
+              pageSize,
+              total,
+              onChange: (page) => setPage(page),
+              onShowSizeChange: (_, size) => setPageSize(size),
+            }}
+          />
+        </Card>
 
-      <Modal
-        title={isEdit ? '编辑流程' : '新建流程'}
-        open={modalVisible}
-        onCancel={() => setModalVisible(false)}
-        width={1000}
-        height={600}
-        // 自定义 footer 才能给「确定」加门禁（antd 默认确定/取消按钮由 ModalContext 内部
-        // 渲染，页面拿不到元素）。传数组时 antd 原样渲染、不做 cloneElement。
-        footer={[
-          <AuthButton
-            key="ok"
-            code={BonePermissionCodes.INTEGRATION_FLOWS_WRITE}
-            type="primary"
-            onClick={() => void handleSubmit()}
-          >
+        <Modal
+          title={isEdit ? '编辑流程' : '新建流程'}
+          open={modalVisible}
+          onCancel={() => setModalVisible(false)}
+          width={1000}
+          height={600}
+          // 自定义 footer 才能给「确定」加门禁（antd 默认确定/取消按钮由 ModalContext 内部
+          // 渲染，页面拿不到元素）。传数组时 antd 原样渲染、不做 cloneElement。
+          footer={[
+            <AuthButton
+              key="ok"
+              code={BonePermissionCodes.INTEGRATION_FLOWS_WRITE}
+              type="primary"
+              onClick={() => void handleSubmit()}
+            >
             确定
-          </AuthButton>,
-          <Button key="cancel" onClick={() => setModalVisible(false)}>
+            </AuthButton>,
+            <Button key="cancel" onClick={() => setModalVisible(false)}>
             取消
-          </Button>,
-        ]}
-      >
-        <Tabs
-          activeKey={activeTab}
-          onChange={setActiveTab}
-          items={[
-            {
-              key: 'design',
-              label: '流程设计',
-              children: (
-                <div style={{ display: 'flex', height: 500 }}>
-                  {/* 节点库 */}
-                  <div style={{ width: 150, padding: 10, borderRight: '1px solid #e8e8e8' }}>
-                    <h4 style={{ marginBottom: 16 }}>节点库</h4>
-                    {nodeTypes.map((type) => (
-                      <div
-                        key={type.value}
-                        style={{
-                          padding: 8,
-                          marginBottom: 8,
-                          background: '#f0f2f5',
-                          borderRadius: 4,
-                          textAlign: 'center',
-                          cursor: 'move',
-                        }}
-                        draggable
-                        onDragStart={(e) => {
-                          e.dataTransfer.setData('nodeType', type.value);
-                          e.dataTransfer.setData('nodeLabel', type.label);
-                        }}
-                      >
-                        {type.label}
-                      </div>
-                    ))}
-                  </div>
-                  {/* 画布 */}
-                  <div
-                    style={{ flex: 1, position: 'relative' }}
-                    onDrop={handleDrop}
-                    onDragOver={(e) => e.preventDefault()}
-                  >
-                    <div
-                      ref={graphRef}
-                      style={{ width: '100%', height: '100%', background: '#fff' }}
-                    />
-                  </div>
-                </div>
-              ),
-            },
-            {
-              key: 'info',
-              label: '流程信息',
-              forceRender: true,
-              children: (
-                <Form form={form} layout="vertical">
-                  <Form.Item
-                    name="name"
-                    label="流程名称"
-                    rules={[{ required: true, message: '请输入流程名称' }]}
-                  >
-                    <Input placeholder="请输入流程名称" />
-                  </Form.Item>
-                  <Form.Item name="description" label="流程描述">
-                    <TextArea rows={4} placeholder="请输入流程描述" />
-                  </Form.Item>
-                </Form>
-              ),
-            },
+            </Button>,
           ]}
-        />
-      </Modal>
+        >
+          <Tabs
+            activeKey={activeTab}
+            onChange={setActiveTab}
+            items={[
+              {
+                key: 'design',
+                label: '流程设计',
+                children: (
+                  <div style={{ display: 'flex', height: 500 }}>
+                    {/* 节点库 */}
+                    <div style={{ width: 150, padding: 10, borderRight: '1px solid #e8e8e8' }}>
+                      <h4 style={{ marginBottom: 16 }}>节点库</h4>
+                      {nodeTypes.map((type) => (
+                        <div
+                          key={type.value}
+                          style={{
+                            padding: 8,
+                            marginBottom: 8,
+                            background: '#f0f2f5',
+                            borderRadius: 4,
+                            textAlign: 'center',
+                            cursor: 'move',
+                          }}
+                          draggable
+                          onDragStart={(e) => {
+                            e.dataTransfer.setData('nodeType', type.value);
+                            e.dataTransfer.setData('nodeLabel', type.label);
+                          }}
+                        >
+                          {type.label}
+                        </div>
+                      ))}
+                    </div>
+                    {/* 画布 */}
+                    <div
+                      style={{ flex: 1, position: 'relative' }}
+                      onDrop={handleDrop}
+                      onDragOver={(e) => e.preventDefault()}
+                    >
+                      <div
+                        ref={graphRef}
+                        style={{ width: '100%', height: '100%', background: '#fff' }}
+                      />
+                    </div>
+                  </div>
+                ),
+              },
+              {
+                key: 'info',
+                label: '流程信息',
+                forceRender: true,
+                children: (
+                  <Form form={form} layout="vertical">
+                    <Form.Item
+                      name="name"
+                      label="流程名称"
+                      rules={[{ required: true, message: '请输入流程名称' }]}
+                    >
+                      <Input placeholder="请输入流程名称" />
+                    </Form.Item>
+                    <Form.Item name="description" label="流程描述">
+                      <TextArea rows={4} placeholder="请输入流程描述" />
+                    </Form.Item>
+                  </Form>
+                ),
+              },
+            ]}
+          />
+        </Modal>
 
-      {/* 节点配置面板 */}
-      <Modal
-        title="节点配置"
-        open={nodeConfigVisible}
-        onCancel={() => setNodeConfigVisible(false)}
-        width={480}
-        // 节点配置是流程编排的一部分（写入画布节点，随流程保存一并落库），
-        // 故与流程维护同码。传footer 数组时 antd 原样渲染、不做 cloneElement。
-        footer={[
-          <AuthButton
-            key="ok"
-            code={BonePermissionCodes.INTEGRATION_FLOWS_WRITE}
-            type="primary"
-            onClick={() => void saveNodeConfig()}
-          >
+        {/* 节点配置面板 */}
+        <Modal
+          title="节点配置"
+          open={nodeConfigVisible}
+          onCancel={() => setNodeConfigVisible(false)}
+          width={480}
+          // 节点配置是流程编排的一部分（写入画布节点，随流程保存一并落库），
+          // 故与流程维护同码。传footer 数组时 antd 原样渲染、不做 cloneElement。
+          footer={[
+            <AuthButton
+              key="ok"
+              code={BonePermissionCodes.INTEGRATION_FLOWS_WRITE}
+              type="primary"
+              onClick={() => void saveNodeConfig()}
+            >
             确定
-          </AuthButton>,
-          <Button key="cancel" onClick={() => setNodeConfigVisible(false)}>
+            </AuthButton>,
+            <Button key="cancel" onClick={() => setNodeConfigVisible(false)}>
             取消
-          </Button>,
-        ]}
-      >
-        <Form form={nodeForm} layout="vertical">
-          <Form.Item
-            name="name"
-            label="节点名称"
-            rules={[{ required: true, message: '请输入节点名称' }]}
-          >
-            <Input placeholder="请输入节点名称" />
-          </Form.Item>
-          <Form.Item
-            name="type"
-            label="节点类型"
-            rules={[{ required: true, message: '请选择节点类型' }]}
-          >
-            <Select placeholder="请选择节点类型">
-              {nodeTypes.map((t) => (
-                <Option key={t.value} value={t.value}>
-                  {t.label}
-                </Option>
-              ))}
-            </Select>
-          </Form.Item>
-          <Form.Item name="connectorId" label="绑定连接器（可选）">
-            <Select placeholder="请选择要绑定的连接器" allowClear>
-              {connectors.map((c) => (
-                <Option key={c.id} value={c.id}>
-                  {c.name}（{c.type}）
-                </Option>
-              ))}
-            </Select>
-          </Form.Item>
-          <Form.Item name="configJson" label="节点参数（JSON）">
-            <TextArea rows={6} placeholder='{"url": "https://example.com", "method": "POST"}' />
-          </Form.Item>
-        </Form>
-      </Modal>
-    </div>
+            </Button>,
+          ]}
+        >
+          <Form form={nodeForm} layout="vertical">
+            <Form.Item
+              name="name"
+              label="节点名称"
+              rules={[{ required: true, message: '请输入节点名称' }]}
+            >
+              <Input placeholder="请输入节点名称" />
+            </Form.Item>
+            <Form.Item
+              name="type"
+              label="节点类型"
+              rules={[{ required: true, message: '请选择节点类型' }]}
+            >
+              <Select placeholder="请选择节点类型">
+                {nodeTypes.map((t) => (
+                  <Option key={t.value} value={t.value}>
+                    {t.label}
+                  </Option>
+                ))}
+              </Select>
+            </Form.Item>
+            <Form.Item name="connectorId" label="绑定连接器（可选）">
+              <Select placeholder="请选择要绑定的连接器" allowClear>
+                {connectors.map((c) => (
+                  <Option key={c.id} value={c.id}>
+                    {c.name}（{c.type}）
+                  </Option>
+                ))}
+              </Select>
+            </Form.Item>
+            <Form.Item name="configJson" label="节点参数（JSON）">
+              <TextArea rows={6} placeholder='{"url": "https://example.com", "method": "POST"}' />
+            </Form.Item>
+          </Form>
+        </Modal>
+      </div>
+    </PageScaffold>
+  
   );
 };
 

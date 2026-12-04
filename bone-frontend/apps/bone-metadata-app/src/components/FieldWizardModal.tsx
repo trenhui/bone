@@ -384,6 +384,7 @@ const FieldWizardModal: React.FC<FieldWizardProps> = ({ open, onCancel, onSubmit
                             type="text"
                             danger
                             icon={<DeleteOutlined />}
+                            aria-label={`删除枚举值 ${row.code || row.label || idx + 1}`}
                             onClick={() => removeEnumRow(idx)}
                           />
                         </Space>

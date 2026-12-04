@@ -1,16 +1,14 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactElement } from 'react';
 import {
-  Alert, Button, Card, Dropdown, Empty, Input, Space, Tabs, Typography, message, theme,
+  Alert, Button, Card, Dropdown, Empty, Input, Space, Typography, message, theme,
 } from 'antd';
-import {
-  ArrowLeftOutlined, LoadingOutlined, MoreOutlined, WarningOutlined,
-} from '@ant-design/icons';
+import { LoadingOutlined, MoreOutlined, WarningOutlined } from '@ant-design/icons';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { claimApi } from '../services/claimApi';
 import { claimSearchApi, type ClaimSearchHit } from '../services/aiFeedback';
 import type { ClaimWithItemsProjection } from '../services/types';
 import { resolveErrorMessage } from '@bone/shared-utils';
-import { PageHeader } from '../components/PageHeader';
+import { ObjectPage, PageScaffold } from '@bone/ui';
 import { readableLinkColor } from '../components/a11yColor';
 import { ClaimReviewOverview } from '../components/ClaimReviewOverview';
 import {
@@ -263,28 +261,37 @@ export function Case360Page(): ReactElement {
   if (!claimId) {
     return (
       <div style={{ padding: '16px 20px 32px' }}>
-        <PageHeader title="案件 360" description="一个 claimId 看全材料、理算、资金、申诉与决策轨迹" />
-        <Card size="small">
-          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="尚未选择案件" />
-          <Space style={{ marginTop: 12, justifyContent: 'center', width: '100%' }}>
-            <Input
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-              onPressEnter={openQuick}
-              placeholder="输入案件 ID"
-              allowClear
-              style={{ width: 260 }}
-            />
-            <Button type="primary" onClick={openQuick}>打开案件</Button>
-            <Button onClick={() => goInternal('/workbench')}>返回我的工作台</Button>
-          </Space>
-        </Card>
+        <PageScaffold title="案件 360" subtitle="一个 claimId 看全材料、理算、资金、申诉与决策轨迹">
+          <Card size="small">
+            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="尚未选择案件" />
+            <Space style={{ marginTop: 12, justifyContent: 'center', width: '100%' }}>
+              <Input
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                onPressEnter={openQuick}
+                placeholder="输入案件 ID"
+                aria-label="案件 ID"
+                allowClear
+                style={{ width: 260 }}
+              />
+              <Button type="primary" onClick={openQuick}>打开案件</Button>
+              <Button onClick={() => goInternal('/workbench')}>返回我的工作台</Button>
+            </Space>
+          </Card>
+        </PageScaffold>
       </div>
     );
   }
 
-  /** 只对已知异常/读取中显示角标；未取数的 Tab 不画「健康」绿点，避免假绿。 */
-  const tabLabel = useCallback((key: CaseTab): ReactElement => {
+  /**
+   * 只对已知异常/读取中显示角标；未取数的 Tab 不画「健康」绿点，避免假绿。
+   *
+   * <p>这里刻意**不用 useCallback**：本函数位于 `if (!claimId) return` 之后，
+   * 用 hook 会违反「hooks 顺序恒定」（eslint react-hooks/rules-of-hooks 直接报错），
+   * 真出问题时的表现是「有/无 claimId 两种渲染路径下 hook 数量不同」而崩溃。
+   * 函数体只做几次查表与 JSX 构造，包一层 useCallback 也没有收益。
+   */
+  const tabLabel = (key: CaseTab): ReactElement => {
     const label = CASE_TAB_META[key].label;
     const health = tabHealth[key];
     if (!health || health === 'ok') return <span>{label}</span>;
@@ -307,7 +314,7 @@ export function Case360Page(): ReactElement {
         </span>
       </span>
     );
-  }, [tabHealth, token.colorErrorActive, token.colorTextSecondary]);
+  };
 
   const tabItems = CASE_TABS.map((key: CaseTab) => {
     const meta = CASE_TAB_META[key];
@@ -413,11 +420,14 @@ export function Case360Page(): ReactElement {
           color: ${readableLinkColor(token.colorBgContainer)} !important;
         }
       `}</style>
-      <PageHeader
-        /* 标题只放菜单名，案号移到 description 并设为可复制：18 位数字塞进标题会折行，
-           且标题必须与 IAM 菜单名逐字一致（PageHeader 约定）。 */
+      {tabRecovered ? (
+        <Alert type="warning" showIcon message="链接中的 tab 未登记，已回退到「概览」" description="不使用未知值跳转，避免落到非预期页面。" style={{ marginBottom: 12 }} />
+      ) : null}
+      <ObjectPage
         title="案件 360"
-        description={
+        /* 标题只放菜单名，案号移到副标题并设为可复制：18 位数字塞进标题会折行，
+           且标题必须与 IAM 菜单名逐字一致（PageScaffold 约定）。 */
+        subtitle={
           <Space size={4} wrap>
             <span>案号</span>
             <Typography.Text copyable code style={{ fontSize: 12 }}>
@@ -426,32 +436,31 @@ export function Case360Page(): ReactElement {
             <span>· 当前视图：{CASE_TAB_META[tab].label}</span>
           </Space>
         }
-        extra={
-          <Space wrap>
-            <Button icon={<ArrowLeftOutlined />} onClick={() => goInternal('/workbench')}>我的工作台</Button>
-            {/* 审计/打印/深链是低频工具，收进「更多」后页头只剩返回与工具入口，
-                真正的作业主操作由概览内的「下一步」卡承担（全页唯一）。 */}
-            <Dropdown
-              trigger={['click']}
-              menu={{
-                items: [
-                  { key: 'audit', label: '审计时间线', onClick: () => goInternal(`/audit?claimId=${encodeURIComponent(claimId)}`) },
-                  { key: 'print', label: '打印当前视图', onClick: () => window.print() },
-                  { key: 'link', label: '复制深链', onClick: copyLink },
-                ],
-              }}
-            >
-              <Button icon={<MoreOutlined />} aria-label="更多工具（审计时间线 / 打印当前视图 / 复制深链）">
-                更多
-              </Button>
-            </Dropdown>
-          </Space>
+        /* 回溯走应用内路由，不用 <a href>：微应用在 qiankun 下整页刷新会丢上下文。 */
+        onBack={() => goInternal('/workbench')}
+        backLabel="我的工作台"
+        actions={
+          /* 审计/打印/深链是低频工具，收进「更多」；真正的作业主操作由概览内的「下一步」卡承担。 */
+          <Dropdown
+            trigger={['click']}
+            menu={{
+              items: [
+                { key: 'audit', label: '审计时间线', onClick: () => goInternal(`/audit?claimId=${encodeURIComponent(claimId)}`) },
+                { key: 'print', label: '打印当前视图', onClick: () => window.print() },
+                { key: 'link', label: '复制深链', onClick: copyLink },
+              ],
+            }}
+          >
+            <Button icon={<MoreOutlined />} aria-label="更多工具（审计时间线 / 打印当前视图 / 复制深链）">
+              更多
+            </Button>
+          </Dropdown>
         }
+        tabsLabel="案件 360 视图"
+        tabs={tabItems.map((item) => ({ key: item.key, label: item.label, content: item.children }))}
+        activeTab={tab}
+        onTabChange={changeTab}
       />
-      {tabRecovered ? (
-        <Alert type="warning" showIcon message="链接中的 tab 未登记，已回退到「概览」" description="不使用未知值跳转，避免落到非预期页面。" style={{ marginBottom: 12 }} />
-      ) : null}
-      <Tabs aria-label="案件 360 视图" activeKey={tab} onChange={changeTab} items={tabItems} />
     </div>
   );
 }

@@ -383,7 +383,7 @@ const OrganizationManagement: React.FC = () => {
   );
 
   return (
-    <ModulePage title="组织机构管理" description="以树形结构维护企业部门层级，支持搜索、层级浏览与影响范围确认删除。" extra={toolbar} statistics={statistics}>
+    <ModulePage title="组织机构" description="以树形结构维护企业部门层级，支持搜索、层级浏览与影响范围确认删除。" extra={toolbar} statistics={statistics}>
       <Spin spinning={loading}>
         <Flex gap={16} align="flex-start" style={{ padding: 16 }}>
           <ProCard

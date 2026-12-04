@@ -14,6 +14,7 @@
  */
 import { useState } from 'react';
 import { Empty, Space, Tag, Typography } from 'antd';
+import { clickableProps } from '@bone/ui';
 import { EditOutlined, MinusCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
 import { describeAction, describeLinkage, describeSubmit } from './describe';
 import type { LintLocate } from './lint';
@@ -58,7 +59,13 @@ function GroupBlock({ group, onLocate }: { group: ChangeGroup; onLocate?: (l: Li
           return (
             <div
               key={`${item.kind}:${item.key}:${i}`}
-              onClick={clickable ? () => onLocate?.(item.locate as LintLocate) : undefined}
+              {...(clickable
+                ? clickableProps({
+                  onClick: () => onLocate?.(item.locate as LintLocate),
+                  label: `定位到${item.rule ? ruleSentence(item) : item.text}`,
+                  description: '按回车定位到配置面板对应位置',
+                })
+                : {})}
               title={clickable ? '点击定位到配置面板对应位置' : undefined}
               style={{
                 display: 'flex', gap: 6, fontSize: 12, lineHeight: 1.6,

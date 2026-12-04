@@ -492,7 +492,7 @@ export function QuotaConfigPage(): ReactElement {
             池级风险（某责任快赔完）在明细里翻页看不出来，必须聚合呈现。 */}
         {quotaTab === 'public' && (
           <Table<PublicQuotaSummaryView>
-          aria-label="公账责任额度池汇总"
+            aria-label="公账责任额度池汇总"
             size="small"
             style={{ marginBottom: 16 }}
             rowKey={(r) => `${r.policyNo}-${r.planId}-${r.liabilityUuid}`}
@@ -552,7 +552,7 @@ export function QuotaConfigPage(): ReactElement {
         </Space>
 
         <Table<QuotaAccountView>
-        aria-label="额度账户列表"
+          aria-label="额度账户列表"
           rowKey="quotaAccountId"
           loading={loading}
           dataSource={accounts}

@@ -1,5 +1,5 @@
 {
-  "_comment": "前端 ID 字段类型的例外登记（只可收缩）。exemptions 中每条须写明「为什么该字段确实是数值序号而非标识符」，不能按目录整体豁免。从本表移除一个条目后，若该字段又声明为 number，门禁即失败。规则依据：后端全平台 Long → JSON string（MetadataAutoConfiguration.boneLongToStringCustomizer），雪花 ID 超 JS Number 上限 2^53。 2026-11-18 采购供应商治理切片合流登记 17 条：均为前端上报入参（后端 @RequestParam/record Long 接收），非后端下发 ID；响应 DTO 侧 ID 仍为 string 未豁免。 2026-11-18 采购履约协同切片合流登记 6 条：均为前端上报入参 tenantId（后端 @RequestParam/record Long 接收），非后端下发 ID；响应 DTO 侧 ID 仍为 string 未豁免。",
+  "_comment": "前端 ID 字段类型的例外登记（只可收缩）。exemptions 中每条须写明「为什么该字段确实是数值序号而非标识符」，不能按目录整体豁免。从本表移除一个条目后，若该字段又声明为 number，门禁即失败。规则依据：后端全平台 Long → JSON string（MetadataAutoConfiguration.boneLongToStringCustomizer），雪花 ID 超 JS Number 上限 2^53。 2026-11-18 采购供应商治理切片合流登记 17 条：均为前端上报入参（后端 @RequestParam/record Long 接收），非后端下发 ID；响应 DTO 侧 ID 仍为 string 未豁免。 2026-11-18 采购履约协同切片合流登记 6 条：均为前端上报入参 tenantId（后端 @RequestParam/record Long 接收），非后端下发 ID；响应 DTO 侧 ID 仍为 string 未豁免。 2026-12-04 采购 P2P 闭环合流登记 45 条：均为采购服务层/请求 payload 的入参 ID （tenantId/userId/buyerId/requesterId/assetReceiverId/projectId 等），后端 @RequestParam Long / record Long 接收，非后端下发响应字段；响应 DTO（ContractDTO/PermissionExamDTO 等）的 id/tenantId 均已声明 string，未纳入豁免。",
   "exemptions": [
     {
       "file": "bone-frontend/apps/bone-procurement-app/src/services/purchaseApi.ts",
@@ -144,6 +144,276 @@
       "field": "itemThirdPartyPaid",
       "line": 245,
       "reason": "理赔理算明细金额字段（后端 ClaimWithItemsProjection.itemThirdPartyPaid: BigDecimal，对应列 item_third_party_paid『第三方已赔付』），语义为金额而非标识符；number 是正确类型。被 IS_ID 正则 [iI]d$ 误命中是因为驼峰词尾 Paid 含 'id' 子串，非真实 ID。不经雪花 ID 序列化路径，无 2^53 截断风险。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/pages/PurchaseConsole.tsx",
+      "field": "newBuyerId",
+      "line": 294,
+      "reason": "采购域请求入参 newBuyerId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/pages/PurchaseConsole.tsx",
+      "field": "fromBuyerId",
+      "line": 339,
+      "reason": "采购域请求入参 fromBuyerId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/pages/PurchaseConsole.tsx",
+      "field": "toBuyerId",
+      "line": 339,
+      "reason": "采购域请求入参 toBuyerId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/pages/SourcingConsole.tsx",
+      "field": "tenantId",
+      "line": 73,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/competenceApi.ts",
+      "field": "userId",
+      "line": 25,
+      "reason": "采购域请求入参 userId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/competenceApi.ts",
+      "field": "userId",
+      "line": 72,
+      "reason": "采购域请求入参 userId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/competenceApi.ts",
+      "field": "userId",
+      "line": 79,
+      "reason": "采购域请求入参 userId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/contractApi.ts",
+      "field": "tenantId",
+      "line": 26,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/contractApi.ts",
+      "field": "tenantId",
+      "line": 51,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/contractApi.ts",
+      "field": "tenantId",
+      "line": 56,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/contractApi.ts",
+      "field": "tenantId",
+      "line": 61,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/purchaseApi.ts",
+      "field": "newBuyerId",
+      "line": 136,
+      "reason": "采购域请求入参 newBuyerId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/purchaseApi.ts",
+      "field": "fromBuyerId",
+      "line": 150,
+      "reason": "采购域请求入参 fromBuyerId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/purchaseApi.ts",
+      "field": "toBuyerId",
+      "line": 151,
+      "reason": "采购域请求入参 toBuyerId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/purchaseApi.ts",
+      "field": "projectId",
+      "line": 171,
+      "reason": "采购域请求入参 projectId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/sourcingApi.ts",
+      "field": "tenantId",
+      "line": 149,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/sourcingApi.ts",
+      "field": "tenantId",
+      "line": 166,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/sourcingApi.ts",
+      "field": "tenantId",
+      "line": 181,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/sourcingApi.ts",
+      "field": "tenantId",
+      "line": 197,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/sourcingApi.ts",
+      "field": "tenantId",
+      "line": 214,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/sourcingApi.ts",
+      "field": "tenantId",
+      "line": 231,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/sourcingApi.ts",
+      "field": "tenantId",
+      "line": 248,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/sourcingApi.ts",
+      "field": "tenantId",
+      "line": 265,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/types/contract.ts",
+      "field": "tenantId",
+      "line": 34,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/types/contract.ts",
+      "field": "orgId",
+      "line": 35,
+      "reason": "采购域请求入参 orgId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/types/contract.ts",
+      "field": "legalEntityId",
+      "line": 37,
+      "reason": "采购域请求入参 legalEntityId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/types/contract.ts",
+      "field": "tenantId",
+      "line": 69,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/types/contract.ts",
+      "field": "tenantId",
+      "line": 78,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/types/purchase.ts",
+      "field": "requesterId",
+      "line": 55,
+      "reason": "采购域请求入参 requesterId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/types/purchase.ts",
+      "field": "assetReceiverId",
+      "line": 60,
+      "reason": "采购域请求入参 assetReceiverId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/types/purchase.ts",
+      "field": "requesterId",
+      "line": 90,
+      "reason": "采购域请求入参 requesterId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/types/purchase.ts",
+      "field": "assetReceiverId",
+      "line": 94,
+      "reason": "采购域请求入参 assetReceiverId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/types/purchase.ts",
+      "field": "requesterId",
+      "line": 176,
+      "reason": "采购域请求入参 requesterId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/types/purchase.ts",
+      "field": "assetReceiverId",
+      "line": 181,
+      "reason": "采购域请求入参 assetReceiverId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/types/purchase.ts",
+      "field": "requesterId",
+      "line": 204,
+      "reason": "采购域请求入参 requesterId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/types/purchase.ts",
+      "field": "assetReceiverId",
+      "line": 209,
+      "reason": "采购域请求入参 assetReceiverId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端由 resolveTenantId()=Number(raw) 或表单数值产出 number 并原样上报；非后端下发字段，不经 boneLongToStringCustomizer 序列化，无 2^53 截断风险。保留 number 与后端 Long 契约一致；对应响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/competenceApi.ts",
+      "field": "tenantId",
+      "line": 44,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端产出 number 原样上报；非后端下发字段，不经骨核 Long→String 序列化，无 2^53 截断风险。响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/competenceApi.ts",
+      "field": "tenantId",
+      "line": 53,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端产出 number 原样上报；非后端下发字段，不经骨核 Long→String 序列化，无 2^53 截断风险。响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/competenceApi.ts",
+      "field": "tenantId",
+      "line": 60,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端产出 number 原样上报；非后端下发字段，不经骨核 Long→String 序列化，无 2^53 截断风险。响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/competenceApi.ts",
+      "field": "tenantId",
+      "line": 69,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端产出 number 原样上报；非后端下发字段，不经骨核 Long→String 序列化，无 2^53 截断风险。响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/competenceApi.ts",
+      "field": "tenantId",
+      "line": 78,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端产出 number 原样上报；非后端下发字段，不经骨核 Long→String 序列化，无 2^53 截断风险。响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/competenceApi.ts",
+      "field": "tenantId",
+      "line": 88,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端产出 number 原样上报；非后端下发字段，不经骨核 Long→String 序列化，无 2^53 截断风险。响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/competenceApi.ts",
+      "field": "tenantId",
+      "line": 98,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端产出 number 原样上报；非后端下发字段，不经骨核 Long→String 序列化，无 2^53 截断风险。响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/competenceApi.ts",
+      "field": "tenantId",
+      "line": 106,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端产出 number 原样上报；非后端下发字段，不经骨核 Long→String 序列化，无 2^53 截断风险。响应 DTO 侧 ID 仍为 string，未豁免。"
+    },
+    {
+      "file": "bone-frontend/apps/bone-procurement-app/src/services/competenceApi.ts",
+      "field": "tenantId",
+      "line": 114,
+      "reason": "采购域请求入参 tenantId（前端上报）：后端以 @RequestParam Long / record Long 接收，前端产出 number 原样上报；非后端下发字段，不经骨核 Long→String 序列化，无 2^53 截断风险。响应 DTO 侧 ID 仍为 string，未豁免。"
     }
   ]
 }

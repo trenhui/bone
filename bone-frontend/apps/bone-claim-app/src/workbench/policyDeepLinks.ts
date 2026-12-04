@@ -13,12 +13,13 @@
  * path + query，调用方统一拼 origin + 应用前缀 + `#` 生成可新标签页打开的完整 URL。
  */
 
-// 规则与案件 ID 同一白名单（字母/数字/_/-，1..64）；复用同一实现，避免两处正则漂移。
-import { isSafeClaimId } from './caseDeepLinks';
+// 规则与案件 ID 同一白名单；实现直接取 @bone/shared-utils 的 isSafePathToken，
+// 不再经 caseDeepLinks 转一手（少一层间接，也避免两个应用各自留副本时漂移）。
+import { isSafePathToken, readSafeParam } from '@bone/shared-utils';
 
 /** 保单号 URL 安全校验：非法值（含注入字符）一律 fail-closed。 */
 export function isSafePolicyNo(value: string | null | undefined): boolean {
-  return isSafeClaimId(value);
+  return isSafePathToken(value);
 }
 
 /** 保单号 → 微应用内 hash 深链；非法值返回 null。 */
@@ -29,6 +30,5 @@ export function buildPolicyDetailLink(policyNo: string): string | null {
 
 /** 从 hash query 读保单号；非法值返回 null，让调用方 fail-closed。 */
 export function parsePolicyNoFromSearch(search: string | null | undefined): string | null {
-  const raw = new URLSearchParams(search ?? '').get('policyNo');
-  return isSafePolicyNo(raw) ? raw!.trim() : null;
+  return readSafeParam(search, 'policyNo');
 }

@@ -113,6 +113,24 @@ class DuplicateColumnGateTest(unittest.TestCase):
         )
         self.assertEqual(self.errors(), [])
 
+    def test_ADD_COLUMN_IF_NOT_EXISTS不得把IF当成列名(self):
+        """0176/0177/0179/0180 同款：幂等加列两次，不能解析出 `表.if` 假列而判红。
+
+        2026-12-04：旧 ADD_RE 会把 `ADD COLUMN IF NOT EXISTS \`c\`` 解析成列 `if`
+        （其后 NOT 以 \\w 开头满足正则），同一表两处即误报「裸 ADD COLUMN 重复 ⇒ ERROR 1060」。
+        修法：ADD_RE 显式吃掉 IF NOT EXISTS 前缀，取真实列名且 guarded=True。
+        """
+        ddl = (
+            "ALTER TABLE t_ine ADD COLUMN IF NOT EXISTS c1 VARCHAR(16) DEFAULT NULL;\n"
+        )
+        _write(self.root, EFF, "0010_a.sql", ddl)
+        _write(self.root, EFF, "0011_b.sql", ddl)
+        # 解析出的是真实列 c1，且带 IF NOT EXISTS 守卫；绝不能出现列 'if'。
+        adds = mod.parse_alter_adds(ddl)
+        self.assertIn(("t_ine", "c1", True), [(t, c, g) for t, c, g, _ in adds])
+        self.assertFalse(any(c == "if" for _, c, _, _ in adds))
+        self.assertEqual(self.errors(), [])
+
     def test_IF_NOT_EXISTS的建表撞建表不应判红(self):
         """0047/0058 同款：第二次建表是 no-op。"""
         _write(self.root, EFF, "0005_a.sql", "CREATE TABLE IF NOT EXISTS t_z (\n  id BIGINT NOT NULL,\n  c3 VARCHAR(8) NOT NULL DEFAULT ''\n) ENGINE=InnoDB;\n")

@@ -57,7 +57,7 @@ import {
   parseEnumValues,
   RUNTIME_READONLY_FIELDS,
 } from '../types';
-import { Auth, AuthButton, usePermission } from '@bone/ui';
+import { Auth, AuthButton, PageScaffold, usePermission } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import {
   enumOptionsOf,
@@ -1694,770 +1694,775 @@ const RuntimeDataManagement: React.FC<RuntimeDataManagementProps> = ({ embeddedE
     && (selectedEntity.deliveryMode !== META_DELIVERY_RUNTIME || selectedEntity.status !== META_ENTITY_PUBLISHED);
 
   return (
-    <div className="page">
-      <CommandPalette />
-      {/* 页头：声明本页职责边界。
+
+    <PageScaffold
+      title="采购订单"
+    >
+      <div className="page">
+        <CommandPalette />
+        {/* 页头：声明本页职责边界。
           「业务数据」与实体列表的「数据」按钮、实体工作区的「数据」页签是**同一份数据**，
           区别只在**上下文来源**：本页是跨实体运营台（需自己选实体），后两者已锁定实体。
           此前页面只说「模式 B 是什么」，没说「我什么时候该来这里」，用户因此把它
           当成第三个数据入口，在三个入口间反复试错。 */}
-      {!resolvedId && (
-        <Space direction="vertical" size={0} style={{ marginBottom: 16, width: '100%' }}>
-          <Space size={8} wrap>
-            <Typography.Title level={5} style={{ margin: 0 }}>业务数据</Typography.Title>
-            <Tag color="purple" style={{ fontSize: 12 }}>跨实体数据运营台</Tag>
-          </Space>
-          <Text type="secondary" style={{ fontSize: 12 }}>
+        {!resolvedId && (
+          <Space direction="vertical" size={0} style={{ marginBottom: 16, width: '100%' }}>
+            <Space size={8} wrap>
+              <Typography.Title level={5} style={{ margin: 0 }}>业务数据</Typography.Title>
+              <Tag color="purple" style={{ fontSize: 12 }}>跨实体数据运营台</Tag>
+            </Space>
+            <Text type="secondary" style={{ fontSize: 12 }}>
             跨实体的数据运营台：当你不确定数据在哪个模型、或要跨多个模型巡检记录时使用。
             已知目标实体时，从「业务对象」列表点行内「数据」按钮进入，会自动锁定当前实体、不会看错。
-          </Text>
-        </Space>
-      )}
-      {!resolvedId && (
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginBottom: 16 }}
-          message="仅「自动生成界面 + 已发布」的实体有物理表"
-          description={
-            <>
+            </Text>
+          </Space>
+        )}
+        {!resolvedId && (
+          <Alert
+            type="info"
+            showIcon
+            style={{ marginBottom: 16 }}
+            message="仅「自动生成界面 + 已发布」的实体有物理表"
+            description={
+              <>
               经 <Text code>/api/v1/runtime/entities/&#123;code&#125;/records</Text>{' '}
               直接读写物理表，无需代码生成。手写界面实体请到「代码生成」查看。
-            </>
-          }
-        />
-      )}
-
-      {/* 独立全局路由：实体选择器；嵌入模式不显示 */}
-      {!resolvedId && (
-        <Space style={{ marginBottom: 16 }} wrap>
-          <span>实体：</span>
-          <Select
-            style={{ minWidth: 280 }}
-            placeholder="选择 RUNTIME 已发布实体"
-            value={entityCode ?? undefined}
-            onChange={(code) => {
-              setEntityCode(code);
-              setPage(1);
-            }}
-            options={entities.map((e) => ({
-              value: e.code,
-              label: `${e.displayName} (${e.code}) → ${e.tableName}`,
-            }))}
-            notFoundContent="暂无符合条件的模型，请先在模型管理中创建并发布 RUNTIME 模型"
-            /* W0-2：size 50→500 后候选可达数百个，选择器必须可搜索——
-               否则「去截断」只是把不可达项从「第 51 个之后」推迟到「第 501 个之后」。 */
-            showSearch
-            optionFilterProp="label"
-            filterOption={(input, option) =>
-              String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+              </>
             }
           />
-          <Button icon={<ReloadOutlined />} onClick={load} disabled={!entityCode}>
-            刷新
-          </Button>
-          {/* displayModes 门控：schema 未声明 'create' ⇒ 不提供录入入口（见 schemaDisplayModes 注释） */}
-          {canCreate && (
-            <AuthButton code={BonePermissionCodes.METADATA_RUNTIME_WRITE} type="primary" icon={<PlusOutlined />} onClick={openCreate} disabled={!entityCode}>
-              新建记录
-            </AuthButton>
-          )}
-          {/* 个人显示组：视图切换 / 列设置 / 自伤遮蔽自救（个人覆盖的唯一编辑器）。
-              契约列（列集合/列序/列宽）在建模台「界面设计器」配，发布后全员生效。 */}
-          <PersonalViewBar overlay={overlay} fields={readFields} listView={contractListView} onSaveFilterToView={saveCurrentFilterToView} />
-          {/* 观看者模式开关：同一份数据两套信息密度（Odoo 开发者模式 / Salesforce Setup 同源思路），
-              只有具备建模维护权限的人看得到入口——不可达的能力不占视觉位。 */}
-          <ViewerModeSwitch value={viewerMode} onChange={changeViewerMode} />
-        </Space>
-      )}
+        )}
 
-      {/* 交付口径对照：**实施模式的诊断面板**，不是业务用户的日常信息。
+        {/* 独立全局路由：实体选择器；嵌入模式不显示 */}
+        {!resolvedId && (
+          <Space style={{ marginBottom: 16 }} wrap>
+            <span>实体：</span>
+            <Select
+              style={{ minWidth: 280 }}
+              placeholder="选择 RUNTIME 已发布实体"
+              value={entityCode ?? undefined}
+              onChange={(code) => {
+                setEntityCode(code);
+                setPage(1);
+              }}
+              options={entities.map((e) => ({
+                value: e.code,
+                label: `${e.displayName} (${e.code}) → ${e.tableName}`,
+              }))}
+              notFoundContent="暂无符合条件的模型，请先在模型管理中创建并发布 RUNTIME 模型"
+              /* W0-2：size 50→500 后候选可达数百个，选择器必须可搜索——
+               否则「去截断」只是把不可达项从「第 51 个之后」推迟到「第 501 个之后」。 */
+              showSearch
+              optionFilterProp="label"
+              filterOption={(input, option) =>
+                String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+              }
+            />
+            <Button icon={<ReloadOutlined />} onClick={load} disabled={!entityCode}>
+            刷新
+            </Button>
+            {/* displayModes 门控：schema 未声明 'create' ⇒ 不提供录入入口（见 schemaDisplayModes 注释） */}
+            {canCreate && (
+              <AuthButton code={BonePermissionCodes.METADATA_RUNTIME_WRITE} type="primary" icon={<PlusOutlined />} onClick={openCreate} disabled={!entityCode}>
+              新建记录
+              </AuthButton>
+            )}
+            {/* 个人显示组：视图切换 / 列设置 / 自伤遮蔽自救（个人覆盖的唯一编辑器）。
+              契约列（列集合/列序/列宽）在建模台「界面设计器」配，发布后全员生效。 */}
+            <PersonalViewBar overlay={overlay} fields={readFields} listView={contractListView} onSaveFilterToView={saveCurrentFilterToView} />
+            {/* 观看者模式开关：同一份数据两套信息密度（Odoo 开发者模式 / Salesforce Setup 同源思路），
+              只有具备建模维护权限的人看得到入口——不可达的能力不占视觉位。 */}
+            <ViewerModeSwitch value={viewerMode} onChange={changeViewerMode} />
+          </Space>
+        )}
+
+        {/* 交付口径对照：**实施模式的诊断面板**，不是业务用户的日常信息。
           此前无条件常驻首屏——「契约 / 列表列 / 个人覆盖」都是**建模产物**的内部构造，报销填单人既不关心也无权处理；常态展示还会把真正的异常（自伤遮蔽）
           淹没在噪音里（Nielsen：异常提示必须与日常信息分开，常态化的警告等于没有警告）。
           现在：实施模式看全量卡片；消费面**仅在有可行动异常**时给一行可自救的提示。 */}
-      {!embeddedBlocked && selectedEntity && implMode && (
-        <ContractScopeCard
-          overlay={overlay}
-          fields={writableFields}
-          listView={contractListView}
-          onOpenDesigner={() => navigate(designerPath)}
-        />
-      )}
-      {/* 消费面的异常通道：个人偏好盖住团队契约（被自伤遮蔽）是本页唯一"用户自己能修"的
+        {!embeddedBlocked && selectedEntity && implMode && (
+          <ContractScopeCard
+            overlay={overlay}
+            fields={writableFields}
+            listView={contractListView}
+            onOpenDesigner={() => navigate(designerPath)}
+          />
+        )}
+        {/* 消费面的异常通道：个人偏好盖住团队契约（被自伤遮蔽）是本页唯一"用户自己能修"的
           实施向异常，保留一行 + 一键恢复；无异常时消费面干净，不做任何说明。 */}
-      {!embeddedBlocked && selectedEntity && !implMode && overlay.shadowedColumns.length > 0 && (
-        <Alert
-          type="warning"
-          showIcon
-          style={{ marginBottom: 12 }}
-          message={`有 ${overlay.shadowedColumns.length} 列被你的个人显示设置隐藏了`}
-          description={
-            <Space size={8} wrap>
-              <Text type="secondary" style={{ fontSize: 12 }}>
-                {overlay.shadowedColumns.map((f) => f.displayName || f.code).join('、')}
-              </Text>
-              <Button
-                size="small"
-                onClick={() =>
-                  overlay.shadowedColumns.forEach((f) => overlay.toggleVisible(f.code, true))
-                }
-              >
+        {!embeddedBlocked && selectedEntity && !implMode && overlay.shadowedColumns.length > 0 && (
+          <Alert
+            type="warning"
+            showIcon
+            style={{ marginBottom: 12 }}
+            message={`有 ${overlay.shadowedColumns.length} 列被你的个人显示设置隐藏了`}
+            description={
+              <Space size={8} wrap>
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  {overlay.shadowedColumns.map((f) => f.displayName || f.code).join('、')}
+                </Text>
+                <Button
+                  size="small"
+                  onClick={() =>
+                    overlay.shadowedColumns.forEach((f) => overlay.toggleVisible(f.code, true))
+                  }
+                >
                 恢复显示
-              </Button>
-            </Space>
-          }
-        />
-      )}
+                </Button>
+              </Space>
+            }
+          />
+        )}
 
-      {/* 数据生命周期步骤条：**建模侧 2 步只在实施模式出现**，状态机真实状态链两面都给。
+        {/* 数据生命周期步骤条：**建模侧 2 步只在实施模式出现**，状态机真实状态链两面都给。
           建模侧（模型已定义 / 已发布）是进入本页的**前置条件**——条件已满足却继续占据
           业务用户首屏第一行，等于天天告诉报销人"恭喜你，这张表已经建好了"（中性信息噪音）；
           真正有 news 价值的只有「未发布 / 待建模」这类**实施者才能解决**的异常态。
           状态链可点击下钻 —— 点某状态即把列表筛到该态（q=status:<code>，后端精确匹配）。 */}
-      {!embeddedBlocked && selectedEntity && (implMode || stateChain.length > 0) && (
-        <Card size="small" style={{ marginBottom: 16 }} styles={{ body: { padding: '14px 16px 16px' } }}>
-          <Steps
-            size="small"
-            current={-1}
-            items={[
-              ...(implMode
-                ? [
-                  {
-                    title: (
-                      <a onClick={() => navigate(structurePath)}>{MODEL_STEPS[0].label}</a>
-                    ),
-                    status: 'finish' as const,
-                  },
-                  {
-                    title: selectedEntity.status === META_ENTITY_PUBLISHED ? (
-                      <Text strong style={{ fontSize: 13 }}>{MODEL_STEPS[1].label}</Text>
-                    ) : (
-                      <a onClick={() => navigate(structurePath)}>待发布</a>
-                    ),
-                    status: (selectedEntity.status === META_ENTITY_PUBLISHED ? 'finish' : 'error') as 'finish' | 'error',
-                  },
-                ]
-                : []),
-              ...(stateChain.length > 0
-                ? stateChain.map((code) => {
+        {!embeddedBlocked && selectedEntity && (implMode || stateChain.length > 0) && (
+          <Card size="small" style={{ marginBottom: 16 }} styles={{ body: { padding: '14px 16px 16px' } }}>
+            <Steps
+              size="small"
+              current={-1}
+              items={[
+                ...(implMode
+                  ? [
+                    {
+                      title: (
+                        <a onClick={() => navigate(structurePath)}>{MODEL_STEPS[0].label}</a>
+                      ),
+                      status: 'finish' as const,
+                    },
+                    {
+                      title: selectedEntity.status === META_ENTITY_PUBLISHED ? (
+                        <Text strong style={{ fontSize: 13 }}>{MODEL_STEPS[1].label}</Text>
+                      ) : (
+                        <a onClick={() => navigate(structurePath)}>待发布</a>
+                      ),
+                      status: (selectedEntity.status === META_ENTITY_PUBLISHED ? 'finish' : 'error') as 'finish' | 'error',
+                    },
+                  ]
+                  : []),
+                ...(stateChain.length > 0
+                  ? stateChain.map((code) => {
                   // 下钻态判定：生效条件恰为「单条 status=code」（用户可能另有多条件，
                   // 那时步骤条不算激活——避免「看着高亮但其实还叠着别的筛选」的误判）。
-                  const active =
+                    const active =
                       appliedConditions.length === 1 &&
                       appliedConditions[0].field === 'status' &&
                       appliedConditions[0].value === code;
-                  return {
-                    title: (
-                      <a
-                        onClick={() => {
+                    return {
+                      title: (
+                        <a
+                          onClick={() => {
                           // 再次点击已选中的状态 = 取消筛选（幂等下钻，符合 Ant Design Pro 筛选标签行为）
-                          const nextActive = !active;
-                          const next: { field?: string; op: string; value: string }[] =
+                            const nextActive = !active;
+                            const next: { field?: string; op: string; value: string }[] =
                               nextActive
                                 ? [{ field: 'status', value: code, op: 'eq' }]
                                 : [];
-                          setConditions(next);
-                          setAppliedConditions(next);
-                          setSelectedFilterNote(
-                            nextActive ? `已按状态「${statusLabelOf(code)}」筛选` : null,
-                          );
-                          setPage(1);
-                        }}
-                        style={active ? { fontWeight: 600 } : undefined}
-                      >
-                        {statusLabelOf(code)}
-                      </a>
-                    ),
-                    status: active ? ('process' as const) : ('wait' as const),
-                    description: active ? '已筛选' : undefined,                    };
-                })
-                : []),
-            ]}
-          />
-          {stateChain.length === 0 && (
-            <Text type="secondary" style={{ fontSize: 12 }}>
+                            setConditions(next);
+                            setAppliedConditions(next);
+                            setSelectedFilterNote(
+                              nextActive ? `已按状态「${statusLabelOf(code)}」筛选` : null,
+                            );
+                            setPage(1);
+                          }}
+                          style={active ? { fontWeight: 600 } : undefined}
+                        >
+                          {statusLabelOf(code)}
+                        </a>
+                      ),
+                      status: active ? ('process' as const) : ('wait' as const),
+                      description: active ? '已筛选' : undefined,                    };
+                  })
+                  : []),
+              ]}
+            />
+            {stateChain.length === 0 && (
+              <Text type="secondary" style={{ fontSize: 12 }}>
               该对象未配置状态机，所有记录处于同一状态，无需流转操作。
-            </Text>
-          )}
-        </Card>
-      )}
+              </Text>
+            )}
+          </Card>
+        )}
 
-      {/* 最近操作实体：跨实体高频巡检的一键入口（仅显示 RUNTIME 已发布候选） */}
-      {!resolvedId && recentForRuntime.length > 0 && (
-        <div style={{ marginBottom: 12 }}>
-          <Space size={4} wrap>
-            <Text type="secondary" style={{ fontSize: 12 }}>最近操作：</Text>
-            {recentForRuntime.map((r) => (
-              <Tag
-                key={r.code}
-                style={{ cursor: 'pointer', marginInlineEnd: 4 }}
-                color={entityCode === r.code ? 'processing' : undefined}
-                onClick={() => { setEntityCode(r.code); setPage(1); }}
-              >
-                {r.displayName}
-              </Tag>
-            ))}
-          </Space>
-        </div>
-      )}
+        {/* 最近操作实体：跨实体高频巡检的一键入口（仅显示 RUNTIME 已发布候选） */}
+        {!resolvedId && recentForRuntime.length > 0 && (
+          <div style={{ marginBottom: 12 }}>
+            <Space size={4} wrap>
+              <Text type="secondary" style={{ fontSize: 12 }}>最近操作：</Text>
+              {recentForRuntime.map((r) => (
+                <Tag
+                  key={r.code}
+                  style={{ cursor: 'pointer', marginInlineEnd: 4 }}
+                  color={entityCode === r.code ? 'processing' : undefined}
+                  onClick={() => { setEntityCode(r.code); setPage(1); }}
+                >
+                  {r.displayName}
+                </Tag>
+              ))}
+            </Space>
+          </div>
+        )}
 
-      {/* 物理表 / 交付模式 / 发布状态 —— **实施模式专属**。
+        {/* 物理表 / 交付模式 / 发布状态 —— **实施模式专属**。
           物理表名是 schema 的内部实现：对业务用户零信息量，却给误操作与外部探测提供了
           有效线索（信息最小化原则）；一旦展示还等于承诺"这个表名不会变"——后续重命名
           或分表都会变成一次用户可见的破坏性变更。实施模式下保留，排障需要它。 */}
-      {selectedEntity && implMode && (
-        <Text type="secondary" style={{ display: 'block', marginBottom: 12 }}>
+        {selectedEntity && implMode && (
+          <Text type="secondary" style={{ display: 'block', marginBottom: 12 }}>
           物理表：<Text code>{selectedEntity.tableName}</Text> · 交付模式：
-          {DELIVERY_MODE[selectedEntity.deliveryMode ?? 0]} · 状态：
-          {ENTITY_STATUS[selectedEntity.status]}
-        </Text>
-      )}
-      {/* 实施模式自查：告诉实施者"消费面为此隐藏了什么 / 哪处还需建模"，
+            {DELIVERY_MODE[selectedEntity.deliveryMode ?? 0]} · 状态：
+            {ENTITY_STATUS[selectedEntity.status]}
+          </Text>
+        )}
+        {/* 实施模式自查：告诉实施者"消费面为此隐藏了什么 / 哪处还需建模"，
           对标 Odoo 开发者模式的「技术字段已在常规视图隐藏」提示——**信息没有丢，只是分层**。
           两点纪律：① **点名**（只报"隐藏了 1 个字段"等于让人自己去找）；
           ② 给**修复入口**（发现问题却要手工找路，提示就会被当噪音关掉）。 */}
-      {selectedEntity && implMode && (hiddenKeyFields.length > 0 || labelLessEnums.length > 0) && (
-        <Text type="secondary" style={{ display: 'block', marginBottom: 12, fontSize: 12 }}>
-          <Space size={8} wrap>
-            {hiddenKeyFields.length > 0 && (
-              <Tooltip
-                title={`为可读性临时隐藏：${hiddenKeyFields.map((f) => `${f.displayName || f.code}（${f.code}）`).join('、')}。根治办法是建模侧把它们声明为 REFERENCE 并按 label 回显（如审批人显示人名），而不是靠展示层过滤。`}
-              >
-                <Tag color="orange">
+        {selectedEntity && implMode && (hiddenKeyFields.length > 0 || labelLessEnums.length > 0) && (
+          <Text type="secondary" style={{ display: 'block', marginBottom: 12, fontSize: 12 }}>
+            <Space size={8} wrap>
+              {hiddenKeyFields.length > 0 && (
+                <Tooltip
+                  title={`为可读性临时隐藏：${hiddenKeyFields.map((f) => `${f.displayName || f.code}（${f.code}）`).join('、')}。根治办法是建模侧把它们声明为 REFERENCE 并按 label 回显（如审批人显示人名），而不是靠展示层过滤。`}
+                >
+                  <Tag color="orange">
                   业务视图已隐藏 {hiddenKeyFields.length} 个代理键字段：
-                  {hiddenKeyFields.map((f) => f.displayName || f.code).join('、')}
-                </Tag>
-              </Tooltip>
-            )}
-            {labelLessEnums.map((f) => (
-              <Tooltip
-                key={f.code}
-                title={`枚举「${f.displayName || f.code}」的选项只有 code 没有中文标签，运行时只能显示裸码；改法：结构 Tab 的字段选项里补 {code,label} 对象数组（或绑定系统字典）`}
-              >
-                <Tag color="gold">枚举缺中文标签：{f.displayName || f.code}</Tag>
-              </Tooltip>
-            ))}
-            <a onClick={() => navigate(structurePath)}>去建模台修复</a>
-          </Space>
-        </Text>
-      )}
+                    {hiddenKeyFields.map((f) => f.displayName || f.code).join('、')}
+                  </Tag>
+                </Tooltip>
+              )}
+              {labelLessEnums.map((f) => (
+                <Tooltip
+                  key={f.code}
+                  title={`枚举「${f.displayName || f.code}」的选项只有 code 没有中文标签，运行时只能显示裸码；改法：结构 Tab 的字段选项里补 {code,label} 对象数组（或绑定系统字典）`}
+                >
+                  <Tag color="gold">枚举缺中文标签：{f.displayName || f.code}</Tag>
+                </Tooltip>
+              ))}
+              <a onClick={() => navigate(structurePath)}>去建模台修复</a>
+            </Space>
+          </Text>
+        )}
 
-      {/* strict 契约集合的可观测面：已建模但未列入团队契约的字段不出现在数据列表。
+        {/* strict 契约集合的可观测面：已建模但未列入团队契约的字段不出现在数据列表。
           本页「交付口径对照」给出同源提示——交付工程师「我建的字段呢」
           类困惑就发生在此（字段建了、发布了，但列表里没有，且无任何迹象）。
           低噪音单行提示（不占 Alert 横幅）：列名前 5 个进 Tooltip，全文去「界面设计器」看。
           实施模式专属：这是"列没配好"，业务用户既看不懂也改不了。 */}
-      {implMode && contractListView && outsideContractFields.length > 0 && (
-        <Tooltip
-          title={`${outsideContractFields.map((f) => f.displayName || f.code).join('、')}——已建模但未列入团队列契约，不出现在数据列表；在「界面设计器 → 列表」加入并发布后生效`}
-        >
-          <Text type="secondary" style={{ display: 'block', marginBottom: 12, fontSize: 12, cursor: 'help' }}>
+        {implMode && contractListView && outsideContractFields.length > 0 && (
+          <Tooltip
+            title={`${outsideContractFields.map((f) => f.displayName || f.code).join('、')}——已建模但未列入团队列契约，不出现在数据列表；在「界面设计器 → 列表」加入并发布后生效`}
+          >
+            <Text type="secondary" style={{ display: 'block', marginBottom: 12, fontSize: 12, cursor: 'help' }}>
             有 {outsideContractFields.length} 个字段未列入团队契约（不在列表显示，悬停查看）
-          </Text>
-        </Tooltip>
-      )}
+            </Text>
+          </Tooltip>
+        )}
 
-      {embeddedBlocked && (
-        <Alert
-          type="warning"
-          showIcon
-          style={{ marginBottom: 16 }}
-          message="该实体暂不支持业务数据管理"
-          description={
-            selectedEntity?.deliveryMode !== META_DELIVERY_RUNTIME
-              ? '仅「自动生成界面」交付模式的实体发布后才提供动态 CRUD 数据管理，请改用手写界面实体的业务应用录入数据。'
-              : '请先在工作区「发布」Tab 完成发布，物理表建表后即可在此管理数据。'
-          }
-        />
-      )}
+        {embeddedBlocked && (
+          <Alert
+            type="warning"
+            showIcon
+            style={{ marginBottom: 16 }}
+            message="该实体暂不支持业务数据管理"
+            description={
+              selectedEntity?.deliveryMode !== META_DELIVERY_RUNTIME
+                ? '仅「自动生成界面」交付模式的实体发布后才提供动态 CRUD 数据管理，请改用手写界面实体的业务应用录入数据。'
+                : '请先在工作区「发布」Tab 完成发布，物理表建表后即可在此管理数据。'
+            }
+          />
+        )}
 
-      {!embeddedBlocked && selectedEntity && (
-        <>
-          {/* B1：数据 Tab 空态 —— 无字段时给「补齐字段并发布」结构建议，
+        {!embeddedBlocked && selectedEntity && (
+          <>
+            {/* B1：数据 Tab 空态 —— 无字段时给「补齐字段并发布」结构建议，
               而不是渲染一张零列的空表格（用户会以为「没数据」而非「没字段」） */}
-          {formFields.length === 0 ? (
-            <Empty
-              style={{ margin: '32px 0' }}
-              description={
-                <Space direction="vertical" size={2}>
-                  <Text>该实体还没有可录入的字段</Text>
-                  <Text type="secondary">
+            {formFields.length === 0 ? (
+              <Empty
+                style={{ margin: '32px 0' }}
+                description={
+                  <Space direction="vertical" size={2}>
+                    <Text>该实体还没有可录入的字段</Text>
+                    <Text type="secondary">
                     请先在「结构」页签补齐字段并发布，物理表建表后即可在此录入数据
-                  </Text>
-                </Space>
-              }
-            >
-              <Button type="primary" onClick={() => navigate(structurePath)}>
+                    </Text>
+                  </Space>
+                }
+              >
+                <Button type="primary" onClick={() => navigate(structurePath)}>
                 去结构补齐字段
-              </Button>
-            </Empty>
-          ) : (
-            <>
-              {/* 工具栏必须在「实体详情嵌入」与「独立 /runtime 路由」两种形态下都完整可用。
+                </Button>
+              </Empty>
+            ) : (
+              <>
+                {/* 工具栏必须在「实体详情嵌入」与「独立 /runtime 路由」两种形态下都完整可用。
                   历史实现把整条工具栏包在 `resolvedId &&` 里 ⇒ 独立路由没有回收站入口，
                   用户点了「归档」后再也看不到、也恢复不了这条记录 —— 语义上等同永久删除，
                   正是 Runtime §0.3 / 判据 R13 要防的「软删不可观测」。
                   因此 Segmented 与过滤控件移出门控；「新建/刷新」保留在嵌入模式，
                   独立模式下对照组在上方实体选择器工具栏（已含新建记录 + 刷新）。 */}
-              <Space style={{ marginBottom: 16 }} wrap>
-                {resolvedId && (
-                  <>
-                    {!trashMode && canCreate && (
-                      <AuthButton code={BonePermissionCodes.METADATA_RUNTIME_WRITE} type="primary" icon={<PlusOutlined />} onClick={openCreate}>
+                <Space style={{ marginBottom: 16 }} wrap>
+                  {resolvedId && (
+                    <>
+                      {!trashMode && canCreate && (
+                        <AuthButton code={BonePermissionCodes.METADATA_RUNTIME_WRITE} type="primary" icon={<PlusOutlined />} onClick={openCreate}>
                       新建记录
-                      </AuthButton>
-                    )}
-                    <Button icon={<ReloadOutlined />} onClick={load}>刷新</Button>
-                  </>
-                )}
-                {/* 个人显示组（独立/嵌入两种形态都可用）：个人覆盖编辑器 + 自伤遮蔽自救 */}
-                <PersonalViewBar overlay={overlay} fields={readFields} listView={contractListView} onSaveFilterToView={saveCurrentFilterToView} />
-                {/* 观看者模式开关：同一份数据两套信息密度（Odoo 开发者模式 / Salesforce Setup 同源思路），
+                        </AuthButton>
+                      )}
+                      <Button icon={<ReloadOutlined />} onClick={load}>刷新</Button>
+                    </>
+                  )}
+                  {/* 个人显示组（独立/嵌入两种形态都可用）：个人覆盖编辑器 + 自伤遮蔽自救 */}
+                  <PersonalViewBar overlay={overlay} fields={readFields} listView={contractListView} onSaveFilterToView={saveCurrentFilterToView} />
+                  {/* 观看者模式开关：同一份数据两套信息密度（Odoo 开发者模式 / Salesforce Setup 同源思路），
                     只有具备建模维护权限的人看得到入口——不可达的能力不占视觉位。 */}
-                <ViewerModeSwitch value={viewerMode} onChange={changeViewerMode} />
-                {/* 回收站：软删必须可观测、可恢复。没有这个入口，「归档」就等同于「永久删除」。 */}
-                <Segmented
-                  value={trashMode ? 'trash' : 'active'}
-                  onChange={(v) => {
-                    setTrashMode(v === 'trash');
-                    setPage(1);
-                  }}
-                  options={[
-                    { label: '在用', value: 'active' },
-                    { label: '回收站', value: 'trash' },
-                  ]}
-                />
-                {/* P2-⑤/P1-3：多条件过滤（AND），运算符扩展集。q 契约 = field:value;field:op:value。
-                    显式「查询」提交（不防抖直发）：填到一半的条件不该产出错误口径的结果集。 */}
-                <Space.Compact>
-                  {conditions.map((c, idx) => (
-                    <Space key={idx} size={4} align="start" wrap>
-                      <Select
-                        allowClear
-                        style={{ minWidth: 130 }}
-                        placeholder="筛选字段"
-                        value={c.field}
-                        onChange={(v) => {
-                          setConditions((prev) =>
-                            prev.map((p, i) => (i === idx ? { ...p, field: v } : p)),
-                          );
-                          // 手工改条件即视为用户接管筛选，撤掉步骤条留下的说明
-                          setSelectedFilterNote(null);
-                        }}
-                        options={filterableFields.map((f) => ({
-                          value: f.code,
-                          label: f.displayName || f.code,
-                        }))}
-                      />
-                      <Select
-                        style={{ minWidth: 96 }}
-                        value={c.op}
-                        onChange={(v) => {
-                          setConditions((prev) =>
-                            prev.map((p, i) => (i === idx ? { ...p, op: v } : p)),
-                          );
-                          setSelectedFilterNote(null);
-                        }}
-                        options={FILTER_OP_OPTIONS}
-                      />
-                      <Input
-                        allowClear
-                        style={{ width: 200 }}
-                        placeholder={
-                          c.op === 'in'
-                            ? '多值用逗号分隔（属于）'
-                            : c.op === 'eq'
-                              ? '筛选值（精确匹配）'
-                              : `筛选值（${FILTER_OP_OPTIONS.find((o) => o.value === c.op)?.label ?? c.op}）`
-                        }
-                        value={c.value}
-                        onChange={(e) => {
-                          setConditions((prev) =>
-                            prev.map((p, i) => (i === idx ? { ...p, value: e.target.value } : p)),
-                          );
-                          setSelectedFilterNote(null);
-                        }}
-                        onPressEnter={() => {
-                          setAppliedConditions(conditions);
-                          setPage(1);
-                        }}
-                      />
-                      <Button
-                        icon={<DeleteOutlined />}
-                        onClick={() => {
-                          setConditions((prev) => prev.filter((_, i) => i !== idx));
-                        }}
-                      />
-                    </Space>
-                  ))}
-                  <Button
-                    icon={<PlusOutlined />}
-                    onClick={() => setConditions((prev) => [...prev, { value: '', op: 'eq' }])}
-                  >
-                    添加条件
-                  </Button>
-                  <Button
-                    type="primary"
-                    disabled={conditions.every((c) => !c.field || !c.value.trim())}
-                    onClick={() => {
-                      setAppliedConditions(conditions);
+                  <ViewerModeSwitch value={viewerMode} onChange={changeViewerMode} />
+                  {/* 回收站：软删必须可观测、可恢复。没有这个入口，「归档」就等同于「永久删除」。 */}
+                  <Segmented
+                    value={trashMode ? 'trash' : 'active'}
+                    onChange={(v) => {
+                      setTrashMode(v === 'trash');
                       setPage(1);
                     }}
-                  >
+                    options={[
+                      { label: '在用', value: 'active' },
+                      { label: '回收站', value: 'trash' },
+                    ]}
+                  />
+                  {/* P2-⑤/P1-3：多条件过滤（AND），运算符扩展集。q 契约 = field:value;field:op:value。
+                    显式「查询」提交（不防抖直发）：填到一半的条件不该产出错误口径的结果集。 */}
+                  <Space.Compact>
+                    {conditions.map((c, idx) => (
+                      <Space key={idx} size={4} align="start" wrap>
+                        <Select
+                          allowClear
+                          style={{ minWidth: 130 }}
+                          placeholder="筛选字段"
+                          value={c.field}
+                          onChange={(v) => {
+                            setConditions((prev) =>
+                              prev.map((p, i) => (i === idx ? { ...p, field: v } : p)),
+                            );
+                            // 手工改条件即视为用户接管筛选，撤掉步骤条留下的说明
+                            setSelectedFilterNote(null);
+                          }}
+                          options={filterableFields.map((f) => ({
+                            value: f.code,
+                            label: f.displayName || f.code,
+                          }))}
+                        />
+                        <Select
+                          style={{ minWidth: 96 }}
+                          value={c.op}
+                          onChange={(v) => {
+                            setConditions((prev) =>
+                              prev.map((p, i) => (i === idx ? { ...p, op: v } : p)),
+                            );
+                            setSelectedFilterNote(null);
+                          }}
+                          options={FILTER_OP_OPTIONS}
+                        />
+                        <Input
+                          allowClear
+                          style={{ width: 200 }}
+                          placeholder={
+                            c.op === 'in'
+                              ? '多值用逗号分隔（属于）'
+                              : c.op === 'eq'
+                                ? '筛选值（精确匹配）'
+                                : `筛选值（${FILTER_OP_OPTIONS.find((o) => o.value === c.op)?.label ?? c.op}）`
+                          }
+                          value={c.value}
+                          onChange={(e) => {
+                            setConditions((prev) =>
+                              prev.map((p, i) => (i === idx ? { ...p, value: e.target.value } : p)),
+                            );
+                            setSelectedFilterNote(null);
+                          }}
+                          onPressEnter={() => {
+                            setAppliedConditions(conditions);
+                            setPage(1);
+                          }}
+                        />
+                        <Button
+                          icon={<DeleteOutlined />}
+                          aria-label={`删除筛选条件 ${idx + 1}`}
+                          onClick={() => {
+                            setConditions((prev) => prev.filter((_, i) => i !== idx));
+                          }}
+                        />
+                      </Space>
+                    ))}
+                    <Button
+                      icon={<PlusOutlined />}
+                      onClick={() => setConditions((prev) => [...prev, { value: '', op: 'eq' }])}
+                    >
+                    添加条件
+                    </Button>
+                    <Button
+                      type="primary"
+                      disabled={conditions.every((c) => !c.field || !c.value.trim())}
+                      onClick={() => {
+                        setAppliedConditions(conditions);
+                        setPage(1);
+                      }}
+                    >
                     查询
-                  </Button>
-                  {appliedConditions.length > 0 && (
-                    <Button
-                      onClick={() => {
-                        setConditions([]);
-                        setAppliedConditions([]);
-                        setSelectedFilterNote(null);
-                        setPage(1);
-                      }}
-                    >
+                    </Button>
+                    {appliedConditions.length > 0 && (
+                      <Button
+                        onClick={() => {
+                          setConditions([]);
+                          setAppliedConditions([]);
+                          setSelectedFilterNote(null);
+                          setPage(1);
+                        }}
+                      >
                       重置
-                    </Button>
-                  )}
-                </Space.Compact>
-              </Space>
+                      </Button>
+                    )}
+                  </Space.Compact>
+                </Space>
 
-              {/* 筛选口径留痕：步骤条下钻/多条件查询改变了列表口径但 URL/工具栏都不体现，
+                {/* 筛选口径留痕：步骤条下钻/多条件查询改变了列表口径但 URL/工具栏都不体现，
                   不提示的话用户会误判「数据变少了」（详见 selectedFilterNote 注释）。 */}
-              {selectedFilterNote && (
-                <Alert
-                  type="info"
-                  showIcon
-                  style={{ marginBottom: 12 }}
-                  message={selectedFilterNote}
-                  action={
-                    <Button
-                      size="small"
-                      onClick={() => {
-                        setConditions([]);
-                        setAppliedConditions([]);
-                        setSelectedFilterNote(null);
-                        setPage(1);
-                      }}
-                    >
+                {selectedFilterNote && (
+                  <Alert
+                    type="info"
+                    showIcon
+                    style={{ marginBottom: 12 }}
+                    message={selectedFilterNote}
+                    action={
+                      <Button
+                        size="small"
+                        onClick={() => {
+                          setConditions([]);
+                          setAppliedConditions([]);
+                          setSelectedFilterNote(null);
+                          setPage(1);
+                        }}
+                      >
                       清除筛选
-                    </Button>
-                  }
-                />
-              )}
+                      </Button>
+                    }
+                  />
+                )}
 
-              <Table<RuntimeRecord>
-                rowKey={(row) => recordId(row) || JSON.stringify(row)}
-                loading={loading}
-                columns={tableColumns}
-                dataSource={data}
-                size={tableSizeOf(overlay.activeOv.density)}
-                scroll={{ x: true }}
-                /* 排序交给后端：列排序变化 → 受控状态 → sort 契约（- 前缀降序） */
-                onChange={(_pagination, _filters, sorter) => {
-                  const s = Array.isArray(sorter) ? sorter[0] : sorter;
-                  const field = s?.field ?? s?.columnKey;
-                  if (s?.order && field) {
-                    setSortField(String(field));
-                    setSortDesc(s.order === 'descend');
-                  } else {
-                    setSortField(undefined);
-                    setSortDesc(false);
-                  }
-                }}
-                pagination={{
-                  current: page,
-                  pageSize,
-                  total,
-                  showSizeChanger: true,
-                  onChange: (p, ps) => {
-                    setPage(p);
-                    setPageSize(ps);
-                  },
-                }}
-                /* 空态必须区分「没有数据」与「筛选后没匹配」：前者要给录入 CTA，
+                <Table<RuntimeRecord>
+                  rowKey={(row) => recordId(row) || JSON.stringify(row)}
+                  loading={loading}
+                  columns={tableColumns}
+                  dataSource={data}
+                  size={tableSizeOf(overlay.activeOv.density)}
+                  scroll={{ x: true }}
+                  /* 排序交给后端：列排序变化 → 受控状态 → sort 契约（- 前缀降序） */
+                  onChange={(_pagination, _filters, sorter) => {
+                    const s = Array.isArray(sorter) ? sorter[0] : sorter;
+                    const field = s?.field ?? s?.columnKey;
+                    if (s?.order && field) {
+                      setSortField(String(field));
+                      setSortDesc(s.order === 'descend');
+                    } else {
+                      setSortField(undefined);
+                      setSortDesc(false);
+                    }
+                  }}
+                  pagination={{
+                    current: page,
+                    pageSize,
+                    total,
+                    showSizeChanger: true,
+                    onChange: (p, ps) => {
+                      setPage(p);
+                      setPageSize(ps);
+                    },
+                  }}
+                  /* 空态必须区分「没有数据」与「筛选后没匹配」：前者要给录入 CTA，
                    后者要给清除筛选 CTA —— 同一个 antd 默认 Empty 会让用户在
                    「我明明录了 50 条」和「筛选条件写错了」之间反复猜。 */
-                locale={{
-                  emptyText: (
-                    <Empty description={null}>
-                      {appliedConditions.some((c) => c.field && c.value.trim()) ? (
-                        <Space direction="vertical" size={4}>
-                          <Text>
+                  locale={{
+                    emptyText: (
+                      <Empty description={null}>
+                        {appliedConditions.some((c) => c.field && c.value.trim()) ? (
+                          <Space direction="vertical" size={4}>
+                            <Text>
                             没有匹配「
-                            {appliedConditions
-                              .filter((c) => c.field && c.value.trim())
-                              .map((c) => {
-                                const f = filterableFields.find((pf) => pf.code === c.field);
-                                return `${f?.displayName || c.field} = ${c.value.trim()}`;
-                              })
-                              .join(' 且 ')}
+                              {appliedConditions
+                                .filter((c) => c.field && c.value.trim())
+                                .map((c) => {
+                                  const f = filterableFields.find((pf) => pf.code === c.field);
+                                  return `${f?.displayName || c.field} = ${c.value.trim()}`;
+                                })
+                                .join(' 且 ')}
                             」的记录
-                          </Text>
-                          <Button
-                            onClick={() => {
-                              setConditions([]);
-                              setAppliedConditions([]);
-                              setSelectedFilterNote(null);
-                              setPage(1);
-                            }}
-                          >
+                            </Text>
+                            <Button
+                              onClick={() => {
+                                setConditions([]);
+                                setAppliedConditions([]);
+                                setSelectedFilterNote(null);
+                                setPage(1);
+                              }}
+                            >
                             清除筛选条件
-                          </Button>
-                        </Space>
-                      ) : trashMode ? (
-                        <Space direction="vertical" size={4}>
-                          <Text>回收站是空的</Text>
-                          <Text type="secondary" style={{ fontSize: 12 }}>
+                            </Button>
+                          </Space>
+                        ) : trashMode ? (
+                          <Space direction="vertical" size={4}>
+                            <Text>回收站是空的</Text>
+                            <Text type="secondary" style={{ fontSize: 12 }}>
                             归档的记录会出现在这里，可随时恢复
-                          </Text>
-                        </Space>
-                      ) : (
-                        <Space direction="vertical" size={4}>
-                          <Text>还没有任何记录</Text>
-                          <Text type="secondary" style={{ fontSize: 12 }}>
+                            </Text>
+                          </Space>
+                        ) : (
+                          <Space direction="vertical" size={4}>
+                            <Text>还没有任何记录</Text>
+                            <Text type="secondary" style={{ fontSize: 12 }}>
                             点击「新建记录」录入第一条
-                          </Text>
-                        </Space>
-                      )}
-                    </Empty>
-                  ),
-                }}
-              />
-            </>
-          )}
-        </>
-      )}
+                            </Text>
+                          </Space>
+                        )}
+                      </Empty>
+                    ),
+                  }}
+                />
+              </>
+            )}
+          </>
+        )}
 
-      <Modal
-        title={`${editing ? '编辑记录' : '新建记录'}${useSchemaForm ? ' · 协议表单' : ''}${useSchemaForm && formMode === 'view' ? ' · 只读' : ''}`}
-        open={modalOpen}
-        onCancel={() => setModalOpen(false)}
-        onOk={useSchemaForm ? undefined : handleSubmit}
-        footer={useSchemaForm ? null : undefined}
-        width={useSchemaForm ? 880 : 560}
-        destroyOnHidden
-        /* 长表单防溢出：协议表单字段多（如 8 字段两分区），不限高时弹窗底部
+        <Modal
+          title={`${editing ? '编辑记录' : '新建记录'}${useSchemaForm ? ' · 协议表单' : ''}${useSchemaForm && formMode === 'view' ? ' · 只读' : ''}`}
+          open={modalOpen}
+          onCancel={() => setModalOpen(false)}
+          onOk={useSchemaForm ? undefined : handleSubmit}
+          footer={useSchemaForm ? null : undefined}
+          width={useSchemaForm ? 880 : 560}
+          destroyOnHidden
+          /* 长表单防溢出：协议表单字段多（如 8 字段两分区），不限高时弹窗底部
            「提交」按钮被挤出视口且 fixed 弹窗不随页面滚动 ⇒ 真实用户点不到。
            body 限高 + 内部滚动是 antd 长表单 Modal 的标准做法。 */
-        styles={{ body: { maxHeight: 'calc(100vh - 280px)', overflowY: 'auto' } }}
-      >
-        {useSchemaForm && uiSchemaPipe.schema && entityCode ? (
-          <>
-            {uiSchemaPipe.status === 'warn-unknown-minor' && (
-              <Alert
-                type="warning"
-                showIcon
-                style={{ marginBottom: 12 }}
-                message="界面协议有新版本字段，当前页面可能未展示全部内容"
-              />
-            )}
-            <BoneDynamicForm
-              schema={uiSchemaPipe.schema}
-              fields={fields}
-              record={(editing ?? undefined) as Record<string, unknown> | undefined}
-              recordId={editing ? recordId(editing) : undefined}
-              entityCode={entityCode}
-              displayMode={formMode}
-              ctx={uiCtx}
-              onSubmit={handleSchemaSubmit}
-              quiet
-            />
-          </>
-        ) : (
-          <>
-            {/* 抽屉内状态进度：只在该实体**确有状态机**且记录状态在链上时显示。
-            标签取自 status 字段的 ENUM 码表（makeStatusLabelOf），不硬编码业务状态。 */}
-            {editing && stateChain.length > 0 && editingStateIdx >= 0 && (
-              <Steps
-                size="small"
-                current={editingStateIdx}
-                items={stateChain.map((code) => ({ title: statusLabelOf(code) }))}
-                style={{ marginBottom: 16 }}
-              />
-            )}
-            <Form form={form} layout="vertical">
-              {conflict && (
+          styles={{ body: { maxHeight: 'calc(100vh - 280px)', overflowY: 'auto' } }}
+        >
+          {useSchemaForm && uiSchemaPipe.schema && entityCode ? (
+            <>
+              {uiSchemaPipe.status === 'warn-unknown-minor' && (
                 <Alert
                   type="warning"
                   showIcon
                   style={{ marginBottom: 12 }}
-                  message={
-                    conflictDiff.length > 0
-                      ? `记录已被他人修改（${conflictDiff.length} 个字段与你的提交不同）`
-                      : '记录已被他人修改'
-                  }
-                  description="下方表单已重新加载最新数据，请确认后再次提交。"
-                  action={
-                    conflictDiff.length > 0 ? (
-                      <Button size="small" onClick={() => setDiffOpen(true)}>
+                  message="界面协议有新版本字段，当前页面可能未展示全部内容"
+                />
+              )}
+              <BoneDynamicForm
+                schema={uiSchemaPipe.schema}
+                fields={fields}
+                record={(editing ?? undefined) as Record<string, unknown> | undefined}
+                recordId={editing ? recordId(editing) : undefined}
+                entityCode={entityCode}
+                displayMode={formMode}
+                ctx={uiCtx}
+                onSubmit={handleSchemaSubmit}
+                quiet
+              />
+            </>
+          ) : (
+            <>
+              {/* 抽屉内状态进度：只在该实体**确有状态机**且记录状态在链上时显示。
+            标签取自 status 字段的 ENUM 码表（makeStatusLabelOf），不硬编码业务状态。 */}
+              {editing && stateChain.length > 0 && editingStateIdx >= 0 && (
+                <Steps
+                  size="small"
+                  current={editingStateIdx}
+                  items={stateChain.map((code) => ({ title: statusLabelOf(code) }))}
+                  style={{ marginBottom: 16 }}
+                />
+              )}
+              <Form form={form} layout="vertical">
+                {conflict && (
+                  <Alert
+                    type="warning"
+                    showIcon
+                    style={{ marginBottom: 12 }}
+                    message={
+                      conflictDiff.length > 0
+                        ? `记录已被他人修改（${conflictDiff.length} 个字段与你的提交不同）`
+                        : '记录已被他人修改'
+                    }
+                    description="下方表单已重新加载最新数据，请确认后再次提交。"
+                    action={
+                      conflictDiff.length > 0 ? (
+                        <Button size="small" onClick={() => setDiffOpen(true)}>
                     查看差异
-                      </Button>
-                    ) : undefined
-                  }
-                />
-              )}
-              {formFields.length === 0 ? (
-                <Alert
-                  type="warning"
-                  message="该模型尚未配置建模字段，请先在模型详情的「结构」页签中维护"
-                />
-              ) : (
-                formFields.map((f) => <div key={f.id}>{renderFieldInput(f)}</div>)
-              )}
-            </Form>
-          </>
-        )}
-      </Modal>
+                        </Button>
+                      ) : undefined
+                    }
+                  />
+                )}
+                {formFields.length === 0 ? (
+                  <Alert
+                    type="warning"
+                    message="该模型尚未配置建模字段，请先在模型详情的「结构」页签中维护"
+                  />
+                ) : (
+                  formFields.map((f) => <div key={f.id}>{renderFieldInput(f)}</div>)
+                )}
+              </Form>
+            </>
+          )}
+        </Modal>
 
-      {/* 412 冲突「查看差异」：逐字段展示「你的提交」vs「当前线上值」 */}
-      <Modal
-        title="与线上数据的差异"
-        open={diffOpen}
-        onCancel={() => setDiffOpen(false)}
-        footer={<Button onClick={() => setDiffOpen(false)}>关闭</Button>}
-        width={560}
-        destroyOnHidden
-      >
-        <Table<ConflictDiffRow>
-          rowKey="code"
-          size="small"
-          pagination={false}
-          dataSource={conflictDiff}
-          columns={[
-            { title: '字段', dataIndex: 'name', width: 140, ellipsis: true },
-            {
-              title: '你的提交',
-              dataIndex: 'mine',
-              render: (v: unknown) =>
-                v == null || v === '' ? <Text type="secondary">（空）</Text> : String(v),
-            },
-            {
-              title: '当前线上值',
-              dataIndex: 'theirs',
-              render: (v: unknown) =>
-                v == null || v === '' ? <Text type="secondary">（空）</Text> : String(v),
-            },
-          ]}
-        />
-        <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 12 }}>
-          表单已载入线上最新值；确认后再提交，提交会自动带上新的 ETag。
-        </Text>
-      </Modal>
-
-      {/* 状态机动作执行弹窗：按动作定义的 params_schema 动态渲染入参；无参动作直接确认执行 */}
-      <Modal
-        title={actionModal.def ? `动作：${actionModal.def.label}` : '执行动作'}
-        open={actionModal.open}
-        onCancel={() => setActionModal({ open: false, def: null, record: null })}
-        onOk={handleActionSubmit}
-        width={520}
-        destroyOnHidden
-      >
-        {actionModal.def?.requiresIdempotencyKey && (
-          <Alert
-            type="warning"
-            showIcon
-            style={{ marginBottom: 12 }}
-            message="资金类动作已自动携带 Idempotency-Key，重复提交不会二次打款"
+        {/* 412 冲突「查看差异」：逐字段展示「你的提交」vs「当前线上值」 */}
+        <Modal
+          title="与线上数据的差异"
+          open={diffOpen}
+          onCancel={() => setDiffOpen(false)}
+          footer={<Button onClick={() => setDiffOpen(false)}>关闭</Button>}
+          width={560}
+          destroyOnHidden
+        >
+          <Table<ConflictDiffRow>
+            rowKey="code"
+            size="small"
+            pagination={false}
+            dataSource={conflictDiff}
+            columns={[
+              { title: '字段', dataIndex: 'name', width: 140, ellipsis: true },
+              {
+                title: '你的提交',
+                dataIndex: 'mine',
+                render: (v: unknown) =>
+                  v == null || v === '' ? <Text type="secondary">（空）</Text> : String(v),
+              },
+              {
+                title: '当前线上值',
+                dataIndex: 'theirs',
+                render: (v: unknown) =>
+                  v == null || v === '' ? <Text type="secondary">（空）</Text> : String(v),
+              },
+            ]}
           />
-        )}
-        <Form form={actionForm} layout="vertical">
-          {/* 入参按 Describe 声明的 params[] 动态渲染 —— 前端禁止硬编码参数名。
+          <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 12 }}>
+          表单已载入线上最新值；确认后再提交，提交会自动带上新的 ETag。
+          </Text>
+        </Modal>
+
+        {/* 状态机动作执行弹窗：按动作定义的 params_schema 动态渲染入参；无参动作直接确认执行 */}
+        <Modal
+          title={actionModal.def ? `动作：${actionModal.def.label}` : '执行动作'}
+          open={actionModal.open}
+          onCancel={() => setActionModal({ open: false, def: null, record: null })}
+          onOk={handleActionSubmit}
+          width={520}
+          destroyOnHidden
+        >
+          {actionModal.def?.requiresIdempotencyKey && (
+            <Alert
+              type="warning"
+              showIcon
+              style={{ marginBottom: 12 }}
+              message="资金类动作已自动携带 Idempotency-Key，重复提交不会二次打款"
+            />
+          )}
+          <Form form={actionForm} layout="vertical">
+            {/* 入参按 Describe 声明的 params[] 动态渲染 —— 前端禁止硬编码参数名。
               控件按声明 type 选择（§4.8.2：string/number/integer/boolean/enum），
               使金额/数量类入参成为真正的数值、布尔类成为开关，而非一律文本输入框。 */}
-          {actionModal.def?.params?.map((p) => {
-            const ptype = (p.type || 'STRING').toUpperCase();
-            const isEnum = ptype === 'ENUM' && p.enumValues && p.enumValues.length > 0;
-            const isNumber = ptype === 'NUMBER' || ptype === 'INTEGER' || ptype === 'LONG';
-            const isBool = ptype === 'BOOLEAN';
-            const control = isEnum ? (
-              <Select
-                placeholder="请选择"
-                options={(p.enumValues ?? []).map((v) => ({ value: v, label: v }))}
-              />
-            ) : isNumber ? (
-              <InputNumber style={{ width: '100%' }} />
-            ) : isBool ? (
-              <Switch />
-            ) : (
-              <Input placeholder={p.label || p.code} />
-            );
-            return (
-              <Form.Item
-                key={p.code}
-                name={p.code}
-                label={p.label || p.code}
-                valuePropName={isBool ? 'checked' : 'value'}
-                rules={p.required && !isBool ? [{ required: true, message: `请填写${p.label || p.code}` }] : []}
-              >
-                {control}
-              </Form.Item>
-            );
-          })}
-          {actionModal.def && (!actionModal.def.params || actionModal.def.params.length === 0) && (
-            <Alert type="info" showIcon message="该动作无需额外参数，确认即执行" />
-          )}
-        </Form>
-      </Modal>
+            {actionModal.def?.params?.map((p) => {
+              const ptype = (p.type || 'STRING').toUpperCase();
+              const isEnum = ptype === 'ENUM' && p.enumValues && p.enumValues.length > 0;
+              const isNumber = ptype === 'NUMBER' || ptype === 'INTEGER' || ptype === 'LONG';
+              const isBool = ptype === 'BOOLEAN';
+              const control = isEnum ? (
+                <Select
+                  placeholder="请选择"
+                  options={(p.enumValues ?? []).map((v) => ({ value: v, label: v }))}
+                />
+              ) : isNumber ? (
+                <InputNumber style={{ width: '100%' }} />
+              ) : isBool ? (
+                <Switch />
+              ) : (
+                <Input placeholder={p.label || p.code} />
+              );
+              return (
+                <Form.Item
+                  key={p.code}
+                  name={p.code}
+                  label={p.label || p.code}
+                  valuePropName={isBool ? 'checked' : 'value'}
+                  rules={p.required && !isBool ? [{ required: true, message: `请填写${p.label || p.code}` }] : []}
+                >
+                  {control}
+                </Form.Item>
+              );
+            })}
+            {actionModal.def && (!actionModal.def.params || actionModal.def.params.length === 0) && (
+              <Alert type="info" showIcon message="该动作无需额外参数，确认即执行" />
+            )}
+          </Form>
+        </Modal>
 
-      {/* 记录详情抽屉（P2-②）：全字段只读 + 动作执行时间线。
+        {/* 记录详情抽屉（P2-②）：全字段只读 + 动作执行时间线。
           时间线 = meta_runtime_action_execution 按记录回放（P0-2 保证半事务也有行），
           状态色：成功=绿 / 失败=红 / 执行中=蓝 / 孤儿=橙（禁自动重放，须对账）。 */}
-      <Drawer
-        title={
+        <Drawer
+          title={
           /* 标题同样按模式给标识：业务视图 →「报销单号：BX-…」，实施模式 → 带主记录 ID。
              标题是用户判别"我在看哪一条"的唯一锚点，用代理键做锚点等于没有锚点。 */
-          detailDrawer.record
-            ? `记录详情 · ${recordIdentityOf(detailDrawer.record, writableFields, viewerMode)}`
-            : '记录详情'
-        }
-        open={detailDrawer.open}
-        onClose={() => setDetailDrawer({ open: false, record: null })}
-        width={560}
-        destroyOnHidden
-      >
-        {detailDrawer.record && (
-          <Space direction="vertical" size={16} style={{ width: '100%' }}>
-            {execDetail ? (
+            detailDrawer.record
+              ? `记录详情 · ${recordIdentityOf(detailDrawer.record, writableFields, viewerMode)}`
+              : '记录详情'
+          }
+          open={detailDrawer.open}
+          onClose={() => setDetailDrawer({ open: false, record: null })}
+          width={560}
+          destroyOnHidden
+        >
+          {detailDrawer.record && (
+            <Space direction="vertical" size={16} style={{ width: '100%' }}>
+              {execDetail ? (
               /* 协议详情视图（views.detail 投影）：页头关键信息条 + 分区逐控件。
                  * ctx 必须透传：字段级角色可见性（props.roles）在此生效——否则表单里
                  * 按角色隐藏的字段会在详情抽屉全量泄露（本组件曾不接 ctx，是唯一绕过
                  * fieldVisible 的渲染面）。 */
-              <RuntimeDetailView detail={execDetail} fields={fields} record={detailDrawer.record} ctx={uiCtx} />
-            ) : (
-              /* 回落：全字段平铺（未配置 views.detail 的存量实体） */
-              <Descriptions
-                size="small"
-                column={1}
-                bordered
-                styles={{ label: { width: 132 } }}
-                items={visibleFieldsFor(fields, viewerMode)
-                  .filter((f) => !RUNTIME_READONLY_FIELDS.has(f.code))
-                  .map((f) => ({
-                    key: f.code,
-                    label: f.displayName || f.code,
-                    // ENUM 回显 label 而非裸 code（cnc → 数控机床）：与协议投影同口径
-                    children: detailValueOf(f, detailDrawer.record?.[f.code]),
-                  }))}
-              />
-            )}
-            {/* 审批进度（引擎真源）：单据提交后「卡在谁那里 / 为什么退回」的唯一可查入口。
-                放在动作时间线之上——用户先关心流程到哪一步，再看技术性执行留痕。 */}
-            <ApprovalProgress data={approvalInfo} loading={approvalLoading} />
-            <div>
-              <Typography.Title level={5} style={{ marginTop: 0 }}>
-                动作执行时间线
-              </Typography.Title>
-              {executionsLoading ? (
-                <div style={{ padding: 24, textAlign: 'center' }}>
-                  <Timeline pending="加载中…" />
-                </div>
-              ) : executions.length === 0 ? (
-                <Empty description="该记录还没有执行过动作" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                <RuntimeDetailView detail={execDetail} fields={fields} record={detailDrawer.record} ctx={uiCtx} />
               ) : (
-                <Timeline
-                  items={executions.map((ex) => {
-                    const meta =
+              /* 回落：全字段平铺（未配置 views.detail 的存量实体） */
+                <Descriptions
+                  size="small"
+                  column={1}
+                  bordered
+                  styles={{ label: { width: 132 } }}
+                  items={visibleFieldsFor(fields, viewerMode)
+                    .filter((f) => !RUNTIME_READONLY_FIELDS.has(f.code))
+                    .map((f) => ({
+                      key: f.code,
+                      label: f.displayName || f.code,
+                      // ENUM 回显 label 而非裸 code（cnc → 数控机床）：与协议投影同口径
+                      children: detailValueOf(f, detailDrawer.record?.[f.code]),
+                    }))}
+                />
+              )}
+              {/* 审批进度（引擎真源）：单据提交后「卡在谁那里 / 为什么退回」的唯一可查入口。
+                放在动作时间线之上——用户先关心流程到哪一步，再看技术性执行留痕。 */}
+              <ApprovalProgress data={approvalInfo} loading={approvalLoading} />
+              <div>
+                <Typography.Title level={5} style={{ marginTop: 0 }}>
+                动作执行时间线
+                </Typography.Title>
+                {executionsLoading ? (
+                  <div style={{ padding: 24, textAlign: 'center' }}>
+                    <Timeline pending="加载中…" />
+                  </div>
+                ) : executions.length === 0 ? (
+                  <Empty description="该记录还没有执行过动作" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                ) : (
+                  <Timeline
+                    items={executions.map((ex) => {
+                      const meta =
                       ex.status === 1
                         ? { color: 'green', label: '成功' }
                         : ex.status === 2
@@ -2465,91 +2470,91 @@ const RuntimeDataManagement: React.FC<RuntimeDataManagementProps> = ({ embeddedE
                           : ex.status === 3
                             ? { color: 'blue', label: '执行中' }
                             : { color: 'orange', label: '孤儿' };
-                    return {
-                      color: meta.color,
-                      children: (
-                        <div>
-                          <Space size={8} wrap>
-                            <Text strong>{ex.actionCode}</Text>
-                            <Tag color={meta.color}>{meta.label}</Tag>
-                            <Text type="secondary" style={{ fontSize: 12 }}>
-                              {ex.createdAt ? formatDate(ex.createdAt) : '—'}
-                            </Text>
-                            {ex.operatorId && (
+                      return {
+                        color: meta.color,
+                        children: (
+                          <div>
+                            <Space size={8} wrap>
+                              <Text strong>{ex.actionCode}</Text>
+                              <Tag color={meta.color}>{meta.label}</Tag>
                               <Text type="secondary" style={{ fontSize: 12 }}>
-                                操作人 {ex.operatorId}
+                                {ex.createdAt ? formatDate(ex.createdAt) : '—'}
                               </Text>
+                              {ex.operatorId && (
+                                <Text type="secondary" style={{ fontSize: 12 }}>
+                                操作人 {ex.operatorId}
+                                </Text>
+                              )}
+                            </Space>
+                            {ex.resultJson && (
+                              <Typography.Paragraph
+                                type="secondary"
+                                style={{ marginBottom: 0, fontSize: 12, wordBreak: 'break-all' }}
+                              >
+                                {ex.resultJson}
+                              </Typography.Paragraph>
                             )}
-                          </Space>
-                          {ex.resultJson && (
-                            <Typography.Paragraph
-                              type="secondary"
-                              style={{ marginBottom: 0, fontSize: 12, wordBreak: 'break-all' }}
-                            >
-                              {ex.resultJson}
-                            </Typography.Paragraph>
-                          )}
-                        </div>
-                      ),
-                    };
-                  })}
-                />
-              )}
-            </div>
-          </Space>
-        )}
-      </Drawer>
+                          </div>
+                        ),
+                      };
+                    })}
+                  />
+                )}
+              </div>
+            </Space>
+          )}
+        </Drawer>
 
-      {/* G10：子表明细（CHILD_TABLE）整组替换编辑器 —— 键驱动通用行编辑，
+        {/* G10：子表明细（CHILD_TABLE）整组替换编辑器 —— 键驱动通用行编辑，
           必填/类型校验由后端 RuntimeWriteValidator 兜底（422 明细错误信息）。 */}
-      <Modal
-        title={`明细：${childModal.field?.displayName ?? ''}`}
-        open={childModal.open}
-        onCancel={() => setChildModal({ open: false, record: null, field: null })}
-        onOk={handleChildrenSave}
-        width={760}
-        destroyOnHidden
-      >
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginBottom: 12 }}
-          /* 同一件事，两种说法：业务用户得到「保存会覆盖全部明细行」的结果提示；
+        <Modal
+          title={`明细：${childModal.field?.displayName ?? ''}`}
+          open={childModal.open}
+          onCancel={() => setChildModal({ open: false, record: null, field: null })}
+          onOk={handleChildrenSave}
+          width={760}
+          destroyOnHidden
+        >
+          <Alert
+            type="info"
+            showIcon
+            style={{ marginBottom: 12 }}
+            /* 同一件事，两种说法：业务用户得到「保存会覆盖全部明细行」的结果提示；
              实施者额外看到事务实现（同事务先删后插）与记录标识（含雪花主键）——
              后者是排障线索，前者只是噪音，甚至会引发"什么叫事务"的支持工单。 */
-          message={implMode ? '保存时整组替换明细行（同事务先删后插）' : '保存后用本次填写的内容覆盖全部明细行'}
-          description={recordIdentityOf(childModal.record, writableFields, viewerMode)}
-        />
-        <Space style={{ marginBottom: 12 }} wrap>
-          <Button
-            size="small"
-            type="dashed"
-            icon={<PlusOutlined />}
-            /* 新增行带稳定临时行键 __rowKey（保存前剔除），替代 rowKey 的废弃 index 参数 */
-            onClick={() => setChildRows((r) => [...r, { __rowKey: `new-${++childRowSeq.current}` }])}
-          >
+            message={implMode ? '保存时整组替换明细行（同事务先删后插）' : '保存后用本次填写的内容覆盖全部明细行'}
+            description={recordIdentityOf(childModal.record, writableFields, viewerMode)}
+          />
+          <Space style={{ marginBottom: 12 }} wrap>
+            <Button
+              size="small"
+              type="dashed"
+              icon={<PlusOutlined />}
+              /* 新增行带稳定临时行键 __rowKey（保存前剔除），替代 rowKey 的废弃 index 参数 */
+              onClick={() => setChildRows((r) => [...r, { __rowKey: `new-${++childRowSeq.current}` }])}
+            >
             添加明细行
-          </Button>
-          <Text type="secondary" style={{ fontSize: 12 }}>
-            {childRows.length} 行
-          </Text>
-          <Text style={{ fontSize: 12, marginLeft: 16 }}>
-            合计：
-            <Text strong style={{ fontFamily: 'ui-monospace, monospace' }}>
-              ¥{formatNumber(childSumOf(childRows), { minimumFractionDigits: 2 })}
-              {/* C3：保存后由后端 ReimbursementChildAmountAggregator 事务内回填头表 amount，前端实时预览 */}
+            </Button>
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              {childRows.length} 行
             </Text>
-            <Text type="secondary" style={{ fontSize: 12, marginLeft: 6 }}>（保存后自动回填头表金额）</Text>
-          </Text>
-        </Space>
-        <Table<RuntimeChildRow>
+            <Text style={{ fontSize: 12, marginLeft: 16 }}>
+            合计：
+              <Text strong style={{ fontFamily: 'ui-monospace, monospace' }}>
+              ¥{formatNumber(childSumOf(childRows), { minimumFractionDigits: 2 })}
+                {/* C3：保存后由后端 ReimbursementChildAmountAggregator 事务内回填头表 amount，前端实时预览 */}
+              </Text>
+              <Text type="secondary" style={{ fontSize: 12, marginLeft: 6 }}>（保存后自动回填头表金额）</Text>
+            </Text>
+          </Space>
+          <Table<RuntimeChildRow>
           /* 行键：既有行用后端 id，新增行用临时 __rowKey —— 不再取用已废弃的 index 参数 */
-          rowKey={(row) => String(row.__rowKey ?? row.id ?? '')}
-          size="small"
-          pagination={false}
-          scroll={{ x: true }}
-          dataSource={childRows}
-          columns={
+            rowKey={(row) => String(row.__rowKey ?? row.id ?? '')}
+            size="small"
+            pagination={false}
+            scroll={{ x: true }}
+            dataSource={childRows}
+            columns={
             [
               ...childColumnsOf(childRows).map((c) => ({
                 title: c,
@@ -2593,31 +2598,32 @@ const RuntimeDataManagement: React.FC<RuntimeDataManagementProps> = ({ embeddedE
                 ),
               },
             ] as ColumnsType<RuntimeChildRow>
-          }
-        />
-      </Modal>
+            }
+          />
+        </Modal>
 
-      {/* 明细行编辑小 Form：键驱动（union 行键），必填/类型由后端兜底 */}
-      <ChildRowEditorModal
-        open={childRowEditor.open}
-        fields={childColumnsOf(childRows)}
-        initial={childRowEditor.row}
-        onCancel={() => setChildRowEditor({ open: false, idx: -1, row: null })}
-        onSave={(next) => {
-          const idx = childRowEditor.idx;
-          if (idx >= 0) {
+        {/* 明细行编辑小 Form：键驱动（union 行键），必填/类型由后端兜底 */}
+        <ChildRowEditorModal
+          open={childRowEditor.open}
+          fields={childColumnsOf(childRows)}
+          initial={childRowEditor.row}
+          onCancel={() => setChildRowEditor({ open: false, idx: -1, row: null })}
+          onSave={(next) => {
+            const idx = childRowEditor.idx;
+            if (idx >= 0) {
             // 替换时保留该行的 __rowKey（新增行编辑一次后仍需稳定行键）
-            setChildRows((r) =>
-              r.map((row, i) => (i === idx ? { ...next, __rowKey: row.__rowKey ?? next.__rowKey } : row)),
-            );
-          } else {
+              setChildRows((r) =>
+                r.map((row, i) => (i === idx ? { ...next, __rowKey: row.__rowKey ?? next.__rowKey } : row)),
+              );
+            } else {
             // 走编辑器直接新增的行同样补一个临时行键（与「添加明细行」同款）
-            setChildRows((r) => [...r, { ...next, __rowKey: next.__rowKey ?? `new-${++childRowSeq.current}` }]);
-          }
-          setChildRowEditor({ open: false, idx: -1, row: null });
-        }}
-      />
-    </div>
+              setChildRows((r) => [...r, { ...next, __rowKey: next.__rowKey ?? `new-${++childRowSeq.current}` }]);
+            }
+            setChildRowEditor({ open: false, idx: -1, row: null });
+          }}
+        />
+      </div>
+    </PageScaffold>
   );
 };
 

@@ -32,7 +32,7 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import type { UploadFile } from 'antd/es/upload';
 import type { MenuProps } from 'antd';
-import { Auth, AuthButton, usePermission } from '@bone/ui';
+import { Auth, AuthButton, ListReport, PageScaffold, usePermission } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import {
   bindPlugin,
@@ -612,54 +612,69 @@ const PluginManagement: React.FC = () => {
     },
   ];
 
+  const registerButton = (
+    <AuthButton
+      code={BonePermissionCodes.EXTENSION_PLUGINS_WRITE}
+      type="primary"
+      icon={<PlusOutlined />}
+      onClick={openCreate}
+    >
+      注册插件
+    </AuthButton>
+  );
+
   return (
     <>
-      <Space style={{ marginBottom: 16 }}>
-        <AuthButton
-          code={BonePermissionCodes.EXTENSION_PLUGINS_WRITE}
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={openCreate}
-        >
-          注册插件
-        </AuthButton>
-        <AuthButton
-          code={BonePermissionCodes.EXTENSION_PLUGINS_WRITE}
-          icon={<UploadOutlined />}
-          onClick={() => openUpload()}
-        >
-          上传 JAR
-        </AuthButton>
-        <Button icon={<ReloadOutlined />} onClick={() => load(page, pageSize)}>
-          刷新
-        </Button>
-        {/* 应用 ID 是雪花 ID（19 位），必须文本输入：InputNumber 走 number 会丢精度 */}
-        <Input
-          placeholder="按归属应用 ID 过滤"
-          style={{ width: 180 }}
-          value={appFilter}
-          onChange={(e) => {
-            setPage(1);
-            setAppFilter(e.target.value || undefined);
+      <PageScaffold
+        title="插件仓库"
+        subtitle="注册扩展点实现、上传 JAR 并管理版本；插件按优先级在扩展点内排序生效。"
+        actions={(
+          <>
+            {registerButton}
+            <AuthButton
+              code={BonePermissionCodes.EXTENSION_PLUGINS_WRITE}
+              icon={<UploadOutlined />}
+              onClick={() => openUpload()}
+            >
+              上传 JAR
+            </AuthButton>
+            <Button icon={<ReloadOutlined />} onClick={() => load(page, pageSize)}>
+              刷新
+            </Button>
+          </>
+        )}
+      >
+        <ListReport
+          ariaLabel="插件列表"
+          rowKey="id"
+          rows={plugins}
+          columns={columns}
+          loading={loading}
+          pagination={{
+            page,
+            size: pageSize,
+            total: pluginTotal,
+            onChange: (p, ps) => {
+              setPage(p);
+              setPageSize(ps);
+            },
           }}
+          filters={(
+            // 应用 ID 是雪花 ID（19 位），必须文本输入：InputNumber 走 number 会丢精度
+            <Input
+              aria-label="按归属应用 ID 过滤"
+              placeholder="按归属应用 ID 过滤"
+              style={{ width: 180 }}
+              value={appFilter}
+              onChange={(e) => {
+                setPage(1);
+                setAppFilter(e.target.value || undefined);
+              }}
+            />
+          )}
+          empty={{ title: '还没有插件', description: '先在扩展点下注册实现，再上传 JAR 部署。', action: registerButton }}
         />
-      </Space>
-      <Table
-        rowKey="id"
-        loading={loading}
-        columns={columns}
-        dataSource={plugins}
-        pagination={{
-          current: page,
-          pageSize,
-          total: pluginTotal,
-          showSizeChanger: true,
-          onChange: (p, ps) => {
-            setPage(p);
-            setPageSize(ps);
-          },
-        }}
-      />
+      </PageScaffold>
 
       {/* 弹窗「确定」由 antd 内部渲染，无法替换为 AuthButton；用 <Auth> 包住 Modal，
           无权限时弹窗与确定按钮都不渲染。 */}

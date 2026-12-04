@@ -16,6 +16,8 @@
  * 防止把用户输入拼进 URL 造成路径穿越 / 参数注入。
  */
 
+import { isSafePathToken, readSafeParam } from '@bone/shared-utils';
+
 export const CASE_TABS = [
   'overview', 'material', 'adjust', 'fund', 'appeal', 'suspend', 'inspection', 'trace',
 ] as const;
@@ -56,8 +58,8 @@ export const PATH_TAB: Record<string, CaseTab> = {
 };
 
 export function isSafeClaimId(value: string | null | undefined): boolean {
-  if (!value) return false;
-  return /^[A-Za-z0-9_-]{1,64}$/.test(value.trim());
+  // 实现上提到 @bone/shared-utils：案件/保单/检索共用同一份白名单，避免三份正则漂移。
+  return isSafePathToken(value);
 }
 
 /**
@@ -116,10 +118,9 @@ export interface CaseLocation {
 /** 解析 `?claimId=&tab=`；非法 ID 不抛异常，返回 null 让页面渲染空态。 */
 export function parseCaseLocation(search: string | null | undefined): CaseLocation {
   const params = new URLSearchParams(search ?? '');
-  const rawId = params.get('claimId');
   const rawTab = params.get('tab');
   return {
-    claimId: isSafeClaimId(rawId) ? rawId!.trim() : null,
+    claimId: readSafeParam(search, 'claimId'),
     tab: normalizeTab(rawTab),
     tabRecovered: Boolean(rawTab) && !CASE_TABS.includes(rawTab as CaseTab),
   };

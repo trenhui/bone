@@ -1,3 +1,4 @@
+import { PageScaffold } from '@bone/ui';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
@@ -32,7 +33,7 @@ import type {
   IrExceptionDTO,
 } from '../types/fulfillment';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 /**
  * 履约协同页：待确认 PO / ASN 登记 / 发票提交 / 例外看板四视图。
@@ -187,11 +188,14 @@ export default function FulfillmentConsole(): JSX.Element {
   }, [access, supplementTarget, supplementForm, tenantId, loadExceptions, handleError, message]);
 
   if (access === 'unavailable') {
+    // 降级分支同样走骨架：否则「无权限」时页面既没标题也没位置感，
+    // 用户会以为点错了菜单（而不是没开通能力）。
     return (
-      <Card>
-        <Title level={4}>履约协同</Title>
-        <Empty description="能力未启用" />
-      </Card>
+      <PageScaffold title="履约协同" subtitle="待确认 PO / ASN 登记 / 发票提交 / 例外看板。">
+        <Card>
+          <Empty description="能力未启用" />
+        </Card>
+      </PageScaffold>
     );
   }
 
@@ -201,231 +205,236 @@ export default function FulfillmentConsole(): JSX.Element {
   const acknowledged = view?.acknowledged === true || acks.length > 0;
 
   return (
-    <Card>
-      <Title level={4}>履约协同</Title>
-      {errorText && <Alert type="error" message={errorText} showIcon />}
-      <Space style={{ marginBottom: 16 }}>
-        <Input
-          placeholder="采购订单号"
-          value={poNo}
-          onChange={(e) => setPoNo(e.target.value)}
-          style={{ width: 220 }}
-        />
-        <Button onClick={() => void loadView()}>查询履约</Button>
-        <Text type="secondary">权限：{canWrite(access) ? '可写' : '只读'}</Text>
-      </Space>
 
-      <Card type="inner" title="待确认 PO" size="small">
-        <Text type="secondary">
+    <PageScaffold
+      title="履约协同"
+    >
+      <Card>
+        {errorText && <Alert type="error" message={errorText} showIcon />}
+        <Space style={{ marginBottom: 16 }}>
+          <Input
+            placeholder="采购订单号"
+            value={poNo}
+            onChange={(e) => setPoNo(e.target.value)}
+            style={{ width: 220 }}
+          />
+          <Button onClick={() => void loadView()}>查询履约</Button>
+          <Text type="secondary">权限：{canWrite(access) ? '可写' : '只读'}</Text>
+        </Space>
+
+        <Card type="inner" title="待确认 PO" size="small">
+          <Text type="secondary">
           确认状态：{view ? (acknowledged ? '已确认' : '待确认') : '尚未查询'}
-        </Text>
-        {canWrite(access) && !acknowledged && poNo.trim() && (
-          <Form form={ackForm} layout="inline" style={{ marginTop: 12 }}>
-            <Form.Item name="poVersion" initialValue={1}>
-              <InputNumber placeholder="PO 版本" min={1} />
-            </Form.Item>
-            <Form.Item name="ackType" initialValue="FULL">
-              <Select
-                options={[
-                  { value: 'FULL', label: '全部确认' },
-                  { value: 'PARTIAL', label: '部分确认' },
-                  { value: 'REJECT', label: '拒收' },
-                ]}
-              />
-            </Form.Item>
-            <Button type="primary" onClick={() => void doAck()}>
+          </Text>
+          {canWrite(access) && !acknowledged && poNo.trim() && (
+            <Form form={ackForm} layout="inline" style={{ marginTop: 12 }}>
+              <Form.Item name="poVersion" initialValue={1}>
+                <InputNumber placeholder="PO 版本" min={1} />
+              </Form.Item>
+              <Form.Item name="ackType" initialValue="FULL">
+                <Select
+                  options={[
+                    { value: 'FULL', label: '全部确认' },
+                    { value: 'PARTIAL', label: '部分确认' },
+                    { value: 'REJECT', label: '拒收' },
+                  ]}
+                />
+              </Form.Item>
+              <Button type="primary" onClick={() => void doAck()}>
               确认订单
-            </Button>
-          </Form>
-        )}
-        <Table
-          rowKey={(r, i) => r.poNo ?? String(i)}
-          dataSource={acks}
-          pagination={false}
-          size="small"
-          style={{ marginTop: 12 }}
-          columns={[
-            { title: '单号', dataIndex: 'poNo' },
-            { title: '版本', dataIndex: 'poVersion' },
-            { title: '确认类型', dataIndex: 'ackType' },
-          ]}
-        />
-      </Card>
+              </Button>
+            </Form>
+          )}
+          <Table
+            rowKey={(r) => `${r.poNo ?? ''}#${r.poVersion ?? ''}#${r.ackType ?? ''}`}
+            dataSource={acks}
+            pagination={false}
+            size="small"
+            style={{ marginTop: 12 }}
+            columns={[
+              { title: '单号', dataIndex: 'poNo' },
+              { title: '版本', dataIndex: 'poVersion' },
+              { title: '确认类型', dataIndex: 'ackType' },
+            ]}
+          />
+        </Card>
 
-      <Card type="inner" title="ASN 登记" size="small" style={{ marginTop: 16 }}>
-        {!canCreateAsn(view?.acknowledged) && view ? (
-          <Empty description="采购订单未确认，不能登记发货通知" />
-        ) : (
-          <Form form={asnForm} layout="vertical">
-            <Space>
-              <Form.Item label="ASN 单号" name="asnNo" rules={[{ required: true }]}>
+        <Card type="inner" title="ASN 登记" size="small" style={{ marginTop: 16 }}>
+          {!canCreateAsn(view?.acknowledged) && view ? (
+            <Empty description="采购订单未确认，不能登记发货通知" />
+          ) : (
+            <Form form={asnForm} layout="vertical">
+              <Space>
+                <Form.Item label="ASN 单号" name="asnNo" rules={[{ required: true }]}>
+                  <Input />
+                </Form.Item>
+                <Form.Item label="采购订单号" name="poNo" rules={[{ required: true }]}>
+                  <Input />
+                </Form.Item>
+                <Form.Item label="承运商" name="carrier">
+                  <Input />
+                </Form.Item>
+              </Space>
+              {canWrite(access) && (
+                <Button type="primary" onClick={() => void doCreateAsn()}>
+                登记发货
+                </Button>
+              )}
+            </Form>
+          )}
+          <Table
+            rowKey={(r) => `${r.asnNo ?? ''}#${r.poNo ?? ''}`}
+            dataSource={asns}
+            pagination={false}
+            size="small"
+            style={{ marginTop: 12 }}
+            columns={[
+              { title: 'ASN', dataIndex: 'asnNo' },
+              { title: 'PO', dataIndex: 'poNo' },
+              { title: '状态', dataIndex: 'status', render: (s) => <Tag>{safeStateProjection(s)}</Tag> },
+            ]}
+          />
+        </Card>
+
+        <Card type="inner" title="发票提交" size="small" style={{ marginTop: 16 }}>
+          <Form form={invoiceForm} layout="vertical">
+            <Space wrap>
+              <Form.Item label="发票号" name="invoiceNo" rules={[{ required: true }]}>
                 <Input />
               </Form.Item>
-              <Form.Item label="采购订单号" name="poNo" rules={[{ required: true }]}>
+              <Form.Item label="采购订单号" name="poNo">
                 <Input />
               </Form.Item>
-              <Form.Item label="承运商" name="carrier">
+              <Form.Item label="金额" name="amount" rules={[{ required: true }]}>
                 <Input />
+              </Form.Item>
+              <Form.Item label="币种" name="currency" initialValue="CNY">
+                <Input />
+              </Form.Item>
+              <Form.Item label="品类" name="category" rules={[{ required: true }]}>
+                <Input />
+              </Form.Item>
+              <Form.Item label="开票类型" name="invoiceType" initialValue="POST_PAYMENT">
+                <Select
+                  style={{ width: 150 }}
+                  options={[
+                    { value: 'POST_PAYMENT', label: '后付型' },
+                    { value: 'MILESTONE', label: '里程碑型' },
+                    { value: 'SETTLEMENT', label: '结算型' },
+                  ]}
+                />
+              </Form.Item>
+              <Form.Item
+                noStyle
+                shouldUpdate={(prev, cur) => prev.invoiceType !== cur.invoiceType}
+              >
+                {({ getFieldValue }) => {
+                  const t = getFieldValue('invoiceType');
+                  if (t === 'MILESTONE') {
+                    return (
+                      <Form.Item
+                        label="里程碑编号"
+                        name="milestoneRef"
+                        rules={[{ required: true, message: '里程碑型必须填写里程碑编号' }]}
+                      >
+                        <Input />
+                      </Form.Item>
+                    );
+                  }
+                  if (t === 'SETTLEMENT') {
+                    return (
+                      <Form.Item
+                        label="结算周期（yyyy-MM）"
+                        name="settlementPeriod"
+                        rules={[
+                          { required: true, message: '结算型必须填写结算周期' },
+                          { pattern: /^\d{4}-(0[1-9]|1[0-2])$/, message: '格式应为 yyyy-MM' },
+                        ]}
+                      >
+                        <Input placeholder="2026-11" />
+                      </Form.Item>
+                    );
+                  }
+                  return null;
+                }}
               </Form.Item>
             </Space>
             {canWrite(access) && (
-              <Button type="primary" onClick={() => void doCreateAsn()}>
-                登记发货
+              <Button type="primary" onClick={() => void doSubmitInvoice()}>
+              提交发票
               </Button>
             )}
           </Form>
-        )}
-        <Table
-          rowKey={(r, i) => r.asnNo ?? String(i)}
-          dataSource={asns}
-          pagination={false}
-          size="small"
-          style={{ marginTop: 12 }}
-          columns={[
-            { title: 'ASN', dataIndex: 'asnNo' },
-            { title: 'PO', dataIndex: 'poNo' },
-            { title: '状态', dataIndex: 'status', render: (s) => <Tag>{safeStateProjection(s)}</Tag> },
-          ]}
-        />
-      </Card>
+          <Table
+            rowKey={(r) => `${r.invoiceNo ?? ''}#${r.poNo ?? ''}`}
+            dataSource={invoices}
+            pagination={false}
+            size="small"
+            style={{ marginTop: 12 }}
+            columns={[
+              { title: '发票号', dataIndex: 'invoiceNo' },
+              { title: '金额', dataIndex: 'amount' },
+              {
+                title: '状态',
+                dataIndex: 'status',
+                render: (s) => <Tag>{invoiceStateProjection(s)}</Tag>,
+              },
+            ]}
+          />
+        </Card>
 
-      <Card type="inner" title="发票提交" size="small" style={{ marginTop: 16 }}>
-        <Form form={invoiceForm} layout="vertical">
-          <Space wrap>
-            <Form.Item label="发票号" name="invoiceNo" rules={[{ required: true }]}>
-              <Input />
-            </Form.Item>
-            <Form.Item label="采购订单号" name="poNo">
-              <Input />
-            </Form.Item>
-            <Form.Item label="金额" name="amount" rules={[{ required: true }]}>
-              <Input />
-            </Form.Item>
-            <Form.Item label="币种" name="currency" initialValue="CNY">
-              <Input />
-            </Form.Item>
-            <Form.Item label="品类" name="category" rules={[{ required: true }]}>
-              <Input />
-            </Form.Item>
-            <Form.Item label="开票类型" name="invoiceType" initialValue="POST_PAYMENT">
-              <Select
-                style={{ width: 150 }}
-                options={[
-                  { value: 'POST_PAYMENT', label: '后付型' },
-                  { value: 'MILESTONE', label: '里程碑型' },
-                  { value: 'SETTLEMENT', label: '结算型' },
-                ]}
-              />
-            </Form.Item>
-            <Form.Item
-              noStyle
-              shouldUpdate={(prev, cur) => prev.invoiceType !== cur.invoiceType}
-            >
-              {({ getFieldValue }) => {
-                const t = getFieldValue('invoiceType');
-                if (t === 'MILESTONE') {
-                  return (
-                    <Form.Item
-                      label="里程碑编号"
-                      name="milestoneRef"
-                      rules={[{ required: true, message: '里程碑型必须填写里程碑编号' }]}
-                    >
-                      <Input />
-                    </Form.Item>
-                  );
-                }
-                if (t === 'SETTLEMENT') {
-                  return (
-                    <Form.Item
-                      label="结算周期（yyyy-MM）"
-                      name="settlementPeriod"
-                      rules={[
-                        { required: true, message: '结算型必须填写结算周期' },
-                        { pattern: /^\d{4}-(0[1-9]|1[0-2])$/, message: '格式应为 yyyy-MM' },
-                      ]}
-                    >
-                      <Input placeholder="2026-11" />
-                    </Form.Item>
-                  );
-                }
-                return null;
-              }}
-            </Form.Item>
-          </Space>
-          {canWrite(access) && (
-            <Button type="primary" onClick={() => void doSubmitInvoice()}>
-              提交发票
+        <Card type="inner" title="例外看板" size="small" style={{ marginTop: 16 }}>
+          <Table
+            rowKey={(r) => `${r.exceptionNo ?? ''}#${r.invoiceNo ?? ''}`}
+            dataSource={exceptions}
+            pagination={false}
+            size="small"
+            columns={[
+              { title: '例外号', dataIndex: 'exceptionNo' },
+              { title: '发票号', dataIndex: 'invoiceNo' },
+              { title: '例外码', dataIndex: 'exceptionCode' },
+              { title: '匹配态', dataIndex: 'matchStatus', render: (s) => safeStateProjection(s) },
+              {
+                title: '状态',
+                dataIndex: 'status',
+                render: (s) => <Tag>{safeStateProjection(s)}</Tag>,
+              },
+              {
+                title: '操作',
+                key: 'actions',
+                render: (_, r) =>
+                  canWrite(access) && canSupplement(r.status) ? (
+                    <Button size="small" onClick={() => openSupplement(r.exceptionNo ?? '')}>
+                    补料
+                    </Button>
+                  ) : null,
+              },
+            ]}
+          />
+          {hasMore && (
+            <Button style={{ marginTop: 8 }} onClick={() => void loadExceptions(exceptionPage + 1, true)}>
+            加载更多
             </Button>
           )}
-        </Form>
-        <Table
-          rowKey={(r, i) => r.invoiceNo ?? String(i)}
-          dataSource={invoices}
-          pagination={false}
-          size="small"
-          style={{ marginTop: 12 }}
-          columns={[
-            { title: '发票号', dataIndex: 'invoiceNo' },
-            { title: '金额', dataIndex: 'amount' },
-            {
-              title: '状态',
-              dataIndex: 'status',
-              render: (s) => <Tag>{invoiceStateProjection(s)}</Tag>,
-            },
-          ]}
-        />
-      </Card>
+        </Card>
 
-      <Card type="inner" title="例外看板" size="small" style={{ marginTop: 16 }}>
-        <Table
-          rowKey={(r, i) => r.exceptionNo ?? String(i)}
-          dataSource={exceptions}
-          pagination={false}
-          size="small"
-          columns={[
-            { title: '例外号', dataIndex: 'exceptionNo' },
-            { title: '发票号', dataIndex: 'invoiceNo' },
-            { title: '例外码', dataIndex: 'exceptionCode' },
-            { title: '匹配态', dataIndex: 'matchStatus', render: (s) => safeStateProjection(s) },
-            {
-              title: '状态',
-              dataIndex: 'status',
-              render: (s) => <Tag>{safeStateProjection(s)}</Tag>,
-            },
-            {
-              title: '操作',
-              key: 'actions',
-              render: (_, r) =>
-                canWrite(access) && canSupplement(r.status) ? (
-                  <Button size="small" onClick={() => openSupplement(r.exceptionNo ?? '')}>
-                    补料
-                  </Button>
-                ) : null,
-            },
-          ]}
-        />
-        {hasMore && (
-          <Button style={{ marginTop: 8 }} onClick={() => void loadExceptions(exceptionPage + 1, true)}>
-            加载更多
-          </Button>
-        )}
+        <Modal
+          title="例外补料"
+          open={supplementTarget !== null}
+          onCancel={() => setSupplementTarget(null)}
+          onOk={() => void doSupplement()}
+          okText="提交"
+          cancelText="取消"
+        >
+          <Form form={supplementForm} layout="vertical">
+            <Form.Item label="补料引用" name="supplementRef" rules={[{ required: true }]}>
+              <Input />
+            </Form.Item>
+          </Form>
+        </Modal>
       </Card>
-
-      <Modal
-        title="例外补料"
-        open={supplementTarget !== null}
-        onCancel={() => setSupplementTarget(null)}
-        onOk={() => void doSupplement()}
-        okText="提交"
-        cancelText="取消"
-      >
-        <Form form={supplementForm} layout="vertical">
-          <Form.Item label="补料引用" name="supplementRef" rules={[{ required: true }]}>
-            <Input />
-          </Form.Item>
-        </Form>
-      </Modal>
-    </Card>
+    </PageScaffold>
+  
   );
 }
 

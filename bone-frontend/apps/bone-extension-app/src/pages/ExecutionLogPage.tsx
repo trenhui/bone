@@ -1,3 +1,4 @@
+import { PageScaffold } from '@bone/ui';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Card, Select, Table, Tag, message } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
@@ -69,42 +70,46 @@ const ExecutionLogPage: React.FC = () => {
   ];
 
   return (
-    <Card
-      title="插件执行日志"
-      extra={
-        <Select
-          allowClear
-          placeholder="按状态筛选"
-          style={{ width: 140 }}
-          value={statusFilter}
-          onChange={(v) => {
-            setStatusFilter(v);
-            loadLogs(v, false);
-          }}
-          options={[
-            { value: 'SUCCESS', label: 'SUCCESS' },
-            { value: 'FAILED', label: 'FAILED' },
-            { value: 'RUNNING', label: 'RUNNING' },
-          ]}
-        />
-      }
+
+    <PageScaffold
+      title="运行日志"
     >
-      <Table
-        rowKey="id"
-        size="small"
-        loading={loading}
-        columns={logColumns}
-        dataSource={logs}
-        pagination={false}
-      />
-      {nextCursor ? (
-        <div style={{ marginTop: 12, textAlign: 'center' }}>
-          <Button loading={loading} onClick={() => loadLogs(statusFilter, true, nextCursor)}>
+      <Card
+        extra={
+          <Select
+            allowClear
+            placeholder="按状态筛选"
+            style={{ width: 140 }}
+            value={statusFilter}
+            onChange={(v) => {
+              setStatusFilter(v);
+              loadLogs(v, false);
+            }}
+            options={[
+              { value: 'SUCCESS', label: 'SUCCESS' },
+              { value: 'FAILED', label: 'FAILED' },
+              { value: 'RUNNING', label: 'RUNNING' },
+            ]} />
+        }
+      >
+        <Table
+          rowKey="id"
+          size="small"
+          loading={loading}
+          columns={logColumns}
+          dataSource={logs}
+          pagination={false}
+        />
+        {nextCursor ? (
+          <div style={{ marginTop: 12, textAlign: 'center' }}>
+            <Button loading={loading} onClick={() => loadLogs(statusFilter, true, nextCursor)}>
             加载更多
-          </Button>
-        </div>
-      ) : null}
-    </Card>
+            </Button>
+          </div>
+        ) : null}
+      </Card>
+    </PageScaffold>
+  
   );
 };
 

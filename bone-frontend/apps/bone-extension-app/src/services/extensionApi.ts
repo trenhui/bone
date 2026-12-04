@@ -60,6 +60,29 @@ const EXTENSION_BASE = '/v1/extension';
 
 const client = createApiClient('/api', { timeout: 20000 });
 
+/**
+ * 把共享客户端抛出的「业务失败普通 Error」归一成本模块的 `StudioApiError`。
+ *
+ * <p>为什么需要：`@bone/shared-services` 的 apiClient 为闭合「2xx + success:false」
+ * 会在响应拦截器里直接 `Promise.reject(new Error(message))`（带 errorCode/traceId），
+ * 于是本文件的 `assertSuccess` 根本收不到响应体 —— 调用方按 `instanceof StudioApiError`
+ * 判断会全部落空，错误提示退化成一句没有上下文的 message，也拿不到 traceId。
+ * 这里补一层归一，保持「本模块对外只抛 StudioApiError」这一契约。
+ */
+client.interceptors.response.use(undefined, (error: unknown) => {
+  if (error instanceof StudioApiError) return Promise.reject(error);
+  const e = error as { errorCode?: string; traceId?: string; httpStatus?: number; message?: string };
+  if (e?.errorCode) {
+    return Promise.reject(
+      new StudioApiError(
+        `${e.message ?? '请求失败'}${e.traceId ? ` (traceId: ${e.traceId})` : ''}`,
+        { errorCode: e.errorCode, traceId: e.traceId, httpStatus: e.httpStatus },
+      ),
+    );
+  }
+  return Promise.reject(error);
+});
+
 function parseProblem(body: StudioApiResponse<unknown> | undefined): ProblemDetail | undefined {
   const data = body?.data;
   if (data && typeof data === 'object' && ('errorCode' in data || 'traceId' in data)) {

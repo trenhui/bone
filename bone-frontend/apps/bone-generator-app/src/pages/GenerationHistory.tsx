@@ -15,7 +15,7 @@ import {
 import { DownloadOutlined, EyeOutlined, ReloadOutlined } from '@ant-design/icons';
 import { codeGenerationApi, historyApi } from '../services/api';
 import type { GenerationHistoryItem } from '../services/types';
-import { AuthButton } from '@bone/ui';
+import { PageScaffold, AuthButton } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 
 const { Text } = Typography;
@@ -147,132 +147,136 @@ const GenerationHistory: React.FC = () => {
   ];
 
   return (
-    <div style={{ padding: '24px' }}>
-      <Card>
-        <Typography.Title level={4}>生成历史</Typography.Title>
 
-        <div
-          style={{
-            marginBottom: '16px',
-            display: 'flex',
-            gap: '16px',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-          }}
-        >
-          <Input
-            placeholder="项目 / 模块 / 包路径"
-            allowClear
-            style={{ width: 220 }}
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-          />
-          <Select
-            placeholder="状态"
-            allowClear
-            style={{ width: 140 }}
-            value={statusFilter || undefined}
-            onChange={(value) => setStatusFilter(value ?? '')}
-            options={[
-              { value: 'SUCCESS', label: '成功' },
-              { value: 'FAILED', label: '失败' },
-              { value: 'PROCESSING', label: '生成中' },
-              { value: 'PENDING', label: '排队中' },
-            ]}
-          />
-          <Button icon={<ReloadOutlined />} onClick={() => void loadHistory()}>
+    <PageScaffold
+      title="生成历史"
+    >
+      <div style={{ padding: '24px' }}>
+        <Card>
+          <div
+            style={{
+              marginBottom: '16px',
+              display: 'flex',
+              gap: '16px',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+            }}
+          >
+            <Input
+              placeholder="项目 / 模块 / 包路径"
+              allowClear
+              style={{ width: 220 }}
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+            />
+            <Select
+              placeholder="状态"
+              allowClear
+              style={{ width: 140 }}
+              value={statusFilter || undefined}
+              onChange={(value) => setStatusFilter(value ?? '')}
+              options={[
+                { value: 'SUCCESS', label: '成功' },
+                { value: 'FAILED', label: '失败' },
+                { value: 'PROCESSING', label: '生成中' },
+                { value: 'PENDING', label: '排队中' },
+              ]}
+            />
+            <Button icon={<ReloadOutlined />} onClick={() => void loadHistory()}>
             刷新
-          </Button>
-        </div>
-
-        <Table
-          columns={columns}
-          dataSource={filteredHistory}
-          rowKey="id"
-          loading={loading}
-          pagination={{
-            pageSize: 10,
-            showSizeChanger: true,
-            showQuickJumper: true,
-            showTotal: (total) => `共 ${total} 条`,
-          }}
-        />
-      </Card>
-
-      {/* 历史详情弹窗：展示真实生成记录字段 */}
-      <Modal
-        title="生成详情"
-        open={detailModalVisible}
-        onCancel={() => setDetailModalVisible(false)}
-        footer={[
-          <Button key="close" onClick={() => setDetailModalVisible(false)}>
-            关闭
-          </Button>,
-          selectedHistory?.status === 'SUCCESS' && (
-            <AuthButton
-              key="download"
-              code={BonePermissionCodes.GENERATOR_CODEGEN_WRITE}
-              type="primary"
-              icon={<DownloadOutlined />}
-              onClick={() => selectedHistory && void handleDownloadCode(selectedHistory.taskId)}
-            >
-              下载代码
-            </AuthButton>
-          ),
-        ]}
-        width={800}
-      >
-        {selectedHistory && (
-          <div>
-            <Descriptions column={2} size="small" bordered>
-              <Descriptions.Item label="项目名称" span={2}>
-                {selectedHistory.generationName || '-'}
-              </Descriptions.Item>
-              <Descriptions.Item label="模板">{selectedHistory.templateName || '-'}</Descriptions.Item>
-              <Descriptions.Item label="模块名称">{selectedHistory.moduleName || '-'}</Descriptions.Item>
-              <Descriptions.Item label="基础包路径" span={2}>
-                {selectedHistory.basePackage || '-'}
-              </Descriptions.Item>
-              <Descriptions.Item label="状态">
-                <Tag color={(STATUS_META[selectedHistory.status] ?? { color: 'default' }).color}>
-                  {(STATUS_META[selectedHistory.status] ?? { label: selectedHistory.status }).label}
-                </Tag>
-              </Descriptions.Item>
-              <Descriptions.Item label="生成文件数">
-                {selectedHistory.fileCount ?? '-'}
-              </Descriptions.Item>
-              <Descriptions.Item label="耗时">
-                {selectedHistory.executionTime != null
-                  ? `${(selectedHistory.executionTime / 1000).toFixed(2)} s`
-                  : '-'}
-              </Descriptions.Item>
-              <Descriptions.Item label="生成时间">
-                {formatTime(selectedHistory.createdAt)}
-              </Descriptions.Item>
-              <Descriptions.Item label="开始时间">
-                {formatTime(selectedHistory.startedAt)}
-              </Descriptions.Item>
-              <Descriptions.Item label="完成时间">
-                {formatTime(selectedHistory.completedAt)}
-              </Descriptions.Item>
-              <Descriptions.Item label="输出路径" span={2}>
-                {selectedHistory.outputPath || '-'}
-              </Descriptions.Item>
-              <Descriptions.Item label="生成表" span={2}>
-                {selectedHistory.tableNames?.length
-                  ? selectedHistory.tableNames.join('、')
-                  : '-'}
-              </Descriptions.Item>
-              {selectedHistory.status === 'FAILED' && (
-                <Descriptions.Item label="错误信息" span={2}>
-                  <Text type="danger">{selectedHistory.errorMessage || '生成过程中出现错误'}</Text>
-                </Descriptions.Item>
-              )}
-            </Descriptions>
+            </Button>
           </div>
-        )}
-      </Modal>
-    </div>
+
+          <Table
+            columns={columns}
+            dataSource={filteredHistory}
+            rowKey="id"
+            loading={loading}
+            pagination={{
+              pageSize: 10,
+              showSizeChanger: true,
+              showQuickJumper: true,
+              showTotal: (total) => `共 ${total} 条`,
+            }}
+          />
+        </Card>
+
+        {/* 历史详情弹窗：展示真实生成记录字段 */}
+        <Modal
+          title="生成详情"
+          open={detailModalVisible}
+          onCancel={() => setDetailModalVisible(false)}
+          footer={[
+            <Button key="close" onClick={() => setDetailModalVisible(false)}>
+            关闭
+            </Button>,
+            selectedHistory?.status === 'SUCCESS' && (
+              <AuthButton
+                key="download"
+                code={BonePermissionCodes.GENERATOR_CODEGEN_WRITE}
+                type="primary"
+                icon={<DownloadOutlined />}
+                onClick={() => selectedHistory && void handleDownloadCode(selectedHistory.taskId)}
+              >
+              下载代码
+              </AuthButton>
+            ),
+          ]}
+          width={800}
+        >
+          {selectedHistory && (
+            <div>
+              <Descriptions column={2} size="small" bordered>
+                <Descriptions.Item label="项目名称" span={2}>
+                  {selectedHistory.generationName || '-'}
+                </Descriptions.Item>
+                <Descriptions.Item label="模板">{selectedHistory.templateName || '-'}</Descriptions.Item>
+                <Descriptions.Item label="模块名称">{selectedHistory.moduleName || '-'}</Descriptions.Item>
+                <Descriptions.Item label="基础包路径" span={2}>
+                  {selectedHistory.basePackage || '-'}
+                </Descriptions.Item>
+                <Descriptions.Item label="状态">
+                  <Tag color={(STATUS_META[selectedHistory.status] ?? { color: 'default' }).color}>
+                    {(STATUS_META[selectedHistory.status] ?? { label: selectedHistory.status }).label}
+                  </Tag>
+                </Descriptions.Item>
+                <Descriptions.Item label="生成文件数">
+                  {selectedHistory.fileCount ?? '-'}
+                </Descriptions.Item>
+                <Descriptions.Item label="耗时">
+                  {selectedHistory.executionTime != null
+                    ? `${(selectedHistory.executionTime / 1000).toFixed(2)} s`
+                    : '-'}
+                </Descriptions.Item>
+                <Descriptions.Item label="生成时间">
+                  {formatTime(selectedHistory.createdAt)}
+                </Descriptions.Item>
+                <Descriptions.Item label="开始时间">
+                  {formatTime(selectedHistory.startedAt)}
+                </Descriptions.Item>
+                <Descriptions.Item label="完成时间">
+                  {formatTime(selectedHistory.completedAt)}
+                </Descriptions.Item>
+                <Descriptions.Item label="输出路径" span={2}>
+                  {selectedHistory.outputPath || '-'}
+                </Descriptions.Item>
+                <Descriptions.Item label="生成表" span={2}>
+                  {selectedHistory.tableNames?.length
+                    ? selectedHistory.tableNames.join('、')
+                    : '-'}
+                </Descriptions.Item>
+                {selectedHistory.status === 'FAILED' && (
+                  <Descriptions.Item label="错误信息" span={2}>
+                    <Text type="danger">{selectedHistory.errorMessage || '生成过程中出现错误'}</Text>
+                  </Descriptions.Item>
+                )}
+              </Descriptions>
+            </div>
+          )}
+        </Modal>
+      </div>
+    </PageScaffold>
+  
   );
 };
 

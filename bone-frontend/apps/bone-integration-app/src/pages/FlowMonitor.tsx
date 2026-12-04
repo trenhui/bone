@@ -3,7 +3,7 @@ import { Card, Table, Button, Modal, message, Tabs, Descriptions, Tag, Badge } f
 import { ReloadOutlined, EyeOutlined } from '@ant-design/icons';
 import { monitorApi } from '../services/api';
 import { normalizeTotal } from '@bone/shared-utils';
-import { AuthButton } from '@bone/ui';
+import { PageScaffold, AuthButton } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import type { IntegrationLog, FlowStatistics } from '../types';
 
@@ -186,56 +186,62 @@ export const FlowMonitor: React.FC = () => {
   ];
 
   return (
-    <div>
-      <Tabs defaultActiveKey="executions" items={tabItems} />
 
-      <Modal
-        title="执行详情"
-        open={detailModalVisible}
-        onCancel={() => setDetailModalVisible(false)}
-        footer={[
-          <Button key="close" onClick={() => setDetailModalVisible(false)}>
+    <PageScaffold
+      title="运行监控"
+    >
+      <div>
+        <Tabs defaultActiveKey="executions" items={tabItems} />
+
+        <Modal
+          title="执行详情"
+          open={detailModalVisible}
+          onCancel={() => setDetailModalVisible(false)}
+          footer={[
+            <Button key="close" onClick={() => setDetailModalVisible(false)}>
             关闭
-          </Button>,
-        ]}
-        width={800}
-      >
-        {currentExecution && (
-          <div>
-            <Descriptions column={2} bordered>
-              <Descriptions.Item label="流程名称">{currentExecution.flowName}</Descriptions.Item>
-              <Descriptions.Item label="状态">
-                <Badge color={getStatusColor(currentExecution.status)} text={getStatusText(currentExecution.status)} />
-              </Descriptions.Item>
-              <Descriptions.Item label="开始时间">{currentExecution.startTime}</Descriptions.Item>
-              <Descriptions.Item label="结束时间">{currentExecution.endTime}</Descriptions.Item>
-            </Descriptions>
+            </Button>,
+          ]}
+          width={800}
+        >
+          {currentExecution && (
+            <div>
+              <Descriptions column={2} bordered>
+                <Descriptions.Item label="流程名称">{currentExecution.flowName}</Descriptions.Item>
+                <Descriptions.Item label="状态">
+                  <Badge color={getStatusColor(currentExecution.status)} text={getStatusText(currentExecution.status)} />
+                </Descriptions.Item>
+                <Descriptions.Item label="开始时间">{currentExecution.startTime}</Descriptions.Item>
+                <Descriptions.Item label="结束时间">{currentExecution.endTime}</Descriptions.Item>
+              </Descriptions>
             
-            <div style={{ marginTop: 24 }}>
-              <h4>输入数据</h4>
-              <pre style={{ background: '#f5f5f5', padding: 16, borderRadius: 4, overflow: 'auto' }}>
-                {currentExecution.inputData}
-              </pre>
-            </div>
-            
-            <div style={{ marginTop: 24 }}>
-              <h4>输出数据</h4>
-              <pre style={{ background: '#f5f5f5', padding: 16, borderRadius: 4, overflow: 'auto' }}>
-                {currentExecution.outputData}
-              </pre>
-            </div>
-            
-            {currentExecution.errorMessage && (
               <div style={{ marginTop: 24 }}>
-                <h4 style={{ color: '#ff4d4f' }}>错误信息</h4>
-                <pre style={{ background: '#fff1f0', padding: 16, borderRadius: 4, overflow: 'auto', border: '1px solid #ffccc7' }}>
-                  {currentExecution.errorMessage}
+                <h4>输入数据</h4>
+                <pre style={{ background: '#f5f5f5', padding: 16, borderRadius: 4, overflow: 'auto' }}>
+                  {currentExecution.inputData}
                 </pre>
               </div>
-            )}
-          </div>
-        )}
-      </Modal>
-    </div>
+            
+              <div style={{ marginTop: 24 }}>
+                <h4>输出数据</h4>
+                <pre style={{ background: '#f5f5f5', padding: 16, borderRadius: 4, overflow: 'auto' }}>
+                  {currentExecution.outputData}
+                </pre>
+              </div>
+            
+              {currentExecution.errorMessage && (
+                <div style={{ marginTop: 24 }}>
+                  <h4 style={{ color: '#ff4d4f' }}>错误信息</h4>
+                  <pre style={{ background: '#fff1f0', padding: 16, borderRadius: 4, overflow: 'auto', border: '1px solid #ffccc7' }}>
+                    {currentExecution.errorMessage}
+                  </pre>
+                </div>
+              )}
+            </div>
+          )}
+        </Modal>
+      </div>
+    </PageScaffold>
+  
   );
 };

@@ -5,10 +5,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { dataSourceApi } from '../services/api';
 import { DataSource } from '../services/types';
 import { useDataSources } from '../hooks/useDataSources';
-import { AuthButton } from '@bone/ui';
+import { PageScaffold, AuthButton } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 const { Option } = Select;
 const { Password } = Input;
 
@@ -231,148 +231,153 @@ const DataSourceManagement: React.FC = () => {
   ];
 
   return (
-    <div style={{ padding: '24px' }}>
-      <Card>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-          <Title level={4}>数据源管理</Title>
-          <Space>
-            <Button
-              type="primary"
-              icon={<ReloadOutlined />}
-              loading={isFetching}
-              onClick={() => queryClient.invalidateQueries({ queryKey: ['dataSources'] })}
-            >
-              刷新
-            </Button>
-            <AuthButton
-              code={BonePermissionCodes.GENERATOR_DATASOURCES_WRITE}
-              type="primary"
-              icon={<PlusOutlined />}
-              onClick={showAddModal}
-            >
-              新增数据源
-            </AuthButton>
-          </Space>
-        </div>
-        
-        <Table
-          columns={columns}
-          dataSource={dataSources}
-          rowKey="id"
-          pagination={false}
-          loading={isFetching}
-        />
-      </Card>
 
-      {/* 新增/编辑模态框 */}
-      <Modal
-        title={editingDataSource ? '编辑数据源' : '新增数据源'}
-        open={isModalVisible}
-        onCancel={() => setIsModalVisible(false)}
-        width={600}
-        // 自定义 footer 才能给「确定」加门禁：antd 默认的确定/取消按钮是由 ModalContext
-        // 内部渲染的（shared.js Footer），页面拿不到那个元素，包不进 <Auth>。
-        // 传数组时antd 直接原样渲染、不做 cloneElement，故此处 AuthButton 安全。
-        footer={[
-          <AuthButton
-            key="ok"
-            code={BonePermissionCodes.GENERATOR_DATASOURCES_WRITE}
-            type="primary"
-            loading={loading}
-            onClick={() => void handleSave()}
-          >
-            确定
-          </AuthButton>,
-          <Button key="cancel" onClick={() => setIsModalVisible(false)}>
-            取消
-          </Button>,
-        ]}
-      >
-        <Form
-          form={form}
-          layout="vertical"
-          requiredMark={false}
-        >
-          <Form.Item
-            name="name"
-            label="数据源名称"
-            rules={[{ required: true, message: '请输入数据源名称' }]}
-          >
-            <Input placeholder="请输入数据源名称" />
-          </Form.Item>
-          
-          <Form.Item
-            name="type"
-            label="数据库类型"
-            rules={[{ required: true, message: '请选择数据库类型' }]}
-          >
-            <Select placeholder="请选择数据库类型">
-              {databaseTypes.map((type) => (
-                <Option key={type.value} value={type.value}>
-                  {type.label}
-                </Option>
-              ))}
-            </Select>
-          </Form.Item>
-          
-          <Form.Item
-            name="host"
-            label="主机地址"
-            rules={[{ required: true, message: '请输入主机地址' }]}
-          >
-            <Input placeholder="请输入主机地址" />
-          </Form.Item>
-          
-          <Form.Item
-            name="port"
-            label="端口"
-            rules={[{ required: true, message: '请输入端口' }]}
-          >
-            <Input placeholder="请输入端口" />
-          </Form.Item>
-          
-          <Form.Item
-            name="database"
-            label="数据库名称"
-            rules={[{ required: true, message: '请输入数据库名称' }]}
-          >
-            <Input placeholder="请输入数据库名称" />
-          </Form.Item>
-          
-          <Form.Item
-            name="username"
-            label="用户名"
-            rules={[{ required: true, message: '请输入用户名' }]}
-          >
-            <Input placeholder="请输入用户名" />
-          </Form.Item>
-          
-          <Form.Item
-            name="password"
-            label="密码"
-            rules={[{ required: true, message: '请输入密码' }]}
-          >
-            <Password placeholder="请输入密码" />
-          </Form.Item>
-          
-          <Divider />
-          
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
-            {/* 测试连接并非只读：未保存时它会先 create 一个临时数据源再 delete（见
-                testConnection），属于写操作，故与数据源维护同码。 */}
+    <PageScaffold
+      title="数据源管理"
+    >
+      <div style={{ padding: '24px' }}>
+        <Card>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', marginBottom: '24px' }}>
+            <Space>
+              <Button
+                type="primary"
+                icon={<ReloadOutlined />}
+                loading={isFetching}
+                onClick={() => queryClient.invalidateQueries({ queryKey: ['dataSources'] })}
+              >
+              刷新
+              </Button>
+              <AuthButton
+                code={BonePermissionCodes.GENERATOR_DATASOURCES_WRITE}
+                type="primary"
+                icon={<PlusOutlined />}
+                onClick={showAddModal}
+              >
+              新增数据源
+              </AuthButton>
+            </Space>
+          </div>
+        
+          <Table
+            columns={columns}
+            dataSource={dataSources}
+            rowKey="id"
+            pagination={false}
+            loading={isFetching}
+          />
+        </Card>
+
+        {/* 新增/编辑模态框 */}
+        <Modal
+          title={editingDataSource ? '编辑数据源' : '新增数据源'}
+          open={isModalVisible}
+          onCancel={() => setIsModalVisible(false)}
+          width={600}
+          // 自定义 footer 才能给「确定」加门禁：antd 默认的确定/取消按钮是由 ModalContext
+          // 内部渲染的（shared.js Footer），页面拿不到那个元素，包不进 <Auth>。
+          // 传数组时antd 直接原样渲染、不做 cloneElement，故此处 AuthButton 安全。
+          footer={[
             <AuthButton
+              key="ok"
               code={BonePermissionCodes.GENERATOR_DATASOURCES_WRITE}
               type="primary"
-              onClick={testConnection}
-              loading={testLoading}
-              style={{ marginRight: '12px' }}
+              loading={loading}
+              onClick={() => void handleSave()}
             >
+            确定
+            </AuthButton>,
+            <Button key="cancel" onClick={() => setIsModalVisible(false)}>
+            取消
+            </Button>,
+          ]}
+        >
+          <Form
+            form={form}
+            layout="vertical"
+            requiredMark={false}
+          >
+            <Form.Item
+              name="name"
+              label="数据源名称"
+              rules={[{ required: true, message: '请输入数据源名称' }]}
+            >
+              <Input placeholder="请输入数据源名称" />
+            </Form.Item>
+          
+            <Form.Item
+              name="type"
+              label="数据库类型"
+              rules={[{ required: true, message: '请选择数据库类型' }]}
+            >
+              <Select placeholder="请选择数据库类型">
+                {databaseTypes.map((type) => (
+                  <Option key={type.value} value={type.value}>
+                    {type.label}
+                  </Option>
+                ))}
+              </Select>
+            </Form.Item>
+          
+            <Form.Item
+              name="host"
+              label="主机地址"
+              rules={[{ required: true, message: '请输入主机地址' }]}
+            >
+              <Input placeholder="请输入主机地址" />
+            </Form.Item>
+          
+            <Form.Item
+              name="port"
+              label="端口"
+              rules={[{ required: true, message: '请输入端口' }]}
+            >
+              <Input placeholder="请输入端口" />
+            </Form.Item>
+          
+            <Form.Item
+              name="database"
+              label="数据库名称"
+              rules={[{ required: true, message: '请输入数据库名称' }]}
+            >
+              <Input placeholder="请输入数据库名称" />
+            </Form.Item>
+          
+            <Form.Item
+              name="username"
+              label="用户名"
+              rules={[{ required: true, message: '请输入用户名' }]}
+            >
+              <Input placeholder="请输入用户名" />
+            </Form.Item>
+          
+            <Form.Item
+              name="password"
+              label="密码"
+              rules={[{ required: true, message: '请输入密码' }]}
+            >
+              <Password placeholder="请输入密码" />
+            </Form.Item>
+          
+            <Divider />
+          
+            <div style={{ display: 'flex', justifyContent: 'center' }}>
+              {/* 测试连接并非只读：未保存时它会先 create 一个临时数据源再 delete（见
+                testConnection），属于写操作，故与数据源维护同码。 */}
+              <AuthButton
+                code={BonePermissionCodes.GENERATOR_DATASOURCES_WRITE}
+                type="primary"
+                onClick={testConnection}
+                loading={testLoading}
+                style={{ marginRight: '12px' }}
+              >
               测试连接
-            </AuthButton>
-          </div>
-        </Form>
-      </Modal>
-    </div>
+              </AuthButton>
+            </div>
+          </Form>
+        </Modal>
+      </div>
+    </PageScaffold>
+  
   );
 };
 

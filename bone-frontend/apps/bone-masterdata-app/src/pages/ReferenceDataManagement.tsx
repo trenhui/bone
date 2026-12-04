@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Card, Form, Input, Modal, Table, Tag } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
-import { AuthButton } from '@bone/ui';
+import { PageScaffold, AuthButton } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import { referenceApi } from '../services/api';
 import type { ReferenceSet, ReferenceValue } from '../types/governance';
@@ -96,113 +96,118 @@ const ReferenceDataManagement: React.FC = () => {
   ];
 
   return (
-    <Card
-      title="参考数据（与主数据分离治理 · 不走审批流）"
-      extra={
-        <AuthButton code={BonePermissionCodes.MASTERDATA_REFERENCE_WRITE} type="primary" icon={<PlusOutlined />} onClick={() => setSetOpen(true)}>
-          新建值域
-        </AuthButton>
-      }
+
+    <PageScaffold
+      title="参考数据"
     >
-      <Table
-        rowKey="id"
-        size="small"
-        columns={setColumns}
-        dataSource={sets}
-        pagination={false}
-        style={{ marginBottom: 16 }}
-      />
-
-      {selected && (
-        <Card
+      <Card
+        extra={
+          <AuthButton code={BonePermissionCodes.MASTERDATA_REFERENCE_WRITE} type="primary" icon={<PlusOutlined />} onClick={() => setSetOpen(true)}>
+          新建值域
+          </AuthButton>
+        }
+      >
+        <Table
+          rowKey="id"
           size="small"
-          type="inner"
-          title={`值列表 · ${selected.setName}（${selected.setCode}）`}
-          extra={
-            <AuthButton code={BonePermissionCodes.MASTERDATA_REFERENCE_WRITE} size="small" icon={<PlusOutlined />} onClick={() => setValueOpen(true)}>
+          columns={setColumns}
+          dataSource={sets}
+          pagination={false}
+          style={{ marginBottom: 16 }}
+        />
+
+        {selected && (
+          <Card
+            size="small"
+            type="inner"
+            title={`值列表 · ${selected.setName}（${selected.setCode}）`}
+            extra={
+              <AuthButton code={BonePermissionCodes.MASTERDATA_REFERENCE_WRITE} size="small" icon={<PlusOutlined />} onClick={() => setValueOpen(true)}>
               新增值
-            </AuthButton>
-          }
+              </AuthButton>
+            }
+          >
+            <Table rowKey="id" size="small" columns={valueColumns} dataSource={values} pagination={false} />
+          </Card>
+        )}
+
+        <Modal
+          title="新建值域"
+          open={setOpen}
+          onCancel={() => setSetOpen(false)}
+          destroyOnHidden
+          onOk={async () => {
+            let v: Record<string, unknown>;
+            try {
+              v = await setForm.validateFields();
+            } catch {
+              return; // 字段级校验错误由 Form.Item 就地展示
+            }
+            try {
+              await referenceApi.createSet(v);
+              message.success('值域已创建');
+              setSetOpen(false);
+              setForm.resetFields();
+              void loadSets();
+            } catch {
+              message.error('创建值域失败');
+            }
+          }}
         >
-          <Table rowKey="id" size="small" columns={valueColumns} dataSource={values} pagination={false} />
-        </Card>
-      )}
+          <Form form={setForm} layout="vertical">
+            <Form.Item name="setCode" label="值域编码" rules={[{ required: true, message: '编码不能为空' }]}>
+              <Input placeholder="CURRENCY / COUNTRY / INDUSTRY / UOM" />
+            </Form.Item>
+            <Form.Item name="setName" label="值域名称" rules={[{ required: true, message: '名称不能为空' }]}>
+              <Input />
+            </Form.Item>
+            <Form.Item name="externalStandard" label="外部标准（ISO4217 / GB2260 等）">
+              <Input />
+            </Form.Item>
+            <Form.Item name="description" label="描述">
+              <Input.TextArea rows={2} />
+            </Form.Item>
+          </Form>
+        </Modal>
 
-      <Modal
-        title="新建值域"
-        open={setOpen}
-        onCancel={() => setSetOpen(false)}
-        destroyOnHidden
-        onOk={async () => {
-          let v: Record<string, unknown>;
-          try {
-            v = await setForm.validateFields();
-          } catch {
-            return; // 字段级校验错误由 Form.Item 就地展示
-          }
-          try {
-            await referenceApi.createSet(v);
-            message.success('值域已创建');
-            setSetOpen(false);
-            setForm.resetFields();
-            void loadSets();
-          } catch {
-            message.error('创建值域失败');
-          }
-        }}
-      >
-        <Form form={setForm} layout="vertical">
-          <Form.Item name="setCode" label="值域编码" rules={[{ required: true, message: '编码不能为空' }]}>
-            <Input placeholder="CURRENCY / COUNTRY / INDUSTRY / UOM" />
-          </Form.Item>
-          <Form.Item name="setName" label="值域名称" rules={[{ required: true, message: '名称不能为空' }]}>
-            <Input />
-          </Form.Item>
-          <Form.Item name="externalStandard" label="外部标准（ISO4217 / GB2260 等）">
-            <Input />
-          </Form.Item>
-          <Form.Item name="description" label="描述">
-            <Input.TextArea rows={2} />
-          </Form.Item>
-        </Form>
-      </Modal>
-
-      <Modal
-        title={`新增值 · ${selected?.setName ?? ''}`}
-        open={valueOpen}
-        onCancel={() => setValueOpen(false)}
-        destroyOnHidden
-        onOk={async () => {
-          let v: Record<string, unknown>;
-          try {
-            v = await valueForm.validateFields();
-          } catch {
-            return; // 字段级校验错误由 Form.Item 就地展示
-          }
-          try {
-            await referenceApi.createValue(selected!.id, v);
-            message.success('值已新增');
-            setValueOpen(false);
-            valueForm.resetFields();
-            if (selected) void loadValues(selected);
-          } catch {
-            message.error('新增值失败');
-          }
-        }}
-      >
-        <Form form={valueForm} layout="vertical">
-          <Form.Item name="valueCode" label="值编码" rules={[{ required: true, message: '编码不能为空' }]}>
-            <Input placeholder="CNY" />
-          </Form.Item>
-          <Form.Item name="valueName" label="值名称" rules={[{ required: true, message: '名称不能为空' }]}>
-            <Input placeholder="人民币" />
-          </Form.Item>
-          <Form.Item name="externalCode" label="外部标准码">
-            <Input placeholder="156" />
-          </Form.Item>
-        </Form>
-      </Modal>
-    </Card>
+        <Modal
+          title={`新增值 · ${selected?.setName ?? ''}`}
+          open={valueOpen}
+          onCancel={() => setValueOpen(false)}
+          destroyOnHidden
+          onOk={async () => {
+            let v: Record<string, unknown>;
+            try {
+              v = await valueForm.validateFields();
+            } catch {
+              return; // 字段级校验错误由 Form.Item 就地展示
+            }
+            try {
+              await referenceApi.createValue(selected!.id, v);
+              message.success('值已新增');
+              setValueOpen(false);
+              valueForm.resetFields();
+              if (selected) void loadValues(selected);
+            } catch {
+              message.error('新增值失败');
+            }
+          }}
+        >
+          <Form form={valueForm} layout="vertical">
+            <Form.Item name="valueCode" label="值编码" rules={[{ required: true, message: '编码不能为空' }]}>
+              <Input placeholder="CNY" />
+            </Form.Item>
+            <Form.Item name="valueName" label="值名称" rules={[{ required: true, message: '名称不能为空' }]}>
+              <Input placeholder="人民币" />
+            </Form.Item>
+            <Form.Item name="externalCode" label="外部标准码">
+              <Input placeholder="156" />
+            </Form.Item>
+          </Form>
+        </Modal>
+      </Card>
+    </PageScaffold>
+  
   );
 };
 

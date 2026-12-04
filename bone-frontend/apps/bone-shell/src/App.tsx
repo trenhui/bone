@@ -1,4 +1,4 @@
-import { useEffect, useState, useContext, useMemo, useCallback, Component, ReactNode } from 'react';
+import { useEffect, useRef, useState, useContext, useMemo, useCallback, Component, ReactNode } from 'react';
 import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { Layout, Menu, Button, Avatar, Dropdown, App as AntdApp, Form, Input, Card, Popover, Tooltip, Badge, Result, List, Tag, Spin, Empty, Select } from 'antd';
 import type { MenuProps } from 'antd';
@@ -29,6 +29,8 @@ import {
   readStoredTheme,
   resolveThemeMode,
   themePreferenceLabel,
+  RouteAnnouncer,
+  SkipLink,
   type Theme,
 } from '@bone/ui';
 import { globalEventBus } from '@bone/core-event-bus';
@@ -1018,6 +1020,49 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
   const navigate = useNavigate();
   const location = useLocation();
 
+  /**
+   * 窄屏（<992px）导航 = 覆盖式抽屉。
+   * antd 的断点收起只把 Sider 宽度压到 0，菜单仍在 Tab 序列里，键盘用户会
+   * Tab 进看不见的链接。这里跟踪断点，收起态给 Sider 置 inert。
+   */
+  const [narrow, setNarrow] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 991px)').matches,
+  );
+  const siderRef = useRef<HTMLDivElement>(null);
+  const navToggleRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 991px)');
+    const sync = (matches: boolean) => {
+      setNarrow(matches);
+      setCollapsed(matches);
+    };
+    sync(mq.matches);
+    const onChange = (event: MediaQueryListEvent) => sync(event.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [setCollapsed]);
+
+  // 收起态对键盘与读屏不可达；展开时恢复
+  useEffect(() => {
+    const node = siderRef.current;
+    if (!node) return;
+    if (narrow && collapsed) node.setAttribute('inert', '');
+    else node.removeAttribute('inert');
+  }, [narrow, collapsed]);
+
+  // Esc 收起窄屏导航并交还焦点（披露式导航，不做焦点陷阱）
+  useEffect(() => {
+    if (!narrow || collapsed) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setCollapsed(true);
+      navToggleRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [narrow, collapsed, setCollapsed]);
+
   // SynapClaim 规范独立页：/sclaim/claim/detail?... 或 /sclaim/policy/detail?... 由新标签页打开，
   // 只渲染微应用内容区——无侧栏、无顶栏、无 Content 边距（对标旧理赔 claimDetail 独立页）。
   const isStandalonePage = isStandalonePath(location.pathname);
@@ -1303,11 +1348,23 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
+      {/* WCAG 2.4.1：键盘用户第一个 Tab 就能跳过导航直达主内容 */}
+      <SkipLink targetId="shell-main" />
+      {/* WCAG 4.1.3：SPA 切路由本身不触发朗读，用 aria-live 播报页面名并把焦点交给主区 */}
+      <RouteAnnouncer
+        message={pageTitle ? `${pageTitle} · 页面已切换` : ''}
+        focusTargetId="shell-main"
+      />
       {layoutMode !== 'top' && (
         <Sider
-          className="shell-sider"
+          ref={siderRef}
+          id="shell-nav"
+          aria-label="应用导航"
+          className={`shell-sider${narrow && !collapsed ? ' shell-nav-open' : ''}`}
           collapsible
           collapsed={collapsed}
+          collapsedWidth={narrow ? 0 : 80}
+          trigger={null}
           onCollapse={(value) => setCollapsed(value)}
           theme={resolvedTheme === 'dark' ? 'dark' : 'light'}
         >
@@ -1325,12 +1382,29 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
           {renderMenuBody()}
         </Sider>
       )}
+      {layoutMode !== 'top' && narrow && !collapsed && (
+        <div className="shell-nav-mask" aria-hidden="true" onClick={() => setCollapsed(true)} />
+      )}
       <Layout className={`site-layout ${collapsed ? 'sider-collapsed' : ''}`}>
         <Header
           className={`site-layout-background shell-header ${resolvedTheme === 'dark' ? 'dark-header' : ''}`}
           style={{ padding: 0 }}
         >
           <div className="header-left">
+            {/* 窄屏导航开关：披露式，不设 aria-modal；Esc / 遮罩收起后焦点回到这里 */}
+            {layoutMode !== 'top' && (
+              <button
+                ref={navToggleRef}
+                type="button"
+                className="shell-nav-toggle"
+                aria-label={collapsed ? '打开导航菜单' : '关闭导航菜单'}
+                aria-expanded={!collapsed}
+                aria-controls="shell-nav"
+                onClick={() => setCollapsed(!collapsed)}
+              >
+                <MenuOutlined />
+              </button>
+            )}
             {layoutMode === 'top' ? (
               <Menu
                 theme={resolvedTheme === 'dark' ? 'dark' : 'light'}
@@ -1376,6 +1450,7 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
               <Button
                 type="text"
                 icon={resolvedTheme === 'light' ? <MoonOutlined /> : <SunOutlined />}
+                aria-label={`切换主题（当前：${themePreferenceLabel(theme)}）`}
                 onClick={toggleTheme}
                 className="header-button"
               />
@@ -1416,6 +1491,8 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
           </div>
         </Header>
         <Content
+          id="shell-main"
+          tabIndex={-1}
           className={`site-layout-background ${resolvedTheme === 'dark' ? 'dark-content' : ''}`}
           style={{
             margin: '24px 16px',

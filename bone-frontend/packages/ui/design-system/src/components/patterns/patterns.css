@@ -1,0 +1,14 @@
+/* 列表行：可点击时必须给出键盘焦点反馈，否则键盘用户看不到自己在哪一行 */
+.bone-list-row-openable {
+  cursor: pointer;
+}
+
+.bone-list-row-openable:focus-visible {
+  outline: 2px solid var(--bone-color-primary, #1677ff);
+  outline-offset: -2px;
+}
+
+/* 表格内的批量选择框在行 hover 时才需要明显，但保持 3:1 边界对比 */
+.bone-list-row-openable:hover > td {
+  background: var(--bone-color-fill-secondary, rgba(0, 0, 0, 0.02));
+}

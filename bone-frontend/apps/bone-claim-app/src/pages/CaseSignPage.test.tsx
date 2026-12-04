@@ -39,24 +39,30 @@ vi.mock('../services/claimSign', () => ({
   },
 }));
 
-vi.mock('@bone/ui', () => ({
-  // 让受权按钮在测试里全部可见：断言的是「四态暴露哪些动作」，不是权限隐藏。
-  AuthButton: ({
-    children,
-    onClick,
-    loading,
-    'data-testid': testId,
-  }: {
-    children?: ReactNode;
-    onClick?: () => void;
-    loading?: boolean;
-    'data-testid'?: string;
-  }) => (
-    <button type="button" data-testid={testId} disabled={loading} onClick={onClick}>
-      {children}
-    </button>
-  ),
-}));
+vi.mock('@bone/ui', async (importOriginal) => {
+  // 部分替身：AuthButton/Auth 换成可见按钮，其余导出（PageScaffold 等）保留真实实现。
+  // 整模块替换会让页面骨架变 undefined，页面直接渲染失败（不是断言失败）。
+  const actual = await importOriginal<typeof import('@bone/ui')>();
+  return {
+    ...actual,
+    // 让受权按钮在测试里全部可见：断言的是「四态暴露哪些动作」，不是权限隐藏。
+    AuthButton: ({
+      children,
+      onClick,
+      loading,
+      'data-testid': testId,
+    }: {
+      children?: ReactNode;
+      onClick?: () => void;
+      loading?: boolean;
+      'data-testid'?: string;
+    }) => (
+      <button type="button" data-testid={testId} disabled={loading} onClick={onClick}>
+        {children}
+      </button>
+    ),
+  };
+});
 
 // 捕获 Modal.confirm 配置后手动驱动 onOk：既验证「必须先二次确认」，
 // 又能精确断言 onOk 只触发一次真实写调用，不受 antd portal/动画时序影响。
@@ -76,7 +82,7 @@ const ok = <T,>(data: T) => ({ code: 200, message: 'ok', success: true, data });
 const BATCH_ID = '776102367333449728';
 const BATCH_NO = 'SIGN-20261125-0001';
 
-/** App.useApp() 依赖 antd App context；真实入口由 AppAntdProvider + AntdApp 提供。 */
+/** App.useApp() 依赖 antd App context；真实入口由 @bone/ui 的 BoneAppProvider 提供。 */
 function renderPage(): ReturnType<typeof render> {
   return render(
     <AntdApp>

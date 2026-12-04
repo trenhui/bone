@@ -1,7 +1,8 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
+import { clickableProps } from '@bone/ui';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
-  Alert, Button, Breadcrumb, Card, Checkbox, Dropdown, Empty, Form, Input, InputNumber, Modal, Popconfirm, Popover, Segmented, Select,
+  Alert, Button, Card, Checkbox, Dropdown, Empty, Form, Input, InputNumber, Modal, Popconfirm, Popover, Segmented, Select,
   Space, Table, Tag, Tree, Tooltip, message, Badge, Typography, Row, Col, Radio, Switch,
 } from 'antd';
 import type { MenuProps } from 'antd';
@@ -23,7 +24,7 @@ import type {
   CopyEntityReq, CreateMetaEntityReq, MetaEntity, MetaTemplate, MetaTemplateField, UpdateMetaEntityReq,
 } from '../types';
 import { DELIVERY_MODE, ENTITY_STATUS, META_DELIVERY_GENERATIVE, META_DELIVERY_RUNTIME, META_ENTITY_PUBLISHED } from '../types';
-import { Auth, AuthButton, usePermission } from '@bone/ui';
+import { Auth, AuthButton, PageScaffold, usePermission } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 
 const { Text } = Typography;
@@ -932,361 +933,356 @@ const EntityManagement: React.FC = () => {
   // ----- Render -----
   return (
     <div className="page">
-      {/* 面包屑（模块上下文时）。**正常流定位**，不用 absolute ——
-          absolute + top:0 会压到 shell 顶栏下方（实测截图：标题与全局搜索框重叠），
-          且需要靠「占位 div」硬凑高度。改为正常流后不需要任何占位 hack。 */}
-      {isScoped && (
-        <Breadcrumb
-          style={{ marginBottom: 8 }}
-          items={[
-            { title: <a onClick={() => navigate('/apps')}>模型设计</a> },
-            { title: <a onClick={() => navigate(`/apps/${appId}/modules`)}>模块</a> },
-            { title: '业务对象' },
-          ]}
-        />
-      )}
-
-      {/* 页头：声明本页职责边界（消除「模型设计 / 业务对象 / 业务数据三个菜单到底管什么」的困惑） */}
-      <div style={{ marginBottom: 12 }}>
-        <Space size={8} wrap style={{ marginBottom: 2 }}>
-          <Typography.Title level={5} style={{ margin: 0 }}>业务对象</Typography.Title>
-          <Tag color="blue" style={{ fontSize: 12 }}>模型清单（唯一真源）</Tag>
-          <Text type="secondary" style={{ fontSize: 12 }}>
-            共 {total} 个{isScoped ? '（当前模块）' : ''}
-          </Text>
-          {/* 待发布数做成可点：概览数字若不能下钻，就只是个装饰。
-              此前写死成静态文本，用户看到「待发布 7」却要自己去点 Segmented 找「草稿」。 */}
-          {draftTotal != null && draftTotal > 0 && (
-            <Tag
-              color="processing"
-              style={{ fontSize: 12, cursor: 'pointer', marginInlineEnd: 0 }}
-              onClick={() => { setStatusFilter(0); setPage(1); }}
-            >
-              待发布 {draftTotal} · 点击筛选
-            </Tag>
-          )}
-        </Space>
-        <Text type="secondary" style={{ fontSize: 12 }}>
-          在这里检索、筛选、批量发布、复制与维护业务对象。点「打开」进入对象工作区（结构 / 界面 / 数据 / 发布四页签）；
-          已发布对象可直接点行内「数据」录入业务数据，它会锁定当前对象、不会看错数据。
-        </Text>
-      </div>
-
-      <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
-        {/* 左侧模块树（仅非 scoped 模式；数据来自 IAM 应用/模块真源） */}
-        {!isScoped && (
-          <Card size="small" style={{ width: 220, flexShrink: 0 }} styles={{ body: { padding: 8 } }}>
-            <Tree
-              showIcon
-              defaultExpandAll
-              selectedKeys={[selectedModule]}
-              onSelect={(keys) => {
-                if (keys.length > 0) setSelectedModule(String(keys[0]));
-              }}
-              treeData={moduleTree}
-            />
-          </Card>
+      {/* 页头统一走 PageScaffold：面包屑用 onClick（不用 <a href>，避免 qiankun 下整页刷新），
+          标题/副标题/元信息三段对齐其它应用。元信息里保留「共 N 个」与可下钻的「待发布」。 */}
+      <PageScaffold
+        title="业务对象"
+        subtitle="在这里检索、筛选、批量发布、复制与维护业务对象。点「打开」进入对象工作区（结构 / 界面 / 数据 / 发布四页签）；已发布对象可直接点行内「数据」录入业务数据，它会锁定当前对象、不会看错数据。"
+        breadcrumb={
+          isScoped
+            ? [
+              { title: '模型设计', onClick: () => navigate('/apps') },
+              { title: '模块', onClick: () => navigate(`/apps/${appId}/modules`) },
+            ]
+            : undefined
+        }
+        meta={(
+          <Space size={8} wrap>
+            <Tag color="blue" style={{ fontSize: 12 }}>模型清单（唯一真源）</Tag>
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              共 {total} 个{isScoped ? '（当前模块）' : ''}
+            </Text>
+            {/* 待发布数做成可点：概览数字若不能下钻，就只是个装饰。
+                此前写死成静态文本，用户看到「待发布 7」却要自己去点 Segmented 找「草稿」。 */}
+            {draftTotal != null && draftTotal > 0 && (
+              <Tag
+                color="processing"
+                style={{ fontSize: 12, cursor: 'pointer', marginInlineEnd: 0 }}
+                onClick={() => { setStatusFilter(0); setPage(1); }}
+              >
+                待发布 {draftTotal} · 点击筛选
+              </Tag>
+            )}
+          </Space>
         )}
+      >
 
-        {/* 右侧列表 */}
-        {/* minWidth:0 是关键：flex 子项默认 min-width:auto，会被 Table 的 scroll.x=1160 撑破导致页面横向溢出 */}
-        <div style={{ flex: 1, minWidth: 0 }}>
-          {/* 过滤与操作栏 */}
-          {/* gutter 会给 Row 加 -6px 左右负边距，在 flex:1 容器里会把内容顶出视口（实测溢出 10px）
-            这里把 Row 自身外边距归零，列间距由 Col 的 padding 承担，视觉间隔不变。 */}
-          <Row gutter={[12, 12]} style={{ marginBottom: 16, marginLeft: 0, marginRight: 0 }}>
-            <Col>
-              <Input.Search
-                placeholder="搜索对象名称/编码"
-                allowClear
-                style={{ width: 220 }}
-                onSearch={(v) => { setKeyword(v); setPage(1); }}
-              />
-            </Col>
-            <Col>
-              {/* 状态分段：对标 Pro 列表页把高频筛选提到一行，低频的类型/交付模式收进「更多筛选」 */}
-              <Segmented
-                value={statusFilter ?? -1}
-                onChange={(v) => { setStatusFilter(Number(v) === -1 ? null : Number(v)); setPage(1); }}
-                options={[
-                  { value: -1, label: '全部' },
-                  { value: 0, label: '草稿' },
-                  { value: 1, label: '已发布' },
-                  { value: 2, label: '已下线' },
-                ]}
-              />
-            </Col>
-            <Col>
-              <Dropdown
-                menu={{
-                  items: [
-                    {
-                      key: 'type',
-                      label: '类型',
-                      children: [
-                        { key: 'type-all', label: '全部类型' },
-                        { key: 'type-0', label: '普通业务' },
-                        { key: 'type-1', label: '主数据类' },
-                      ],
-                    },
-                    {
-                      key: 'delivery',
-                      label: '交付模式',
-                      children: [
-                        { key: 'dm-all', label: '全部模式' },
-                        { key: 'dm-0', label: '手写界面' },
-                        { key: 'dm-1', label: '自动生成界面' },
-                      ],
-                    },
-                  ],
-                  onClick: ({ key }) => {
-                    if (key === 'type-all') setTypeFilter(null);
-                    else if (key === 'type-0') setTypeFilter(0);
-                    else if (key === 'type-1') setTypeFilter(1);
-                    else if (key === 'dm-all') setDeliveryFilter(null);
-                    else if (key === 'dm-0') setDeliveryFilter(0);
-                    else if (key === 'dm-1') setDeliveryFilter(1);
-                    setPage(1);
-                  },
+        <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
+          {/* 左侧模块树（仅非 scoped 模式；数据来自 IAM 应用/模块真源） */}
+          {!isScoped && (
+            <Card size="small" style={{ width: 220, flexShrink: 0 }} styles={{ body: { padding: 8 } }}>
+              <Tree
+                showIcon
+                defaultExpandAll
+                selectedKeys={[selectedModule]}
+                onSelect={(keys) => {
+                  if (keys.length > 0) setSelectedModule(String(keys[0]));
                 }}
-              >
-                <Button>
-                  更多筛选
-                  {(typeFilter !== null || deliveryFilter !== null) && (
-                    <Badge
-                      count={(typeFilter !== null ? 1 : 0) + (deliveryFilter !== null ? 1 : 0)}
-                      style={{ marginLeft: 4 }}
-                    />
-                  )}
-                </Button>
-              </Dropdown>
-            </Col>
-            <Col>
-              {/* 列设置：默认七列（mock 定案），表名/交付模式/字段数按需展开。
-                  用 Popover 而非 Dropdown：多选勾选不应点一下就关菜单。 */}
-              <Popover
-                trigger="click"
-                placement="bottom"
-                title="显示列（默认仅核心列）"
-                content={
-                  <Checkbox.Group
-                    style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
-                    value={(Object.keys(OPTIONAL_COLUMN_LABELS) as OptionalColumnKey[]).filter((k) => visibleCols[k])}
-                    onChange={(vals) => {
-                      const set = new Set(vals as string[]);
-                      setVisibleCols({
-                        tableName: set.has('tableName'),
-                        deliveryMode: set.has('deliveryMode'),
-                        fieldCount: set.has('fieldCount'),
-                      });
-                    }}
-                    options={(Object.keys(OPTIONAL_COLUMN_LABELS) as OptionalColumnKey[]).map((k) => ({
-                      value: k,
-                      label: OPTIONAL_COLUMN_LABELS[k],
-                    }))}
-                  />
-                }
-              >
-                <Button icon={<SettingOutlined />}>列设置</Button>
-              </Popover>
-            </Col>
-            <Col>
-              {/* ⌘K 快速跳转实体：显式露出提示，避免"藏起来的能力等于不存在" */}
-              <Tooltip title="按名称/编码/表名快速定位对象">
-                <Button onClick={() => setCmdOpen(true)}>⌘K 定位</Button>
-              </Tooltip>
-            </Col>
-            <Col flex="auto" style={{ textAlign: 'right' }}>
-              <Space>
-                {/* 导入合并为一个下拉（B2）：此前工具栏有「从存量表导入」和「导入模型」两个按钮，
-                    稀释了右侧「新建」这个真正的主行动。两个都是低频的"导入既有资产"动作。 */}
-                {canWrite && (
-                  <Auth code={BonePermissionCodes.METADATA_MODEL_WRITE}>
-                    <Dropdown
-                      menu={{
-                        items: [
-                          { key: 'table', icon: <DatabaseOutlined />, label: '从存量表导入' },
-                          { key: 'model', icon: <ImportOutlined />, label: '导入模型 JSON' },
+                treeData={moduleTree}
+              />
+            </Card>
+          )}
+
+          {/* 右侧列表 */}
+          {/* minWidth:0 是关键：flex 子项默认 min-width:auto，会被 Table 的 scroll.x=1160 撑破导致页面横向溢出 */}
+          <div style={{ flex: 1, minWidth: 0 }}>
+            {/* 过滤与操作栏 */}
+            {/* gutter 会给 Row 加 -6px 左右负边距，在 flex:1 容器里会把内容顶出视口（实测溢出 10px）
+            这里把 Row 自身外边距归零，列间距由 Col 的 padding 承担，视觉间隔不变。 */}
+            <Row gutter={[12, 12]} style={{ marginBottom: 16, marginLeft: 0, marginRight: 0 }}>
+              <Col>
+                <Input.Search
+                  placeholder="搜索对象名称/编码"
+                  allowClear
+                  style={{ width: 220 }}
+                  onSearch={(v) => { setKeyword(v); setPage(1); }}
+                />
+              </Col>
+              <Col>
+                {/* 状态分段：对标 Pro 列表页把高频筛选提到一行，低频的类型/交付模式收进「更多筛选」 */}
+                <Segmented
+                  value={statusFilter ?? -1}
+                  onChange={(v) => { setStatusFilter(Number(v) === -1 ? null : Number(v)); setPage(1); }}
+                  options={[
+                    { value: -1, label: '全部' },
+                    { value: 0, label: '草稿' },
+                    { value: 1, label: '已发布' },
+                    { value: 2, label: '已下线' },
+                  ]}
+                />
+              </Col>
+              <Col>
+                <Dropdown
+                  menu={{
+                    items: [
+                      {
+                        key: 'type',
+                        label: '类型',
+                        children: [
+                          { key: 'type-all', label: '全部类型' },
+                          { key: 'type-0', label: '普通业务' },
+                          { key: 'type-1', label: '主数据类' },
                         ],
-                        onClick: ({ key }) => {
-                          if (key === 'table') setTableImportOpen(true);
-                          else setImportOpen(true);
-                        },
+                      },
+                      {
+                        key: 'delivery',
+                        label: '交付模式',
+                        children: [
+                          { key: 'dm-all', label: '全部模式' },
+                          { key: 'dm-0', label: '手写界面' },
+                          { key: 'dm-1', label: '自动生成界面' },
+                        ],
+                      },
+                    ],
+                    onClick: ({ key }) => {
+                      if (key === 'type-all') setTypeFilter(null);
+                      else if (key === 'type-0') setTypeFilter(0);
+                      else if (key === 'type-1') setTypeFilter(1);
+                      else if (key === 'dm-all') setDeliveryFilter(null);
+                      else if (key === 'dm-0') setDeliveryFilter(0);
+                      else if (key === 'dm-1') setDeliveryFilter(1);
+                      setPage(1);
+                    },
+                  }}
+                >
+                  <Button>
+                  更多筛选
+                    {(typeFilter !== null || deliveryFilter !== null) && (
+                      <Badge
+                        count={(typeFilter !== null ? 1 : 0) + (deliveryFilter !== null ? 1 : 0)}
+                        style={{ marginLeft: 4 }}
+                      />
+                    )}
+                  </Button>
+                </Dropdown>
+              </Col>
+              <Col>
+                {/* 列设置：默认七列（mock 定案），表名/交付模式/字段数按需展开。
+                  用 Popover 而非 Dropdown：多选勾选不应点一下就关菜单。 */}
+                <Popover
+                  trigger="click"
+                  placement="bottom"
+                  title="显示列（默认仅核心列）"
+                  content={
+                    <Checkbox.Group
+                      style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+                      value={(Object.keys(OPTIONAL_COLUMN_LABELS) as OptionalColumnKey[]).filter((k) => visibleCols[k])}
+                      onChange={(vals) => {
+                        const set = new Set(vals as string[]);
+                        setVisibleCols({
+                          tableName: set.has('tableName'),
+                          deliveryMode: set.has('deliveryMode'),
+                          fieldCount: set.has('fieldCount'),
+                        });
                       }}
-                    >
-                      <Button icon={<ImportOutlined />}>导入</Button>
-                    </Dropdown>
-                  </Auth>
-                )}
-                {canWrite && (
-                  <AuthButton code={BonePermissionCodes.METADATA_MODEL_WRITE} type="primary" icon={<PlusOutlined />} onClick={openCreate}>
+                      options={(Object.keys(OPTIONAL_COLUMN_LABELS) as OptionalColumnKey[]).map((k) => ({
+                        value: k,
+                        label: OPTIONAL_COLUMN_LABELS[k],
+                      }))}
+                    />
+                  }
+                >
+                  <Button icon={<SettingOutlined />}>列设置</Button>
+                </Popover>
+              </Col>
+              <Col>
+                {/* ⌘K 快速跳转实体：显式露出提示，避免"藏起来的能力等于不存在" */}
+                <Tooltip title="按名称/编码/表名快速定位对象">
+                  <Button onClick={() => setCmdOpen(true)}>⌘K 定位</Button>
+                </Tooltip>
+              </Col>
+              <Col flex="auto" style={{ textAlign: 'right' }}>
+                <Space>
+                  {/* 导入合并为一个下拉（B2）：此前工具栏有「从存量表导入」和「导入模型」两个按钮，
+                    稀释了右侧「新建」这个真正的主行动。两个都是低频的"导入既有资产"动作。 */}
+                  {canWrite && (
+                    <Auth code={BonePermissionCodes.METADATA_MODEL_WRITE}>
+                      <Dropdown
+                        menu={{
+                          items: [
+                            { key: 'table', icon: <DatabaseOutlined />, label: '从存量表导入' },
+                            { key: 'model', icon: <ImportOutlined />, label: '导入模型 JSON' },
+                          ],
+                          onClick: ({ key }) => {
+                            if (key === 'table') setTableImportOpen(true);
+                            else setImportOpen(true);
+                          },
+                        }}
+                      >
+                        <Button icon={<ImportOutlined />}>导入</Button>
+                      </Dropdown>
+                    </Auth>
+                  )}
+                  {canWrite && (
+                    <AuthButton code={BonePermissionCodes.METADATA_MODEL_WRITE} type="primary" icon={<PlusOutlined />} onClick={openCreate}>
                     新建业务对象
-                  </AuthButton>
-                )}
-              </Space>
-            </Col>
-          </Row>
+                    </AuthButton>
+                  )}
+                </Space>
+              </Col>
+            </Row>
 
-          {!canWrite && (
-            <Alert
-              type="info"
-              showIcon
-              style={{ marginBottom: 12 }}
-              message="只读模式"
-              description="您在该应用中的角色为「只读（viewer）」，仅可查看模型；建模与发布需要 ADMIN / DEVELOPER 角色（请联系应用管理员在 IAM 授予）。"
-            />
-          )}
+            {!canWrite && (
+              <Alert
+                type="info"
+                showIcon
+                style={{ marginBottom: 12 }}
+                message="只读模式"
+                description="您在该应用中的角色为「只读（viewer）」，仅可查看模型；建模与发布需要 ADMIN / DEVELOPER 角色（请联系应用管理员在 IAM 授予）。"
+              />
+            )}
 
-          {/* B2 批量结果条：失败必须可追溯——成功数 + 失败明细 List，替代 message+console 组合 */}
-          {batchResult && (
-            <Alert
-              type={batchResult.errors.length > 0 ? 'warning' : 'success'}
-              showIcon
-              closable
-              onClose={() => setBatchResult(null)}
-              style={{ marginBottom: 12 }}
-              message={`发布成功 ${batchResult.successCount} 个，失败 ${batchResult.errors.length} 个`}
-              description={
-                batchResult.errors.length > 0 ? (
-                  <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
-                    {batchResult.errors.slice(0, 5).map((e, i) => (
-                      <li key={i} style={{ fontSize: 12 }}>{String(e)}</li>
-                    ))}
-                  </ul>
-                ) : undefined}
-            />
-          )}
+            {/* B2 批量结果条：失败必须可追溯——成功数 + 失败明细 List，替代 message+console 组合 */}
+            {batchResult && (
+              <Alert
+                type={batchResult.errors.length > 0 ? 'warning' : 'success'}
+                showIcon
+                closable
+                onClose={() => setBatchResult(null)}
+                style={{ marginBottom: 12 }}
+                message={`发布成功 ${batchResult.successCount} 个，失败 ${batchResult.errors.length} 个`}
+                description={
+                  batchResult.errors.length > 0 ? (
+                    <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
+                      {batchResult.errors.slice(0, 5).map((e, i) => (
+                        <li key={i} style={{ fontSize: 12 }}>{String(e)}</li>
+                      ))}
+                    </ul>
+                  ) : undefined}
+              />
+            )}
 
-          {/* 批量操作栏 */}
-          {selectedRowKeys.length > 0 && (
-            <Space style={{ marginBottom: 12 }}>
-              <Text type="secondary">已选 {selectedRowKeys.length} 项</Text>
-              {/* 批量操作：整组 Popconfirm 挂 <Auth>，理由同行内删除（AuthButton 返回 null 会炸 antd cloneElement） */}
-              <Auth code={BonePermissionCodes.METADATA_PUBLISH}>
-                <Popconfirm title={`确认发布选中的 ${selectedRowKeys.length} 个实体？`} onConfirm={async () => {
+            {/* 批量操作栏 */}
+            {selectedRowKeys.length > 0 && (
+              <Space style={{ marginBottom: 12 }}>
+                <Text type="secondary">已选 {selectedRowKeys.length} 项</Text>
+                {/* 批量操作：整组 Popconfirm 挂 <Auth>，理由同行内删除（AuthButton 返回 null 会炸 antd cloneElement） */}
+                <Auth code={BonePermissionCodes.METADATA_PUBLISH}>
+                  <Popconfirm title={`确认发布选中的 ${selectedRowKeys.length} 个实体？`} onConfirm={async () => {
                   // ⚠ 雪花 ID 必须保持字符串：Number() 会因超出2^53 静默截断，
                   // 导致批量操作命中「另一个」实体。API 签名也是 string[]。
-                  const ids = selectedRowKeys.map(String);
-                  try {
-                    const res = await metadataEntityApi.batchPublish(ids);
-                    if (res.code === 200) {
-                      const { successCount, failCount, errors } = res.data;
-                      if (failCount === 0) {
-                        message.success(`已批量发布 ${successCount} 个实体`);
-                      } else {
+                    const ids = selectedRowKeys.map(String);
+                    try {
+                      const res = await metadataEntityApi.batchPublish(ids);
+                      if (res.code === 200) {
+                        const { successCount, failCount, errors } = res.data;
+                        if (failCount === 0) {
+                          message.success(`已批量发布 ${successCount} 个实体`);
+                        } else {
                         // 批量失败必须可追溯（B2）：结果条逐项展示，不留 console-only
-                        setBatchResult({ kind: 'publish', successCount, failCount, errors: errors.map((raw) => { const m = String(raw).match(/^id=([^:]+):\s*(.+)$/); return { id: m ? m[1] : String(raw), reason: m ? m[2] : String(raw) }; }) });
-                      }
-                    } else {
-                      message.error(res.message || '批量发布失败');
-                    }
-                  } catch {
-                    message.error('批量发布失败，请确认 bone-metadata-server :9001 已启动');
-                  } finally {
-                    setSelectedRowKeys([]);
-                    load();
-                  }
-                }}>
-                  <Button size="small">批量发布</Button>
-                </Popconfirm>
-              </Auth>
-              <Auth code={BonePermissionCodes.METADATA_MODEL_WRITE}>
-                <Popconfirm title={`确认删除选中的 ${selectedRowKeys.length} 个实体？`} onConfirm={async () => {
-                  // ⚠ 同上：雪花 ID 不能 Number()，会截断后命中错误实体
-                  const ids = selectedRowKeys.map(String);
-                  try {
-                    const res = await metadataEntityApi.batchDelete(ids);
-                    if (res.code === 200) {
-                      const { successCount, failCount, errors } = res.data;
-                      if (failCount === 0) {
-                        message.success(`已批量删除 ${successCount} 个实体`);
+                          setBatchResult({ kind: 'publish', successCount, failCount, errors: errors.map((raw) => { const m = String(raw).match(/^id=([^:]+):\s*(.+)$/); return { id: m ? m[1] : String(raw), reason: m ? m[2] : String(raw) }; }) });
+                        }
                       } else {
-                        // 删除失败同样可追溯（与发布同一条结果通道）
-                        setBatchResult({ kind: 'delete', successCount, failCount, errors: errors.map((raw) => { const m = String(raw).match(/^id=([^:]+):\s*(.+)$/); return { id: m ? m[1] : String(raw), reason: m ? m[2] : String(raw) }; }) });
+                        message.error(res.message || '批量发布失败');
                       }
-                    } else {
-                      message.error(res.message || '批量删除失败');
+                    } catch {
+                      message.error('批量发布失败，请确认 bone-metadata-server :9001 已启动');
+                    } finally {
+                      setSelectedRowKeys([]);
+                      load();
                     }
-                  } catch {
-                    message.error('批量删除失败，请确认 bone-metadata-server :9001 已启动');
-                  } finally {
-                    setSelectedRowKeys([]);
-                    load();
-                  }
-                }}>
-                  <Button size="small" danger>批量删除</Button>
-                </Popconfirm>
-              </Auth>
-            </Space>
-          )}
+                  }}>
+                    <Button size="small">批量发布</Button>
+                  </Popconfirm>
+                </Auth>
+                <Auth code={BonePermissionCodes.METADATA_MODEL_WRITE}>
+                  <Popconfirm title={`确认删除选中的 ${selectedRowKeys.length} 个实体？`} onConfirm={async () => {
+                  // ⚠ 同上：雪花 ID 不能 Number()，会截断后命中错误实体
+                    const ids = selectedRowKeys.map(String);
+                    try {
+                      const res = await metadataEntityApi.batchDelete(ids);
+                      if (res.code === 200) {
+                        const { successCount, failCount, errors } = res.data;
+                        if (failCount === 0) {
+                          message.success(`已批量删除 ${successCount} 个实体`);
+                        } else {
+                        // 删除失败同样可追溯（与发布同一条结果通道）
+                          setBatchResult({ kind: 'delete', successCount, failCount, errors: errors.map((raw) => { const m = String(raw).match(/^id=([^:]+):\s*(.+)$/); return { id: m ? m[1] : String(raw), reason: m ? m[2] : String(raw) }; }) });
+                        }
+                      } else {
+                        message.error(res.message || '批量删除失败');
+                      }
+                    } catch {
+                      message.error('批量删除失败，请确认 bone-metadata-server :9001 已启动');
+                    } finally {
+                      setSelectedRowKeys([]);
+                      load();
+                    }
+                  }}>
+                    <Button size="small" danger>批量删除</Button>
+                  </Popconfirm>
+                </Auth>
+              </Space>
+            )}
 
-          {/* 单表替代分组卡片（B3）：
+            {/* 单表替代分组卡片（B3）：
               此前左树按模块过滤、右又把实体按模块拆成 N 张独立 Table（各自带表头/分页缺失），
               同一维度表达两次且操作列重复渲染。现在左树做模块导航、右一张表 + 「所属模块」列，
               分页/勾选/批量统一，避免「点两处得两个视图」的冗余。 */}
-          <Table
-            rowKey="id"
-            loading={loading}
-            columns={visibleColumns}
-            dataSource={tableData}
-            scroll={{ x: tableScrollX }}
-            rowSelection={{
-              selectedRowKeys,
-              onChange: setSelectedRowKeys,
-            }}
-            /* 空态区分「一个对象都没有」与「筛选后没匹配」：
+            <Table
+              rowKey="id"
+              loading={loading}
+              columns={visibleColumns}
+              dataSource={tableData}
+              scroll={{ x: tableScrollX }}
+              rowSelection={{
+                selectedRowKeys,
+                onChange: setSelectedRowKeys,
+              }}
+              /* 空态区分「一个对象都没有」与「筛选后没匹配」：
                前者要给建模入口，后者要给清除筛选 —— 同一个默认 Empty 会让用户
                在「我还没建过模型」和「筛选条件写错了」之间反复猜。 */
-            locale={{
-              emptyText: (
-                <Empty description={null}>
-                  {hasActiveFilter ? (
-                    <Space direction="vertical" size={4}>
-                      <Text>没有符合条件的业务对象</Text>
-                      <Button
-                        onClick={() => {
-                          setKeyword('');
-                          setTypeFilter(null);
-                          setDeliveryFilter(null);
-                          setStatusFilter(null);
-                          setSelectedModule('all');
-                          setPage(1);
-                        }}
-                      >
+              locale={{
+                emptyText: (
+                  <Empty description={null}>
+                    {hasActiveFilter ? (
+                      <Space direction="vertical" size={4}>
+                        <Text>没有符合条件的业务对象</Text>
+                        <Button
+                          onClick={() => {
+                            setKeyword('');
+                            setTypeFilter(null);
+                            setDeliveryFilter(null);
+                            setStatusFilter(null);
+                            setSelectedModule('all');
+                            setPage(1);
+                          }}
+                        >
                         清除筛选条件
-                      </Button>
-                    </Space>
-                  ) : (
-                    <Space direction="vertical" size={4}>
-                      <Text>还没有任何业务对象</Text>
-                      <Text type="secondary" style={{ fontSize: 12 }}>
-                        从模型设计页选模板起盘，或从此处空白建模
-                      </Text>
-                      <Space>
-                        {canWrite && (
-                          <AuthButton code={BonePermissionCodes.METADATA_MODEL_WRITE} type="primary" icon={<PlusOutlined />} onClick={openCreate}>
-                            新建业务对象
-                          </AuthButton>
-                        )}
-                        <Button onClick={() => navigate('/apps')}>去模型设计</Button>
+                        </Button>
                       </Space>
-                    </Space>
-                  )}
-                </Empty>
-              ),
-            }}
-            pagination={{
-              current: page,
-              pageSize,
-              total,
-              showSizeChanger: true,
-              showTotal: (t) => `共 ${t} 个业务对象`,
-              onChange: (p, ps) => { setPage(p); setPageSize(ps); },
-            }}
-          />
+                    ) : (
+                      <Space direction="vertical" size={4}>
+                        <Text>还没有任何业务对象</Text>
+                        <Text type="secondary" style={{ fontSize: 12 }}>
+                        从模型设计页选模板起盘，或从此处空白建模
+                        </Text>
+                        <Space>
+                          {canWrite && (
+                            <AuthButton code={BonePermissionCodes.METADATA_MODEL_WRITE} type="primary" icon={<PlusOutlined />} onClick={openCreate}>
+                            新建业务对象
+                            </AuthButton>
+                          )}
+                          <Button onClick={() => navigate('/apps')}>去模型设计</Button>
+                        </Space>
+                      </Space>
+                    )}
+                  </Empty>
+                ),
+              }}
+              pagination={{
+                current: page,
+                pageSize,
+                total,
+                showSizeChanger: true,
+                showTotal: (t) => `共 ${t} 个业务对象`,
+                onChange: (p, ps) => { setPage(p); setPageSize(ps); },
+              }}
+            />
+          </div>
+          {/* ↑ 右侧列表结束（flex row：左树 + 右表） */}
         </div>
-        {/* ↑ 右侧列表结束（flex row：左树 + 右表） */}
-      </div>
+      </PageScaffold>
 
       {/* 新建/编辑 Modal */}
       <Modal
@@ -1320,17 +1316,22 @@ const EntityManagement: React.FC = () => {
                 return (
                   <div
                     key={t.id}
-                    onClick={() => chooseTemplate(active ? null : t.id)}
+                    {...clickableProps({
+                      pressed: active,
+                      label: `使用模板 ${t.name}`,
+                      onClick: () => chooseTemplate(active ? null : t.id),
+                    })}
                     style={{
                       padding: '8px 10px',
                       borderRadius: 6,
-                      cursor: 'pointer',
                       border: active ? '2px solid #1677ff' : '2px solid #d9d9d9',
                       background: active ? '#e6f4ff' : '#fff',
                     }}
                   >
                     <Space size={6} wrap>
-                      <Radio checked={active} />
+                      {/* 视觉单选指示器：真正的控件是外层按钮（aria-pressed），
+                          这里若再暴露一个可聚焦 radio，键盘会出现两个入口且语义重复。 */}
+                      <Radio checked={active} aria-hidden tabIndex={-1} />
                       <Text strong style={{ fontSize: 13 }}>{t.name}</Text>
                       <Text type="secondary" style={{ fontSize: 12 }}>{t.code}{t.currentVersion ? ` · v${t.currentVersion}` : ''}</Text>
                     </Space>
@@ -1610,6 +1611,11 @@ const EntityManagement: React.FC = () => {
         <Input
           autoFocus
           allowClear
+          role="combobox"
+          aria-expanded
+          aria-controls="em-cmd-list"
+          aria-autocomplete="list"
+          aria-activedescendant={cmdResults.length ? `em-cmd-opt-${Math.min(cmdIndex, cmdResults.length - 1)}` : undefined}
           placeholder="输入对象名称 / 编码 / 表名，回车打开第一个匹配"
           value={cmdKeyword}
           onChange={(e) => { setCmdKeyword(e.target.value); setCmdIndex(0); }}
@@ -1632,7 +1638,7 @@ const EntityManagement: React.FC = () => {
             }
           }}
         />
-        <div style={{ marginTop: 12, maxHeight: 320, overflow: 'auto' }}>
+        <div role="listbox" id="em-cmd-list" aria-label="业务对象搜索结果" style={{ marginTop: 12, maxHeight: 320, overflow: 'auto' }}>
           {cmdResults.length === 0 ? (
             <Text type="secondary" style={{ display: 'block', textAlign: 'center', padding: '24px 0' }}>
               {cmdKeyword.trim() ? `无匹配「${cmdKeyword.trim()}」的对象` : '输入名称 / 编码 / 表名开始搜索'}
@@ -1641,6 +1647,9 @@ const EntityManagement: React.FC = () => {
             cmdResults.map((e, i) => (
               <div
                 key={e.id}
+                id={`em-cmd-opt-${i}`}
+                role="option"
+                aria-selected={i === cmdIndex}
                 onClick={() => { navigate(`/entities/${e.id}`); setCmdOpen(false); setCmdKeyword(''); }}
                 onMouseEnter={() => setCmdIndex(i)}
                 style={{

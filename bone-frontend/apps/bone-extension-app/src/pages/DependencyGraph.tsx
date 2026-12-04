@@ -1,3 +1,4 @@
+import { PageScaffold } from '@bone/ui';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
@@ -178,136 +179,142 @@ const DependencyGraph: React.FC = () => {
   }, [graph]);
 
   return (
-    <Card>
-      <Space style={{ marginBottom: 12 }} wrap>
-        <Select<string>
-          allowClear
-          placeholder="按扩展点过滤"
-          style={{ width: 260 }}
-          options={extPointOptions}
-          value={extPointId}
-          onChange={(value) => {
-            setExtPointId(value);
-            load(value);
-          }}
-        />
-        <Button icon={<ReloadOutlined />} onClick={() => load(extPointId)}>
+
+    <PageScaffold
+      title="依赖图谱"
+    >
+      <Card>
+        <Space style={{ marginBottom: 12 }} wrap>
+          <Select<string>
+            allowClear
+            placeholder="按扩展点过滤"
+            style={{ width: 260 }}
+            options={extPointOptions}
+            value={extPointId}
+            onChange={(value) => {
+              setExtPointId(value);
+              load(value);
+            }}
+          />
+          <Button icon={<ReloadOutlined />} onClick={() => load(extPointId)}>
           刷新
-        </Button>
-        {orphanCount > 0 ? (
-          <Tag color="orange">{orphanCount} 个未解析依赖（外部名称）</Tag>
-        ) : null}
-      </Space>
-      <Alert
-        type="info"
-        showIcon
-        style={{ marginBottom: 12 }}
-        message={
-          <span>
+          </Button>
+          {orphanCount > 0 ? (
+            <Tag color="orange">{orphanCount} 个未解析依赖（外部名称）</Tag>
+          ) : null}
+        </Space>
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginBottom: 12 }}
+          message={
+            <span>
             青色实线 = 插件与扩展点的<strong>真实绑定关系</strong>；蓝色实线 ={' '}
-            <code>config_json.dependencies</code> 声明依赖（已解析）；橙色虚线 = 未解析依赖（外部名称或同步顺序问题）。
-          </span>
-        }
-      />
-      {loading ? (
-        <div style={{ textAlign: 'center', padding: 48 }}>
-          <Spin />
-        </div>
-      ) : !graph || graph.nodes.length === 0 ? (
-        <Empty description="暂无插件依赖数据" />
-      ) : (
-        <div style={{ overflow: 'auto', border: '1px solid #f0f0f0', borderRadius: 4 }}>
-          <svg width={layout?.width ?? 600} height={layout?.height ?? 200}>
-            <defs>
-              <marker
-                id="arrow-resolved"
-                viewBox="0 0 10 10"
-                refX="10"
-                refY="5"
-                markerWidth="6"
-                markerHeight="6"
-                orient="auto-start-reverse"
-              >
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#1677ff" />
-              </marker>
-              <marker
-                id="arrow-orphan"
-                viewBox="0 0 10 10"
-                refX="10"
-                refY="5"
-                markerWidth="6"
-                markerHeight="6"
-                orient="auto-start-reverse"
-              >
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#faad14" />
-              </marker>
-              <marker
-                id="arrow-binding"
-                viewBox="0 0 10 10"
-                refX="10"
-                refY="5"
-                markerWidth="6"
-                markerHeight="6"
-                orient="auto-start-reverse"
-              >
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#13c2c2" />
-              </marker>
-            </defs>
-            {layout?.edges.map((e, idx) => {
-              const isBinding = e.type === 'BINDING';
-              const stroke = isBinding ? '#13c2c2' : e.resolved ? '#1677ff' : '#faad14';
-              return (
-                <line
-                  key={idx}
-                  x1={e.fromX}
-                  y1={e.fromY}
-                  x2={e.toX - 6}
-                  y2={e.toY}
-                  stroke={stroke}
-                  strokeWidth={isBinding ? 2 : 1.5}
-                  strokeDasharray={!isBinding && !e.resolved ? '4 4' : undefined}
-                  markerEnd={isBinding ? 'url(#arrow-binding)' : e.resolved ? 'url(#arrow-resolved)' : 'url(#arrow-orphan)'}
-                />
-              );
-            })}
-            {layout?.nodes.map((n) => (
-              <g key={n.id} transform={`translate(${n.x},${n.y})`}>
-                <rect
-                  width={NODE_WIDTH}
-                  height={NODE_HEIGHT}
-                  rx={6}
-                  ry={6}
-                  fill={n.type === 'EXT_POINT' ? '#f9f0ff' : '#fff'}
-                  stroke={
-                    n.type === 'EXT_POINT'
-                      ? '#722ed1'
-                      : n.enabled
-                        ? '#1677ff'
-                        : '#d9d9d9'
-                  }
-                  strokeWidth={1.5}
-                />
-                <circle
-                  cx={NODE_WIDTH - 14}
-                  cy={14}
-                  r={5}
-                  fill={(n.deploymentStatus && STATUS_COLOR[n.deploymentStatus]) ?? '#bfbfbf'}
-                />
-                <text x={12} y={22} fontSize={13} fontWeight={600} fill="#1f1f1f">
-                  {n.type === 'EXT_POINT' ? `[扩展点] ${n.name?.slice(0, 11) ?? `#${n.id}`}` : n.name?.slice(0, 18) ?? `#${n.id}`}
-                </text>
-                <text x={12} y={42} fontSize={11} fill="#666">
-                  {(n.className ?? '').split('.').slice(-1)[0]?.slice(0, 22) ?? ''}
-                </text>
-              </g>
-            ))}
-          </svg>
-        </div>
-      )}
-      <Typography.Paragraph type="secondary" style={{ marginTop: 12, fontSize: 12 }}>
+              <code>config_json.dependencies</code> 声明依赖（已解析）；橙色虚线 = 未解析依赖（外部名称或同步顺序问题）。
+            </span>
+          }
+        />
+        {loading ? (
+          <div style={{ textAlign: 'center', padding: 48 }}>
+            <Spin />
+          </div>
+        ) : !graph || graph.nodes.length === 0 ? (
+          <Empty description="暂无插件依赖数据" />
+        ) : (
+          <div style={{ overflow: 'auto', border: '1px solid #f0f0f0', borderRadius: 4 }}>
+            <svg width={layout?.width ?? 600} height={layout?.height ?? 200}>
+              <defs>
+                <marker
+                  id="arrow-resolved"
+                  viewBox="0 0 10 10"
+                  refX="10"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#1677ff" />
+                </marker>
+                <marker
+                  id="arrow-orphan"
+                  viewBox="0 0 10 10"
+                  refX="10"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#faad14" />
+                </marker>
+                <marker
+                  id="arrow-binding"
+                  viewBox="0 0 10 10"
+                  refX="10"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#13c2c2" />
+                </marker>
+              </defs>
+              {layout?.edges.map((e, idx) => {
+                const isBinding = e.type === 'BINDING';
+                const stroke = isBinding ? '#13c2c2' : e.resolved ? '#1677ff' : '#faad14';
+                return (
+                  <line
+                    key={idx}
+                    x1={e.fromX}
+                    y1={e.fromY}
+                    x2={e.toX - 6}
+                    y2={e.toY}
+                    stroke={stroke}
+                    strokeWidth={isBinding ? 2 : 1.5}
+                    strokeDasharray={!isBinding && !e.resolved ? '4 4' : undefined}
+                    markerEnd={isBinding ? 'url(#arrow-binding)' : e.resolved ? 'url(#arrow-resolved)' : 'url(#arrow-orphan)'}
+                  />
+                );
+              })}
+              {layout?.nodes.map((n) => (
+                <g key={n.id} transform={`translate(${n.x},${n.y})`}>
+                  <rect
+                    width={NODE_WIDTH}
+                    height={NODE_HEIGHT}
+                    rx={6}
+                    ry={6}
+                    fill={n.type === 'EXT_POINT' ? '#f9f0ff' : '#fff'}
+                    stroke={
+                      n.type === 'EXT_POINT'
+                        ? '#722ed1'
+                        : n.enabled
+                          ? '#1677ff'
+                          : '#d9d9d9'
+                    }
+                    strokeWidth={1.5}
+                  />
+                  <circle
+                    cx={NODE_WIDTH - 14}
+                    cy={14}
+                    r={5}
+                    fill={(n.deploymentStatus && STATUS_COLOR[n.deploymentStatus]) ?? '#bfbfbf'}
+                  />
+                  <text x={12} y={22} fontSize={13} fontWeight={600} fill="#1f1f1f">
+                    {n.type === 'EXT_POINT' ? `[扩展点] ${n.name?.slice(0, 11) ?? `#${n.id}`}` : n.name?.slice(0, 18) ?? `#${n.id}`}
+                  </text>
+                  <text x={12} y={42} fontSize={11} fill="#666">
+                    {(n.className ?? '').split('.').slice(-1)[0]?.slice(0, 22) ?? ''}
+                  </text>
+                </g>
+              ))}
+            </svg>
+          </div>
+        )}
+        <Typography.Paragraph type="secondary" style={{ marginTop: 12, fontSize: 12 }}>
         节点边框=启用态，右上角圆点=部署状态色。
-      </Typography.Paragraph>
-    </Card>
+        </Typography.Paragraph>
+      </Card>
+    </PageScaffold>
+  
   );
 };
 

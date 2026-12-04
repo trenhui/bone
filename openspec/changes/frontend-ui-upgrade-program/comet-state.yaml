@@ -1,0 +1,285 @@
+# comet-execution: managed-run
+change_id: 75b5ebde-41ab-4022-8b21-2b6b70b4d491
+workflow: full
+language: zh-CN
+phase: open
+context_compression: off
+build_mode: null
+build_pause: null
+subagent_dispatch: null
+tdd_mode: null
+review_mode: off
+isolation: current
+verify_mode: null
+auto_transition: true
+base_ref: 8e2924a85939a8ef767019cdcd24961fb0160954
+design_doc: null
+plan: null
+verify_result: pending
+verify_failures: 0
+verification_report: null
+branch_status: pending
+created_at: 2026-12-04
+verified_at: null
+archive_confirmation: null
+archived: false
+bound_branch: dev
+direct_override: null
+handoff_context: null
+handoff_hash: null
+classic_profile: null
+classic_migration: null
+run_checkpoint:
+  schema: comet.workflow-run-checkpoint.v1
+  hash: 778213d280f1ed62c00cdd364c6cee847d0f7b4810dfcabf47fe45aad19d8ac3
+  run:
+    protocolVersion: 1
+    schemaVersion: 1
+    runId: frontend-ui-upgrade-program
+    revision: 1
+    workflow:
+      id: comet-classic-full
+      version: "1"
+      hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    definitionHashes:
+      '["comet-classic-full","1"]': ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+    initialStateHash: 47f15627986bfc8ac07954af9fcf7547782df4f8110e6751fb018d0b1e907103
+    input:
+      change: frontend-ui-upgrade-program
+      changeDir: openspec/changes/frontend-ui-upgrade-program
+      workspaceBaseline:
+        ref: ce1f1a59-5857-497b-80e9-1483b3ccd034
+    state:
+      archiveConfirmation: null
+      archived: false
+      autoTransition: true
+      baseRef: 8e2924a85939a8ef767019cdcd24961fb0160954
+      boundBranch: dev
+      branchStatus: pending
+      buildMode: null
+      buildPause: null
+      classicMigration: null
+      classicProfile: null
+      contextCompression: off
+      createdAt: 2026-12-04
+      designDoc: null
+      directOverride: null
+      handoffContext: null
+      handoffHash: null
+      isolation: current
+      language: zh-CN
+      phase: open
+      plan: null
+      reviewMode: off
+      subagentDispatch: null
+      tddMode: null
+      verificationReport: null
+      verifiedAt: null
+      verifyFailures: 0
+      verifyMode: null
+      verifyResult: pending
+      workflow: full
+    status: running
+    sequence: 4
+    actions:
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-af9d3a8c203095d15827178b3fc3aff87cabd0ad59a238e8fa14a8bae66746be
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: frontend-ui-upgrade-program:1
+        input:
+          input:
+            change: frontend-ui-upgrade-program
+            changeDir: openspec/changes/frontend-ui-upgrade-program
+            workspaceBaseline:
+              ref: ce1f1a59-5857-497b-80e9-1483b3ccd034
+          outputs: {}
+        inputHash: 74438ff117810328c868f7ca5c858a588f9399731adb35503fb41f8daa4e6585
+        outcome:
+          actionId: frontend-ui-upgrade-program:1
+          attempt: 1
+          claimToken: portable-af9d3a8c203095d15827178b3fc3aff87cabd0ad59a238e8fa14a8bae66746be
+          inputHash: 74438ff117810328c868f7ca5c858a588f9399731adb35503fb41f8daa4e6585
+          outcomeId: 966e1b30-d93d-49ea-a6c2-610d367388d2
+          output:
+            event: open-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 322d0a52ba562cd60673deef020a44131a5c57549f24323f2db105ae899507c3
+            outcomeId: 966e1b30-d93d-49ea-a6c2-610d367388d2
+        reconciliations: []
+        ref: comet-open
+        requiredCapabilities: []
+        retry: manual
+        runId: frontend-ui-upgrade-program
+        status: succeeded
+        stepId: full.open
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-open-revalidate
+          token: portable-2485c09c949872ac9b3a9d5274659bd18213ae1ac9ac63b9abe7a64ec5dc0c91
+        executionOrigin:
+          workflow:
+            hash: ee198afdb53add0c23f98202aae8cdbe4079b9f4ebf7a62ed4ab8411ed591db5
+            id: comet-classic-full
+            version: "1"
+        id: frontend-ui-upgrade-program:4
+        input:
+          input:
+            change: frontend-ui-upgrade-program
+            changeDir: openspec/changes/frontend-ui-upgrade-program
+            workspaceBaseline:
+              ref: ce1f1a59-5857-497b-80e9-1483b3ccd034
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.confirm:
+              choice: approved
+              proposal:
+                input:
+                  change: frontend-ui-upgrade-program
+                  changeDir: openspec/changes/frontend-ui-upgrade-program
+                  workspaceBaseline:
+                    ref: ce1f1a59-5857-497b-80e9-1483b3ccd034
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: ea5d0aeb7727e1dd6356237e645e666332ea81a9951459611129484c0fd2cbad
+                    ref: openspec/changes/frontend-ui-upgrade-program
+            full.open.evidence:
+              contentHash: ea5d0aeb7727e1dd6356237e645e666332ea81a9951459611129484c0fd2cbad
+              ref: openspec/changes/frontend-ui-upgrade-program
+        inputHash: 15b727a9cf071ff41a302f4f7e1922a356faf0e12ea40929feab3cb44f4b55b8
+        protocolVersion: 1
+        reason: Portable recovery requires reconciliation of external execution
+        receipts: []
+        reconciliations: []
+        ref: classic-open-revalidate
+        requiredCapabilities: []
+        retry: manual
+        runId: frontend-ui-upgrade-program
+        status: unknown
+        stepId: full.open.revalidate
+        type: call_tool
+    actionContexts:
+      frontend-ui-upgrade-program:1:
+        results: {}
+        sequence: 1
+      frontend-ui-upgrade-program:4:
+        results:
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.confirm:
+            sequence: 3
+            value:
+              choice: approved
+              proposal:
+                input:
+                  change: frontend-ui-upgrade-program
+                  changeDir: openspec/changes/frontend-ui-upgrade-program
+                  workspaceBaseline:
+                    ref: ce1f1a59-5857-497b-80e9-1483b3ccd034
+                outputs:
+                  full.open:
+                    event: open-complete
+                  full.open.evidence:
+                    contentHash: ea5d0aeb7727e1dd6356237e645e666332ea81a9951459611129484c0fd2cbad
+                    ref: openspec/changes/frontend-ui-upgrade-program
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: ea5d0aeb7727e1dd6356237e645e666332ea81a9951459611129484c0fd2cbad
+              ref: openspec/changes/frontend-ui-upgrade-program
+        sequence: 4
+    waits:
+      - id: frontend-ui-upgrade-program:3
+        stepId: full.open.confirm
+        sequence: 3
+        status: resolved
+        proposal:
+          input:
+            change: frontend-ui-upgrade-program
+            changeDir: openspec/changes/frontend-ui-upgrade-program
+            workspaceBaseline:
+              ref: ce1f1a59-5857-497b-80e9-1483b3ccd034
+          outputs:
+            full.open:
+              event: open-complete
+            full.open.evidence:
+              contentHash: ea5d0aeb7727e1dd6356237e645e666332ea81a9951459611129484c0fd2cbad
+              ref: openspec/changes/frontend-ui-upgrade-program
+        proposalHash: 7efa3c1ebd3f3b522351fe50c85f4cc8877363dd9988be7d44c05fcb3665e936
+        choices:
+          - approved
+          - rejected
+        results:
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+          full.open.evidence:
+            sequence: 2
+            value:
+              contentHash: ea5d0aeb7727e1dd6356237e645e666332ea81a9951459611129484c0fd2cbad
+              ref: openspec/changes/frontend-ui-upgrade-program
+        decision:
+          id: classic-open-ea5d0aeb7727e1dd6356237e645e666332ea81a9951459611129484c0fd2cbad
+          choice: approved
+          proposalHash: 7efa3c1ebd3f3b522351fe50c85f4cc8877363dd9988be7d44c05fcb3665e936
+    evidenceWaits:
+      - id: frontend-ui-upgrade-program:2
+        stepId: full.open.evidence
+        sequence: 2
+        kind: classic-open-artifacts
+        status: resolved
+        results:
+          full.open:
+            sequence: 1
+            value:
+              event: open-complete
+        receipt:
+          ref: openspec/changes/frontend-ui-upgrade-program
+          contentHash: ea5d0aeb7727e1dd6356237e645e666332ea81a9951459611129484c0fd2cbad
+          submissionId: 4069395a-772a-4c99-86d8-2e109aa93d2d
+    ready: []
+    joins: {}
+    outputs:
+      full.open:
+        sequence: 1
+        value:
+          event: open-complete
+      full.open.confirm:
+        sequence: 3
+        value:
+          choice: approved
+          proposal:
+            input:
+              change: frontend-ui-upgrade-program
+              changeDir: openspec/changes/frontend-ui-upgrade-program
+              workspaceBaseline:
+                ref: ce1f1a59-5857-497b-80e9-1483b3ccd034
+            outputs:
+              full.open:
+                event: open-complete
+              full.open.evidence:
+                contentHash: ea5d0aeb7727e1dd6356237e645e666332ea81a9951459611129484c0fd2cbad
+                ref: openspec/changes/frontend-ui-upgrade-program
+      full.open.evidence:
+        sequence: 2
+        value:
+          contentHash: ea5d0aeb7727e1dd6356237e645e666332ea81a9951459611129484c0fd2cbad
+          ref: openspec/changes/frontend-ui-upgrade-program
+    children: []
+    lineage: []
+  sourceRevision: 6
+  sourceHash: 1cec4f029c319b424890be000963c3ce43ffa1b2a9f54884aea9f25352ed78e6

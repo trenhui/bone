@@ -13,6 +13,7 @@
  * - 预览不落库：动作按钮只提示「将触发 XX」，不真调 runtime。
  */
 import { memo, useEffect, useMemo, useState } from 'react';
+import { clickableProps } from '@bone/ui';
 import {
   Alert, Button, Empty, Input, InputNumber, Segmented, Select, Space, Switch, Tooltip, Typography, message,
 } from 'antd';
@@ -142,6 +143,7 @@ function FieldControl({
                     ))}
                     <td>
                       <Button size="small" type="text" danger icon={<DeleteOutlined />} disabled={dis}
+                        aria-label="删除该行"
                         onClick={() => onChange(rows.filter((_, k) => k !== i))} />
                     </td>
                   </tr>
@@ -327,9 +329,25 @@ function ListViewPreview({ schema, fields, scenarioData }: {
       )}
 
       {tabs.length > 0 && (
-        <div className="uis-tabs-bar">
+        <div className="uis-tabs-bar" role="tablist" aria-label="预览视图切换">
           {tabs.map((t, i) => (
-            <span key={i} className={`uis-tab ${i === tab ? 'active' : ''}`} onClick={() => setTab(i)}>
+            <span
+              key={i}
+              role="tab"
+              aria-selected={i === tab}
+              // roving tabindex：整组只占一个 Tab 位，左右方向键切换（WAI-ARIA Tabs 模式）
+              tabIndex={i === tab ? 0 : -1}
+              className={`uis-tab ${i === tab ? 'active' : ''}`}
+              onClick={() => setTab(i)}
+              onKeyDown={(e) => {
+                if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+                e.preventDefault();
+                const next = (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+                setTab(next);
+                const siblings = e.currentTarget.parentElement?.children;
+                (siblings?.[next] as HTMLElement | undefined)?.focus();
+              }}
+            >
               {t.title ?? t.titleKey ?? String(t.value)}
             </span>
           ))}
@@ -355,7 +373,11 @@ function ListViewPreview({ schema, fields, scenarioData }: {
             const on = quick.includes(code);
             return (
               <span key={code} className={`uis-qf ${on ? 'active' : ''}`}
-                onClick={() => setQuick(on ? quick.filter((c) => c !== code) : [...quick, code])}>
+                {...clickableProps({
+                  pressed: on,
+                  label: `快捷筛选 ${code}`,
+                  onClick: () => setQuick(on ? quick.filter((c) => c !== code) : [...quick, code]),
+                })}>
                 {code}
               </span>
             );

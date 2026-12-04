@@ -92,10 +92,27 @@ export function createApiClient(baseURL: string, config?: AxiosRequestConfig): A
       if (data && typeof data === 'object' && (data as { success?: boolean }).success === false) {
         const err = new Error(
           (data as { message?: string }).message || 'business error',
-        ) as Error & { errorCode?: string; displayMessage?: string };
-        const inner = (data as { data?: { errorCode?: string } }).data;
+        ) as Error & {
+          errorCode?: string;
+          displayMessage?: string;
+          traceId?: string;
+          httpStatus?: number;
+        };
+        const inner = (data as {
+          data?: { errorCode?: string; traceId?: string };
+          meta?: { traceId?: string };
+          code?: number;
+        }).data;
         if (inner?.errorCode) err.errorCode = inner.errorCode;
         err.displayMessage = (data as { message?: string }).message;
+        // traceId / 状态码一并挂上：消费端（如 extension 的 StudioApiError）需要它们
+        // 才能把「一句话业务失败」还原成可对照日志的稳定错误。此前只有 errorCode，
+        // 报障时拿不到 traceId，只能靠时间点翻日志。
+        const traceId = inner?.traceId
+          ?? (data as { meta?: { traceId?: string } }).meta?.traceId;
+        if (typeof traceId === 'string' && traceId) err.traceId = traceId;
+        const status = (data as { code?: number }).code;
+        if (typeof status === 'number') err.httpStatus = status;
         return Promise.reject(err);
       }
       // 归一「2xx + 业务码非 200」：REST 语义下 201 Created / 204 No Content 都是成功，

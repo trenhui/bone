@@ -19,7 +19,7 @@ import {
   ReloadOutlined,
 } from '@ant-design/icons';
 import { resolveErrorMessage } from '@bone/shared-utils';
-import { Auth, AuthButton } from '@bone/ui';
+import { PageScaffold, Auth, AuthButton } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import { useTranslation } from 'react-i18next';
 import type { SystemConfig, ConfigHistory } from '@/types';
@@ -209,78 +209,84 @@ const SystemConfigPage: React.FC = () => {
   ];
 
   return (
-    <div>
-      <div style={{ marginBottom: 16 }}>
-        <Space>
-          <Button icon={<ReloadOutlined />} onClick={fetchConfigs}>
-            {t('system.systemConfig.refreshButton')}
-          </Button>
-          {/* 导入会写入配置（POST /system/config/import），属写操作，走 SYS_CONFIG_WRITE。
+
+    <PageScaffold
+      title="系统配置"
+    >
+      <div>
+        <div style={{ marginBottom: 16 }}>
+          <Space>
+            <Button icon={<ReloadOutlined />} onClick={fetchConfigs}>
+              {t('system.systemConfig.refreshButton')}
+            </Button>
+            {/* 导入会写入配置（POST /system/config/import），属写操作，走 SYS_CONFIG_WRITE。
               Upload 会对其 children 做 cloneElement，故用 <Auth> 包外层而非 AuthButton。 */}
-          <Auth code={BonePermissionCodes.SYS_CONFIG_WRITE}>
-            <Upload beforeUpload={handleImport} showUploadList={false} accept=".json">
-              <Button icon={<UploadOutlined />}>{t('system.systemConfig.importButton')}</Button>
-            </Upload>
-          </Auth>
-          {/* 导出是纯下载（POST 仅用于 blob 响应，不改服务端状态），按只读处理，不加门禁。 */}
-          <Button icon={<DownloadOutlined />} onClick={handleExport}>
-            {t('system.systemConfig.exportButton')}
-          </Button>
-        </Space>
-      </div>
+            <Auth code={BonePermissionCodes.SYS_CONFIG_WRITE}>
+              <Upload beforeUpload={handleImport} showUploadList={false} accept=".json">
+                <Button icon={<UploadOutlined />}>{t('system.systemConfig.importButton')}</Button>
+              </Upload>
+            </Auth>
+            {/* 导出是纯下载（POST 仅用于 blob 响应，不改服务端状态），按只读处理，不加门禁。 */}
+            <Button icon={<DownloadOutlined />} onClick={handleExport}>
+              {t('system.systemConfig.exportButton')}
+            </Button>
+          </Space>
+        </div>
 
-      <Table
-        columns={columns}
-        dataSource={configs}
-        rowKey="id"
-        loading={loading}
-      />
-
-      {/* 「确定」由 antd 内部渲染，不能替换为 AuthButton；用 <Auth> 包住 Modal，
-          无权限时弹窗与确定按钮都不渲染。 */}
-      <Auth code={BonePermissionCodes.SYS_CONFIG_WRITE}>
-        <Modal
-          title={t('system.systemConfig.editModalTitle')}
-          open={editModalVisible}
-          onOk={handleEditSubmit}
-          onCancel={() => setEditModalVisible(false)}
-        >
-          <Form form={form} layout="vertical">
-            <Form.Item label={t('system.systemConfig.configKeyLabel')} name="configKey">
-              <Input disabled />
-            </Form.Item>
-            <Form.Item label={t('system.systemConfig.configValueLabel')} name="configValue" rules={[{ required: true }]}>
-              <TextArea rows={4} />
-            </Form.Item>
-            <Form.Item label={t('system.systemConfig.configTypeLabel')} name="configType">
-              <Select disabled>
-                <Option value="SYSTEM">{t('system.systemConfig.typeSystem')}</Option>
-                <Option value="SERVICE">{t('system.systemConfig.typeService')}</Option>
-                <Option value="FEATURE">{t('system.systemConfig.typeFeature')}</Option>
-              </Select>
-            </Form.Item>
-            <Form.Item label={t('system.systemConfig.descriptionLabel')} name="description">
-              <TextArea rows={2} />
-            </Form.Item>
-          </Form>
-        </Modal>
-      </Auth>
-
-      <Modal
-        title={t('system.systemConfig.historyModalTitle')}
-        open={historyModalVisible}
-        onCancel={() => setHistoryModalVisible(false)}
-        footer={null}
-        width={800}
-      >
         <Table
-          columns={historyColumns}
-          dataSource={historyList}
+          columns={columns}
+          dataSource={configs}
           rowKey="id"
-          pagination={false}
+          loading={loading}
         />
-      </Modal>
-    </div>
+
+        {/* 「确定」由 antd 内部渲染，不能替换为 AuthButton；用 <Auth> 包住 Modal，
+          无权限时弹窗与确定按钮都不渲染。 */}
+        <Auth code={BonePermissionCodes.SYS_CONFIG_WRITE}>
+          <Modal
+            title={t('system.systemConfig.editModalTitle')}
+            open={editModalVisible}
+            onOk={handleEditSubmit}
+            onCancel={() => setEditModalVisible(false)}
+          >
+            <Form form={form} layout="vertical">
+              <Form.Item label={t('system.systemConfig.configKeyLabel')} name="configKey">
+                <Input disabled />
+              </Form.Item>
+              <Form.Item label={t('system.systemConfig.configValueLabel')} name="configValue" rules={[{ required: true }]}>
+                <TextArea rows={4} />
+              </Form.Item>
+              <Form.Item label={t('system.systemConfig.configTypeLabel')} name="configType">
+                <Select disabled>
+                  <Option value="SYSTEM">{t('system.systemConfig.typeSystem')}</Option>
+                  <Option value="SERVICE">{t('system.systemConfig.typeService')}</Option>
+                  <Option value="FEATURE">{t('system.systemConfig.typeFeature')}</Option>
+                </Select>
+              </Form.Item>
+              <Form.Item label={t('system.systemConfig.descriptionLabel')} name="description">
+                <TextArea rows={2} />
+              </Form.Item>
+            </Form>
+          </Modal>
+        </Auth>
+
+        <Modal
+          title={t('system.systemConfig.historyModalTitle')}
+          open={historyModalVisible}
+          onCancel={() => setHistoryModalVisible(false)}
+          footer={null}
+          width={800}
+        >
+          <Table
+            columns={historyColumns}
+            dataSource={historyList}
+            rowKey="id"
+            pagination={false}
+          />
+        </Modal>
+      </div>
+    </PageScaffold>
+  
   );
 };
 

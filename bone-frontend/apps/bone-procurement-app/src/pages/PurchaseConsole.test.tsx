@@ -4,9 +4,20 @@ import { App as AntdApp } from 'antd';
 import PurchaseConsole from './PurchaseConsole';
 import { purchaseApi } from '../services/purchaseApi';
 
+// 页面首屏会并发拉「采购单 + 请购单」两张表，并预取审批队列。
+// 这三个方法缺失时 Promise.all 直接抛 TypeError，错误码被归一成 UNKNOWN，
+// 于是 404/403 分支压根走不到（此前 4 条失败的真实原因）。这里把页面实际调用的
+// 方法全部补成空页返回，让降级分支测的是「HTTP 状态」而不是「mock 缺方法」。
+const emptyPage = () => ({ data: { records: [], total: 0, page: 1, size: 20 } });
+
 vi.mock('../services/purchaseApi', () => ({
   purchaseApi: {
     listPurchaseOrders: vi.fn(),
+    listRequisitions: vi.fn(() => Promise.resolve(emptyPage())),
+    listPendingApprovals: vi.fn(() => Promise.resolve(emptyPage())),
+    listMyRequisitions: vi.fn(() => Promise.resolve(emptyPage())),
+    listHandledRequisitions: vi.fn(() => Promise.resolve(emptyPage())),
+    listPurchaseOrderAmendments: vi.fn(() => Promise.resolve({ data: [] })),
     sendPurchaseOrder: vi.fn(),
     submitPurchaseOrder: vi.fn(),
     createPurchaseOrder: vi.fn(),
@@ -38,7 +49,8 @@ describe('PurchaseConsole', () => {
     });
     renderPage();
     await waitFor(() => {
-      expect(screen.getByText('能力未启用')).toBeTruthy();
+      // 文案在 2026-11 补了「或数据不存在」：404 也可能是数据不存在，不能一律说能力未启用。
+      expect(screen.getByText(/能力未启用/)).toBeTruthy();
     });
   });
 
@@ -96,6 +108,11 @@ describe('PurchaseConsole', () => {
     fireEvent.change(vendorInput, { target: { value: 'V-KEEP' } });
     fireEvent.change(screen.getByLabelText('组织 ID'), { target: { value: '1' } });
     fireEvent.change(screen.getByLabelText('法人实体 ID'), { target: { value: '99' } });
+    // 明细行有三个必填项（物料/数量/净价）：不填就走不到后端，
+    // 测的会变成「表单校验」而不是「后端失败保留弹窗」。
+    fireEvent.change(screen.getByLabelText('物料'), { target: { value: 'ITEM-1' } });
+    fireEvent.change(screen.getByLabelText('数量'), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText('净价'), { target: { value: '100' } });
     // 触发建单并等待后端错误
     fireEvent.click(screen.getByRole('button', { name: '提 交' }));
     await waitFor(() => {

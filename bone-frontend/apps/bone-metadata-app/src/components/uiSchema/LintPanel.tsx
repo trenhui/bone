@@ -7,6 +7,7 @@
  *   是发布闸门的判据，必须显式展示，不能与本地问题混在一起糊过去。
  */
 import { Alert, Badge, Button, Space, Tag, Typography } from 'antd';
+import { clickableProps } from '@bone/ui';
 import {
   CheckCircleOutlined, CloseCircleOutlined, ExclamationCircleOutlined, InfoCircleOutlined, ReloadOutlined,
 } from '@ant-design/icons';
@@ -67,7 +68,12 @@ export default function LintPanel({ issues, serverIssues, onLocate, onRevalidate
                 {list.map((it, i) => (
                   <div
                     key={i}
-                    onClick={() => it.locate && onLocate(it.locate)}
+                    {...(it.locate
+                      ? clickableProps({
+                        onClick: () => onLocate(it.locate as NonNullable<typeof it.locate>),
+                        label: `定位问题：${it.message}`,
+                      })
+                      : {})}
                     style={{
                       display: 'flex', gap: 6, alignItems: 'flex-start', padding: '6px 8px',
                       marginTop: 4, borderRadius: 6, background: '#fafbfd',

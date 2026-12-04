@@ -78,7 +78,7 @@ import {
   type WorkflowPublished,
 } from '@/services/workflowApi';
 import { BonePermissionCodes, hasPermission } from '../auth/permission';
-import { colors } from '@bone/ui';
+import { PageScaffold, colors } from '@bone/ui';
 
 const { Sider, Content } = Layout;
 const { Text, Paragraph } = Typography;
@@ -1645,1247 +1645,1261 @@ const WorkflowDesigner: React.FC = () => {
   };
 
   return (
-    <div ref={rootRef} style={{ height: fillHeight ?? '100%', display: 'flex', minHeight: 0 }}>
-      <Layout style={{ height: '100%', width: '100%', overflow: 'hidden', background: colors.gray[150] }}>
-        {/* ============ 左：流程库 ============ */}
-        <Sider
-          width={compact ? 268 : 296}
-          collapsedWidth={0}
-          collapsed={siderCollapsed}
-          trigger={null}
-          theme="light"
-          style={{
-            borderRight: `1px solid ${colors.gray[200]}`,
-            height: '100%',
-            background: '#fff',
-          }}
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
-            <div style={{ padding: '12px 12px 10px', borderBottom: `1px solid ${colors.gray[200]}` }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <div
-                  style={{
-                    width: 28,
-                    height: 28,
-                    borderRadius: 8,
-                    background: colors.primary[50],
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  <AppstoreOutlined style={{ color: colors.primary[500], fontSize: 15 }} />
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, lineHeight: '18px' }}>流程库</div>
-                  <div style={{ fontSize: 11, color: colors.gray[500], lineHeight: '15px' }}>
-                    {defList.length} 个流程 · {canWrite ? '可编辑' : '只读'}
-                  </div>
-                </div>
-                <Tooltip title="新建空白流程">
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={<PlusOutlined />}
-                    aria-label="新建空白流程"
-                    disabled={!canWrite}
-                    onClick={() => setCreateModal({ open: true, key: '', name: '' })}
-                  />
-                </Tooltip>
-                <Tooltip title="收起流程库">
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={<MenuFoldOutlined />}
-                    aria-label="收起流程库"
-                    onClick={() => setSiderCollapsed(true)}
-                  />
-                </Tooltip>
-              </div>
-              <Input
-                allowClear
-                size="small"
-                prefix={<SearchOutlined style={{ color: colors.gray[400] }} />}
-                placeholder="搜索名称或 key"
-                value={filterText}
-                onChange={(e) => setFilterText(e.target.value)}
-                style={{ marginTop: 10 }}
-              />
-            </div>
 
-            <div style={{ flex: 1, overflow: 'auto', minHeight: 0, padding: 8 }}>
-              {filteredList.map((d) => (
-                <FlowListItem
-                  key={d.defKey}
-                  item={d}
-                  active={d.defKey === defKey}
-                  onOpen={() => void openKey(d.defKey, d.defName)}
-                />
-              ))}
-              {filteredList.length === 0 && (
-                <div style={{ padding: '48px 8px' }}>
-                  <Empty
-                    image={Empty.PRESENTED_IMAGE_SIMPLE}
-                    description={filterText ? '没有匹配的流程' : '还没有流程定义'}
-                  />
-                </div>
-              )}
-            </div>
-
-            <div style={{ padding: 10, borderTop: `1px solid ${colors.gray[200]}` }}>
-              <Button
-                block
-                icon={<ThunderboltOutlined />}
-                onClick={() => setTplGallery(true)}
-                disabled={!canWrite}
-              >
-                从模板创建
-              </Button>
-            </div>
-          </div>
-        </Sider>
-
-        <Content style={{ display: 'flex', flexDirection: 'column', height: '100%', minWidth: 0, background: '#fff' }}>
-          {/* ============ 工具栏 ============ */}
-          <div
+    <PageScaffold
+      title="工作流设计器"
+      subtitle="流程定义、节点编排与发布；画布支持键盘 Tab 选中节点。"
+    >    <div ref={rootRef} style={{ height: fillHeight ?? '100%', display: 'flex', minHeight: 0 }}>
+        <Layout style={{ height: '100%', width: '100%', overflow: 'hidden', background: colors.gray[150] }}>
+          {/* ============ 左：流程库 ============ */}
+          <Sider
+            width={compact ? 268 : 296}
+            collapsedWidth={0}
+            collapsed={siderCollapsed}
+            trigger={null}
+            theme="light"
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              padding: '8px 12px',
-              borderBottom: `1px solid ${colors.gray[200]}`,
+              borderRight: `1px solid ${colors.gray[200]}`,
+              height: '100%',
               background: '#fff',
-              flexShrink: 0,
-              minHeight: 54,
             }}
           >
-            {siderCollapsed && (
-              <Tooltip title="展开流程库">
-                <Button
-                  type="text"
-                  icon={<MenuUnfoldOutlined />}
-                  aria-label="展开流程库"
-                  onClick={() => setSiderCollapsed(false)}
+            <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
+              <div style={{ padding: '12px 12px 10px', borderBottom: `1px solid ${colors.gray[200]}` }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div
+                    style={{
+                      width: 28,
+                      height: 28,
+                      borderRadius: 8,
+                      background: colors.primary[50],
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <AppstoreOutlined style={{ color: colors.primary[500], fontSize: 15 }} />
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 13, fontWeight: 600, lineHeight: '18px' }}>流程库</div>
+                    <div style={{ fontSize: 11, color: colors.gray[500], lineHeight: '15px' }}>
+                      {defList.length} 个流程 · {canWrite ? '可编辑' : '只读'}
+                    </div>
+                  </div>
+                  <Tooltip title="新建空白流程">
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<PlusOutlined />}
+                      aria-label="新建空白流程"
+                      disabled={!canWrite}
+                      onClick={() => setCreateModal({ open: true, key: '', name: '' })}
+                    />
+                  </Tooltip>
+                  <Tooltip title="收起流程库">
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<MenuFoldOutlined />}
+                      aria-label="收起流程库"
+                      onClick={() => setSiderCollapsed(true)}
+                    />
+                  </Tooltip>
+                </div>
+                <Input
+                  allowClear
+                  size="small"
+                  prefix={<SearchOutlined style={{ color: colors.gray[400] }} />}
+                  placeholder="搜索名称或 key"
+                  value={filterText}
+                  onChange={(e) => setFilterText(e.target.value)}
+                  style={{ marginTop: 10 }}
                 />
-              </Tooltip>
-            )}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: 1 }}>
-              <FileTextOutlined style={{ color: colors.primary[500], flexShrink: 0 }} />
-              <Text
-                strong
-                style={{
-                  fontSize: 14,
-                  maxWidth: compact ? 140 : 220,
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-                title={defName || undefined}
-              >
-                {defName || '未选择流程'}
-              </Text>
-              {defKey && !compact && (
-                <Text code style={{ fontSize: 11, flexShrink: 0 }}>
-                  {defKey}
-                </Text>
+              </div>
+
+              <div style={{ flex: 1, overflow: 'auto', minHeight: 0, padding: 8 }}>
+                {filteredList.map((d) => (
+                  <FlowListItem
+                    key={d.defKey}
+                    item={d}
+                    active={d.defKey === defKey}
+                    onOpen={() => void openKey(d.defKey, d.defName)}
+                  />
+                ))}
+                {filteredList.length === 0 && (
+                  <div style={{ padding: '48px 8px' }}>
+                    <Empty
+                      image={Empty.PRESENTED_IMAGE_SIMPLE}
+                      description={filterText ? '没有匹配的流程' : '还没有流程定义'}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div style={{ padding: 10, borderTop: `1px solid ${colors.gray[200]}` }}>
+                <Button
+                  block
+                  icon={<ThunderboltOutlined />}
+                  onClick={() => setTplGallery(true)}
+                  disabled={!canWrite}
+                >
+                从模板创建
+                </Button>
+              </div>
+            </div>
+          </Sider>
+
+          <Content style={{ display: 'flex', flexDirection: 'column', height: '100%', minWidth: 0, background: '#fff' }}>
+            {/* ============ 工具栏 ============ */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '8px 12px',
+                borderBottom: `1px solid ${colors.gray[200]}`,
+                background: '#fff',
+                flexShrink: 0,
+                minHeight: 54,
+              }}
+            >
+              {siderCollapsed && (
+                <Tooltip title="展开流程库">
+                  <Button
+                    type="text"
+                    icon={<MenuUnfoldOutlined />}
+                    aria-label="展开流程库"
+                    onClick={() => setSiderCollapsed(false)}
+                  />
+                </Tooltip>
               )}
-              <Space size={4} style={{ flexShrink: 0 }}>
-                {draftExists && (
-                  <Tooltip title={`草稿修订号 ${revision}；发布会把它固化成新版本`}>
-                    <Tag color="orange" style={{ marginInlineEnd: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: 1 }}>
+                <FileTextOutlined style={{ color: colors.primary[500], flexShrink: 0 }} />
+                <Text
+                  strong
+                  style={{
+                    fontSize: 14,
+                    maxWidth: compact ? 140 : 220,
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}
+                  title={defName || undefined}
+                >
+                  {defName || '未选择流程'}
+                </Text>
+                {defKey && !compact && (
+                  <Text code style={{ fontSize: 11, flexShrink: 0 }}>
+                    {defKey}
+                  </Text>
+                )}
+                <Space size={4} style={{ flexShrink: 0 }}>
+                  {draftExists && (
+                    <Tooltip title={`草稿修订号 ${revision}；发布会把它固化成新版本`}>
+                      <Tag color="orange" style={{ marginInlineEnd: 0 }}>
                       草稿 rev {revision}
-                    </Tag>
-                  </Tooltip>
-                )}
-                {dirty && (
-                  <Tooltip title="画布内容与上次保存 / 载入不一致，关闭页面前请先保存">
-                    <Tag color="red" style={{ marginInlineEnd: 0 }}>
+                      </Tag>
+                    </Tooltip>
+                  )}
+                  {dirty && (
+                    <Tooltip title="画布内容与上次保存 / 载入不一致，关闭页面前请先保存">
+                      <Tag color="red" style={{ marginInlineEnd: 0 }}>
                       未保存
-                    </Tag>
-                  </Tooltip>
-                )}
-                {lossy && (
-                  <Tooltip title="旧数据无法完整反解析为节点树，补全后才能保存">
-                    <Tag color="red" style={{ marginInlineEnd: 0 }}>
+                      </Tag>
+                    </Tooltip>
+                  )}
+                  {lossy && (
+                    <Tooltip title="旧数据无法完整反解析为节点树，补全后才能保存">
+                      <Tag color="red" style={{ marginInlineEnd: 0 }}>
                       有损还原
-                    </Tag>
-                  </Tooltip>
+                      </Tag>
+                    </Tooltip>
+                  )}
+                  {!canWrite && (
+                    <Tooltip title="缺少 workflow:definitions:write，仅可查看 / 校验 / 试运行">
+                      <Tag style={{ marginInlineEnd: 0 }}>只读</Tag>
+                    </Tooltip>
+                  )}
+                </Space>
+              </div>
+
+              <Space size={4} style={{ flexShrink: 0 }}>
+                <Tooltip title="撤销（⌘/Ctrl + Z）">
+                  <Button
+                    type="text"
+                    icon={<UndoOutlined />}
+                    aria-label="撤销"
+                    disabled={!histState.canUndo}
+                    onClick={undo}
+                  />
+                </Tooltip>
+                <Tooltip title="重做（⌘/Ctrl + Shift + Z）">
+                  <Button
+                    type="text"
+                    icon={<RedoOutlined />}
+                    aria-label="重做"
+                    disabled={!histState.canRedo}
+                    onClick={redo}
+                  />
+                </Tooltip>
+                <Divider type="vertical" style={{ margin: '0 2px' }} />
+                {compact ? (
+                  <Dropdown
+                    trigger={['click']}
+                    placement="bottomRight"
+                    menu={{
+                      items: [
+                        { key: 'validate', icon: <EyeOutlined />, label: '校验定义', disabled: !doc },
+                        { key: 'simulate', icon: <ExperimentOutlined />, label: '试运行', disabled: !doc },
+                        { key: 'versions', icon: <AuditOutlined />, label: '版本历史' },
+                        { key: 'export', icon: <ExportOutlined />, label: '导出 JSON', disabled: !compiled },
+                        ...(draftExists
+                          ? [
+                            { type: 'divider' as const },
+                            { key: 'discard', icon: <DeleteOutlined />, label: '丢弃服务端草稿', danger: true },
+                          ]
+                          : []),
+                      ],
+                      onClick: ({ key }) => {
+                        if (key === 'validate') void onValidate();
+                        else if (key === 'simulate') void onSimulate();
+                        else if (key === 'versions') void onOpenVersions();
+                        else if (key === 'export') onExport();
+                        else if (key === 'discard') confirmDiscardDraft();
+                      },
+                    }}
+                  >
+                    <Tooltip title="校验 / 试运行 / 版本 / 导出">
+                      <Button icon={<MoreOutlined />} aria-label="更多操作">
+                      更多
+                      </Button>
+                    </Tooltip>
+                  </Dropdown>
+                ) : (
+                  <>
+                    <Button icon={<EyeOutlined />} onClick={() => void onValidate()} disabled={!doc}>
+                    校验
+                    </Button>
+                    <Button icon={<ExperimentOutlined />} onClick={() => void onSimulate()} disabled={!doc}>
+                    试运行
+                    </Button>
+                    <Button icon={<AuditOutlined />} onClick={() => void onOpenVersions()}>
+                    版本
+                    </Button>
+                    <Tooltip title="导出定义 JSON（跨环境 / 跨租户复用）">
+                      <Button icon={<ExportOutlined />} aria-label="导出" onClick={onExport} disabled={!compiled} />
+                    </Tooltip>
+                    {draftExists && (
+                      <Tooltip title="丢弃服务端草稿（画布内容保留）">
+                        <Button
+                          type="text"
+                          danger
+                          icon={<DeleteOutlined />}
+                          aria-label="丢弃草稿"
+                          onClick={confirmDiscardDraft}
+                        />
+                      </Tooltip>
+                    )}
+                  </>
                 )}
-                {!canWrite && (
-                  <Tooltip title="缺少 workflow:definitions:write，仅可查看 / 校验 / 试运行">
-                    <Tag style={{ marginInlineEnd: 0 }}>只读</Tag>
-                  </Tooltip>
-                )}
+                <Divider type="vertical" style={{ margin: '0 2px' }} />
+                <Button icon={<SaveOutlined />} onClick={() => void onSaveDraft()} disabled={!doc || !canWrite || lossy}>
+                保存草稿
+                </Button>
+                <Button
+                  type="primary"
+                  icon={<SendOutlined />}
+                  onClick={() => void onPublish()}
+                  disabled={!doc || !canWrite || lossy}
+                >
+                发布
+                </Button>
               </Space>
             </div>
 
-            <Space size={4} style={{ flexShrink: 0 }}>
-              <Tooltip title="撤销（⌘/Ctrl + Z）">
-                <Button
-                  type="text"
-                  icon={<UndoOutlined />}
-                  aria-label="撤销"
-                  disabled={!histState.canUndo}
-                  onClick={undo}
-                />
-              </Tooltip>
-              <Tooltip title="重做（⌘/Ctrl + Shift + Z）">
-                <Button
-                  type="text"
-                  icon={<RedoOutlined />}
-                  aria-label="重做"
-                  disabled={!histState.canRedo}
-                  onClick={redo}
-                />
-              </Tooltip>
-              <Divider type="vertical" style={{ margin: '0 2px' }} />
-              {compact ? (
-                <Dropdown
-                  trigger={['click']}
-                  placement="bottomRight"
-                  menu={{
-                    items: [
-                      { key: 'validate', icon: <EyeOutlined />, label: '校验定义', disabled: !doc },
-                      { key: 'simulate', icon: <ExperimentOutlined />, label: '试运行', disabled: !doc },
-                      { key: 'versions', icon: <AuditOutlined />, label: '版本历史' },
-                      { key: 'export', icon: <ExportOutlined />, label: '导出 JSON', disabled: !compiled },
-                      ...(draftExists
-                        ? [
-                          { type: 'divider' as const },
-                          { key: 'discard', icon: <DeleteOutlined />, label: '丢弃服务端草稿', danger: true },
-                        ]
-                        : []),
-                    ],
-                    onClick: ({ key }) => {
-                      if (key === 'validate') void onValidate();
-                      else if (key === 'simulate') void onSimulate();
-                      else if (key === 'versions') void onOpenVersions();
-                      else if (key === 'export') onExport();
-                      else if (key === 'discard') confirmDiscardDraft();
-                    },
+            <div style={{ flex: 1, display: 'flex', minHeight: 0, position: 'relative' }}>
+              {/* ============ 画布 ============ */}
+              <div style={{ position: 'relative', flex: 1, minWidth: 0, display: 'flex' }}>
+                <div
+                  ref={containerRef}
+                  onMouseDown={() => setSelected(null)}
+                  style={{
+                    flex: 1,
+                    position: 'relative',
+                    overflow: 'auto',
+                    background: colors.gray[150],
+                    backgroundImage: `radial-gradient(${colors.gray[300]} 1px, transparent 1px)`,
+                    backgroundSize: `${20 * scale}px ${20 * scale}px`,
                   }}
                 >
-                  <Tooltip title="校验 / 试运行 / 版本 / 导出">
-                    <Button icon={<MoreOutlined />} aria-label="更多操作">
-                      更多
-                    </Button>
-                  </Tooltip>
-                </Dropdown>
-              ) : (
-                <>
-                  <Button icon={<EyeOutlined />} onClick={() => void onValidate()} disabled={!doc}>
-                    校验
-                  </Button>
-                  <Button icon={<ExperimentOutlined />} onClick={() => void onSimulate()} disabled={!doc}>
-                    试运行
-                  </Button>
-                  <Button icon={<AuditOutlined />} onClick={() => void onOpenVersions()}>
-                    版本
-                  </Button>
-                  <Tooltip title="导出定义 JSON（跨环境 / 跨租户复用）">
-                    <Button icon={<ExportOutlined />} aria-label="导出" onClick={onExport} disabled={!compiled} />
-                  </Tooltip>
-                  {draftExists && (
-                    <Tooltip title="丢弃服务端草稿（画布内容保留）">
-                      <Button
-                        type="text"
-                        danger
-                        icon={<DeleteOutlined />}
-                        aria-label="丢弃草稿"
-                        onClick={confirmDiscardDraft}
-                      />
-                    </Tooltip>
-                  )}
-                </>
-              )}
-              <Divider type="vertical" style={{ margin: '0 2px' }} />
-              <Button icon={<SaveOutlined />} onClick={() => void onSaveDraft()} disabled={!doc || !canWrite || lossy}>
-                保存草稿
-              </Button>
-              <Button
-                type="primary"
-                icon={<SendOutlined />}
-                onClick={() => void onPublish()}
-                disabled={!doc || !canWrite || lossy}
-              >
-                发布
-              </Button>
-            </Space>
-          </div>
-
-          <div style={{ flex: 1, display: 'flex', minHeight: 0, position: 'relative' }}>
-            {/* ============ 画布 ============ */}
-            <div style={{ position: 'relative', flex: 1, minWidth: 0, display: 'flex' }}>
-              <div
-                ref={containerRef}
-                onMouseDown={() => setSelected(null)}
-                style={{
-                  flex: 1,
-                  position: 'relative',
-                  overflow: 'auto',
-                  background: colors.gray[150],
-                  backgroundImage: `radial-gradient(${colors.gray[300]} 1px, transparent 1px)`,
-                  backgroundSize: `${20 * scale}px ${20 * scale}px`,
-                }}
-              >
-                {!doc && (
-                  <div
-                    style={{
-                      position: 'absolute',
-                      inset: 0,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: 12,
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: 56,
-                        height: 56,
-                        borderRadius: 16,
-                        background: '#fff',
-                        border: `1px solid ${colors.gray[200]}`,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <BranchesOutlined style={{ fontSize: 24, color: colors.primary[400] }} />
-                    </div>
-                    <div style={{ fontSize: 15, fontWeight: 600 }}>开始设计一条审批流</div>
-                    <Text type="secondary" style={{ fontSize: 12 }}>
-                      从场景模板一键生成，或新建空白流程后逐个添加节点
-                    </Text>
-                    <Space size={8} style={{ marginTop: 4 }}>
-                      <Button
-                        type="primary"
-                        icon={<ThunderboltOutlined />}
-                        disabled={!canWrite}
-                        onClick={() => setTplGallery(true)}
-                      >
-                        从模板创建
-                      </Button>
-                      <Button
-                        icon={<PlusOutlined />}
-                        disabled={!canWrite}
-                        onClick={() => setCreateModal({ open: true, key: '', name: '' })}
-                      >
-                        新建空白流程
-                      </Button>
-                    </Space>
-                  </div>
-                )}
-
-                {canvas && (
-                  <div
-                    style={{
-                      position: 'relative',
-                      width: bounds.w * scale + CANVAS_INSET_X,
-                      height: bounds.h * scale + CANVAS_INSET_Y,
-                    }}
-                  >
+                  {!doc && (
                     <div
                       style={{
                         position: 'absolute',
-                        left: CANVAS_INSET_X,
-                        top: CANVAS_INSET_Y,
-                        width: bounds.w,
-                        height: bounds.h,
-                        transform: `scale(${scale})`,
-                        transformOrigin: '0 0',
+                        inset: 0,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 12,
                       }}
                     >
-                      <svg
-                        width={bounds.w}
-                        height={bounds.h}
-                        style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'visible' }}
+                      <div
+                        style={{
+                          width: 56,
+                          height: 56,
+                          borderRadius: 16,
+                          background: '#fff',
+                          border: `1px solid ${colors.gray[200]}`,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
                       >
-                        <defs>
-                          <marker
-                            id="wf-arrow"
-                            viewBox="0 0 10 10"
-                            refX="9"
-                            refY="5"
-                            markerWidth="6"
-                            markerHeight="6"
-                            orient="auto-start-reverse"
-                          >
-                            <path d="M0,0 L10,5 L0,10 z" fill={colors.gray[400]} />
-                          </marker>
-                          <marker
-                            id="wf-arrow-active"
-                            viewBox="0 0 10 10"
-                            refX="9"
-                            refY="5"
-                            markerWidth="6"
-                            markerHeight="6"
-                            orient="auto-start-reverse"
-                          >
-                            <path d="M0,0 L10,5 L0,10 z" fill={colors.primary[500]} />
-                          </marker>
-                        </defs>
-                        {(canvas?.edges ?? []).map((e, i) => {
-                          const a = posOf(e.from);
-                          const b = posOf(e.to);
-                          if (!a || !b) return null;
-                          const { d, mid } = edgePath(a, b);
-                          const active = selected === e.from || selected === e.to;
-                          const label = e.label ?? '';
-                          const labelW = Math.max(30, label.length * 11.5 + 12);
-                          return (
-                            <g key={`${e.from}-${e.to}-${i}`}>
-                              <path
-                                d={d}
-                                fill="none"
-                                stroke={active ? colors.primary[400] : colors.gray[300]}
-                                strokeWidth={1.5}
-                                markerEnd={`url(#${active ? 'wf-arrow-active' : 'wf-arrow'})`}
-                              />
-                              {label && (
-                                <g>
-                                  <rect
-                                    x={mid.x - labelW / 2}
-                                    y={mid.y - 9}
-                                    width={labelW}
-                                    height={18}
-                                    rx={9}
-                                    fill="#fff"
-                                    stroke={colors.gray[200]}
-                                  />
-                                  <text
-                                    x={mid.x}
-                                    y={mid.y + 4}
-                                    textAnchor="middle"
-                                    fontSize={11}
-                                    fill={colors.gray[600]}
-                                  >
-                                    {label}
-                                  </text>
-                                </g>
-                              )}
-                            </g>
-                          );
-                        })}
-                      </svg>
+                        <BranchesOutlined style={{ fontSize: 24, color: colors.primary[400] }} />
+                      </div>
+                      <div style={{ fontSize: 15, fontWeight: 600 }}>开始设计一条审批流</div>
+                      <Text type="secondary" style={{ fontSize: 12 }}>
+                      从场景模板一键生成，或新建空白流程后逐个添加节点
+                      </Text>
+                      <Space size={8} style={{ marginTop: 4 }}>
+                        <Button
+                          type="primary"
+                          icon={<ThunderboltOutlined />}
+                          disabled={!canWrite}
+                          onClick={() => setTplGallery(true)}
+                        >
+                        从模板创建
+                        </Button>
+                        <Button
+                          icon={<PlusOutlined />}
+                          disabled={!canWrite}
+                          onClick={() => setCreateModal({ open: true, key: '', name: '' })}
+                        >
+                        新建空白流程
+                        </Button>
+                      </Space>
+                    </div>
+                  )}
 
-                      {(canvas?.nodes ?? []).map((n) => {
-                        const pos = posOf(n.code) ?? { x: 0, y: 0 };
-                        const vs = violationByNode.get(n.code) ?? [];
-                        const meta = NODE_META[n.type as NodeType] ?? NODE_META.APPROVE;
-                        const { Icon } = meta;
-                        const isStartEnd = n.type === 'START' || n.type === 'END';
-                        const isSel = selected === n.code;
-                        return (
-                          <div
-                            key={n.code}
-                            data-wf-node={n.code}
-                            onMouseDown={(e) => {
-                              if (canvas?.editable) onMouseDown(e, n.code);
-                            }}
-                            onClick={(e) => {
-                              if (!canvas?.editable) return;
-                              e.stopPropagation();
-                              setSelected(n.code);
-                            }}
-                            title={n.label ?? n.code}
-                            style={{
-                              position: 'absolute',
-                              left: pos.x,
-                              top: pos.y,
-                              width: NODE_W,
-                              height: NODE_H,
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: 10,
-                              padding: '0 12px',
-                              background: '#fff',
-                              border: `1.5px solid ${isSel ? colors.primary[500] : colors.gray[300]}`,
-                              borderRadius: 10,
-                              boxShadow: isSel
-                                ? `0 0 0 3px ${colors.primary[100]}, 0 8px 20px rgba(0,0,0,.08)`
-                                : '0 1px 3px rgba(0,0,0,.06)',
-                              cursor: canvas?.editable
-                                ? drag?.code === n.code
-                                  ? 'grabbing'
-                                  : 'grab'
-                                : 'default',
-                              userSelect: 'none',
-                              overflow: 'hidden',
-                            }}
-                          >
+                  {canvas && (
+                    <div
+                      style={{
+                        position: 'relative',
+                        width: bounds.w * scale + CANVAS_INSET_X,
+                        height: bounds.h * scale + CANVAS_INSET_Y,
+                      }}
+                    >
+                      <div
+                        style={{
+                          position: 'absolute',
+                          left: CANVAS_INSET_X,
+                          top: CANVAS_INSET_Y,
+                          width: bounds.w,
+                          height: bounds.h,
+                          transform: `scale(${scale})`,
+                          transformOrigin: '0 0',
+                        }}
+                      >
+                        <svg
+                          width={bounds.w}
+                          height={bounds.h}
+                          style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'visible' }}
+                        >
+                          <defs>
+                            <marker
+                              id="wf-arrow"
+                              viewBox="0 0 10 10"
+                              refX="9"
+                              refY="5"
+                              markerWidth="6"
+                              markerHeight="6"
+                              orient="auto-start-reverse"
+                            >
+                              <path d="M0,0 L10,5 L0,10 z" fill={colors.gray[400]} />
+                            </marker>
+                            <marker
+                              id="wf-arrow-active"
+                              viewBox="0 0 10 10"
+                              refX="9"
+                              refY="5"
+                              markerWidth="6"
+                              markerHeight="6"
+                              orient="auto-start-reverse"
+                            >
+                              <path d="M0,0 L10,5 L0,10 z" fill={colors.primary[500]} />
+                            </marker>
+                          </defs>
+                          {(canvas?.edges ?? []).map((e, i) => {
+                            const a = posOf(e.from);
+                            const b = posOf(e.to);
+                            if (!a || !b) return null;
+                            const { d, mid } = edgePath(a, b);
+                            const active = selected === e.from || selected === e.to;
+                            const label = e.label ?? '';
+                            const labelW = Math.max(30, label.length * 11.5 + 12);
+                            return (
+                              <g key={`${e.from}-${e.to}-${i}`}>
+                                <path
+                                  d={d}
+                                  fill="none"
+                                  stroke={active ? colors.primary[400] : colors.gray[300]}
+                                  strokeWidth={1.5}
+                                  markerEnd={`url(#${active ? 'wf-arrow-active' : 'wf-arrow'})`}
+                                />
+                                {label && (
+                                  <g>
+                                    <rect
+                                      x={mid.x - labelW / 2}
+                                      y={mid.y - 9}
+                                      width={labelW}
+                                      height={18}
+                                      rx={9}
+                                      fill="#fff"
+                                      stroke={colors.gray[200]}
+                                    />
+                                    <text
+                                      x={mid.x}
+                                      y={mid.y + 4}
+                                      textAnchor="middle"
+                                      fontSize={11}
+                                      fill={colors.gray[600]}
+                                    >
+                                      {label}
+                                    </text>
+                                  </g>
+                                )}
+                              </g>
+                            );
+                          })}
+                        </svg>
+
+                        {(canvas?.nodes ?? []).map((n) => {
+                          const pos = posOf(n.code) ?? { x: 0, y: 0 };
+                          const vs = violationByNode.get(n.code) ?? [];
+                          const meta = NODE_META[n.type as NodeType] ?? NODE_META.APPROVE;
+                          const { Icon } = meta;
+                          const isStartEnd = n.type === 'START' || n.type === 'END';
+                          const isSel = selected === n.code;
+                          return (
                             <div
+                              key={n.code}
+                              data-wf-node={n.code}
+                              onMouseDown={(e) => {
+                                if (canvas?.editable) onMouseDown(e, n.code);
+                              }}
+                              onClick={(e) => {
+                                if (!canvas?.editable) return;
+                                e.stopPropagation();
+                                setSelected(n.code);
+                              }}
+                              role={canvas?.editable ? 'button' : undefined}
+                              tabIndex={canvas?.editable ? 0 : undefined}
+                              onKeyDown={(e) => {
+                                if (!canvas?.editable) return;
+                                if (e.key !== 'Enter' && e.key !== ' ') return;
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setSelected(n.code);
+                              }}
+                              title={n.label ?? n.code}
                               style={{
-                                width: 30,
-                                height: 30,
-                                borderRadius: 8,
-                                background: meta.bg,
+                                position: 'absolute',
+                                left: pos.x,
+                                top: pos.y,
+                                width: NODE_W,
+                                height: NODE_H,
                                 display: 'flex',
                                 alignItems: 'center',
-                                justifyContent: 'center',
-                                flexShrink: 0,
+                                gap: 10,
+                                padding: '0 12px',
+                                background: '#fff',
+                                border: `1.5px solid ${isSel ? colors.primary[500] : colors.gray[300]}`,
+                                borderRadius: 10,
+                                boxShadow: isSel
+                                  ? `0 0 0 3px ${colors.primary[100]}, 0 8px 20px rgba(0,0,0,.08)`
+                                  : '0 1px 3px rgba(0,0,0,.06)',
+                                cursor: canvas?.editable
+                                  ? drag?.code === n.code
+                                    ? 'grabbing'
+                                    : 'grab'
+                                  : 'default',
+                                userSelect: 'none',
+                                overflow: 'hidden',
                               }}
                             >
-                              <Icon style={{ color: meta.color, fontSize: 15 }} />
-                            </div>
-                            <div style={{ minWidth: 0, flex: 1 }}>
                               <div
                                 style={{
-                                  fontSize: 10,
-                                  fontWeight: 600,
-                                  color: meta.color,
-                                  letterSpacing: 0.5,
-                                  lineHeight: '13px',
+                                  width: 30,
+                                  height: 30,
+                                  borderRadius: 8,
+                                  background: meta.bg,
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  flexShrink: 0,
                                 }}
                               >
-                                {meta.label}
+                                <Icon style={{ color: meta.color, fontSize: 15 }} />
                               </div>
-                              <div
-                                style={{
-                                  fontSize: 13,
-                                  fontWeight: 600,
-                                  lineHeight: '18px',
-                                  whiteSpace: 'nowrap',
-                                  overflow: 'hidden',
-                                  textOverflow: 'ellipsis',
-                                }}
-                              >
-                                {n.label}
-                              </div>
-                              {!isStartEnd && (
+                              <div style={{ minWidth: 0, flex: 1 }}>
                                 <div
                                   style={{
-                                    fontSize: 11,
-                                    color: colors.gray[500],
-                                    lineHeight: '15px',
+                                    fontSize: 10,
+                                    fontWeight: 600,
+                                    color: meta.color,
+                                    letterSpacing: 0.5,
+                                    lineHeight: '13px',
+                                  }}
+                                >
+                                  {meta.label}
+                                </div>
+                                <div
+                                  style={{
+                                    fontSize: 13,
+                                    fontWeight: 600,
+                                    lineHeight: '18px',
                                     whiteSpace: 'nowrap',
                                     overflow: 'hidden',
                                     textOverflow: 'ellipsis',
                                   }}
                                 >
-                                  {nodeSummary(doc ? findStep(doc, n.code) : null)}
+                                  {n.label}
                                 </div>
+                                {!isStartEnd && (
+                                  <div
+                                    style={{
+                                      fontSize: 11,
+                                      color: colors.gray[500],
+                                      lineHeight: '15px',
+                                      whiteSpace: 'nowrap',
+                                      overflow: 'hidden',
+                                      textOverflow: 'ellipsis',
+                                    }}
+                                  >
+                                    {nodeSummary(doc ? findStep(doc, n.code) : null)}
+                                  </div>
+                                )}
+                              </div>
+                              {vs.length > 0 && (
+                                <Badge
+                                  count={vs.length}
+                                  size="small"
+                                  style={{ position: 'absolute', top: 6, right: 6 }}
+                                />
                               )}
                             </div>
-                            {vs.length > 0 && (
-                              <Badge
-                                count={vs.length}
-                                size="small"
-                                style={{ position: 'absolute', top: 6, right: 6 }}
-                              />
-                            )}
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {canvas?.editable && nodeCount === 0 && (
+                  {canvas?.editable && nodeCount === 0 && (
+                    <div
+                      style={{
+                        position: 'absolute',
+                        left: 0,
+                        right: 0,
+                        top: 320,
+                        display: 'flex',
+                        justifyContent: 'center',
+                        pointerEvents: 'none',
+                      }}
+                    >
+                      <div
+                        style={{
+                          background: '#fff',
+                          border: `1px dashed ${colors.primary[200]}`,
+                          borderRadius: 10,
+                          padding: '10px 16px',
+                          fontSize: 12,
+                          color: colors.gray[600],
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 8,
+                        }}
+                      >
+                        <AimOutlined style={{ color: colors.primary[500] }} />
+                      流程还是空的：从左上角节点库添加第一个节点
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {loading && (
                   <div
                     style={{
                       position: 'absolute',
-                      left: 0,
-                      right: 0,
-                      top: 320,
+                      inset: 0,
                       display: 'flex',
+                      alignItems: 'center',
                       justifyContent: 'center',
+                      background: 'rgba(255,255,255,.6)',
+                      zIndex: 6,
+                    }}
+                  >
+                    <Spin />
+                  </div>
+                )}
+
+                {canvas && !canvas.editable && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: '50%',
+                      transform: 'translateX(-50%)',
+                      bottom: 12,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      background: colors.semantic.warningBg,
+                      border: `1px solid ${colors.semantic.warningBorder}`,
+                      borderRadius: 8,
+                      padding: '6px 12px',
+                      fontSize: 12,
+                      color: colors.gray[700],
+                      maxWidth: 520,
+                    }}
+                  >
+                    <EyeOutlined style={{ color: colors.semantic.warning }} />
+                  只读预览：该定义含共享节点（多个分支汇入同一节点），无法还原为可编辑树
+                  </div>
+                )}
+
+                {/* 浮动节点库：把「加节点」从文件工具栏里拆出来，放回它语义上属于的画布 */}
+                {canvas?.editable && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: 12,
+                      top: 12,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 4,
+                      background: '#fff',
+                      border: `1px solid ${colors.gray[200]}`,
+                      borderRadius: 10,
+                      padding: 4,
+                      boxShadow: '0 4px 16px rgba(0,0,0,.08)',
+                    }}
+                  >
+                    <Tooltip title={selected ? '在选中节点之后插入审批节点' : '在主链末尾添加审批节点'} placement="right">
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<PlusOutlined />}
+                        aria-label="添加审批节点"
+                        disabled={!canWrite}
+                        onClick={() => onAdd('approve')}
+                      >
+                      审批
+                      </Button>
+                    </Tooltip>
+                    <Tooltip title="添加抄送节点（不阻塞流程）" placement="right">
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<SendOutlined />}
+                        aria-label="添加抄送节点"
+                        disabled={!canWrite}
+                        onClick={() => onAdd('cc')}
+                      >
+                      抄送
+                      </Button>
+                    </Tooltip>
+                    <Tooltip title="添加条件分支（按字段值分流）" placement="right">
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<BranchesOutlined />}
+                        aria-label="添加条件分支"
+                        disabled={!canWrite}
+                        onClick={() => onAdd('condition')}
+                      >
+                      条件
+                      </Button>
+                    </Tooltip>
+                  </div>
+                )}
+
+                {/* 缩放条 */}
+                {canvas && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      right: 12,
+                      bottom: 12,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 2,
+                      background: '#fff',
+                      border: `1px solid ${colors.gray[200]}`,
+                      borderRadius: 8,
+                      padding: 2,
+                      boxShadow: '0 2px 10px rgba(0,0,0,.08)',
+                    }}
+                  >
+                    <Tooltip title="缩小">
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<ZoomOutOutlined />}
+                        aria-label="缩小"
+                        onClick={() => zoomBy(-ZOOM_STEP)}
+                      />
+                    </Tooltip>
+                    <button
+                      type="button"
+                      onClick={() => setScale(1)}
+                      title="恢复 100%"
+                      style={{
+                        border: 0,
+                        background: 'transparent',
+                        fontSize: 12,
+                        width: 48,
+                        cursor: 'pointer',
+                        color: colors.gray[700],
+                        fontVariantNumeric: 'tabular-nums',
+                      }}
+                    >
+                      {Math.round(scale * 100)}%
+                    </button>
+                    <Tooltip title="放大">
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<ZoomInOutlined />}
+                        aria-label="放大"
+                        onClick={() => zoomBy(ZOOM_STEP)}
+                      />
+                    </Tooltip>
+                    <Divider type="vertical" style={{ margin: '0 2px' }} />
+                    <Tooltip title="适应画布">
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<AimOutlined />}
+                        aria-label="适应画布"
+                        onClick={fitToView}
+                      />
+                    </Tooltip>
+                  </div>
+                )}
+
+                {/* 画布左下角提示：节点数与快捷键，降低学习成本（窄屏只留计数，避免压到右下角缩放条） */}
+                {canvas && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: 12,
+                      bottom: 12,
+                      maxWidth: 'calc(100% - 168px)',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      fontSize: 11,
+                      color: colors.gray[500],
+                      background: 'rgba(255,255,255,.9)',
+                      border: `1px solid ${colors.gray[200]}`,
+                      borderRadius: 6,
+                      padding: '4px 8px',
                       pointerEvents: 'none',
                     }}
                   >
-                    <div
-                      style={{
-                        background: '#fff',
-                        border: `1px dashed ${colors.primary[200]}`,
-                        borderRadius: 10,
-                        padding: '10px 16px',
-                        fontSize: 12,
-                        color: colors.gray[600],
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 8,
-                      }}
-                    >
-                      <AimOutlined style={{ color: colors.primary[500] }} />
-                      流程还是空的：从左上角节点库添加第一个节点
-                    </div>
+                    {canvas.editable
+                      ? compact
+                        ? `${canvas.nodes.length} 个节点 / ${nodeCount} 个步骤`
+                        : `${canvas.nodes.length} 个节点 / ${nodeCount} 个步骤 · 拖拽移动 · Delete 删除 · ⌘/Ctrl 滚轮缩放`
+                      : `${canvas.nodes.length} 个节点 · 只读预览`}
                   </div>
                 )}
               </div>
 
-              {loading && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    background: 'rgba(255,255,255,.6)',
-                    zIndex: 6,
-                  }}
-                >
-                  <Spin />
-                </div>
-              )}
-
-              {canvas && !canvas.editable && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    left: '50%',
-                    transform: 'translateX(-50%)',
-                    bottom: 12,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    background: colors.semantic.warningBg,
-                    border: `1px solid ${colors.semantic.warningBorder}`,
-                    borderRadius: 8,
-                    padding: '6px 12px',
-                    fontSize: 12,
-                    color: colors.gray[700],
-                    maxWidth: 520,
-                  }}
-                >
-                  <EyeOutlined style={{ color: colors.semantic.warning }} />
-                  只读预览：该定义含共享节点（多个分支汇入同一节点），无法还原为可编辑树
-                </div>
-              )}
-
-              {/* 浮动节点库：把「加节点」从文件工具栏里拆出来，放回它语义上属于的画布 */}
-              {canvas?.editable && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    left: 12,
-                    top: 12,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 4,
-                    background: '#fff',
-                    border: `1px solid ${colors.gray[200]}`,
-                    borderRadius: 10,
-                    padding: 4,
-                    boxShadow: '0 4px 16px rgba(0,0,0,.08)',
-                  }}
-                >
-                  <Tooltip title={selected ? '在选中节点之后插入审批节点' : '在主链末尾添加审批节点'} placement="right">
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<PlusOutlined />}
-                      aria-label="添加审批节点"
-                      disabled={!canWrite}
-                      onClick={() => onAdd('approve')}
-                    >
-                      审批
-                    </Button>
-                  </Tooltip>
-                  <Tooltip title="添加抄送节点（不阻塞流程）" placement="right">
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<SendOutlined />}
-                      aria-label="添加抄送节点"
-                      disabled={!canWrite}
-                      onClick={() => onAdd('cc')}
-                    >
-                      抄送
-                    </Button>
-                  </Tooltip>
-                  <Tooltip title="添加条件分支（按字段值分流）" placement="right">
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<BranchesOutlined />}
-                      aria-label="添加条件分支"
-                      disabled={!canWrite}
-                      onClick={() => onAdd('condition')}
-                    >
-                      条件
-                    </Button>
-                  </Tooltip>
-                </div>
-              )}
-
-              {/* 缩放条 */}
-              {canvas && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    right: 12,
-                    bottom: 12,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 2,
-                    background: '#fff',
-                    border: `1px solid ${colors.gray[200]}`,
-                    borderRadius: 8,
-                    padding: 2,
-                    boxShadow: '0 2px 10px rgba(0,0,0,.08)',
-                  }}
-                >
-                  <Tooltip title="缩小">
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<ZoomOutOutlined />}
-                      aria-label="缩小"
-                      onClick={() => zoomBy(-ZOOM_STEP)}
-                    />
-                  </Tooltip>
-                  <button
-                    type="button"
-                    onClick={() => setScale(1)}
-                    title="恢复 100%"
+              {/* ============ 右：属性 / 流程设置 ============ */}
+              {panelCollapsed ? (
+                <Tooltip title="展开属性面板" placement="left">
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setPanelCollapsed(false)}
+                    onKeyDown={(e) => e.key === 'Enter' && setPanelCollapsed(false)}
                     style={{
-                      border: 0,
-                      background: 'transparent',
-                      fontSize: 12,
-                      width: 48,
+                      width: 34,
+                      borderLeft: `1px solid ${colors.gray[200]}`,
+                      background: '#fff',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
                       cursor: 'pointer',
-                      color: colors.gray[700],
-                      fontVariantNumeric: 'tabular-nums',
                     }}
                   >
-                    {Math.round(scale * 100)}%
-                  </button>
-                  <Tooltip title="放大">
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<ZoomInOutlined />}
-                      aria-label="放大"
-                      onClick={() => zoomBy(ZOOM_STEP)}
-                    />
-                  </Tooltip>
-                  <Divider type="vertical" style={{ margin: '0 2px' }} />
-                  <Tooltip title="适应画布">
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<AimOutlined />}
-                      aria-label="适应画布"
-                      onClick={fitToView}
-                    />
-                  </Tooltip>
-                </div>
-              )}
-
-              {/* 画布左下角提示：节点数与快捷键，降低学习成本（窄屏只留计数，避免压到右下角缩放条） */}
-              {canvas && (
+                    <MenuUnfoldOutlined style={{ color: colors.gray[500], transform: 'rotate(180deg)' }} />
+                  </div>
+                </Tooltip>
+              ) : (
                 <div
                   style={{
-                    position: 'absolute',
-                    left: 12,
-                    bottom: 12,
-                    maxWidth: 'calc(100% - 168px)',
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    fontSize: 11,
-                    color: colors.gray[500],
-                    background: 'rgba(255,255,255,.9)',
-                    border: `1px solid ${colors.gray[200]}`,
-                    borderRadius: 6,
-                    padding: '4px 8px',
-                    pointerEvents: 'none',
-                  }}
-                >
-                  {canvas.editable
-                    ? compact
-                      ? `${canvas.nodes.length} 个节点 / ${nodeCount} 个步骤`
-                      : `${canvas.nodes.length} 个节点 / ${nodeCount} 个步骤 · 拖拽移动 · Delete 删除 · ⌘/Ctrl 滚轮缩放`
-                    : `${canvas.nodes.length} 个节点 · 只读预览`}
-                </div>
-              )}
-            </div>
-
-            {/* ============ 右：属性 / 流程设置 ============ */}
-            {panelCollapsed ? (
-              <Tooltip title="展开属性面板" placement="left">
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setPanelCollapsed(false)}
-                  onKeyDown={(e) => e.key === 'Enter' && setPanelCollapsed(false)}
-                  style={{
-                    width: 34,
+                    width: compact ? 308 : 344,
+                    flexShrink: 0,
                     borderLeft: `1px solid ${colors.gray[200]}`,
                     background: '#fff',
                     display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
+                    flexDirection: 'column',
+                    minHeight: 0,
                   }}
                 >
-                  <MenuUnfoldOutlined style={{ color: colors.gray[500], transform: 'rotate(180deg)' }} />
-                </div>
-              </Tooltip>
-            ) : (
-              <div
-                style={{
-                  width: compact ? 308 : 344,
-                  flexShrink: 0,
-                  borderLeft: `1px solid ${colors.gray[200]}`,
-                  background: '#fff',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  minHeight: 0,
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    padding: '10px 12px',
-                    borderBottom: `1px solid ${colors.gray[200]}`,
-                    flexShrink: 0,
-                  }}
-                >
-                  {selectedStep ? (
-                    <>
-                      <selectedMeta.Icon style={{ color: selectedMeta.color, fontSize: 15 }} />
-                      <Text strong style={{ fontSize: 13 }}>
-                        {selectedMeta.label}节点
-                      </Text>
-                      <Tag color={selectedMeta.color} style={{ marginInlineEnd: 0 }}>
-                        {MODE_LABEL[(selectedStep as ApproveStep).mode] ?? selectedStep.kind}
-                      </Tag>
-                    </>
-                  ) : (
-                    <>
-                      <SettingOutlined style={{ color: colors.gray[600], fontSize: 15 }} />
-                      <Text strong style={{ fontSize: 13 }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      padding: '10px 12px',
+                      borderBottom: `1px solid ${colors.gray[200]}`,
+                      flexShrink: 0,
+                    }}
+                  >
+                    {selectedStep ? (
+                      <>
+                        <selectedMeta.Icon style={{ color: selectedMeta.color, fontSize: 15 }} />
+                        <Text strong style={{ fontSize: 13 }}>
+                          {selectedMeta.label}节点
+                        </Text>
+                        <Tag color={selectedMeta.color} style={{ marginInlineEnd: 0 }}>
+                          {MODE_LABEL[(selectedStep as ApproveStep).mode] ?? selectedStep.kind}
+                        </Tag>
+                      </>
+                    ) : (
+                      <>
+                        <SettingOutlined style={{ color: colors.gray[600], fontSize: 15 }} />
+                        <Text strong style={{ fontSize: 13 }}>
                         流程设置
-                      </Text>
-                    </>
-                  )}
-                  <div style={{ flex: 1 }} />
-                  {selectedStep && (
-                    <Tooltip title="返回流程设置">
+                        </Text>
+                      </>
+                    )}
+                    <div style={{ flex: 1 }} />
+                    {selectedStep && (
+                      <Tooltip title="返回流程设置">
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<SettingOutlined />}
+                          aria-label="返回流程设置"
+                          onClick={() => setSelected(null)}
+                        />
+                      </Tooltip>
+                    )}
+                    <Tooltip title="收起属性面板">
                       <Button
                         type="text"
                         size="small"
-                        icon={<SettingOutlined />}
-                        aria-label="返回流程设置"
-                        onClick={() => setSelected(null)}
+                        icon={<MenuFoldOutlined style={{ transform: 'rotate(180deg)' }} />}
+                        aria-label="收起属性面板"
+                        onClick={() => setPanelCollapsed(true)}
                       />
                     </Tooltip>
-                  )}
-                  <Tooltip title="收起属性面板">
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<MenuFoldOutlined style={{ transform: 'rotate(180deg)' }} />}
-                      aria-label="收起属性面板"
-                      onClick={() => setPanelCollapsed(true)}
-                    />
-                  </Tooltip>
-                </div>
+                  </div>
 
-                <div style={{ flex: 1, overflow: 'auto', minHeight: 0, padding: 12 }}>
-                  {selectedStep ? (
-                    <StepPropertyPanel
-                      step={selectedStep}
-                      onChange={(next) =>
-                        applyDoc(updateStep(doc as FlowDoc, selectedStep.code, () => next), {
-                          coalesce: `step:${selectedStep.code}`,
-                        })
-                      }
-                      onDelete={() => onDelete(selectedStep.code)}
-                      violations={violationByNode.get(selectedStep.code) ?? []}
-                      readOnly={!canWrite}
-                    />
-                  ) : (
-                    <Space direction="vertical" style={{ width: '100%' }} size={16}>
-                      {!doc && (
-                        <div style={{ textAlign: 'center', padding: '32px 8px', color: colors.gray[500] }}>
-                          <InboxOutlined style={{ fontSize: 32, color: colors.gray[300] }} />
-                          <div style={{ marginTop: 8, fontSize: 13 }}>未打开任何流程</div>
-                          <div style={{ fontSize: 12, marginTop: 4 }}>从左侧选择流程，或新建一个</div>
-                        </div>
-                      )}
+                  <div style={{ flex: 1, overflow: 'auto', minHeight: 0, padding: 12 }}>
+                    {selectedStep ? (
+                      <StepPropertyPanel
+                        step={selectedStep}
+                        onChange={(next) =>
+                          applyDoc(updateStep(doc as FlowDoc, selectedStep.code, () => next), {
+                            coalesce: `step:${selectedStep.code}`,
+                          })
+                        }
+                        onDelete={() => onDelete(selectedStep.code)}
+                        violations={violationByNode.get(selectedStep.code) ?? []}
+                        readOnly={!canWrite}
+                      />
+                    ) : (
+                      <Space direction="vertical" style={{ width: '100%' }} size={16}>
+                        {!doc && (
+                          <div style={{ textAlign: 'center', padding: '32px 8px', color: colors.gray[500] }}>
+                            <InboxOutlined style={{ fontSize: 32, color: colors.gray[300] }} />
+                            <div style={{ marginTop: 8, fontSize: 13 }}>未打开任何流程</div>
+                            <div style={{ fontSize: 12, marginTop: 4 }}>从左侧选择流程，或新建一个</div>
+                          </div>
+                        )}
 
-                      {doc && (
-                        <>
-                          {lossy && (
-                            <Alert
-                              type="warning"
-                              showIcon
-                              message="该定义由旧数据重建"
-                              description={
-                                compiled
-                                  ? loadWarnings[0] ??
+                        {doc && (
+                          <>
+                            {lossy && (
+                              <Alert
+                                type="warning"
+                                showIcon
+                                message="该定义由旧数据重建"
+                                description={
+                                  compiled
+                                    ? loadWarnings[0] ??
                                     '原定义未携带可视化信息，节点结构按图推断，可能有偏差；保存已禁用，核对无误后可重建为可编辑草稿。'
-                                  : '原定义未携带可视化信息，且含共享节点（多个分支汇入同一节点），无法还原为可编辑的流程树。当前按真实结构只读展示；如需可视化编辑，需先把该流程调整为树形分支结构。'
-                              }
-                              action={
-                                canWrite && compiled ? (
-                                  <Button size="small" type="primary" onClick={() => void onAdoptLossy()}>
+                                    : '原定义未携带可视化信息，且含共享节点（多个分支汇入同一节点），无法还原为可编辑的流程树。当前按真实结构只读展示；如需可视化编辑，需先把该流程调整为树形分支结构。'
+                                }
+                                action={
+                                  canWrite && compiled ? (
+                                    <Button size="small" type="primary" onClick={() => void onAdoptLossy()}>
                                     重建草稿
-                                  </Button>
-                                ) : null
-                              }
-                            />
-                          )}
-                          <div>
-                            <Text type="secondary" style={{ fontSize: 12 }}>
-                              流程名称
-                            </Text>
-                            <Input
-                              value={defName}
-                              maxLength={64}
-                              disabled={!canWrite}
-                              onChange={(e) => renameFlow(e.target.value)}
-                              placeholder="如 费用报销审批"
-                              style={{ marginTop: 4 }}
-                            />
-                          </div>
-                          <div>
-                            <Text type="secondary" style={{ fontSize: 12 }}>
-                              流程标识（创建后不建议修改）
-                            </Text>
-                            <Input
-                              value={defKey}
-                              readOnly
-                              suffix={
-                                <Tooltip title="复制 key">
-                                  <CopyOutlined
-                                    style={{ color: colors.gray[400], cursor: 'pointer' }}
-                                    onClick={() => {
-                                      void navigator.clipboard
-                                        ?.writeText(defKey)
-                                        .then(() => message.success('已复制流程 key'))
-                                        .catch(() => message.warning('当前环境禁止剪贴板'));
-                                    }}
-                                  />
-                                </Tooltip>
-                              }
-                              style={{ marginTop: 4, fontFamily: 'monospace', fontSize: 12 }}
-                            />
-                          </div>
-
-                          <div>
-                            <Text type="secondary" style={{ fontSize: 12 }}>
-                              结构统计
-                            </Text>
-                            <div
-                              style={{
-                                display: 'grid',
-                                gridTemplateColumns: 'repeat(3, 1fr)',
-                                gap: 8,
-                                marginTop: 6,
-                              }}
-                            >
-                              {[
-                                { label: '审批', value: stats.approve, color: colors.primary[500] },
-                                { label: '抄送', value: stats.cc, color: '#13c2c2' },
-                                { label: '条件', value: stats.condition, color: colors.primary[700] },
-                              ].map((s) => (
-                                <div
-                                  key={s.label}
-                                  style={{
-                                    border: `1px solid ${colors.gray[200]}`,
-                                    borderRadius: 8,
-                                    padding: '8px 10px',
-                                    textAlign: 'center',
-                                  }}
-                                >
-                                  <div style={{ fontSize: 18, fontWeight: 600, color: s.color, lineHeight: '24px' }}>
-                                    {s.value}
-                                  </div>
-                                  <div style={{ fontSize: 11, color: colors.gray[500] }}>{s.label}</div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-
-                          <div>
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                    </Button>
+                                  ) : null
+                                }
+                              />
+                            )}
+                            <div>
                               <Text type="secondary" style={{ fontSize: 12 }}>
-                                校验结果
+                              流程名称
                               </Text>
-                              <Button size="small" type="link" onClick={() => void onValidate()} disabled={!compiled}>
-                                立即校验
-                              </Button>
+                              <Input
+                                value={defName}
+                                maxLength={64}
+                                disabled={!canWrite}
+                                onChange={(e) => renameFlow(e.target.value)}
+                                placeholder="如 费用报销审批"
+                                style={{ marginTop: 4 }}
+                              />
                             </div>
-                            {publishable ? (
+                            <div>
+                              <Text type="secondary" style={{ fontSize: 12 }}>
+                              流程标识（创建后不建议修改）
+                              </Text>
+                              <Input
+                                value={defKey}
+                                readOnly
+                                suffix={
+                                  <Tooltip title="复制 key">
+                                    <CopyOutlined
+                                      style={{ color: colors.gray[400], cursor: 'pointer' }}
+                                      onClick={() => {
+                                        void navigator.clipboard
+                                          ?.writeText(defKey)
+                                          .then(() => message.success('已复制流程 key'))
+                                          .catch(() => message.warning('当前环境禁止剪贴板'));
+                                      }}
+                                    />
+                                  </Tooltip>
+                                }
+                                style={{ marginTop: 4, fontFamily: 'monospace', fontSize: 12 }}
+                              />
+                            </div>
+
+                            <div>
+                              <Text type="secondary" style={{ fontSize: 12 }}>
+                              结构统计
+                              </Text>
                               <div
                                 style={{
-                                  marginTop: 4,
-                                  fontSize: 12,
-                                  color: colors.gray[500],
-                                  border: `1px dashed ${colors.gray[200]}`,
-                                  borderRadius: 8,
-                                  padding: '10px 12px',
+                                  display: 'grid',
+                                  gridTemplateColumns: 'repeat(3, 1fr)',
+                                  gap: 8,
+                                  marginTop: 6,
                                 }}
                               >
-                                {violations.length === 0 ? '尚未校验。发布前会自动校验，存在违规会拒绝发布。' : '没有阻断性问题，可发布。'}
+                                {[
+                                  { label: '审批', value: stats.approve, color: colors.primary[500] },
+                                  { label: '抄送', value: stats.cc, color: '#13c2c2' },
+                                  { label: '条件', value: stats.condition, color: colors.primary[700] },
+                                ].map((s) => (
+                                  <div
+                                    key={s.label}
+                                    style={{
+                                      border: `1px solid ${colors.gray[200]}`,
+                                      borderRadius: 8,
+                                      padding: '8px 10px',
+                                      textAlign: 'center',
+                                    }}
+                                  >
+                                    <div style={{ fontSize: 18, fontWeight: 600, color: s.color, lineHeight: '24px' }}>
+                                      {s.value}
+                                    </div>
+                                    <div style={{ fontSize: 11, color: colors.gray[500] }}>{s.label}</div>
+                                  </div>
+                                ))}
                               </div>
-                            ) : (
-                              <div style={{ marginTop: 4, fontSize: 12, color: colors.semantic.error }}>
+                            </div>
+
+                            <div>
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                <Text type="secondary" style={{ fontSize: 12 }}>
+                                校验结果
+                                </Text>
+                                <Button size="small" type="link" onClick={() => void onValidate()} disabled={!compiled}>
+                                立即校验
+                                </Button>
+                              </div>
+                              {publishable ? (
+                                <div
+                                  style={{
+                                    marginTop: 4,
+                                    fontSize: 12,
+                                    color: colors.gray[500],
+                                    border: `1px dashed ${colors.gray[200]}`,
+                                    borderRadius: 8,
+                                    padding: '10px 12px',
+                                  }}
+                                >
+                                  {violations.length === 0 ? '尚未校验。发布前会自动校验，存在违规会拒绝发布。' : '没有阻断性问题，可发布。'}
+                                </div>
+                              ) : (
+                                <div style={{ marginTop: 4, fontSize: 12, color: colors.semantic.error }}>
                                 存在 {violations.length} 处问题，发布会被拒绝（fail-closed）
-                              </div>
-                            )}
-                          </div>
+                                </div>
+                              )}
+                            </div>
 
-                          <Divider style={{ margin: 0 }} />
+                            <Divider style={{ margin: 0 }} />
 
-                          <Space wrap size={8}>
-                            <Button size="small" icon={<ExperimentOutlined />} onClick={() => void onSimulate()}>
+                            <Space wrap size={8}>
+                              <Button size="small" icon={<ExperimentOutlined />} onClick={() => void onSimulate()}>
                               试运行
-                            </Button>
-                            <Button size="small" icon={<AuditOutlined />} onClick={() => void onOpenVersions()}>
+                              </Button>
+                              <Button size="small" icon={<AuditOutlined />} onClick={() => void onOpenVersions()}>
                               版本历史
-                            </Button>
-                            <Button size="small" icon={<ExportOutlined />} onClick={onExport} disabled={!compiled}>
+                              </Button>
+                              <Button size="small" icon={<ExportOutlined />} onClick={onExport} disabled={!compiled}>
                               导出 JSON
-                            </Button>
-                          </Space>
-                        </>
-                      )}
+                              </Button>
+                            </Space>
+                          </>
+                        )}
 
-                      {violations.length > 0 && (
-                        <>
-                          <Divider style={{ margin: 0 }}>校验问题</Divider>
-                          <Space direction="vertical" style={{ width: '100%' }} size={8}>
-                            {violations.map((v, i) => (
-                              <Alert
-                                key={i}
-                                type="error"
-                                showIcon
-                                message={`${v.code}${v.locator ? ` @${v.locator}` : ''}`}
-                                description={hintOf(v).suggestion ?? v.message}
-                                onClick={() => v.locator && selectAndReveal(v.locator)}
-                                style={{ cursor: v.locator ? 'pointer' : 'default', fontSize: 12 }}
-                              />
-                            ))}
-                          </Space>
-                        </>
-                      )}
+                        {violations.length > 0 && (
+                          <>
+                            <Divider style={{ margin: 0 }}>校验问题</Divider>
+                            <Space direction="vertical" style={{ width: '100%' }} size={8}>
+                              {violations.map((v, i) => (
+                                <Alert
+                                  key={i}
+                                  type="error"
+                                  showIcon
+                                  message={`${v.code}${v.locator ? ` @${v.locator}` : ''}`}
+                                  description={hintOf(v).suggestion ?? v.message}
+                                  onClick={() => v.locator && selectAndReveal(v.locator)}
+                                  style={{ cursor: v.locator ? 'pointer' : 'default', fontSize: 12 }}
+                                />
+                              ))}
+                            </Space>
+                          </>
+                        )}
 
-                      {simReport && (
-                        <>
-                          <Divider style={{ margin: 0 }}>试运行结果</Divider>
-                          <SimReportView report={simReport} />
-                        </>
-                      )}
-                    </Space>
-                  )}
+                        {simReport && (
+                          <>
+                            <Divider style={{ margin: 0 }}>试运行结果</Divider>
+                            <SimReportView report={simReport} />
+                          </>
+                        )}
+                      </Space>
+                    )}
 
-                  {selectedStep && violations.length > 0 && violationByNode.get(selectedStep.code)?.length === 0 && (
-                    <Text type="secondary" style={{ fontSize: 11, display: 'block', marginTop: 8 }}>
+                    {selectedStep && violations.length > 0 && violationByNode.get(selectedStep.code)?.length === 0 && (
+                      <Text type="secondary" style={{ fontSize: 11, display: 'block', marginTop: 8 }}>
                       其他节点还有 {violations.length} 处问题，收起选中可查看全部
-                    </Text>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-        </Content>
-      </Layout>
-
-      {/* ============ 抽屉 / 弹窗 ============ */}
-      <Drawer
-        title={`版本管理 · ${defKey}`}
-        open={versionDrawer}
-        onClose={() => setVersionDrawer(false)}
-        width={440}
-      >
-        <Space direction="vertical" style={{ width: '100%' }}>
-          {versions.map((v) => (
-            <Card key={v.version} size="small">
-              <Space style={{ width: '100%', justifyContent: 'space-between' }}>
-                <span>
-                  v{v.version}{' '}
-                  <Tag color={v.enabled ? 'green' : 'default'}>{v.enabled ? '已上线' : '已下线'}</Tag>
-                </span>
-                <Space>
-                  <Button size="small" onClick={() => void loadVersion(v)}>
-                    载入
-                  </Button>
-                  <Switch
-                    checked={v.enabled}
-                    size="small"
-                    disabled={!canWrite}
-                    onChange={(on) => void onToggleEnabled(v.version, on)}
-                  />
-                </Space>
-              </Space>
-            </Card>
-          ))}
-          {versions.length === 0 && <Empty description="暂无版本" />}
-        </Space>
-      </Drawer>
-
-      {/* 模板画廊：常驻侧栏里最占纵向空间的一块，独立成弹窗后「我的流程」才回到首屏 */}
-      <Modal
-        title="从模板创建流程"
-        open={tplGallery}
-        onCancel={() => setTplGallery(false)}
-        footer={null}
-        width={760}
-        destroyOnHidden
-      >
-        <Paragraph type="secondary" style={{ fontSize: 12, marginTop: -4 }}>
-          模板只提供结构骨架与指派策略，创建后可在画布上按需调整；导出 JSON 可注册到任意环境复用。
-        </Paragraph>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
-          {TEMPLATES.map((tpl) => (
-            <Card
-              key={tpl.id}
-              size="small"
-              hoverable
-              onClick={() => startCreate(tpl)}
-              style={{ cursor: canWrite ? 'pointer' : 'not-allowed' }}
-            >
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-                <div
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 8,
-                    background: colors.primary[50],
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  <BranchesOutlined style={{ color: colors.primary[500] }} />
-                </div>
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                    <Text strong style={{ fontSize: 13 }}>
-                      {tpl.name}
-                    </Text>
-                    {tpl.tags.map((tg) => (
-                      <Tag key={tg} color="blue" style={{ marginInlineEnd: 0, fontSize: 11 }}>
-                        {tg}
-                      </Tag>
-                    ))}
+                      </Text>
+                    )}
                   </div>
-                  <Paragraph type="secondary" style={{ fontSize: 12, margin: '4px 0 0', lineHeight: 1.5 }}>
-                    {tpl.desc}
-                  </Paragraph>
                 </div>
-              </div>
-            </Card>
-          ))}
-        </div>
-      </Modal>
+              )}
+            </div>
+          </Content>
+        </Layout>
 
-      {/* 新建空白流程 */}
-      <Modal
-        title="新建空白流程"
-        open={createModal.open}
-        onCancel={() => setCreateModal({ open: false, key: '', name: '' })}
-        onOk={() => {
-          const key = createModal.key.trim();
-          if (!/^[A-Za-z][A-Za-z0-9_]{2,63}$/.test(key)) {
-            message.error('流程 key 需以字母开头，仅含字母 / 数字 / 下划线，长度 3-64');
-            return;
-          }
-          setCreateModal({ open: false, key: '', name: '' });
-          setSessionKeys((keys) => (keys.includes(key) ? keys : [...keys, key]));
-          void openKey(key, createModal.name.trim() || key);
-        }}
-        okText="创建并打开"
-        cancelText="取消"
-        okButtonProps={{ disabled: !canWrite }}
-      >
-        <Space direction="vertical" style={{ width: '100%' }} size={12}>
-          <div>
-            <Text type="secondary" style={{ fontSize: 12 }}>
+        {/* ============ 抽屉 / 弹窗 ============ */}
+        <Drawer
+          title={`版本管理 · ${defKey}`}
+          open={versionDrawer}
+          onClose={() => setVersionDrawer(false)}
+          width={440}
+        >
+          <Space direction="vertical" style={{ width: '100%' }}>
+            {versions.map((v) => (
+              <Card key={v.version} size="small">
+                <Space style={{ width: '100%', justifyContent: 'space-between' }}>
+                  <span>
+                  v{v.version}{' '}
+                    <Tag color={v.enabled ? 'green' : 'default'}>{v.enabled ? '已上线' : '已下线'}</Tag>
+                  </span>
+                  <Space>
+                    <Button size="small" onClick={() => void loadVersion(v)}>
+                    载入
+                    </Button>
+                    <Switch
+                      checked={v.enabled}
+                      size="small"
+                      disabled={!canWrite}
+                      onChange={(on) => void onToggleEnabled(v.version, on)}
+                    />
+                  </Space>
+                </Space>
+              </Card>
+            ))}
+            {versions.length === 0 && <Empty description="暂无版本" />}
+          </Space>
+        </Drawer>
+
+        {/* 模板画廊：常驻侧栏里最占纵向空间的一块，独立成弹窗后「我的流程」才回到首屏 */}
+        <Modal
+          title="从模板创建流程"
+          open={tplGallery}
+          onCancel={() => setTplGallery(false)}
+          footer={null}
+          width={760}
+          destroyOnHidden
+        >
+          <Paragraph type="secondary" style={{ fontSize: 12, marginTop: -4 }}>
+          模板只提供结构骨架与指派策略，创建后可在画布上按需调整；导出 JSON 可注册到任意环境复用。
+          </Paragraph>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
+            {TEMPLATES.map((tpl) => (
+              <Card
+                key={tpl.id}
+                size="small"
+                hoverable
+                onClick={() => startCreate(tpl)}
+                style={{ cursor: canWrite ? 'pointer' : 'not-allowed' }}
+              >
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                  <div
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: 8,
+                      background: colors.primary[50],
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <BranchesOutlined style={{ color: colors.primary[500] }} />
+                  </div>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                      <Text strong style={{ fontSize: 13 }}>
+                        {tpl.name}
+                      </Text>
+                      {tpl.tags.map((tg) => (
+                        <Tag key={tg} color="blue" style={{ marginInlineEnd: 0, fontSize: 11 }}>
+                          {tg}
+                        </Tag>
+                      ))}
+                    </div>
+                    <Paragraph type="secondary" style={{ fontSize: 12, margin: '4px 0 0', lineHeight: 1.5 }}>
+                      {tpl.desc}
+                    </Paragraph>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </Modal>
+
+        {/* 新建空白流程 */}
+        <Modal
+          title="新建空白流程"
+          open={createModal.open}
+          onCancel={() => setCreateModal({ open: false, key: '', name: '' })}
+          onOk={() => {
+            const key = createModal.key.trim();
+            if (!/^[A-Za-z][A-Za-z0-9_]{2,63}$/.test(key)) {
+              message.error('流程 key 需以字母开头，仅含字母 / 数字 / 下划线，长度 3-64');
+              return;
+            }
+            setCreateModal({ open: false, key: '', name: '' });
+            setSessionKeys((keys) => (keys.includes(key) ? keys : [...keys, key]));
+            void openKey(key, createModal.name.trim() || key);
+          }}
+          okText="创建并打开"
+          cancelText="取消"
+          okButtonProps={{ disabled: !canWrite }}
+        >
+          <Space direction="vertical" style={{ width: '100%' }} size={12}>
+            <div>
+              <Text type="secondary" style={{ fontSize: 12 }}>
               流程 key（唯一标识，创建后不建议修改）
+              </Text>
+              <Input
+                value={createModal.key}
+                maxLength={64}
+                placeholder="如 expense_approval"
+                onChange={(e) => setCreateModal((p) => ({ ...p, key: e.target.value }))}
+                onPressEnter={() => undefined}
+                style={{ marginTop: 4 }}
+              />
+            </div>
+            <div>
+              <Text type="secondary" style={{ fontSize: 12 }}>
+              流程名称
+              </Text>
+              <Input
+                value={createModal.name}
+                maxLength={64}
+                placeholder="如 费用报销审批"
+                onChange={(e) => setCreateModal((p) => ({ ...p, name: e.target.value }))}
+                style={{ marginTop: 4 }}
+              />
+            </div>
+          </Space>
+        </Modal>
+
+        {/* 从模板创建 */}
+        <Modal
+          title={`从模板创建 · ${tplModal.tpl?.name ?? ''}`}
+          open={tplModal.open}
+          onOk={() => void confirmCreateFromTemplate()}
+          onCancel={() => setTplModal({ open: false, tpl: null, key: '', name: '' })}
+          okText="创建并保存草稿"
+          cancelText="取消"
+          okButtonProps={{ disabled: !canWrite }}
+        >
+          <Paragraph type="secondary" style={{ fontSize: 12 }}>
+            {tplModal.tpl?.desc}
+          </Paragraph>
+          <div style={{ marginBottom: 12 }}>
+            <Text type="secondary" style={{ fontSize: 12 }}>
+            流程 key（唯一标识，字母 / 数字 / 下划线）
             </Text>
             <Input
-              value={createModal.key}
-              maxLength={64}
-              placeholder="如 expense_approval"
-              onChange={(e) => setCreateModal((p) => ({ ...p, key: e.target.value }))}
-              onPressEnter={() => undefined}
+              value={tplModal.key}
+              onChange={(e) => setTplModal((p) => ({ ...p, key: e.target.value }))}
+              placeholder="如 purchase_approval"
               style={{ marginTop: 4 }}
             />
           </div>
           <div>
             <Text type="secondary" style={{ fontSize: 12 }}>
-              流程名称
+            流程名称
             </Text>
             <Input
-              value={createModal.name}
-              maxLength={64}
-              placeholder="如 费用报销审批"
-              onChange={(e) => setCreateModal((p) => ({ ...p, name: e.target.value }))}
+              value={tplModal.name}
+              onChange={(e) => setTplModal((p) => ({ ...p, name: e.target.value }))}
+              placeholder="如 采购审批"
               style={{ marginTop: 4 }}
             />
           </div>
-        </Space>
-      </Modal>
+        </Modal>
 
-      {/* 从模板创建 */}
-      <Modal
-        title={`从模板创建 · ${tplModal.tpl?.name ?? ''}`}
-        open={tplModal.open}
-        onOk={() => void confirmCreateFromTemplate()}
-        onCancel={() => setTplModal({ open: false, tpl: null, key: '', name: '' })}
-        okText="创建并保存草稿"
-        cancelText="取消"
-        okButtonProps={{ disabled: !canWrite }}
-      >
-        <Paragraph type="secondary" style={{ fontSize: 12 }}>
-          {tplModal.tpl?.desc}
-        </Paragraph>
-        <div style={{ marginBottom: 12 }}>
-          <Text type="secondary" style={{ fontSize: 12 }}>
-            流程 key（唯一标识，字母 / 数字 / 下划线）
-          </Text>
-          <Input
-            value={tplModal.key}
-            onChange={(e) => setTplModal((p) => ({ ...p, key: e.target.value }))}
-            placeholder="如 purchase_approval"
-            style={{ marginTop: 4 }}
-          />
-        </div>
-        <div>
-          <Text type="secondary" style={{ fontSize: 12 }}>
-            流程名称
-          </Text>
-          <Input
-            value={tplModal.name}
-            onChange={(e) => setTplModal((p) => ({ ...p, name: e.target.value }))}
-            placeholder="如 采购审批"
-            style={{ marginTop: 4 }}
-          />
-        </div>
-      </Modal>
-
-      {/* 导出 JSON */}
-      <Modal
-        title="导出工作流定义"
-        open={exportJson !== null}
-        onOk={() => setExportJson(null)}
-        onCancel={() => setExportJson(null)}
-        okText="关闭"
-        cancelText="复制"
-        cancelButtonProps={{ icon: <CopyOutlined />, onClick: () => void copyExport() }}
-      >
-        <Paragraph type="secondary" style={{ fontSize: 12 }}>
+        {/* 导出 JSON */}
+        <Modal
+          title="导出工作流定义"
+          open={exportJson !== null}
+          onOk={() => setExportJson(null)}
+          onCancel={() => setExportJson(null)}
+          okText="关闭"
+          cancelText="复制"
+          cancelButtonProps={{ icon: <CopyOutlined />, onClick: () => void copyExport() }}
+        >
+          <Paragraph type="secondary" style={{ fontSize: 12 }}>
           把以下 JSON 注册到任意租户 / 环境，即可复用该审批流（跨环境集成）。
-        </Paragraph>
-        <Input.TextArea
-          readOnly
-          value={exportJson ?? ''}
-          autoSize={{ minRows: 12, maxRows: 20 }}
-          style={{ fontFamily: 'monospace', fontSize: 12 }}
-        />
-      </Modal>
-    </div>
+          </Paragraph>
+          <Input.TextArea
+            readOnly
+            value={exportJson ?? ''}
+            autoSize={{ minRows: 12, maxRows: 20 }}
+            style={{ fontFamily: 'monospace', fontSize: 12 }}
+          />
+        </Modal>
+      </div>
+    </PageScaffold>
   );
 };
 

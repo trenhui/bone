@@ -152,7 +152,7 @@ const TemplateWizard: React.FC = () => {
             <Card
               size="small"
               title="平台模板（平台预置行业/领域基线，租户只读）"
-              extra={<Button size="small" icon={<ReloadOutlined />} onClick={() => metadataTemplateApi.list().then((r) => r.code === 200 && setTemplates(r.data.filter((t) => t.status === 1)))} />}
+              extra={<Button size="small" icon={<ReloadOutlined />} aria-label="刷新平台模板列表" onClick={() => metadataTemplateApi.list().then((r) => r.code === 200 && setTemplates(r.data.filter((t) => t.status === 1)))} />}
             >
               <Radio.Group
                 style={{ width: '100%' }}

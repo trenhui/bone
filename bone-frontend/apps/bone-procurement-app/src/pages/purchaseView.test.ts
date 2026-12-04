@@ -10,8 +10,11 @@ import {
 
 describe('purchaseView 纯逻辑', () => {
   it('PO 状态只暴露后端允许的迁移事件', () => {
-    expect(allowedPoEvents('DRAFT').map((e) => e.event)).toEqual(['SUBMIT']);
-    expect(allowedPoEvents('APPROVED').map((e) => e.event)).toEqual(['SEND']);
+    // 2026-11 后端开放了「取消订单」迁移（cancelPurchaseOrder），前端事件表随之补 CANCEL：
+    // 断言的是「与后端迁移表同语义」，不是「只有提交/下达」。
+    expect(allowedPoEvents('DRAFT').map((e) => e.event)).toEqual(['SUBMIT', 'CANCEL']);
+    expect(allowedPoEvents('SUBMITTED').map((e) => e.event)).toEqual(['APPROVE', 'CANCEL']);
+    expect(allowedPoEvents('APPROVED').map((e) => e.event)).toEqual(['SEND', 'CANCEL']);
     expect(allowedPoEvents('SENT')).toEqual([]);
     expect(allowedPoEvents('CLOSED')).toEqual([]);
     expect(allowedPoEvents('UNKNOWN_X')).toEqual([]);

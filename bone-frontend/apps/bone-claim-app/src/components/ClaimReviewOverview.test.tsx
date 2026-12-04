@@ -90,10 +90,16 @@ vi.mock('../services/claimApi', () => ({
     },
   },
 }));
-vi.mock('@bone/ui', () => ({
-  AuthButton: ({ children, onClick, ...rest }: { children?: ReactNode; onClick?: () => void } & Record<string, unknown>) =>
-    <button type="button" onClick={onClick} {...rest}>{children}</button>,
-}));
+vi.mock('@bone/ui', async (importOriginal) => {
+  // 部分替身：AuthButton/Auth 换成可见按钮，其余导出（PageScaffold 等）保留真实实现。
+  // 整模块替换会让页面骨架变 undefined，页面直接渲染失败（不是断言失败）。
+  const actual = await importOriginal<typeof import('@bone/ui')>();
+  return {
+    ...actual,
+    AuthButton: ({ children, onClick, ...rest }: { children?: ReactNode; onClick?: () => void } & Record<string, unknown>) =>
+      <button type="button" onClick={onClick} {...rest}>{children}</button>,
+  };
+});
 vi.mock('./AiSuggestionCard', () => ({ AiSuggestionCard: () => <div data-testid="ai-suggestion" /> }));
 
 const baseProps = {

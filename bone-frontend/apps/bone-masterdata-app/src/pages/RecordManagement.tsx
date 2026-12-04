@@ -21,7 +21,7 @@ import {
   CheckCircleOutlined, InboxOutlined, SendOutlined, AuditOutlined, CloseCircleOutlined,
   HistoryOutlined,
 } from '@ant-design/icons';
-import { Auth, AuthButton } from '@bone/ui';
+import { PageScaffold, Auth, AuthButton } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import { ProTable } from '@ant-design/pro-components';
 import type { ProColumns } from '@ant-design/pro-components';
@@ -679,234 +679,240 @@ const RecordManagement: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: '20px' }}>
-      <Card title="主数据记录管理">
-        {/* 模型选择和操作按钮 */}
-        <Form layout="inline" style={{ marginBottom: 16 }}>
-          <Form.Item label="选择模型">
-            <EntityScopeSelect showStatus={false} />
-          </Form.Item>
-          <Form.Item label="状态">
-            <Select
-              style={{ width: 150 }}
-              placeholder="请选择状态"
-              value={selectedStatus || undefined}
-              onChange={setSelectedStatus}
-            >
-              <Option value="">全部</Option>
-              <Option value="DRAFT">草稿</Option>
-              <Option value="PENDING_APPROVAL">待审批</Option>
-              <Option value="APPROVED">审批通过</Option>
-              <Option value="PUBLISHED">已发布</Option>
-              <Option value="SUPERSEDED">已被新版本取代</Option>
-              <Option value="ARCHIVED">已归档</Option>
-            </Select>
-          </Form.Item>
-          <Form.Item label="关键字">
-            <Input.Search
-              style={{ width: 260 }}
-              placeholder="搜业务编码 / 名称 / 记录内容"
-              allowClear
-              value={keyword}
-              onChange={(e) => {
-                setKeyword(e.target.value);
-                setPage(1);
-              }}
-            />
-          </Form.Item>
-          <Form.Item label="仅当前生效" style={{ marginBottom: 0 }}>
-            <Switch
-              checked={onlyCurrent}
-              onChange={(v) => {
-                setOnlyCurrent(v);
-                setPage(1);
-              }}
-            />
-          </Form.Item>
-          <Form.Item label="导入重复策略">
-            <Select
-              style={{ width: 170 }}
-              value={importDuplicateStrategy}
-              onChange={setImportDuplicateStrategy}
-            >
-              <Option value="FAIL">重复时报错（默认）</Option>
-              <Option value="UPDATE">重复时更新</Option>
-            </Select>
-          </Form.Item>
-          <Form.Item>
-            <AuthButton code={BonePermissionCodes.MASTERDATA_RECORDS_WRITE} type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
-              创建记录
-            </AuthButton>
-          </Form.Item>
-          <Form.Item>
-            {/* Upload 同样会对 children 做 cloneElement：用 <Auth> 包外层 */}
-            <Auth code={BonePermissionCodes.MASTERDATA_RECORDS_WRITE}>
-              <Upload
-                showUploadList={false}
-                beforeUpload={handleImport}
-                maxCount={1}
+
+    <PageScaffold
+      title="记录管理"
+    >
+      <div style={{ padding: '20px' }}>
+        <Card title="主数据记录管理">
+          {/* 模型选择和操作按钮 */}
+          <Form layout="inline" style={{ marginBottom: 16 }}>
+            <Form.Item label="选择模型">
+              <EntityScopeSelect showStatus={false} />
+            </Form.Item>
+            <Form.Item label="状态">
+              <Select
+                style={{ width: 150 }}
+                placeholder="请选择状态"
+                value={selectedStatus || undefined}
+                onChange={setSelectedStatus}
               >
-                <Button icon={<UploadOutlined />} loading={importLoading}>
+                <Option value="">全部</Option>
+                <Option value="DRAFT">草稿</Option>
+                <Option value="PENDING_APPROVAL">待审批</Option>
+                <Option value="APPROVED">审批通过</Option>
+                <Option value="PUBLISHED">已发布</Option>
+                <Option value="SUPERSEDED">已被新版本取代</Option>
+                <Option value="ARCHIVED">已归档</Option>
+              </Select>
+            </Form.Item>
+            <Form.Item label="关键字">
+              <Input.Search
+                style={{ width: 260 }}
+                placeholder="搜业务编码 / 名称 / 记录内容"
+                allowClear
+                value={keyword}
+                onChange={(e) => {
+                  setKeyword(e.target.value);
+                  setPage(1);
+                }}
+              />
+            </Form.Item>
+            <Form.Item label="仅当前生效" style={{ marginBottom: 0 }}>
+              <Switch
+                checked={onlyCurrent}
+                onChange={(v) => {
+                  setOnlyCurrent(v);
+                  setPage(1);
+                }}
+              />
+            </Form.Item>
+            <Form.Item label="导入重复策略">
+              <Select
+                style={{ width: 170 }}
+                value={importDuplicateStrategy}
+                onChange={setImportDuplicateStrategy}
+              >
+                <Option value="FAIL">重复时报错（默认）</Option>
+                <Option value="UPDATE">重复时更新</Option>
+              </Select>
+            </Form.Item>
+            <Form.Item>
+              <AuthButton code={BonePermissionCodes.MASTERDATA_RECORDS_WRITE} type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+              创建记录
+              </AuthButton>
+            </Form.Item>
+            <Form.Item>
+              {/* Upload 同样会对 children 做 cloneElement：用 <Auth> 包外层 */}
+              <Auth code={BonePermissionCodes.MASTERDATA_RECORDS_WRITE}>
+                <Upload
+                  showUploadList={false}
+                  beforeUpload={handleImport}
+                  maxCount={1}
+                >
+                  <Button icon={<UploadOutlined />} loading={importLoading}>
                   导入
-                </Button>
-              </Upload>
-            </Auth>
-          </Form.Item>
-          <Form.Item>
-            <AuthButton code={BonePermissionCodes.MASTERDATA_RECORDS_WRITE} icon={<DownloadOutlined />} onClick={handleExport}>
+                  </Button>
+                </Upload>
+              </Auth>
+            </Form.Item>
+            <Form.Item>
+              <AuthButton code={BonePermissionCodes.MASTERDATA_RECORDS_WRITE} icon={<DownloadOutlined />} onClick={handleExport}>
               导出
-            </AuthButton>
-          </Form.Item>
-        </Form>
-
-        {/* 记录列表 */}
-        <ProTable
-          options={false}
-          columns={generateTableColumns() as ProColumns<MasterDataRecord>[]}
-          dataSource={records}
-          // ★ 必须显式 rowKey：MasterDataRecord 没有 `key` 字段，不指定则每行 key 恒为 undefined，
-          //   React 每次渲染都打「Each child in a list should have a unique key prop」，
-          //   且列表变化时行级状态（勾选/展开）会串到错行上。
-          rowKey={(r: MasterDataRecord) => String(r.id)}
-          loading={loading}
-          // 记录列随模型字段动态增长，列宽合计可能超过容器；
-          // 不设 scroll 会让整页横向滚动，这里改为表格内部横向滚动。
-          scroll={{ x: 'max-content' }}
-          pagination={{
-            total,
-            pageSize,
-            current: page,
-            onChange: (current, size) => {
-              setPage(current);
-              setPageSize(size);
-            }
-          }}
-          locale={{ emptyText: '请先选择一个模型' }}
-        />
-      </Card>
-
-      {/* 创建/编辑模态框 */}
-      <Modal
-        title={isEditMode ? '编辑记录' : '创建记录'}
-        open={isModalOpen}
-        onOk={handleSubmit}
-        onCancel={() => setIsModalOpen(false)}
-        width={800}
-      >
-        <Form form={form} layout="vertical">
-          <Space size={12} style={{ display: 'flex' }}>
-            <Form.Item
-              name={BK.recordCode}
-              label="业务编码"
-              style={{ flex: 1 }}
-              extra="租户+模型内唯一，下游按此定位记录"
-            >
-              <Input placeholder="如 PRD-1001，留空则后续补登" />
+              </AuthButton>
             </Form.Item>
-            <Form.Item
-              name={BK.displayName}
-              label="名称"
-              style={{ flex: 1 }}
-            >
-              <Input placeholder="列表页直接展示的名称" />
-            </Form.Item>
-          </Space>
-          <Space size={12} style={{ display: 'flex' }}>
-            <Form.Item
-              name={BK.effectiveFrom}
-              label="生效开始"
-              style={{ flex: 1 }}
-            >
-              <DatePicker showTime style={{ width: '100%' }} placeholder="留空表示立即生效" />
-            </Form.Item>
-            <Form.Item
-              name={BK.effectiveTo}
-              label="生效结束"
-              style={{ flex: 1 }}
-            >
-              <DatePicker showTime style={{ width: '100%' }} placeholder="留空表示长期有效" />
-            </Form.Item>
-          </Space>
-          {generateFormFields()}
-        </Form>
-      </Modal>
+          </Form>
 
-      {/* 查看详情模态框 */}
-      <Modal
-        title="记录详情"
-        open={isViewModalOpen}
-        onCancel={() => setIsViewModalOpen(false)}
-        footer={[
-          <Button key="close" onClick={() => setIsViewModalOpen(false)}>关闭</Button>
-        ]}
-        width={800}
-      >
-        {currentRecord && (
-          <div>
-            <Descriptions column={2}>
-              {fields.map(field => {
-                const map = parseRecordData(currentRecord.data);
-                const key = field.code ?? field.name;
-                const value = map[key] ?? map[field.name];
-                return (
-                  <Descriptions.Item key={field.id} label={field.name}>
-                    {value === undefined || value === null ? '-' : String(value)}
-                  </Descriptions.Item>
-                );
-              })}
-              <Descriptions.Item label="状态">{getStatusTag(currentRecord.status)}</Descriptions.Item>
-              <Descriptions.Item label="创建时间">{currentRecord.createdAt}</Descriptions.Item>
-              <Descriptions.Item label="更新时间">{currentRecord.updatedAt}</Descriptions.Item>
-              {currentRecord.publishTime && (
-                <Descriptions.Item label="发布时间">{currentRecord.publishTime}</Descriptions.Item>
-              )}
-            </Descriptions>
-          </div>
-        )}
-      </Modal>
+          {/* 记录列表 */}
+          <ProTable
+            options={false}
+            columns={generateTableColumns() as ProColumns<MasterDataRecord>[]}
+            dataSource={records}
+            // ★ 必须显式 rowKey：MasterDataRecord 没有 `key` 字段，不指定则每行 key 恒为 undefined，
+            //   React 每次渲染都打「Each child in a list should have a unique key prop」，
+            //   且列表变化时行级状态（勾选/展开）会串到错行上。
+            rowKey={(r: MasterDataRecord) => String(r.id)}
+            loading={loading}
+            // 记录列随模型字段动态增长，列宽合计可能超过容器；
+            // 不设 scroll 会让整页横向滚动，这里改为表格内部横向滚动。
+            scroll={{ x: 'max-content' }}
+            pagination={{
+              total,
+              pageSize,
+              current: page,
+              onChange: (current, size) => {
+                setPage(current);
+                setPageSize(size);
+              }
+            }}
+            locale={{ emptyText: '请先选择一个模型' }}
+          />
+        </Card>
 
-      {/* 驳回弹窗 */}
-      <Modal
-        title="驳回审批"
-        open={!!rejectTarget}
-        onOk={handleReject}
-        onCancel={() => { setRejectTarget(null); setRejectComment(''); }}
-        okText="确认驳回"
-        cancelText="取消"
-      >
-        <Input.TextArea
-          rows={3}
-          placeholder="填写驳回原因（可空）"
-          value={rejectComment}
-          onChange={(e) => setRejectComment(e.target.value)}
-        />
-      </Modal>
+        {/* 创建/编辑模态框 */}
+        <Modal
+          title={isEditMode ? '编辑记录' : '创建记录'}
+          open={isModalOpen}
+          onOk={handleSubmit}
+          onCancel={() => setIsModalOpen(false)}
+          width={800}
+        >
+          <Form form={form} layout="vertical">
+            <Space size={12} style={{ display: 'flex' }}>
+              <Form.Item
+                name={BK.recordCode}
+                label="业务编码"
+                style={{ flex: 1 }}
+                extra="租户+模型内唯一，下游按此定位记录"
+              >
+                <Input placeholder="如 PRD-1001，留空则后续补登" />
+              </Form.Item>
+              <Form.Item
+                name={BK.displayName}
+                label="名称"
+                style={{ flex: 1 }}
+              >
+                <Input placeholder="列表页直接展示的名称" />
+              </Form.Item>
+            </Space>
+            <Space size={12} style={{ display: 'flex' }}>
+              <Form.Item
+                name={BK.effectiveFrom}
+                label="生效开始"
+                style={{ flex: 1 }}
+              >
+                <DatePicker showTime style={{ width: '100%' }} placeholder="留空表示立即生效" />
+              </Form.Item>
+              <Form.Item
+                name={BK.effectiveTo}
+                label="生效结束"
+                style={{ flex: 1 }}
+              >
+                <DatePicker showTime style={{ width: '100%' }} placeholder="留空表示长期有效" />
+              </Form.Item>
+            </Space>
+            {generateFormFields()}
+          </Form>
+        </Modal>
 
-      {/* 版本历史弹窗 */}
-      <Modal
-        title="版本历史"
-        open={versionsOpen}
-        footer={[<Button key="close" onClick={() => setVersionsOpen(false)}>关闭</Button>]}
-        onCancel={() => setVersionsOpen(false)}
-        width={720}
-      >
-        <ProTable
-          options={false}
-          search={false}
-          rowKey={(r: Record<string, unknown>) => String(r.id ?? r.versionNumber)}
-          loading={versionsLoading}
-          columns={[
-            { title: '版本号', dataIndex: 'versionNumber', key: 'versionNumber' },
-            { title: '数据快照', dataIndex: 'data', key: 'data', ellipsis: true },
-            { title: '操作人', dataIndex: 'createdBy', key: 'createdBy' },
-            { title: '创建时间', dataIndex: 'createdAt', key: 'createdAt' },
+        {/* 查看详情模态框 */}
+        <Modal
+          title="记录详情"
+          open={isViewModalOpen}
+          onCancel={() => setIsViewModalOpen(false)}
+          footer={[
+            <Button key="close" onClick={() => setIsViewModalOpen(false)}>关闭</Button>
           ]}
-          dataSource={versions as never[]}
-          pagination={false}
-          locale={{ emptyText: '暂无版本记录' }}
-        />
-      </Modal>
-    </div>
+          width={800}
+        >
+          {currentRecord && (
+            <div>
+              <Descriptions column={2}>
+                {fields.map(field => {
+                  const map = parseRecordData(currentRecord.data);
+                  const key = field.code ?? field.name;
+                  const value = map[key] ?? map[field.name];
+                  return (
+                    <Descriptions.Item key={field.id} label={field.name}>
+                      {value === undefined || value === null ? '-' : String(value)}
+                    </Descriptions.Item>
+                  );
+                })}
+                <Descriptions.Item label="状态">{getStatusTag(currentRecord.status)}</Descriptions.Item>
+                <Descriptions.Item label="创建时间">{currentRecord.createdAt}</Descriptions.Item>
+                <Descriptions.Item label="更新时间">{currentRecord.updatedAt}</Descriptions.Item>
+                {currentRecord.publishTime && (
+                  <Descriptions.Item label="发布时间">{currentRecord.publishTime}</Descriptions.Item>
+                )}
+              </Descriptions>
+            </div>
+          )}
+        </Modal>
+
+        {/* 驳回弹窗 */}
+        <Modal
+          title="驳回审批"
+          open={!!rejectTarget}
+          onOk={handleReject}
+          onCancel={() => { setRejectTarget(null); setRejectComment(''); }}
+          okText="确认驳回"
+          cancelText="取消"
+        >
+          <Input.TextArea
+            rows={3}
+            placeholder="填写驳回原因（可空）"
+            value={rejectComment}
+            onChange={(e) => setRejectComment(e.target.value)}
+          />
+        </Modal>
+
+        {/* 版本历史弹窗 */}
+        <Modal
+          title="版本历史"
+          open={versionsOpen}
+          footer={[<Button key="close" onClick={() => setVersionsOpen(false)}>关闭</Button>]}
+          onCancel={() => setVersionsOpen(false)}
+          width={720}
+        >
+          <ProTable
+            options={false}
+            search={false}
+            rowKey={(r: Record<string, unknown>) => String(r.id ?? r.versionNumber)}
+            loading={versionsLoading}
+            columns={[
+              { title: '版本号', dataIndex: 'versionNumber', key: 'versionNumber' },
+              { title: '数据快照', dataIndex: 'data', key: 'data', ellipsis: true },
+              { title: '操作人', dataIndex: 'createdBy', key: 'createdBy' },
+              { title: '创建时间', dataIndex: 'createdAt', key: 'createdAt' },
+            ]}
+            dataSource={versions as never[]}
+            pagination={false}
+            locale={{ emptyText: '暂无版本记录' }}
+          />
+        </Modal>
+      </div>
+    </PageScaffold>
+  
   );
 };
 

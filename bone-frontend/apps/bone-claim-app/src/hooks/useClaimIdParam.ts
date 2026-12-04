@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useUrlState } from '@bone/ui';
 
 /**
  * 案件 ID 的 URL 参数读写（`?claimId=`）。
@@ -25,8 +25,10 @@ export interface ClaimIdParam {
 }
 
 export function useClaimIdParam(): ClaimIdParam {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const claimId = (searchParams.get('claimId') ?? '').trim();
+  // 读写统一走 @bone/ui 的 useUrlState：它内部用 navigate({search}) 只改 query，
+  // 不会在 HashRouter + qiankun 下改 path 导致刷新 404（详见 useUrlState 的注释）。
+  const { values, setValues } = useUrlState(['claimId'] as const);
+  const claimId = (values.claimId ?? '').trim();
   const [input, setInput] = useState(claimId);
 
   /**
@@ -40,13 +42,15 @@ export function useClaimIdParam(): ClaimIdParam {
   const submit = useCallback(() => {
     const id = input.trim();
     if (!id) return;
-    setSearchParams({ claimId: id });
-  }, [input, setSearchParams]);
+    // 只增改 claimId，不动其它已分享参数（旧实现 setSearchParams({claimId}) 会把 tab 等一起抹掉）。
+    setValues({ claimId: id });
+  }, [input, setValues]);
 
   const clear = useCallback(() => {
     setInput('');
-    setSearchParams({});
-  }, [setSearchParams]);
+    // 删除该参数即回到空态；同样保留其余参数。
+    setValues({ claimId: null });
+  }, [setValues]);
 
   return { claimId, input, setInput, submit, clear };
 }

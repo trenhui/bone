@@ -161,7 +161,7 @@ function ocrConfidenceMeta(row: EvidenceResp): { color: string; label: string; t
       return {
         color: 'red',
         label,
-        tip: withLockHint(`低于 70% 人工补录阈值（R-MAN-01），必须转人工复核。`, row),
+        tip: withLockHint('低于 70% 人工补录阈值（R-MAN-01），必须转人工复核。', row),
       };
     }
     if (c < 0.9) {

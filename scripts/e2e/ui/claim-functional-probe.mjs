@@ -32,9 +32,18 @@ import { uiLogin, shot } from '../e2e_lib/ui.cjs';
 const { chromium } = loadPlaywright();
 const { check, report } = makeChecker();
 
-// 被保人标识取种子保单 t_claim_policy.insured_snapshot 的真实值；旧夹具 hash 已在多次
-// 保单重建后失效，服务端派生开关关闭时会按请求体值校验名单，错值直接 403 INSURED_MISMATCH。
-const POLICY = { policyNo: 'E2E-POLICY-0001', planId: '9001', insuredIdHash: 'e2e-insured-hash-0001' };
+// 被保人标识取种子保单 t_claim_policy.insured_snapshot 的真实值，服务端派生开关关闭时会按
+// 请求体值校验名单，错值直接 403 SC_CLAIM_INSURED_MISMATCH。
+//
+// 2026-11-29 起口径变更：生产链路不再用假名化 ID，`insured_id_hash` / `person_id_hash` 存
+// **真实证件号**，只在响应侧 DisplayMask 加星。故此处不能再写 `e2e-insured-hash-0001`
+// 这类假名常量 —— 种子保单 E2E-POLICY-0001 现在存的是真实证件号。
+// 可用 BONE_E2E_INSURED_ID 覆盖（换种子保单时不必改代码）。
+const POLICY = {
+  policyNo: 'E2E-POLICY-0001',
+  planId: '9001',
+  insuredIdHash: process.env.BONE_E2E_INSURED_ID || '110101199001011234',
+};
 
 const isNoise = (e) =>
   /favicon|Failed to load resource:|\[antd[^\]]*\]|deprecated|ResizeObserver loop|Warning: |single-spa minified message #31/i.test(
@@ -169,6 +178,41 @@ try {
     claimId = String(rec?.claimId ?? rec?.id ?? '');
   }
   check('[理赔申请] 案件入库可查（claimNo→claimId）', Boolean(claimId), `claimNo=${claimNo}`);
+
+  // ---------- 1b. 案件查询深链：URL 是查询状态唯一真源 ----------
+  // 单测只能证明 useClaimQuery 的纯逻辑；这里用真浏览器验证「直达 / 刷新 / 后退」三条
+  // 用户实际会做的动作。深链必须是 q= 而非 keyword=（后者是历史别名，契约里不存在）。
+  if (claimNo) {
+    const deepUrl = `${UI_BASE}/sclaim/claim/case-query?q=${encodeURIComponent(claimNo)}`;
+    const keyword = () =>
+      page
+        .locator('#subapp-viewport input[placeholder^="关键字"]')
+        .first()
+        .inputValue()
+        .catch(() => '');
+    const restored = async (label) => {
+      const url = page.url();
+      const kw = await keyword();
+      const text = await viewportText();
+      check(`[深链] ${label}未被弹回`, url.includes('/sclaim/claim/case-query'), url.slice(0, 120));
+      check(`[深链] ${label}查询条件回灌`, kw === claimNo, `输入框=${kw || '(空)'} / 期望=${claimNo}`);
+      check(`[深链] ${label}结果命中新报案`, text.includes(claimNo), `容器文本 ${text.length} 字`);
+    };
+
+    await page.goto(deepUrl, { waitUntil: 'domcontentloaded' });
+    await waitStable();
+    await restored('直达');
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await waitStable();
+    await restored('刷新后');
+
+    await page.goto(`${UI_BASE}/sclaim/claim/case-query`, { waitUntil: 'domcontentloaded' });
+    await waitStable();
+    await page.goBack({ waitUntil: 'domcontentloaded' });
+    await waitStable();
+    await restored('后退后');
+  }
 
   // ---------- 2. 核赔工作台：列表渲染 ----------
   body = await gotoPage('核赔工作台');

@@ -19,6 +19,12 @@ function applyThemeConfig(themeConfig: ThemeConfig, resolved: 'light' | 'dark') 
   root.style.setProperty('--bone-color-primary-active', c.primaryActive);
   root.style.setProperty('--bone-color-secondary',      c.secondary);
 
+  // ── 主色/危险色上的前景色 ────────────────────────────────────
+  // 用于"实心主按钮/危险按钮上叠的图标与文字"。此前各应用在 CSS 里硬编码 #fff，
+  // 暗色或高对比主题下无法随令牌调整；这里给出单一真源，禁止调用方再写字面量白色。
+  root.style.setProperty('--bone-color-on-primary', '#ffffff');
+  root.style.setProperty('--bone-color-on-danger',  '#ffffff');
+
   // ── 背景色 ──────────────────────────────────────────────────
   root.style.setProperty('--bone-color-bg-layout',   c.background);  // 页面背景
   root.style.setProperty('--bone-color-bg-container', c.surface);    // 容器/卡片

@@ -13,7 +13,7 @@ import {
 } from 'antd';
 import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
-import { Auth, AuthButton } from '@bone/ui';
+import { PageScaffold, Auth, AuthButton } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import {
   createExtPoint,
@@ -169,74 +169,80 @@ const ExtensionPointManagement: React.FC = () => {
   ];
 
   return (
-    <>
-      <Space style={{ marginBottom: 16 }}>
-        <AuthButton
-          code={BonePermissionCodes.EXTENSION_POINTS_WRITE}
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={openCreate}
-        >
+
+    <PageScaffold
+      title="扩展点目录"
+    >
+      <>
+        <Space style={{ marginBottom: 16 }}>
+          <AuthButton
+            code={BonePermissionCodes.EXTENSION_POINTS_WRITE}
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={openCreate}
+          >
           新建扩展点
-        </AuthButton>
-        <Button icon={<ReloadOutlined />} onClick={() => load(page, pageSize)}>
+          </AuthButton>
+          <Button icon={<ReloadOutlined />} onClick={() => load(page, pageSize)}>
           刷新
-        </Button>
-      </Space>
-      <Table
-        rowKey="id"
-        loading={loading}
-        columns={columns}
-        dataSource={rows}
-        pagination={{
-          current: page,
-          pageSize,
-          total,
-          showSizeChanger: true,
-          onChange: (p, ps) => {
-            setPage(p);
-            setPageSize(ps);
-          },
-        }}
-      />
-      {/* 弹窗内的「确定」是antd 内部渲染的按钮，无法直接替换为 AuthButton；
+          </Button>
+        </Space>
+        <Table
+          rowKey="id"
+          loading={loading}
+          columns={columns}
+          dataSource={rows}
+          pagination={{
+            current: page,
+            pageSize,
+            total,
+            showSizeChanger: true,
+            onChange: (p, ps) => {
+              setPage(p);
+              setPageSize(ps);
+            },
+          }}
+        />
+        {/* 弹窗内的「确定」是antd 内部渲染的按钮，无法直接替换为 AuthButton；
           改为用 <Auth> 包住整个 Modal，无权限时弹窗（含确定按钮）根本不渲染。 */}
-      <Auth code={BonePermissionCodes.EXTENSION_POINTS_WRITE}>
-        <Modal
-          title={editing ? '编辑扩展点' : '新建扩展点'}
-          open={modalOpen}
-          forceRender
-          onOk={handleSubmit}
-          onCancel={() => setModalOpen(false)}
-          destroyOnHidden
-        >
-          <Form form={form} layout="vertical">
-            <Form.Item name="name" label="名称" rules={[{ required: true, message: '请输入名称' }]}>
-              <Input />
-            </Form.Item>
-            <Form.Item
-              name="interfaceName"
-              label="接口全限定名"
-              rules={[{ required: true, message: '请输入接口名' }]}
-            >
-              <Input placeholder="com.bone.example.ExtPoint" />
-            </Form.Item>
-            <Form.Item name="domain" label="领域">
-              <Input />
-            </Form.Item>
-            <Form.Item name="category" label="分类">
-              <Input />
-            </Form.Item>
-            <Form.Item name="description" label="描述">
-              <Input.TextArea rows={2} />
-            </Form.Item>
-            <Form.Item name="enabled" label="启用" valuePropName="checked">
-              <Switch />
-            </Form.Item>
-          </Form>
-        </Modal>
-      </Auth>
-    </>
+        <Auth code={BonePermissionCodes.EXTENSION_POINTS_WRITE}>
+          <Modal
+            title={editing ? '编辑扩展点' : '新建扩展点'}
+            open={modalOpen}
+            forceRender
+            onOk={handleSubmit}
+            onCancel={() => setModalOpen(false)}
+            destroyOnHidden
+          >
+            <Form form={form} layout="vertical">
+              <Form.Item name="name" label="名称" rules={[{ required: true, message: '请输入名称' }]}>
+                <Input />
+              </Form.Item>
+              <Form.Item
+                name="interfaceName"
+                label="接口全限定名"
+                rules={[{ required: true, message: '请输入接口名' }]}
+              >
+                <Input placeholder="com.bone.example.ExtPoint" />
+              </Form.Item>
+              <Form.Item name="domain" label="领域">
+                <Input />
+              </Form.Item>
+              <Form.Item name="category" label="分类">
+                <Input />
+              </Form.Item>
+              <Form.Item name="description" label="描述">
+                <Input.TextArea rows={2} />
+              </Form.Item>
+              <Form.Item name="enabled" label="启用" valuePropName="checked">
+                <Switch />
+              </Form.Item>
+            </Form>
+          </Modal>
+        </Auth>
+      </>
+    </PageScaffold>
+  
   );
 };
 

@@ -28,7 +28,7 @@ import {
   SafetyCertificateOutlined,
   TeamOutlined,
 } from '@ant-design/icons';
-import { Auth, AuthButton } from '@bone/ui';
+import { PageScaffold, Auth, AuthButton } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import { useNavigate } from 'react-router-dom';
 import type { MasterDataField, QualityCheck } from '../types';
@@ -519,211 +519,217 @@ const DomainWorkbench: React.FC = () => {
   ];
 
   return (
-    <div style={{ padding: 24 }}>
-      {/* 页头 */}
-      <div style={{ marginBottom: 20 }}>
-        <div style={{ fontSize: 20, fontWeight: 500, color: 'rgba(0,0,0,0.88)' }}>主数据域工作台</div>
-        <div style={{ marginTop: 4, color: 'rgba(0,0,0,0.55)' }}>
+
+    <PageScaffold
+      title="域工作台"
+    >
+      <div style={{ padding: 24 }}>
+        {/* 页头 */}
+        <div style={{ marginBottom: 20 }}>
+          <div style={{ fontSize: 20, fontWeight: 500, color: 'rgba(0,0,0,0.88)' }}>主数据域工作台</div>
+          <div style={{ marginTop: 4, color: 'rgba(0,0,0,0.55)' }}>
           建模 → 治理 → 采集 → 质检 → 审批发布 → 分发：选中一个主数据域，一站式处置全生命周期治理事务
-        </div>
-      </div>
-
-      {/* 域选择 + 全局动作 */}
-      <Card style={{ marginBottom: 16 }} styles={{ body: { padding: '16px 24px' } }}>
-        <Space size="middle" wrap>
-          <EntityScopeSelect width={320} />
-          {currentEntity && <Tag color={currentEntity.status === 'PUBLISHED' ? 'green' : 'blue'}>{currentEntity.status}</Tag>}
-          <AuthButton code={BonePermissionCodes.MASTERDATA_QUALITY_WRITE} icon={<RocketOutlined />} disabled={!entityId} onClick={() => void handleRunCheck()}>
-            执行质检
-          </AuthButton>
-          <AuthButton code={BonePermissionCodes.MASTERDATA_GOVERNANCE_WRITE} icon={<ReconciliationOutlined />} disabled={!entityId} onClick={() => void handleReconcile()}>
-            模型对账
-          </AuthButton>
-          <Button icon={<ReloadOutlined />} disabled={!entityId} onClick={() => entityId && void loadDomain(entityId)}>
-            刷新
-          </Button>
-        </Space>
-      </Card>
-
-      {!entityId ? (
-        <Card>
-          <div style={{ textAlign: 'center', padding: '48px 0', color: 'rgba(0,0,0,0.45)' }}>
-            <DatabaseOutlined style={{ fontSize: 48, marginBottom: 16 }} />
-            <div>请先在上方选择一个主数据域，加载治理概览</div>
           </div>
+        </div>
+
+        {/* 域选择 + 全局动作 */}
+        <Card style={{ marginBottom: 16 }} styles={{ body: { padding: '16px 24px' } }}>
+          <Space size="middle" wrap>
+            <EntityScopeSelect width={320} />
+            {currentEntity && <Tag color={currentEntity.status === 'PUBLISHED' ? 'green' : 'blue'}>{currentEntity.status}</Tag>}
+            <AuthButton code={BonePermissionCodes.MASTERDATA_QUALITY_WRITE} icon={<RocketOutlined />} disabled={!entityId} onClick={() => void handleRunCheck()}>
+            执行质检
+            </AuthButton>
+            <AuthButton code={BonePermissionCodes.MASTERDATA_GOVERNANCE_WRITE} icon={<ReconciliationOutlined />} disabled={!entityId} onClick={() => void handleReconcile()}>
+            模型对账
+            </AuthButton>
+            <Button icon={<ReloadOutlined />} disabled={!entityId} onClick={() => entityId && void loadDomain(entityId)}>
+            刷新
+            </Button>
+          </Space>
         </Card>
-      ) : (
-        <>
-          {/* 六步流程导航 */}
-          <Card title="主数据全生命周期流程" style={{ marginBottom: 16 }} loading={loading}>
-            <Steps
-              current={currentStep}
-              items={FLOW_STEPS.map((s, i) => ({
-                title: s.title,
-                description: (
-                  <a
-                    onClick={() => {
-                      if (s.target.startsWith('#')) {
-                        message.info(`请在下方「${i === 1 ? '治理角色' : i === 3 ? '质量检查' : '消费订阅'}」页签处置`);
-                      } else {
-                        navigate(s.target);
-                      }
-                    }}
-                  >
-                    {s.desc}
-                  </a>
-                )
-              }))}
-            />
-          </Card>
 
-          {/* 概览指标 */}
-          <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
-            {statCards.map((c) => (
-              <Col key={c.title} xs={12} sm={8} lg={4}>
-                <Card styles={{ body: { padding: '16px 20px' } }}>
-                  <Space direction="vertical" size={2} style={{ width: '100%' }}>
-                    <Space size={8}>
-                      <span style={{ fontSize: 18, color: c.color }}>{c.icon}</span>
-                      <span style={{ color: 'rgba(0,0,0,0.55)', fontSize: 13 }}>{c.title}</span>
-                    </Space>
-                    <Statistic value={c.value} suffix={c.suffix} valueStyle={{ fontSize: 24, color: c.color }} />
-                  </Space>
-                </Card>
-              </Col>
-            ))}
-          </Row>
-
-          {/* 域详情页签 */}
+        {!entityId ? (
           <Card>
-            <Tabs
-              items={[
-                {
-                  key: 'fields',
-                  label: `结构字段 (${fields.length})`,
-                  children: (
-                    <Descriptions column={2} size="small" bordered>
-                      {fields.map((f) => (
-                        <Descriptions.Item key={f.id} label={`${f.name}${f.code ? `（${f.code}）` : ''}`}>
-                          <Space size={6}>
-                            <Tag>{f.type}</Tag>
-                            {f.required && <Tag color="red">必填</Tag>}
-                            {f.length ? <span style={{ color: 'rgba(0,0,0,0.45)' }}>长度 {f.length}</span> : null}
-                          </Space>
-                        </Descriptions.Item>
-                      ))}
-                      {fields.length === 0 && (
-                        <Descriptions.Item label="暂无字段" span={2}>
-                          先到「主数据模型 → 字段管理」定义结构
-                        </Descriptions.Item>
-                      )}
-                    </Descriptions>
-                  )
-                },
-                {
-                  key: 'roles',
-                  label: `治理角色 (${roles.length})`,
-                  children: (
-                    <>
-                      <AuthButton
-                        type="primary"
-                        ghost
-                        icon={<TeamOutlined />}
-                        style={{ marginBottom: 12 }}
-                        code={BonePermissionCodes.MASTERDATA_GOVERNANCE_WRITE}
-                        onClick={() => setRoleOpen(true)}
-                      >
-                        指派治理角色
-                      </AuthButton>
-                      <Table rowKey="id" size="small" columns={roleCols} dataSource={roles} pagination={false} />
-                    </>
-                  )
-                },
-                {
-                  key: 'subs',
-                  label: `消费订阅 (${subs.length})`,
-                  children: <Table rowKey="id" size="small" columns={subCols} dataSource={subs} pagination={false} />
-                },
-                {
-                  key: 'quality',
-                  label: `质量检查 (${checks.length})`,
-                  children: <Table rowKey="id" size="small" columns={checkCols} dataSource={checks} pagination={{ pageSize: 8 }} />
-                },
-                {
-                  key: 'issues',
-                  label: `整改工单 (${issues.length})`,
-                  children: <Table rowKey="id" size="small" columns={issueCols} dataSource={issues} pagination={{ pageSize: 8 }} />
-                },
-                {
-                  key: 'drifts',
-                  label: `模型漂移 (${drifts.length})`,
-                  children: (
-                    <>
-                      <div style={{ marginBottom: 12, color: 'rgba(0,0,0,0.45)' }}>
-                        元数据↔主数据结构持续对账（UC-T10）：只检测不自动同步，破坏性变更须人工裁决
-                      </div>
-                      <Table rowKey="id" size="small" columns={driftCols} dataSource={drifts} pagination={false} />
-                    </>
-                  )
-                },
-                {
-                  key: 'feedbacks',
-                  label: `下游反馈 (${feedbacks.length})`,
-                  children: <Table rowKey="id" size="small" columns={feedbackCols} dataSource={feedbacks} pagination={false} />
-                }
-              ]}
-            />
+            <div style={{ textAlign: 'center', padding: '48px 0', color: 'rgba(0,0,0,0.45)' }}>
+              <DatabaseOutlined style={{ fontSize: 48, marginBottom: 16 }} />
+              <div>请先在上方选择一个主数据域，加载治理概览</div>
+            </div>
           </Card>
-        </>
-      )}
+        ) : (
+          <>
+            {/* 六步流程导航 */}
+            <Card title="主数据全生命周期流程" style={{ marginBottom: 16 }} loading={loading}>
+              <Steps
+                current={currentStep}
+                items={FLOW_STEPS.map((s, i) => ({
+                  title: s.title,
+                  description: (
+                    <a
+                      onClick={() => {
+                        if (s.target.startsWith('#')) {
+                          message.info(`请在下方「${i === 1 ? '治理角色' : i === 3 ? '质量检查' : '消费订阅'}」页签处置`);
+                        } else {
+                          navigate(s.target);
+                        }
+                      }}
+                    >
+                      {s.desc}
+                    </a>
+                  )
+                }))}
+              />
+            </Card>
 
-      {/* 指派治理角色 */}
-      <Modal
-        title="指派治理角色"
-        open={roleOpen}
-        onCancel={() => setRoleOpen(false)}
-        destroyOnHidden
-        onOk={async () => {
-          let v: Record<string, unknown>;
-          try {
-            v = await roleForm.validateFields();
-          } catch {
-            return; // 字段级校验错误由 Form.Item 就地展示
-          }
-          try {
+            {/* 概览指标 */}
+            <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
+              {statCards.map((c) => (
+                <Col key={c.title} xs={12} sm={8} lg={4}>
+                  <Card styles={{ body: { padding: '16px 20px' } }}>
+                    <Space direction="vertical" size={2} style={{ width: '100%' }}>
+                      <Space size={8}>
+                        <span style={{ fontSize: 18, color: c.color }}>{c.icon}</span>
+                        <span style={{ color: 'rgba(0,0,0,0.55)', fontSize: 13 }}>{c.title}</span>
+                      </Space>
+                      <Statistic value={c.value} suffix={c.suffix} valueStyle={{ fontSize: 24, color: c.color }} />
+                    </Space>
+                  </Card>
+                </Col>
+              ))}
+            </Row>
+
+            {/* 域详情页签 */}
+            <Card>
+              <Tabs
+                items={[
+                  {
+                    key: 'fields',
+                    label: `结构字段 (${fields.length})`,
+                    children: (
+                      <Descriptions column={2} size="small" bordered>
+                        {fields.map((f) => (
+                          <Descriptions.Item key={f.id} label={`${f.name}${f.code ? `（${f.code}）` : ''}`}>
+                            <Space size={6}>
+                              <Tag>{f.type}</Tag>
+                              {f.required && <Tag color="red">必填</Tag>}
+                              {f.length ? <span style={{ color: 'rgba(0,0,0,0.45)' }}>长度 {f.length}</span> : null}
+                            </Space>
+                          </Descriptions.Item>
+                        ))}
+                        {fields.length === 0 && (
+                          <Descriptions.Item label="暂无字段" span={2}>
+                          先到「主数据模型 → 字段管理」定义结构
+                          </Descriptions.Item>
+                        )}
+                      </Descriptions>
+                    )
+                  },
+                  {
+                    key: 'roles',
+                    label: `治理角色 (${roles.length})`,
+                    children: (
+                      <>
+                        <AuthButton
+                          type="primary"
+                          ghost
+                          icon={<TeamOutlined />}
+                          style={{ marginBottom: 12 }}
+                          code={BonePermissionCodes.MASTERDATA_GOVERNANCE_WRITE}
+                          onClick={() => setRoleOpen(true)}
+                        >
+                        指派治理角色
+                        </AuthButton>
+                        <Table rowKey="id" size="small" columns={roleCols} dataSource={roles} pagination={false} />
+                      </>
+                    )
+                  },
+                  {
+                    key: 'subs',
+                    label: `消费订阅 (${subs.length})`,
+                    children: <Table rowKey="id" size="small" columns={subCols} dataSource={subs} pagination={false} />
+                  },
+                  {
+                    key: 'quality',
+                    label: `质量检查 (${checks.length})`,
+                    children: <Table rowKey="id" size="small" columns={checkCols} dataSource={checks} pagination={{ pageSize: 8 }} />
+                  },
+                  {
+                    key: 'issues',
+                    label: `整改工单 (${issues.length})`,
+                    children: <Table rowKey="id" size="small" columns={issueCols} dataSource={issues} pagination={{ pageSize: 8 }} />
+                  },
+                  {
+                    key: 'drifts',
+                    label: `模型漂移 (${drifts.length})`,
+                    children: (
+                      <>
+                        <div style={{ marginBottom: 12, color: 'rgba(0,0,0,0.45)' }}>
+                        元数据↔主数据结构持续对账（UC-T10）：只检测不自动同步，破坏性变更须人工裁决
+                        </div>
+                        <Table rowKey="id" size="small" columns={driftCols} dataSource={drifts} pagination={false} />
+                      </>
+                    )
+                  },
+                  {
+                    key: 'feedbacks',
+                    label: `下游反馈 (${feedbacks.length})`,
+                    children: <Table rowKey="id" size="small" columns={feedbackCols} dataSource={feedbacks} pagination={false} />
+                  }
+                ]}
+              />
+            </Card>
+          </>
+        )}
+
+        {/* 指派治理角色 */}
+        <Modal
+          title="指派治理角色"
+          open={roleOpen}
+          onCancel={() => setRoleOpen(false)}
+          destroyOnHidden
+          onOk={async () => {
+            let v: Record<string, unknown>;
+            try {
+              v = await roleForm.validateFields();
+            } catch {
+              return; // 字段级校验错误由 Form.Item 就地展示
+            }
+            try {
             // entityId 必非空：入口按钮 disabled={!entityId}；
             // accountId 走 string：后端为 Long，全平台 Long→JSON string（雪花 ID 超 JS Number 安全上限，
             // 以 number 传递会被静默截断），governanceRoleApi.assign 的契约类型即为 string。
-            await governanceRoleApi.assign({
-              roleType: v.roleType as string,
-              masterDataEntityId: entityId!,
-              accountId: String(v.accountId)
-            });
-            message.success('已指派');
-            setRoleOpen(false);
-            roleForm.resetFields();
-            if (entityId) void loadDomain(entityId);
-          } catch {
-            message.error('指派治理角色失败');
-          }
-        }}
-      >
-        <Form form={roleForm} layout="vertical">
-          <Form.Item name="accountId" label="IAM 账号ID" rules={[{ required: true, message: '账号ID不能为空' }]}>
-            <Input type="number" />
-          </Form.Item>
-          <Form.Item name="roleType" label="角色" rules={[{ required: true }]} initialValue="STEWARD">
-            <Select
-              options={[
-                { value: 'OWNER', label: 'OWNER 数据责任人' },
-                { value: 'STEWARD', label: 'STEWARD 数据管家' },
-                { value: 'APPROVER', label: 'APPROVER 审批人' }
-              ]}
-            />
-          </Form.Item>
-        </Form>
-      </Modal>
-    </div>
+              await governanceRoleApi.assign({
+                roleType: v.roleType as string,
+                masterDataEntityId: entityId!,
+                accountId: String(v.accountId)
+              });
+              message.success('已指派');
+              setRoleOpen(false);
+              roleForm.resetFields();
+              if (entityId) void loadDomain(entityId);
+            } catch {
+              message.error('指派治理角色失败');
+            }
+          }}
+        >
+          <Form form={roleForm} layout="vertical">
+            <Form.Item name="accountId" label="IAM 账号ID" rules={[{ required: true, message: '账号ID不能为空' }]}>
+              <Input type="number" />
+            </Form.Item>
+            <Form.Item name="roleType" label="角色" rules={[{ required: true }]} initialValue="STEWARD">
+              <Select
+                options={[
+                  { value: 'OWNER', label: 'OWNER 数据责任人' },
+                  { value: 'STEWARD', label: 'STEWARD 数据管家' },
+                  { value: 'APPROVER', label: 'APPROVER 审批人' }
+                ]}
+              />
+            </Form.Item>
+          </Form>
+        </Modal>
+      </div>
+    </PageScaffold>
+  
   );
 };
 

@@ -3,7 +3,7 @@ import {
   Button, Card, Col, Form, Input, Modal, Popconfirm, Row, Select, Space, Table, Tabs, Tag
 } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
-import { Auth, AuthButton } from '@bone/ui';
+import { PageScaffold, Auth, AuthButton } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import { feedbackApi, driftApi, governanceRoleApi, subscriptionApi } from '../services/api';
 import { useEntityScope } from '../context/EntityScopeContext';
@@ -240,102 +240,107 @@ const GovernanceBoard: React.FC = () => {
   ];
 
   return (
-    <Card
+
+    <PageScaffold
       title="治理看板"
-      extra={
-        <Space>
-          {/* 模型来自全局作用域（EntityScopeContext）：与分类 / 字段 / 记录页面共享 */}
-          <EntityScopeSelect width={260} />
-          {entityId && (
-            <AuthButton
-              code={BonePermissionCodes.MASTERDATA_GOVERNANCE_WRITE}
-              onClick={async () => {
-                try {
-                  const res = await driftApi.reconcile(entityId);
-                  message.success(res.data?.length ? `发现 ${res.data.length} 条漂移（含历史）` : '对账完成，无漂移');
-                  void loadAll(entityId);
-                } catch {
-                  message.error('模型对账失败');
-                }
-              }}
-            >
-              模型对账
-            </AuthButton>
-          )}
-        </Space>
-      }
     >
-      <Row gutter={16}>
-        <Col span={10}>
-          <Card size="small" title="使用说明" style={{ marginBottom: 16 }}>
+      <Card
+        extra={
+          <Space>
+            {/* 模型来自全局作用域（EntityScopeContext）：与分类 / 字段 / 记录页面共享 */}
+            <EntityScopeSelect width={260} />
+            {entityId && (
+              <AuthButton
+                code={BonePermissionCodes.MASTERDATA_GOVERNANCE_WRITE}
+                onClick={async () => {
+                  try {
+                    const res = await driftApi.reconcile(entityId);
+                    message.success(res.data?.length ? `发现 ${res.data.length} 条漂移（含历史）` : '对账完成，无漂移');
+                    void loadAll(entityId);
+                  } catch {
+                    message.error('模型对账失败');
+                  }
+                }}
+              >
+              模型对账
+              </AuthButton>
+            )}
+          </Space>
+        }
+      >
+        <Row gutter={16}>
+          <Col span={10}>
+            <Card size="small" title="使用说明" style={{ marginBottom: 16 }}>
             输入主数据模型 ID 后可查看该模型的订阅关系、治理角色、模型漂移与下游反馈；
             「模型对账」触发元数据↔主数据结构比对（UC-T10，只检测不自动同步）。
-          </Card>
-          <AuthButton
-            code={BonePermissionCodes.MASTERDATA_GOVERNANCE_WRITE}
-            icon={<PlusOutlined />}
-            disabled={!entityId}
-            onClick={() => setRoleOpen(true)}
-            style={{ marginBottom: 16 }}
-          >
+            </Card>
+            <AuthButton
+              code={BonePermissionCodes.MASTERDATA_GOVERNANCE_WRITE}
+              icon={<PlusOutlined />}
+              disabled={!entityId}
+              onClick={() => setRoleOpen(true)}
+              style={{ marginBottom: 16 }}
+            >
             指派治理角色
-          </AuthButton>
-        </Col>
-      </Row>
+            </AuthButton>
+          </Col>
+        </Row>
 
-      <Tabs
-        items={[
-          { key: 'subs', label: `消费订阅 (${subs.length})`, children: <Table rowKey="id" size="small" columns={subCols} dataSource={subs} pagination={false} /> },
-          { key: 'roles', label: `治理角色 (${roles.length})`, children: <Table rowKey="id" size="small" columns={roleCols} dataSource={roles} pagination={false} /> },
-          { key: 'drifts', label: `模型漂移 (${drifts.length})`, children: <Table rowKey="id" size="small" columns={driftCols} dataSource={drifts} pagination={false} /> },
-          { key: 'feedbacks', label: `下游反馈 (${feedbacks.length})`, children: <Table rowKey="id" size="small" columns={fbCols} dataSource={feedbacks} pagination={false} /> }
-        ]}
-      />
+        <Tabs
+          items={[
+            { key: 'subs', label: `消费订阅 (${subs.length})`, children: <Table rowKey="id" size="small" columns={subCols} dataSource={subs} pagination={false} /> },
+            { key: 'roles', label: `治理角色 (${roles.length})`, children: <Table rowKey="id" size="small" columns={roleCols} dataSource={roles} pagination={false} /> },
+            { key: 'drifts', label: `模型漂移 (${drifts.length})`, children: <Table rowKey="id" size="small" columns={driftCols} dataSource={drifts} pagination={false} /> },
+            { key: 'feedbacks', label: `下游反馈 (${feedbacks.length})`, children: <Table rowKey="id" size="small" columns={fbCols} dataSource={feedbacks} pagination={false} /> }
+          ]}
+        />
 
-      <Modal
-        title="指派治理角色"
-        open={roleOpen}
-        onCancel={() => setRoleOpen(false)}
-        destroyOnHidden
-        onOk={async () => {
-          let v: Record<string, unknown>;
-          try {
-            v = await roleForm.validateFields();
-          } catch {
-            return; // 字段级校验错误由 Form.Item 就地展示
-          }
-          try {
+        <Modal
+          title="指派治理角色"
+          open={roleOpen}
+          onCancel={() => setRoleOpen(false)}
+          destroyOnHidden
+          onOk={async () => {
+            let v: Record<string, unknown>;
+            try {
+              v = await roleForm.validateFields();
+            } catch {
+              return; // 字段级校验错误由 Form.Item 就地展示
+            }
+            try {
             // entityId 必非空：入口按钮 disabled={!entityId}；
             // accountId 走 string：后端为 Long，全平台 Long→JSON string（雪花 ID 超 JS Number 安全上限，
             // 以 number 传递会被静默截断），governanceRoleApi.assign 的契约类型即为 string。
-            await governanceRoleApi.assign({
-              roleType: v.roleType as string,
-              masterDataEntityId: entityId!,
-              accountId: String(v.accountId)
-            });
-            message.success('已指派');
-            setRoleOpen(false);
-            roleForm.resetFields();
-            void loadAll(entityId);
-          } catch {
-            message.error('指派治理角色失败');
-          }
-        }}
-      >
-        <Form form={roleForm} layout="vertical">
-          <Form.Item name="accountId" label="IAM 账号ID" rules={[{ required: true, message: '账号ID不能为空' }]}>
-            <Input type="number" />
-          </Form.Item>
-          <Form.Item name="roleType" label="角色" rules={[{ required: true }]} initialValue="STEWARD">
-            <Select options={[
-              { value: 'OWNER', label: 'OWNER 数据责任人' },
-              { value: 'STEWARD', label: 'STEWARD 数据管家' },
-              { value: 'APPROVER', label: 'APPROVER 审批人' }
-            ]} />
-          </Form.Item>
-        </Form>
-      </Modal>
-    </Card>
+              await governanceRoleApi.assign({
+                roleType: v.roleType as string,
+                masterDataEntityId: entityId!,
+                accountId: String(v.accountId)
+              });
+              message.success('已指派');
+              setRoleOpen(false);
+              roleForm.resetFields();
+              void loadAll(entityId);
+            } catch {
+              message.error('指派治理角色失败');
+            }
+          }}
+        >
+          <Form form={roleForm} layout="vertical">
+            <Form.Item name="accountId" label="IAM 账号ID" rules={[{ required: true, message: '账号ID不能为空' }]}>
+              <Input type="number" />
+            </Form.Item>
+            <Form.Item name="roleType" label="角色" rules={[{ required: true }]} initialValue="STEWARD">
+              <Select options={[
+                { value: 'OWNER', label: 'OWNER 数据责任人' },
+                { value: 'STEWARD', label: 'STEWARD 数据管家' },
+                { value: 'APPROVER', label: 'APPROVER 审批人' }
+              ]} />
+            </Form.Item>
+          </Form>
+        </Modal>
+      </Card>
+    </PageScaffold>
+  
   );
 };
 

@@ -92,6 +92,11 @@ const CommandPalette: React.FC = () => {
       <Input
         autoFocus
         allowClear
+        role="combobox"
+        aria-expanded
+        aria-controls="meta-cmd-list"
+        aria-autocomplete="list"
+        aria-activedescendant={results.length ? `meta-cmd-opt-${Math.min(index, results.length - 1)}` : undefined}
         placeholder="输入对象名称 / 编码 / 表名，回车打开第一个匹配"
         value={keyword}
         onChange={(e) => {
@@ -113,7 +118,7 @@ const CommandPalette: React.FC = () => {
           }
         }}
       />
-      <div style={{ marginTop: 12, maxHeight: 320, overflow: 'auto' }}>
+      <div role="listbox" id="meta-cmd-list" aria-label="业务对象搜索结果" style={{ marginTop: 12, maxHeight: 320, overflow: 'auto' }}>
         {results.length === 0 ? (
           <Text
             type="secondary"
@@ -129,6 +134,9 @@ const CommandPalette: React.FC = () => {
           results.map((e, i) => (
             <div
               key={e.id}
+              id={`meta-cmd-opt-${i}`}
+              role="option"
+              aria-selected={i === index}
               onClick={() => openEntity(e)}
               onMouseEnter={() => setIndex(i)}
               style={{

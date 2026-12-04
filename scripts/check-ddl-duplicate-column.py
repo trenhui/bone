@@ -87,8 +87,14 @@ CREATE_RE = re.compile(
 )
 # ALTER TABLE tbl <rest until ;>
 ALTER_RE = re.compile(r"ALTER\s+TABLE\s+`?(?P<tbl>\w+)`?\s+(?P<rest>.*?);", re.S | re.I)
-# ADD [COLUMN] col
-ADD_RE = re.compile(r"ADD\s+(?:COLUMN\s+)?`?(?P<col>\w+)`?\s+[\w(]", re.I)
+# ADD [COLUMN] [IF NOT EXISTS] col
+# 2026-12-04：必须显式吃掉 IF NOT EXISTS 前缀，否则 `ADD COLUMN IF NOT EXISTS \`c\``
+# 会把关键字 IF 当成列名（其后 `NOT` 以 \w 开头，满足旧的 `[\w(]` 要求），制造 `表.if`
+# 假列：0176/0177/0179/0180 的幂等加列被误报成「裸 ADD COLUMN 重复」而 ERROR 1060 假红。
+# 吃掉前缀后 col 取真实列名，guarded 仍能据 window 里的 IF NOT EXISTS 判 True（幂等安全）。
+ADD_RE = re.compile(
+    r"ADD\s+(?:COLUMN\s+)?(?:IF\s+NOT\s+EXISTS\s+)?`?(?P<col>\w+)`?\s+[\w(]", re.I
+)
 # DROP TABLE [IF EXISTS] tbl —— 表重建的保护伞：D2 判据据此豁免「先 DROP 后 CREATE」
 DROP_TABLE_RE = re.compile(r"DROP\s+(?:TEMPORARY\s+)?TABLE\s+(?:IF\s+EXISTS\s+)?`?(?P<tbl>\w+)`?", re.I)
 # information_schema 探测（大小写不敏感，允许 TABLE_SCHEMA/TABLE_NAME 任意大小写）

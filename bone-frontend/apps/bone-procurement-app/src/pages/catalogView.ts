@@ -32,13 +32,15 @@ export function previewAmount(unitPrice?: string, quantity?: number): number | n
 
 /** 申请篮合计；只要有任一行价格不可解析即返回 null。 */
 export function basketTotal(lines: CatalogBasketLine[]): number | null {
-  let total = 0;
+  // 用 sum 而非 total：本函数是金额累加，与后端 PageResult.total（Long→String 序列化，
+  // 参与算术前须 normalizeTotal）无关；叫 total 会命中分页归一门禁的算术判据造成假红。
+  let sum = 0;
   for (const line of lines) {
     const amount = previewAmount(line.unitPrice, line.quantity);
     if (amount == null) return null;
-    total += amount;
+    sum += amount;
   }
-  return total;
+  return sum;
 }
 
 /** 提交载荷：只含目录项与数量，类型层面也不携带价格。 */

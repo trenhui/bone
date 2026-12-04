@@ -787,7 +787,7 @@ export function MappingPage(): ReactElement {
                     </Space>
                   </Space>
                   <Table<MappingView>
-                  aria-label="码值映射列表"
+                    aria-label="码值映射列表"
                     rowKey="id"
                     size="small"
                     loading={mappingLoading}
@@ -830,7 +830,7 @@ export function MappingPage(): ReactElement {
                     />
                   </Space>
                   <Table<MissView>
-                  aria-label="未匹配码值列表"
+                    aria-label="未匹配码值列表"
                     rowKey="id"
                     size="small"
                     loading={missLoading}
@@ -872,7 +872,7 @@ export function MappingPage(): ReactElement {
                     新增别名
                   </AuthButton>
                   <Table<AliasRow>
-                  aria-label="别名列表"
+                    aria-label="别名列表"
                     rowKey="id"
                     size="small"
                     loading={aliasesLoading}
@@ -905,7 +905,7 @@ export function MappingPage(): ReactElement {
                     新增拆分
                   </AuthButton>
                   <Table<SplitRow>
-                  aria-label="拆分规则列表"
+                    aria-label="拆分规则列表"
                     rowKey="id"
                     size="small"
                     loading={splitsLoading}
@@ -940,7 +940,7 @@ export function MappingPage(): ReactElement {
                     绑定/更新字段
                   </AuthButton>
                   <Table<FieldBindingRow>
-                  aria-label="字段绑定列表"
+                    aria-label="字段绑定列表"
                     rowKey="id"
                     size="small"
                     loading={bindingsLoading}

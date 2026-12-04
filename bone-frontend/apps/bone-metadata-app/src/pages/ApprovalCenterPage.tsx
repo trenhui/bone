@@ -1,3 +1,4 @@
+import { PageScaffold } from '@bone/ui';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert, Button, Card, Drawer, Empty, Form, Input, Modal, Select, Space, Switch, Table, Tabs,
@@ -513,293 +514,297 @@ const ApprovalCenterPage: React.FC = () => {
   ];
 
   return (
-    <div style={{ padding: 16 }}>
-      <Card
-        title="审批中心"
-        extra={
-          <Space>
-            {selectable && selectedKeys.length > 0 && (
-              <>
-                <Typography.Text type="secondary">已选 {selectedKeys.length} 条</Typography.Text>
-                <Button
-                  size="small"
-                  type="primary"
-                  onClick={() => void openDecision('approve', selectedRows)}
-                >
+
+    <PageScaffold
+      title="审批中心"
+    >
+      <div style={{ padding: 16 }}>
+        <Card
+          title="审批中心"
+          extra={
+            <Space>
+              {selectable && selectedKeys.length > 0 && (
+                <>
+                  <Typography.Text type="secondary">已选 {selectedKeys.length} 条</Typography.Text>
+                  <Button
+                    size="small"
+                    type="primary"
+                    onClick={() => void openDecision('approve', selectedRows)}
+                  >
                   批量通过
-                </Button>
-                <Button
-                  size="small"
-                  danger
-                  onClick={() => void openDecision('reject', selectedRows)}
-                >
+                  </Button>
+                  <Button
+                    size="small"
+                    danger
+                    onClick={() => void openDecision('reject', selectedRows)}
+                  >
                   批量驳回
-                </Button>
-              </>
-            )}
-            <Button
+                  </Button>
+                </>
+              )}
+              <Button
+                size="small"
+                icon={<ReloadOutlined />}
+                onClick={() => {
+                  if (tab === 'pending' || tab === 'decided') void loadTasks();
+                  else if (tab === 'problems') void loadProblems();
+                  else void loadInbox();
+                }}
+              >
+              刷新
+              </Button>
+            </Space>
+          }
+        >
+          <Tabs
+            activeKey={tab}
+            onChange={(k) => {
+              setTab(k as TabKey);
+              setPage(1);
+            }}
+            items={[
+              { key: 'pending', label: '待我审批' },
+              { key: 'decided', label: '我已审批' },
+              { key: 'problems', label: '问题单据' },
+              { key: 'inbox', label: '通知' },
+            ]}
+          />
+
+          {(tab === 'pending' || tab === 'decided') && (
+            <Table<ApprovalTaskRow>
+              rowKey="taskId"
               size="small"
-              icon={<ReloadOutlined />}
+              loading={loading}
+              columns={columns}
+              dataSource={rows}
+              locale={{ emptyText: <Empty description="没有数据" /> }}
+              rowSelection={
+                selectable
+                  ? { selectedRowKeys: selectedKeys, onChange: (keys) => setSelectedKeys(keys as string[]) }
+                  : undefined
+              }
+              pagination={{
+                current: page,
+                pageSize: 20,
+                total,
+                onChange: (p) => setPage(p),
+              }}
+            />
+          )}
+
+          {tab === 'problems' && (
+            <>
+              <Space style={{ marginBottom: 12 }} wrap>
+                <Typography.Text type="secondary">按阶段排障：</Typography.Text>
+                <Select
+                  size="small"
+                  style={{ minWidth: 260 }}
+                  value={phase}
+                  options={PHASE_OPTIONS}
+                  onChange={(v) => {
+                    setPhase(v);
+                    setPage(1);
+                  }}
+                />
+                {problemsTruncated && (
+                  <Alert
+                    type="warning"
+                    showIcon
+                    message="该阶段问题单不止这些（单次上限 200 条），请结合更新时间继续排查。"
+                  />
+                )}
+              </Space>
+              <Table<ApprovalInstanceRow>
+                rowKey="instanceId"
+                size="small"
+                loading={problemsLoading}
+                columns={problemColumns}
+                dataSource={problems}
+                locale={{ emptyText: <Empty description="该阶段没有问题单据" /> }}
+                pagination={false}
+              />
+            </>
+          )}
+
+          {tab === 'inbox' && (
+            <>
+              <Space style={{ marginBottom: 12 }}>
+                <Typography.Text type="secondary">只看未读</Typography.Text>
+                <Switch checked={unreadOnly} onChange={setUnreadOnly} />
+              </Space>
+              <Table<ApprovalInboxRow>
+                rowKey="id"
+                size="small"
+                loading={inboxLoading}
+                columns={inboxColumns}
+                dataSource={inboxRows}
+                locale={{ emptyText: <Empty description="收件箱是空的" /> }}
+                pagination={{ pageSize: 20 }}
+              />
+            </>
+          )}
+        </Card>
+
+        <Modal
+          open={decisionTarget !== null}
+          title={decisionTarget?.kind === 'approve' ? '审批通过' : '审批驳回'}
+          confirmLoading={submitting}
+          okButtonProps={{ danger: decisionTarget?.kind === 'reject' }}
+          onCancel={() => {
+            setDecisionTarget(null);
+            form.resetFields();
+          }}
+          onOk={async () => {
+            if (!decisionTarget) return;
+            let values: { comment?: string; backToNodeCode?: string };
+            try {
+              values = await form.validateFields();
+            } catch {
+              return;
+            }
+            await runDecision(
+              decisionTarget.kind,
+              decisionTarget.rows,
+              String(values.comment ?? ''),
+              values.backToNodeCode,
+            );
+          }}
+        >
+          <Typography.Paragraph type="secondary" style={{ marginBottom: 12 }}>
+          共 {decisionTarget?.rows.length ?? 0} 条；审批人资格由服务端按{' '}
+            <Typography.Text code>wf_task.assignee_id</Typography.Text>{' '}
+          指派快照判定，非本人待办会被拒绝（403）。
+          </Typography.Paragraph>
+          <Form form={form} layout="vertical">
+            <Form.Item
+              name="comment"
+              label={decisionTarget?.kind === 'approve' ? '审批意见' : '驳回理由'}
+              rules={
+                decisionTarget?.kind === 'reject'
+                  ? [{ required: true, message: '驳回必须填写理由' }]
+                  : []
+              }
+            >
+              <Input.TextArea rows={3} maxLength={500} showCount placeholder="请输入" />
+            </Form.Item>
+            {decisionTarget?.kind === 'reject' && (
+              <Form.Item
+                name="backToNodeCode"
+                label="退回节点"
+                extra="不选 = 整单驳回（流程终结，单据置为已驳回）；选中则退回该节点重新派单，单据继续处于审批中。批量驳回仅支持整单驳回。"
+              >
+                <Select
+                  allowClear
+                  placeholder="整单驳回"
+                  disabled={backNodeOptions.length === 0}
+                  options={backNodeOptions}
+                />
+              </Form.Item>
+            )}
+          </Form>
+        </Modal>
+
+        <Modal
+          open={failures !== null}
+          title="决策失败明细"
+          footer={
+            <Button
               onClick={() => {
-                if (tab === 'pending' || tab === 'decided') void loadTasks();
-                else if (tab === 'problems') void loadProblems();
-                else void loadInbox();
+                setFailures(null);
+                void loadTasks();
               }}
             >
-              刷新
+            关闭并刷新
             </Button>
-          </Space>
-        }
-      >
-        <Tabs
-          activeKey={tab}
-          onChange={(k) => {
-            setTab(k as TabKey);
-            setPage(1);
-          }}
-          items={[
-            { key: 'pending', label: '待我审批' },
-            { key: 'decided', label: '我已审批' },
-            { key: 'problems', label: '问题单据' },
-            { key: 'inbox', label: '通知' },
-          ]}
-        />
-
-        {(tab === 'pending' || tab === 'decided') && (
-          <Table<ApprovalTaskRow>
+          }
+          onCancel={() => setFailures(null)}
+        >
+          <Table<DecisionFailure>
             rowKey="taskId"
             size="small"
-            loading={loading}
-            columns={columns}
-            dataSource={rows}
-            locale={{ emptyText: <Empty description="没有数据" /> }}
-            rowSelection={
-              selectable
-                ? { selectedRowKeys: selectedKeys, onChange: (keys) => setSelectedKeys(keys as string[]) }
-                : undefined
-            }
-            pagination={{
-              current: page,
-              pageSize: 20,
-              total,
-              onChange: (p) => setPage(p),
-            }}
+            pagination={false}
+            dataSource={failures ?? []}
+            columns={[
+              { title: '任务', dataIndex: 'taskId', width: 160 },
+              { title: '原因', dataIndex: 'error' },
+            ]}
           />
-        )}
+        </Modal>
 
-        {tab === 'problems' && (
-          <>
-            <Space style={{ marginBottom: 12 }} wrap>
-              <Typography.Text type="secondary">按阶段排障：</Typography.Text>
-              <Select
-                size="small"
-                style={{ minWidth: 260 }}
-                value={phase}
-                options={PHASE_OPTIONS}
-                onChange={(v) => {
-                  setPhase(v);
-                  setPage(1);
-                }}
-              />
-              {problemsTruncated && (
-                <Alert
-                  type="warning"
-                  showIcon
-                  message="该阶段问题单不止这些（单次上限 200 条），请结合更新时间继续排查。"
-                />
-              )}
-            </Space>
-            <Table<ApprovalInstanceRow>
-              rowKey="instanceId"
-              size="small"
-              loading={problemsLoading}
-              columns={problemColumns}
-              dataSource={problems}
-              locale={{ emptyText: <Empty description="该阶段没有问题单据" /> }}
-              pagination={false}
-            />
-          </>
-        )}
-
-        {tab === 'inbox' && (
-          <>
-            <Space style={{ marginBottom: 12 }}>
-              <Typography.Text type="secondary">只看未读</Typography.Text>
-              <Switch checked={unreadOnly} onChange={setUnreadOnly} />
-            </Space>
-            <Table<ApprovalInboxRow>
-              rowKey="id"
-              size="small"
-              loading={inboxLoading}
-              columns={inboxColumns}
-              dataSource={inboxRows}
-              locale={{ emptyText: <Empty description="收件箱是空的" /> }}
-              pagination={{ pageSize: 20 }}
-            />
-          </>
-        )}
-      </Card>
-
-      <Modal
-        open={decisionTarget !== null}
-        title={decisionTarget?.kind === 'approve' ? '审批通过' : '审批驳回'}
-        confirmLoading={submitting}
-        okButtonProps={{ danger: decisionTarget?.kind === 'reject' }}
-        onCancel={() => {
-          setDecisionTarget(null);
-          form.resetFields();
-        }}
-        onOk={async () => {
-          if (!decisionTarget) return;
-          let values: { comment?: string; backToNodeCode?: string };
-          try {
-            values = await form.validateFields();
-          } catch {
-            return;
-          }
-          await runDecision(
-            decisionTarget.kind,
-            decisionTarget.rows,
-            String(values.comment ?? ''),
-            values.backToNodeCode,
-          );
-        }}
-      >
-        <Typography.Paragraph type="secondary" style={{ marginBottom: 12 }}>
-          共 {decisionTarget?.rows.length ?? 0} 条；审批人资格由服务端按{' '}
-          <Typography.Text code>wf_task.assignee_id</Typography.Text>{' '}
-          指派快照判定，非本人待办会被拒绝（403）。
-        </Typography.Paragraph>
-        <Form form={form} layout="vertical">
-          <Form.Item
-            name="comment"
-            label={decisionTarget?.kind === 'approve' ? '审批意见' : '驳回理由'}
-            rules={
-              decisionTarget?.kind === 'reject'
-                ? [{ required: true, message: '驳回必须填写理由' }]
-                : []
-            }
-          >
-            <Input.TextArea rows={3} maxLength={500} showCount placeholder="请输入" />
-          </Form.Item>
-          {decisionTarget?.kind === 'reject' && (
+        <Modal
+          open={assist !== null}
+          title={assist?.kind === 'transfer' ? '转办待办' : '加签会办'}
+          confirmLoading={submitting}
+          onCancel={() => {
+            setAssist(null);
+            assistForm.resetFields();
+          }}
+          onOk={() => void assistForm.validateFields().then(runAssist).catch(() => undefined)}
+        >
+          <Typography.Paragraph type="secondary">
+            {assist?.kind === 'transfer'
+              ? '转办：把我的这条待办交由他人办理（原任务置「已转交」，新任务指向接手人，审计保留完整链路）。'
+              : '加签：在当前节点新增一条指向被加签人的待办，节点完成判定（会签 / 单签）自动计入。'}
+          </Typography.Paragraph>
+          <Form form={assistForm} layout="vertical">
             <Form.Item
-              name="backToNodeCode"
-              label="退回节点"
-              extra="不选 = 整单驳回（流程终结，单据置为已驳回）；选中则退回该节点重新派单，单据继续处于审批中。批量驳回仅支持整单驳回。"
+              name="assigneeId"
+              label="接手人 / 被加签人"
+              rules={[{ required: true, message: '请填写账户 id' }]}
             >
-              <Select
-                allowClear
-                placeholder="整单驳回"
-                disabled={backNodeOptions.length === 0}
-                options={backNodeOptions}
-              />
+              <Input placeholder="账户 id（如 1002）" maxLength={64} />
             </Form.Item>
-          )}
-        </Form>
-      </Modal>
+            <Form.Item name="comment" label={assist?.kind === 'transfer' ? '转办留言' : '加签留言'}>
+              <Input.TextArea rows={3} maxLength={500} showCount placeholder="选填，审计留痕" />
+            </Form.Item>
+          </Form>
+        </Modal>
 
-      <Modal
-        open={failures !== null}
-        title="决策失败明细"
-        footer={
-          <Button
-            onClick={() => {
-              setFailures(null);
-              void loadTasks();
-            }}
-          >
-            关闭并刷新
-          </Button>
-        }
-        onCancel={() => setFailures(null)}
-      >
-        <Table<DecisionFailure>
-          rowKey="taskId"
-          size="small"
-          pagination={false}
-          dataSource={failures ?? []}
-          columns={[
-            { title: '任务', dataIndex: 'taskId', width: 160 },
-            { title: '原因', dataIndex: 'error' },
-          ]}
-        />
-      </Modal>
+        <Modal
+          open={problemAction !== null}
+          title={problemAction?.kind === 'resume' ? '恢复挂起流程' : '强制终止流程'}
+          confirmLoading={submitting}
+          okButtonProps={{ danger: problemAction?.kind === 'terminate' }}
+          onCancel={() => {
+            setProblemAction(null);
+            problemForm.resetFields();
+          }}
+          onOk={() =>
+            void problemForm.validateFields().then(runProblemAction).catch(() => undefined)
+          }
+        >
+          <Typography.Paragraph type="secondary">
+            {problemAction?.kind === 'resume'
+              ? '按原指派规则重新解析审批人。解析仍不出人时引擎保持挂起并明确报错（请先修复组织 / 指派数据）。'
+              : '不可逆处置：流程进入 TERMINATED 终态，单据不再可重提。'}
+          </Typography.Paragraph>
+          <Form form={problemForm} layout="vertical">
+            <Form.Item
+              name="reason"
+              label="原因"
+              rules={
+                problemAction?.kind === 'terminate'
+                  ? [{ required: true, message: '终止必须填写原因' }]
+                  : []
+              }
+            >
+              <Input.TextArea rows={3} maxLength={500} showCount placeholder="请输入" />
+            </Form.Item>
+          </Form>
+        </Modal>
 
-      <Modal
-        open={assist !== null}
-        title={assist?.kind === 'transfer' ? '转办待办' : '加签会办'}
-        confirmLoading={submitting}
-        onCancel={() => {
-          setAssist(null);
-          assistForm.resetFields();
-        }}
-        onOk={() => void assistForm.validateFields().then(runAssist).catch(() => undefined)}
-      >
-        <Typography.Paragraph type="secondary">
-          {assist?.kind === 'transfer'
-            ? '转办：把我的这条待办交由他人办理（原任务置「已转交」，新任务指向接手人，审计保留完整链路）。'
-            : '加签：在当前节点新增一条指向被加签人的待办，节点完成判定（会签 / 单签）自动计入。'}
-        </Typography.Paragraph>
-        <Form form={assistForm} layout="vertical">
-          <Form.Item
-            name="assigneeId"
-            label="接手人 / 被加签人"
-            rules={[{ required: true, message: '请填写账户 id' }]}
-          >
-            <Input placeholder="账户 id（如 1002）" maxLength={64} />
-          </Form.Item>
-          <Form.Item name="comment" label={assist?.kind === 'transfer' ? '转办留言' : '加签留言'}>
-            <Input.TextArea rows={3} maxLength={500} showCount placeholder="选填，审计留痕" />
-          </Form.Item>
-        </Form>
-      </Modal>
-
-      <Modal
-        open={problemAction !== null}
-        title={problemAction?.kind === 'resume' ? '恢复挂起流程' : '强制终止流程'}
-        confirmLoading={submitting}
-        okButtonProps={{ danger: problemAction?.kind === 'terminate' }}
-        onCancel={() => {
-          setProblemAction(null);
-          problemForm.resetFields();
-        }}
-        onOk={() =>
-          void problemForm.validateFields().then(runProblemAction).catch(() => undefined)
-        }
-      >
-        <Typography.Paragraph type="secondary">
-          {problemAction?.kind === 'resume'
-            ? '按原指派规则重新解析审批人。解析仍不出人时引擎保持挂起并明确报错（请先修复组织 / 指派数据）。'
-            : '不可逆处置：流程进入 TERMINATED 终态，单据不再可重提。'}
-        </Typography.Paragraph>
-        <Form form={problemForm} layout="vertical">
-          <Form.Item
-            name="reason"
-            label="原因"
-            rules={
-              problemAction?.kind === 'terminate'
-                ? [{ required: true, message: '终止必须填写原因' }]
-                : []
-            }
-          >
-            <Input.TextArea rows={3} maxLength={500} showCount placeholder="请输入" />
-          </Form.Item>
-        </Form>
-      </Modal>
-
-      <Drawer
-        title="审批轨迹"
-        width={520}
-        open={trail !== null || trailLoading}
-        onClose={() => setTrail(null)}
-      >
-        {trailLoading && <Typography.Text type="secondary">加载中…</Typography.Text>}
-        {trail && !trail.started && <Empty description="该单据未接入审批流程" />}
-        {trail?.started && (
-          <Timeline
-            items={(trail.trail ?? []).map((t) => ({
-              color:
+        <Drawer
+          title="审批轨迹"
+          width={520}
+          open={trail !== null || trailLoading}
+          onClose={() => setTrail(null)}
+        >
+          {trailLoading && <Typography.Text type="secondary">加载中…</Typography.Text>}
+          {trail && !trail.started && <Empty description="该单据未接入审批流程" />}
+          {trail?.started && (
+            <Timeline
+              items={(trail.trail ?? []).map((t) => ({
+                color:
                 t.status === 'APPROVED'
                   ? 'green'
                   : t.status === 'REJECTED'
@@ -807,28 +812,30 @@ const ApprovalCenterPage: React.FC = () => {
                     : t.status === 'PENDING'
                       ? 'blue'
                       : 'gray',
-              children: (
-                <Space direction="vertical" size={0}>
-                  <Typography.Text strong>
-                    {t.nodeCode} · {STATUS_META[t.status]?.label ?? t.status}
-                  </Typography.Text>
-                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                children: (
+                  <Space direction="vertical" size={0}>
+                    <Typography.Text strong>
+                      {t.nodeCode} · {STATUS_META[t.status]?.label ?? t.status}
+                    </Typography.Text>
+                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                     办理人 {t.assigneeId}
-                    {t.decidedAt ? ` · ${new Date(t.decidedAt).toLocaleString('zh-CN')}` : ''}
-                  </Typography.Text>
-                  {t.comment && <Typography.Text>{t.comment}</Typography.Text>}
-                </Space>
-              ),
-            }))}
-          />
-        )}
-        {trail?.started && (trail.pendingTasks ?? []).length > 0 && (
-          <Typography.Text type="secondary">
+                      {t.decidedAt ? ` · ${new Date(t.decidedAt).toLocaleString('zh-CN')}` : ''}
+                    </Typography.Text>
+                    {t.comment && <Typography.Text>{t.comment}</Typography.Text>}
+                  </Space>
+                ),
+              }))}
+            />
+          )}
+          {trail?.started && (trail.pendingTasks ?? []).length > 0 && (
+            <Typography.Text type="secondary">
             当前待办节点：{trail.pendingTasks?.map((t) => t.nodeCode).join('、')}
-          </Typography.Text>
-        )}
-      </Drawer>
-    </div>
+            </Typography.Text>
+          )}
+        </Drawer>
+      </div>
+    </PageScaffold>
+  
   );
 };
 

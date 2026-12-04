@@ -15,7 +15,7 @@ import {
   Result
 } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, PlayCircleOutlined } from '@ant-design/icons';
-import { Auth, AuthButton } from '@bone/ui';
+import { PageScaffold, Auth, AuthButton } from '@bone/ui';
 import { resolveErrorMessage } from '@bone/shared-utils';
 import { BonePermissionCodes } from '@bone/shared-types';
 import { ProTable } from '@ant-design/pro-components';
@@ -325,245 +325,249 @@ const QualityRuleManagement: React.FC = () => {
   ];
 
   return (
-    <div style={{ padding: '20px' }}>
-      <Card title="数据质量规则管理">
-        {/* 模型选择和执行检查 */}
-        <Form layout="inline" style={{ marginBottom: 16 }}>
-          <Form.Item label="选择模型">
-            <EntityScopeSelect showStatus={false} />
-          </Form.Item>
-          <Form.Item>
-            <AuthButton code={BonePermissionCodes.MASTERDATA_QUALITY_WRITE} type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+
+    <PageScaffold
+      title="质量规则"
+    >
+      <div style={{ padding: '20px' }}>
+        <Card title="数据质量规则管理">
+          {/* 模型选择和执行检查 */}
+          <Form layout="inline" style={{ marginBottom: 16 }}>
+            <Form.Item label="选择模型">
+              <EntityScopeSelect showStatus={false} />
+            </Form.Item>
+            <Form.Item>
+              <AuthButton code={BonePermissionCodes.MASTERDATA_QUALITY_WRITE} type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
               创建规则
-            </AuthButton>
-          </Form.Item>
-          <Form.Item>
-            <AuthButton code={BonePermissionCodes.MASTERDATA_QUALITY_WRITE} type="default" icon={<PlayCircleOutlined />} onClick={handleExecuteCheck}>
+              </AuthButton>
+            </Form.Item>
+            <Form.Item>
+              <AuthButton code={BonePermissionCodes.MASTERDATA_QUALITY_WRITE} type="default" icon={<PlayCircleOutlined />} onClick={handleExecuteCheck}>
               执行质量检查
-            </AuthButton>
-          </Form.Item>
-        </Form>
+              </AuthButton>
+            </Form.Item>
+          </Form>
 
-        {/* 规则列表 */}
-        <ProTable
-          columns={columns as ProColumns<DataQualityRule>[]}
-          dataSource={rules}
-          rowKey={(r: DataQualityRule) => String(r.id)}
-          loading={loading}
-          pagination={{ pageSize: 10 }}
-          options={{ reload: false, density: false, setting: false }}
-          locale={{ emptyText: '请先选择一个模型' }}
-        />
-
-        {/* 质量检查历史 */}
-        <div style={{ marginTop: 24 }}>
-          <h3>质量检查历史</h3>
+          {/* 规则列表 */}
           <ProTable
-            options={{ reload: false, density: false, setting: false }}
-            columns={[
-              {
-                title: '检查ID',
-                dataIndex: 'id',
-                key: 'id'
-              },
-              {
-                title: '开始时间',
-                dataIndex: 'startedAt',
-                key: 'startedAt'
-              },
-              {
-                title: '结束时间',
-                dataIndex: 'endedAt',
-                key: 'endedAt',
-                render: (_: unknown, record: QualityCheck) => record.endedAt || '-'
-              },
-              {
-                title: '总记录数',
-                dataIndex: 'totalRecords',
-                key: 'totalRecords',
-                render: (_: unknown, record: QualityCheck) => record.totalRecords ?? 0
-              },
-              {
-                title: '状态',
-                dataIndex: 'status',
-                key: 'status',
-                render: (_, record) => {
-                  const statusMap = {
-                    PENDING: <Tag color="blue">待处理</Tag>,
-                    RUNNING: <Tag color="yellow">运行中</Tag>,
-                    COMPLETED: <Tag color="green">已完成</Tag>,
-                    FAILED: <Tag color="red">失败</Tag>
-                  };
-                  return statusMap[record.status as keyof typeof statusMap] || <Tag>{record.status}</Tag>;
-                }
-              },
-              {
-                title: '未通过记录',
-                dataIndex: 'failedRecords',
-                key: 'failedRecords',
-                render: (_: unknown, record: QualityCheck) => (
-                  <Tag color={(record.failedRecords ?? 0) > 0 ? 'red' : 'green'}>
-                    {record.failedRecords ?? 0}
-                  </Tag>
-                )
-              }
-            ]}
-            dataSource={qualityChecks}
-            rowKey={(r: QualityCheck) => String(r.id)}
+            columns={columns as ProColumns<DataQualityRule>[]}
+            dataSource={rules}
+            rowKey={(r: DataQualityRule) => String(r.id)}
+            loading={loading}
             pagination={{ pageSize: 10 }}
-            locale={{ emptyText: '暂无检查历史' }}
+            options={{ reload: false, density: false, setting: false }}
+            locale={{ emptyText: '请先选择一个模型' }}
           />
-        </div>
-      </Card>
 
-      {/* 创建/编辑模态框 */}
-      <Modal
-        title={isEditMode ? '编辑规则' : '创建规则'}
-        open={isModalOpen}
-        onOk={handleSubmit}
-        onCancel={() => setIsModalOpen(false)}
-        width={600}
-      >
-        <Form form={form} layout="vertical">
-          <Form.Item
-            name="masterDataEntityId"
-            label="所属模型"
-            rules={[{ required: true, message: '请选择所属模型' }]}
-          >
-            <Select disabled>
-              {entityOptions.map(entity => (
-                <Option key={entity.id} value={entity.id}>
-                  {entity.name}
-                </Option>
-              ))}
-            </Select>
-          </Form.Item>
-          <Form.Item
-            name="name"
-            label="规则名称"
-            rules={[{ required: true, message: '请输入规则名称' }]}
-          >
-            <Input placeholder="请输入规则名称" />
-          </Form.Item>
-          <Form.Item
-            name="type"
-            label="规则类型"
-            rules={[{ required: true, message: '请选择规则类型' }]}
-          >
-            <Select placeholder="请选择规则类型">
-              {ruleTypes.map(type => (
-                <Option key={type.value} value={type.value}>
-                  {type.label}
-                </Option>
-              ))}
-            </Select>
-          </Form.Item>
-          <Form.Item
-            name="expression"
-            label="规则表达式"
-            extra={`示例：${expressionHint}`}
-            rules={[{ required: true, message: '请输入规则表达式' }]}
-          >
-            <Input placeholder={expressionHint} />
-          </Form.Item>
-          <Form.Item
-            name="severity"
-            label="严重程度"
-            rules={[{ required: true, message: '请选择严重程度' }]}
-          >
-            <Select placeholder="请选择严重程度">
-              {severityOptions.map(option => (
-                <Option key={option.value} value={option.value}>
-                  {option.label}
-                </Option>
-              ))}
-            </Select>
-          </Form.Item>
-          <Form.Item name="description" label="描述">
-            <TextArea rows={4} placeholder="请输入规则描述" />
-          </Form.Item>
-        </Form>
-      </Modal>
+          {/* 质量检查历史 */}
+          <div style={{ marginTop: 24 }}>
+            <h3>质量检查历史</h3>
+            <ProTable
+              options={{ reload: false, density: false, setting: false }}
+              columns={[
+                {
+                  title: '检查ID',
+                  dataIndex: 'id',
+                  key: 'id'
+                },
+                {
+                  title: '开始时间',
+                  dataIndex: 'startedAt',
+                  key: 'startedAt'
+                },
+                {
+                  title: '结束时间',
+                  dataIndex: 'endedAt',
+                  key: 'endedAt',
+                  render: (_: unknown, record: QualityCheck) => record.endedAt || '-'
+                },
+                {
+                  title: '总记录数',
+                  dataIndex: 'totalRecords',
+                  key: 'totalRecords',
+                  render: (_: unknown, record: QualityCheck) => record.totalRecords ?? 0
+                },
+                {
+                  title: '状态',
+                  dataIndex: 'status',
+                  key: 'status',
+                  render: (_, record) => {
+                    const statusMap = {
+                      PENDING: <Tag color="blue">待处理</Tag>,
+                      RUNNING: <Tag color="yellow">运行中</Tag>,
+                      COMPLETED: <Tag color="green">已完成</Tag>,
+                      FAILED: <Tag color="red">失败</Tag>
+                    };
+                    return statusMap[record.status as keyof typeof statusMap] || <Tag>{record.status}</Tag>;
+                  }
+                },
+                {
+                  title: '未通过记录',
+                  dataIndex: 'failedRecords',
+                  key: 'failedRecords',
+                  render: (_: unknown, record: QualityCheck) => (
+                    <Tag color={(record.failedRecords ?? 0) > 0 ? 'red' : 'green'}>
+                      {record.failedRecords ?? 0}
+                    </Tag>
+                  )
+                }
+              ]}
+              dataSource={qualityChecks}
+              rowKey={(r: QualityCheck) => String(r.id)}
+              pagination={{ pageSize: 10 }}
+              locale={{ emptyText: '暂无检查历史' }}
+            />
+          </div>
+        </Card>
 
-      {/* 查看详情模态框 */}
-      <Modal
-        title="规则详情"
-        open={isViewModalOpen}
-        onCancel={() => setIsViewModalOpen(false)}
-        footer={[
-          <Button key="close" onClick={() => setIsViewModalOpen(false)}>关闭</Button>
-        ]}
-      >
-        {currentRule && (
-          <Descriptions column={2}>
-            <Descriptions.Item label="规则名称">{currentRule.name}</Descriptions.Item>
-            <Descriptions.Item label="规则类型">
-              {ruleTypes.find(t => t.value === currentRule.type)?.label || currentRule.type}
-            </Descriptions.Item>
-            <Descriptions.Item label="规则表达式" span={2}>{currentRule.expression}</Descriptions.Item>
-            <Descriptions.Item label="严重程度">{getStatusTag(currentRule.severity)}</Descriptions.Item>
-            <Descriptions.Item label="所属模型">
-              {entityOptions.find(e => e.id === currentRule.masterDataEntityId)?.name || '-'}
-            </Descriptions.Item>
-            <Descriptions.Item label="描述" span={2}>{currentRule.description || '-'}</Descriptions.Item>
-            <Descriptions.Item label="创建时间">{currentRule.createdAt}</Descriptions.Item>
-            <Descriptions.Item label="更新时间">{currentRule.updatedAt}</Descriptions.Item>
-          </Descriptions>
-        )}
-      </Modal>
+        {/* 创建/编辑模态框 */}
+        <Modal
+          title={isEditMode ? '编辑规则' : '创建规则'}
+          open={isModalOpen}
+          onOk={handleSubmit}
+          onCancel={() => setIsModalOpen(false)}
+          width={600}
+        >
+          <Form form={form} layout="vertical">
+            <Form.Item
+              name="masterDataEntityId"
+              label="所属模型"
+              rules={[{ required: true, message: '请选择所属模型' }]}
+            >
+              <Select disabled>
+                {entityOptions.map(entity => (
+                  <Option key={entity.id} value={entity.id}>
+                    {entity.name}
+                  </Option>
+                ))}
+              </Select>
+            </Form.Item>
+            <Form.Item
+              name="name"
+              label="规则名称"
+              rules={[{ required: true, message: '请输入规则名称' }]}
+            >
+              <Input placeholder="请输入规则名称" />
+            </Form.Item>
+            <Form.Item
+              name="type"
+              label="规则类型"
+              rules={[{ required: true, message: '请选择规则类型' }]}
+            >
+              <Select placeholder="请选择规则类型">
+                {ruleTypes.map(type => (
+                  <Option key={type.value} value={type.value}>
+                    {type.label}
+                  </Option>
+                ))}
+              </Select>
+            </Form.Item>
+            <Form.Item
+              name="expression"
+              label="规则表达式"
+              extra={`示例：${expressionHint}`}
+              rules={[{ required: true, message: '请输入规则表达式' }]}
+            >
+              <Input placeholder={expressionHint} />
+            </Form.Item>
+            <Form.Item
+              name="severity"
+              label="严重程度"
+              rules={[{ required: true, message: '请选择严重程度' }]}
+            >
+              <Select placeholder="请选择严重程度">
+                {severityOptions.map(option => (
+                  <Option key={option.value} value={option.value}>
+                    {option.label}
+                  </Option>
+                ))}
+              </Select>
+            </Form.Item>
+            <Form.Item name="description" label="描述">
+              <TextArea rows={4} placeholder="请输入规则描述" />
+            </Form.Item>
+          </Form>
+        </Modal>
 
-      {/* 质量检查结果模态框 */}
-      <Modal
-        title="质量检查结果"
-        open={isCheckModalOpen}
-        onCancel={() => setIsCheckModalOpen(false)}
-        footer={[
-          <Button key="close" onClick={() => setIsCheckModalOpen(false)}>关闭</Button>
-        ]}
-        width={800}
-      >
-        {currentCheck && (
-          <div>
+        {/* 查看详情模态框 */}
+        <Modal
+          title="规则详情"
+          open={isViewModalOpen}
+          onCancel={() => setIsViewModalOpen(false)}
+          footer={[
+            <Button key="close" onClick={() => setIsViewModalOpen(false)}>关闭</Button>
+          ]}
+        >
+          {currentRule && (
             <Descriptions column={2}>
-              <Descriptions.Item label="检查ID">{currentCheck.id}</Descriptions.Item>
-              <Descriptions.Item label="状态">
-                {currentCheck.status === 'PENDING' && <Tag color="blue">待处理</Tag>}
-                {currentCheck.status === 'RUNNING' && <Tag color="yellow">运行中</Tag>}
-                {currentCheck.status === 'COMPLETED' && <Tag color="green">已完成</Tag>}
-                {currentCheck.status === 'FAILED' && <Tag color="red">失败</Tag>}
+              <Descriptions.Item label="规则名称">{currentRule.name}</Descriptions.Item>
+              <Descriptions.Item label="规则类型">
+                {ruleTypes.find(t => t.value === currentRule.type)?.label || currentRule.type}
               </Descriptions.Item>
-              <Descriptions.Item label="开始时间">{currentCheck.startedAt}</Descriptions.Item>
-              <Descriptions.Item label="结束时间">{currentCheck.endedAt || '-'}</Descriptions.Item>
-              <Descriptions.Item label="总记录数">{currentCheck.totalRecords ?? 0}</Descriptions.Item>
-              <Descriptions.Item label="未通过记录">{currentCheck.failedRecords ?? 0}</Descriptions.Item>
+              <Descriptions.Item label="规则表达式" span={2}>{currentRule.expression}</Descriptions.Item>
+              <Descriptions.Item label="严重程度">{getStatusTag(currentRule.severity)}</Descriptions.Item>
+              <Descriptions.Item label="所属模型">
+                {entityOptions.find(e => e.id === currentRule.masterDataEntityId)?.name || '-'}
+              </Descriptions.Item>
+              <Descriptions.Item label="描述" span={2}>{currentRule.description || '-'}</Descriptions.Item>
+              <Descriptions.Item label="创建时间">{currentRule.createdAt}</Descriptions.Item>
+              <Descriptions.Item label="更新时间">{currentRule.updatedAt}</Descriptions.Item>
             </Descriptions>
+          )}
+        </Modal>
 
-            {currentCheck.status === 'RUNNING' && (
-              <div style={{ marginTop: 20 }}>
-                <Progress percent={50} status="active" />
-                <p style={{ textAlign: 'center', marginTop: 10 }}>正在执行质量检查...</p>
-              </div>
-            )}
+        {/* 质量检查结果模态框 */}
+        <Modal
+          title="质量检查结果"
+          open={isCheckModalOpen}
+          onCancel={() => setIsCheckModalOpen(false)}
+          footer={[
+            <Button key="close" onClick={() => setIsCheckModalOpen(false)}>关闭</Button>
+          ]}
+          width={800}
+        >
+          {currentCheck && (
+            <div>
+              <Descriptions column={2}>
+                <Descriptions.Item label="检查ID">{currentCheck.id}</Descriptions.Item>
+                <Descriptions.Item label="状态">
+                  {currentCheck.status === 'PENDING' && <Tag color="blue">待处理</Tag>}
+                  {currentCheck.status === 'RUNNING' && <Tag color="yellow">运行中</Tag>}
+                  {currentCheck.status === 'COMPLETED' && <Tag color="green">已完成</Tag>}
+                  {currentCheck.status === 'FAILED' && <Tag color="red">失败</Tag>}
+                </Descriptions.Item>
+                <Descriptions.Item label="开始时间">{currentCheck.startedAt}</Descriptions.Item>
+                <Descriptions.Item label="结束时间">{currentCheck.endedAt || '-'}</Descriptions.Item>
+                <Descriptions.Item label="总记录数">{currentCheck.totalRecords ?? 0}</Descriptions.Item>
+                <Descriptions.Item label="未通过记录">{currentCheck.failedRecords ?? 0}</Descriptions.Item>
+              </Descriptions>
 
-            {currentCheck.status === 'COMPLETED' && currentReport && (
-              <div style={{ marginTop: 20 }}>
-                <Result
-                  status={currentReport.issueCount > 0 ? 'warning' : 'success'}
-                  title="质量检查完成"
-                  subTitle={`共发现 ${currentReport.issueCount} 个问题（总记录 ${
-                    currentCheck.totalRecords ?? 0
-                  } 条，未通过 ${currentCheck.failedRecords ?? 0} 条）`}
-                />
-                {reportSummary && (
-                  <ProTable
-                    size="small"
-                    search={false}
-                    options={false}
-                    pagination={false}
-                    headerTitle="规则命中情况"
-                    rowKey="ruleId"
-                    dataSource={reportSummary.rules}
-                    columns={
+              {currentCheck.status === 'RUNNING' && (
+                <div style={{ marginTop: 20 }}>
+                  <Progress percent={50} status="active" />
+                  <p style={{ textAlign: 'center', marginTop: 10 }}>正在执行质量检查...</p>
+                </div>
+              )}
+
+              {currentCheck.status === 'COMPLETED' && currentReport && (
+                <div style={{ marginTop: 20 }}>
+                  <Result
+                    status={currentReport.issueCount > 0 ? 'warning' : 'success'}
+                    title="质量检查完成"
+                    subTitle={`共发现 ${currentReport.issueCount} 个问题（总记录 ${
+                      currentCheck.totalRecords ?? 0
+                    } 条，未通过 ${currentCheck.failedRecords ?? 0} 条）`}
+                  />
+                  {reportSummary && (
+                    <ProTable
+                      size="small"
+                      search={false}
+                      options={false}
+                      pagination={false}
+                      headerTitle="规则命中情况"
+                      rowKey="ruleId"
+                      dataSource={reportSummary.rules}
+                      columns={
                       [
                         { title: '规则', dataIndex: 'ruleName' },
                         { title: '类型', dataIndex: 'type' },
@@ -581,36 +585,38 @@ const QualityRuleManagement: React.FC = () => {
                             samples.length > 0 ? samples[0].message : '-'
                         }
                       ] as ProColumns<QualityReportData['rules'][number]>[]
-                    }
-                  />
-                )}
-                {reportSummary && reportSummary.unsupportedRules.length > 0 && (
-                  <Alert
-                    style={{ marginTop: 16 }}
-                    type="info"
-                    showIcon
-                    message="以下规则类型暂不支持求值，未计入结论"
-                    description={reportSummary.unsupportedRules
-                      .map(r => `${r.ruleName}（${r.type}）：${r.reason}`)
-                      .join('；')}
-                  />
-                )}
-              </div>
-            )}
+                      }
+                    />
+                  )}
+                  {reportSummary && reportSummary.unsupportedRules.length > 0 && (
+                    <Alert
+                      style={{ marginTop: 16 }}
+                      type="info"
+                      showIcon
+                      message="以下规则类型暂不支持求值，未计入结论"
+                      description={reportSummary.unsupportedRules
+                        .map(r => `${r.ruleName}（${r.type}）：${r.reason}`)
+                        .join('；')}
+                    />
+                  )}
+                </div>
+              )}
             
-            {currentCheck.status === 'FAILED' && (
-              <div style={{ marginTop: 20 }}>
-                <Result
-                  status="error"
-                  title="质量检查失败"
-                  subTitle="请检查系统配置或联系管理员"
-                />
-              </div>
-            )}
-          </div>
-        )}
-      </Modal>
-    </div>
+              {currentCheck.status === 'FAILED' && (
+                <div style={{ marginTop: 20 }}>
+                  <Result
+                    status="error"
+                    title="质量检查失败"
+                    subTitle="请检查系统配置或联系管理员"
+                  />
+                </div>
+              )}
+            </div>
+          )}
+        </Modal>
+      </div>
+    </PageScaffold>
+  
   );
 };
 

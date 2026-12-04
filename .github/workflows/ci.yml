@@ -590,6 +590,13 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # 可访问性静态审计（WCAG 2.1.1 / 4.1.2 / 1.1.1）：扫 apps/* 与 packages/ui 全部 .tsx。
+      # 必须带 --check —— 不带时脚本只报告、恒 exit 0，那是假门禁（历史教训）。
+      # 判据与说明见 doc/design/modules/前端交互骨架与可访问性基线.md §4。
+      - name: A11y Static Audit
+        working-directory: .
+        run: node scripts/e2e/ui/a11y-static-audit.mjs --check
+
       # i18n 门禁：后端 errorCode 常量 ↔ 错误码台账 ↔ 前端语言包 的差集校验。
       # 脚本在仓库根（相对路径依赖 bone-frontend/… 与 doc/…），故显式覆盖 working-directory。
       # 存量漂移走显式白名单 config/i18n/errorcode-baseline.json，新增码不豁免。

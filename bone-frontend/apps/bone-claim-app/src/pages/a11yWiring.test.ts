@@ -31,8 +31,10 @@ describe('a11y · 表格 accessible name', () => {
       ['LibraryPage.tsx', '基础目录列表'],
     ];
     for (const [file, label] of cases) {
-      expect(readPage(file), `${file} 表格缺少 aria-label="${label}"`).toContain(
-        `aria-label="${label}"`,
+      // 两种接线都合法：裸 `<Table aria-label>`，或 `<ListReport ariaLabel>`（骨架内部落到 table 元素）。
+      // 断言的是「名称存在且值正确」，不是写法统一——写法由页面是否已迁移骨架决定。
+      expect(readPage(file), `${file} 表格缺少可访问名「${label}」`).toMatch(
+        new RegExp(`(aria-label|ariaLabel)=(\\{")?"${label}"`),
       );
     }
   });
@@ -88,7 +90,9 @@ describe('a11y · 案件 360 与加载态', () => {
     expect(page).toContain('const A11Y_CLICK_TARGET: CSSProperties =');
     expect(overview).toContain('minWidth: 24, minHeight: 24');
     expect(overview).toContain('role="status" aria-live="polite"');
-    expect(page).toContain('<Tabs aria-label="案件 360 视图"');
+    // 视图切换的可访问名由 ObjectPage 的 tabsLabel 提供（骨架统一渲染 aria-label）
+    expect(page).toContain('<ObjectPage');
+    expect(page).toContain('tabsLabel="案件 360 视图"');
   });
 
   it('Spin 不再使用 antd v5 会产生运行时告警的 tip 属性', () => {

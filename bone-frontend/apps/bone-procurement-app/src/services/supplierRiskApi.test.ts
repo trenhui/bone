@@ -18,6 +18,9 @@ const calls = vi.hoisted(() => ({
 }));
 
 vi.mock('@bone/shared-services', () => ({
+  // getPerformance 要给后端必填的 tenantId 回填值；这里固定成 tenant 0，
+  // 断言「请求参数里确实带了 tenantId」，避免再次漏发导致 400。
+  getGlobalContext: () => ({ tenantId: '0' }),
   createApiClient: () => ({
     get: (url: string, config?: { params?: unknown }) => {
       calls.get.push({ url, params: config?.params });
@@ -71,10 +74,13 @@ describe('supplierRiskApi 四类失败降级', () => {
     expect(RISK_PATH).toBe('/performance-scores');
   });
 
-  it('读端点走真实路径 GET /performance-scores', async () => {
+  it('读端点走真实路径 GET /performance-scores，且回填必填 tenantId', async () => {
     await supplierRiskApi.getPerformance('S-1');
     expect(calls.get).toHaveLength(1);
     expect(calls.get[0].url).toBe(`${PROCUREMENT_BASE}${RISK_PATH}`);
+    // RiskController#scores 的两个 @RequestParam 都是必填：漏发 tenantId 会 400
+    // 「请求参数缺失:tenantId」，页面只能显示「无法确认」。
+    expect(calls.get[0].params).toEqual({ tenantId: 0, supplierId: 'S-1' });
   });
 
   it('写端点走真实路径 POST /{id}/ocr-review 与 /risk-alerts', async () => {

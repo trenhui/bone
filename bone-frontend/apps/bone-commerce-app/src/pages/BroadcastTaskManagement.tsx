@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Card, Select, Space, Statistic, Table, Tag, Tooltip, message } from 'antd';
 import { ReloadOutlined, SendOutlined, ThunderboltOutlined } from '@ant-design/icons';
-import { AuthButton } from '@bone/ui';
+import { PageScaffold, AuthButton } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import { normalizeTotal, formatDate } from '@bone/shared-utils';
 import { channelBroadcastApi } from '../services/api';
@@ -172,73 +172,77 @@ export const BroadcastTaskManagement: React.FC = () => {
   ];
 
   return (
-    <Card
-      title="库存广播任务"
-      extra={
-        <Space>
-          <Select
-            style={{ width: 160 }}
-            value={status ?? 'all'}
-            onChange={(v) => {
-              setStatus(v === 'all' ? undefined : v);
-              setPage(1);
-            }}
-            options={[
-              { value: 'FAILED', label: '仅失败（需处理）' },
-              { value: 'PENDING', label: '待投递' },
-              { value: 'PROCESSING', label: '投递中' },
-              { value: 'SENT', label: '已投递' },
-              { value: 'all', label: '全部' },
-            ]}
-          />
-          {/* 手动推进中继会真实调用渠道接口并消耗配额，与重试同码。 */}
-          <AuthButton
-            code={BonePermissionCodes.COMMERCE_BROADCAST_WRITE}
-            icon={<ThunderboltOutlined />}
-            onClick={() => void relayNow()}
-          >
-            立即推送一轮
-          </AuthButton>
-          <Button icon={<ReloadOutlined />} onClick={() => void fetchRows()}>
-            刷新
-          </Button>
-        </Space>
-      }
+
+    <PageScaffold
+      title="广播任务"
     >
-      <Space style={{ marginBottom: 16 }} size="large" wrap>
-        <Statistic title="任务总数" value={total} />
-        <Statistic
-          title="本页失败"
-          value={rows.filter((r) => r.status === 'FAILED').length}
-          valueStyle={{ color: '#cf1322' }}
+      <Card
+        extra={
+          <Space>
+            <Select
+              style={{ width: 160 }}
+              value={status ?? 'all'}
+              onChange={(v) => {
+                setStatus(v === 'all' ? undefined : v);
+                setPage(1);
+              }}
+              options={[
+                { value: 'FAILED', label: '仅失败（需处理）' },
+                { value: 'PENDING', label: '待投递' },
+                { value: 'PROCESSING', label: '投递中' },
+                { value: 'SENT', label: '已投递' },
+                { value: 'all', label: '全部' },
+              ]} />
+            {/* 手动推进中继会真实调用渠道接口并消耗配额，与重试同码。 */}
+            <AuthButton
+              code={BonePermissionCodes.COMMERCE_BROADCAST_WRITE}
+              icon={<ThunderboltOutlined />}
+              onClick={() => void relayNow()}
+            >
+            立即推送一轮
+            </AuthButton>
+            <Button icon={<ReloadOutlined />} onClick={() => void fetchRows()}>
+            刷新
+            </Button>
+          </Space>
+        }
+      >
+        <Space style={{ marginBottom: 16 }} size="large" wrap>
+          <Statistic title="任务总数" value={total} />
+          <Statistic
+            title="本页失败"
+            value={rows.filter((r) => r.status === 'FAILED').length}
+            valueStyle={{ color: '#cf1322' }}
+          />
+          <Statistic title="本页已投递" value={rows.filter((r) => r.status === 'SENT').length} />
+        </Space>
+
+        <Table
+          rowKey="id"
+          loading={loading}
+          columns={columns}
+          dataSource={rows}
+          pagination={{
+            current: page,
+            pageSize,
+            total,
+            showSizeChanger: true,
+            onChange: (p, s) => {
+              setPage(p);
+              setPageSize(s);
+            },
+          }}
         />
-        <Statistic title="本页已投递" value={rows.filter((r) => r.status === 'SENT').length} />
-      </Space>
 
-      <Table
-        rowKey="id"
-        loading={loading}
-        columns={columns}
-        dataSource={rows}
-        pagination={{
-          current: page,
-          pageSize,
-          total,
-          showSizeChanger: true,
-          onChange: (p, s) => {
-            setPage(p);
-            setPageSize(s);
-          },
-        }}
-      />
-
-      <Space style={{ marginTop: 12 }} align="start">
-        <SendOutlined style={{ color: '#999', marginTop: 4 }} />
-        <span style={{ color: '#666', fontSize: 12, lineHeight: 1.7 }}>
+        <Space style={{ marginTop: 12 }} align="start">
+          <SendOutlined style={{ color: '#999', marginTop: 4 }} />
+          <span style={{ color: '#666', fontSize: 12, lineHeight: 1.7 }}>
           库存变更（含入库/扣减/预留/释放）与「待广播」同事务落库；投递由中继异步完成，失败自动指数退避重试，
           重试耗尽转「失败（死信）」需在此人工重试。同商品同渠道的连续变更只投最新库存值。
-        </span>
-      </Space>
-    </Card>
+          </span>
+        </Space>
+      </Card>
+    </PageScaffold>
+  
   );
 };

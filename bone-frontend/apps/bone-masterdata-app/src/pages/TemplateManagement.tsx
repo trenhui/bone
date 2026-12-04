@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Card, Form, Input, Modal, Popconfirm, Select, Space, Table, Tag, message } from 'antd';
 import { PlusOutlined, RocketOutlined, TagOutlined } from '@ant-design/icons';
-import { Auth, AuthButton } from '@bone/ui';
+import { PageScaffold, Auth, AuthButton } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import type { DomainTemplate } from '../types/governance';
 import { domainTemplateApi } from '../services/api';
@@ -113,96 +113,101 @@ const TemplateManagement: React.FC = () => {
   ];
 
   return (
-    <Card
-      title="主数据域模板"
-      extra={
-        <AuthButton code={BonePermissionCodes.MASTERDATA_TEMPLATES_WRITE} type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
-          新建模板
-        </AuthButton>
-      }
+
+    <PageScaffold
+      title="模板管理"
     >
-      <Table rowKey="id" loading={loading} columns={columns} dataSource={rows} pagination={false} />
-
-      <Modal
-        title="新建域模板"
-        open={createOpen}
-        onOk={handleCreate}
-        onCancel={() => setCreateOpen(false)}
-        width={640}
-        destroyOnHidden
+      <Card
+        extra={
+          <AuthButton code={BonePermissionCodes.MASTERDATA_TEMPLATES_WRITE} type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
+          新建模板
+          </AuthButton>
+        }
       >
-        <Form form={createForm} layout="vertical">
-          <Form.Item name="domainCode" label="域编码" rules={[{ required: true, message: '域编码不能为空' }]}>
-            <Input placeholder="CUSTOMER / SUPPLIER / MATERIAL / ..." />
-          </Form.Item>
-          <Form.Item name="domainName" label="域名称" rules={[{ required: true, message: '域名称不能为空' }]}>
-            <Input />
-          </Form.Item>
-          <Form.Item name="description" label="描述">
-            <Input.TextArea rows={2} />
-          </Form.Item>
-          <Form.Item name="defaultGovernanceTier" label="默认治理等级" initialValue="L1">
-            <Select
-              options={[
-                { value: 'L1', label: 'L1 轻量（无审批/无版本）' },
-                { value: 'L2', label: 'L2 标准（审批+版本）' },
-                { value: 'L3', label: 'L3 严格（审批+版本+生效期）' }
-              ]}
-            />
-          </Form.Item>
-          <Form.Item name="fieldSchema" label="默认字段集（JSON 数组）">
-            <Input.TextArea rows={4} placeholder='[{"code":"name","name":"名称","type":"STRING","required":true}]' />
-          </Form.Item>
-        </Form>
-      </Modal>
+        <Table rowKey="id" loading={loading} columns={columns} dataSource={rows} pagination={false} />
 
-      <Modal
-        title={`发布版本 · ${versionTpl?.domainName ?? ''}`}
-        open={!!versionTpl}
-        onOk={handlePublishVersion}
-        onCancel={() => setVersionTpl(null)}
-        destroyOnHidden
-      >
-        <Form form={verForm} layout="vertical">
-          <Form.Item name="versionNumber" label="版本号（semver）" rules={[{ required: true, message: '版本号不能为空' }]}>
-            <Input placeholder="1.1.0" />
-          </Form.Item>
-          <Form.Item name="changeLog" label="变更说明">
-            <Input.TextArea rows={3} />
-          </Form.Item>
-        </Form>
-      </Modal>
+        <Modal
+          title="新建域模板"
+          open={createOpen}
+          onOk={handleCreate}
+          onCancel={() => setCreateOpen(false)}
+          width={640}
+          destroyOnHidden
+        >
+          <Form form={createForm} layout="vertical">
+            <Form.Item name="domainCode" label="域编码" rules={[{ required: true, message: '域编码不能为空' }]}>
+              <Input placeholder="CUSTOMER / SUPPLIER / MATERIAL / ..." />
+            </Form.Item>
+            <Form.Item name="domainName" label="域名称" rules={[{ required: true, message: '域名称不能为空' }]}>
+              <Input />
+            </Form.Item>
+            <Form.Item name="description" label="描述">
+              <Input.TextArea rows={2} />
+            </Form.Item>
+            <Form.Item name="defaultGovernanceTier" label="默认治理等级" initialValue="L1">
+              <Select
+                options={[
+                  { value: 'L1', label: 'L1 轻量（无审批/无版本）' },
+                  { value: 'L2', label: 'L2 标准（审批+版本）' },
+                  { value: 'L3', label: 'L3 严格（审批+版本+生效期）' }
+                ]}
+              />
+            </Form.Item>
+            <Form.Item name="fieldSchema" label="默认字段集（JSON 数组）">
+              <Input.TextArea rows={4} placeholder='[{"code":"name","name":"名称","type":"STRING","required":true}]' />
+            </Form.Item>
+          </Form>
+        </Modal>
 
-      <Modal
-        title={`从模板实例化 · ${instantiateTpl?.domainName ?? ''}`}
-        open={!!instantiateTpl}
-        onOk={handleInstantiate}
-        onCancel={() => setInstantiateTpl(null)}
-        destroyOnHidden
-      >
-        <Form form={instForm} layout="vertical">
-          <Form.Item name="name" label="模型名称" rules={[{ required: true, message: '模型名称不能为空' }]}>
-            <Input />
-          </Form.Item>
-          <Form.Item name="entityCode" label="模型编码（留空自动生成）">
-            <Input />
-          </Form.Item>
-          <Form.Item name="description" label="描述">
-            <Input.TextArea rows={2} />
-          </Form.Item>
-          <Form.Item name="governanceTier" label="治理等级（留空跟随模板）">
-            <Select allowClear options={[
-              { value: 'L1', label: 'L1 轻量' },
-              { value: 'L2', label: 'L2 标准' },
-              { value: 'L3', label: 'L3 严格' }
-            ]} />
-          </Form.Item>
-          <Form.Item name="owningAppId" label="责任归口应用ID（留空=平台共享域）">
-            <Input type="number" />
-          </Form.Item>
-        </Form>
-      </Modal>
-    </Card>
+        <Modal
+          title={`发布版本 · ${versionTpl?.domainName ?? ''}`}
+          open={!!versionTpl}
+          onOk={handlePublishVersion}
+          onCancel={() => setVersionTpl(null)}
+          destroyOnHidden
+        >
+          <Form form={verForm} layout="vertical">
+            <Form.Item name="versionNumber" label="版本号（semver）" rules={[{ required: true, message: '版本号不能为空' }]}>
+              <Input placeholder="1.1.0" />
+            </Form.Item>
+            <Form.Item name="changeLog" label="变更说明">
+              <Input.TextArea rows={3} />
+            </Form.Item>
+          </Form>
+        </Modal>
+
+        <Modal
+          title={`从模板实例化 · ${instantiateTpl?.domainName ?? ''}`}
+          open={!!instantiateTpl}
+          onOk={handleInstantiate}
+          onCancel={() => setInstantiateTpl(null)}
+          destroyOnHidden
+        >
+          <Form form={instForm} layout="vertical">
+            <Form.Item name="name" label="模型名称" rules={[{ required: true, message: '模型名称不能为空' }]}>
+              <Input />
+            </Form.Item>
+            <Form.Item name="entityCode" label="模型编码（留空自动生成）">
+              <Input />
+            </Form.Item>
+            <Form.Item name="description" label="描述">
+              <Input.TextArea rows={2} />
+            </Form.Item>
+            <Form.Item name="governanceTier" label="治理等级（留空跟随模板）">
+              <Select allowClear options={[
+                { value: 'L1', label: 'L1 轻量' },
+                { value: 'L2', label: 'L2 标准' },
+                { value: 'L3', label: 'L3 严格' }
+              ]} />
+            </Form.Item>
+            <Form.Item name="owningAppId" label="责任归口应用ID（留空=平台共享域）">
+              <Input type="number" />
+            </Form.Item>
+          </Form>
+        </Modal>
+      </Card>
+    </PageScaffold>
+  
   );
 };
 

@@ -194,13 +194,13 @@ const ApplicationManagement: React.FC = () => {
         <Space size={2}>
           <Auth code={BonePermissionCodes.IAM_APPS_WRITE}>
             <Tooltip title="编辑">
-              <Button type="text" size="small" icon={<EditOutlined />} onClick={() => openEdit(app)} />
+              <Button type="text" size="small" icon={<EditOutlined />} aria-label="编辑应用" onClick={() => openEdit(app)} />
             </Tooltip>
           </Auth>
           <Auth code={BonePermissionCodes.IAM_APPS_WRITE}>
             <Popconfirm title="确认删除该应用？" onConfirm={() => handleDelete(app.id)}>
               <Tooltip title="删除">
-                <Button type="text" size="small" danger icon={<DeleteOutlined />} />
+                <Button type="text" size="small" danger icon={<DeleteOutlined />} aria-label="删除应用" />
               </Tooltip>
             </Popconfirm>
           </Auth>

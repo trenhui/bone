@@ -14,7 +14,7 @@ import {
   message,
 } from 'antd';
 import { InboxOutlined, ReloadOutlined } from '@ant-design/icons';
-import { AuthButton } from '@bone/ui';
+import { PageScaffold, AuthButton } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import { normalizeTotal } from '@bone/shared-utils';
 import { inventoryApi } from '../services/api';
@@ -147,113 +147,117 @@ export const InventoryManagement: React.FC = () => {
   ];
 
   return (
-    <Card
+
+    <PageScaffold
       title="库存管理"
-      extra={
-        <Space>
-          <Select
-            placeholder="筛选"
-            style={{ width: 150 }}
-            value={lowStockOnly ? 'low' : 'all'}
-            onChange={(v) => {
-              setLowStockOnly(v === 'low');
-              setPage(1);
-            }}
-            options={[
-              { value: 'all', label: '全部库存' },
-              { value: 'low', label: '仅低库存预警' },
-            ]}
-          />
-          <Button icon={<ReloadOutlined />} onClick={() => void fetchRows()}>
-            刷新
-          </Button>
-          <AuthButton
-            code={BonePermissionCodes.COMMERCE_INVENTORY_WRITE}
-            type="primary"
-            icon={<InboxOutlined />}
-            onClick={() => setModalAction('receive')}
-          >
-            入库
-          </AuthButton>
-        </Space>
-      }
     >
-      <Space style={{ marginBottom: 16 }} size="large" wrap>
-        <Statistic title="库存行数" value={total} />
-        <Statistic
-          title="可用总量"
-          value={rows.reduce((s, r) => s + r.availableQty, 0)}
-        />
-        <Statistic
-          title="预留总量"
-          value={rows.reduce((s, r) => s + r.reservedQty, 0)}
-        />
-      </Space>
-
-      <Table
-        rowKey="id"
-        loading={loading}
-        columns={columns}
-        dataSource={rows}
-        pagination={{
-          current: page,
-          pageSize,
-          total,
-          showSizeChanger: true,
-          onChange: (p, s) => {
-            setPage(p);
-            setPageSize(s);
-          },
-        }}
-      />
-
-      <Modal
-        title={modalAction ? `库存 · ${ACTION_META[modalAction].label}` : ''}
-        open={modalAction !== null}
-        onCancel={() => setModalAction(null)}
-        footer={null}
-        destroyOnHidden
+      <Card
+        extra={
+          <Space>
+            <Select
+              placeholder="筛选"
+              style={{ width: 150 }}
+              value={lowStockOnly ? 'low' : 'all'}
+              onChange={(v) => {
+                setLowStockOnly(v === 'low');
+                setPage(1);
+              }}
+              options={[
+                { value: 'all', label: '全部库存' },
+                { value: 'low', label: '仅低库存预警' },
+              ]} />
+            <Button icon={<ReloadOutlined />} onClick={() => void fetchRows()}>
+            刷新
+            </Button>
+            <AuthButton
+              code={BonePermissionCodes.COMMERCE_INVENTORY_WRITE}
+              type="primary"
+              icon={<InboxOutlined />}
+              onClick={() => setModalAction('receive')}
+            >
+            入库
+            </AuthButton>
+          </Space>
+        }
       >
-        <Form form={form} layout="vertical" onFinish={(v) => void submitAction(v)}>
-          <Form.Item
-            name="productId"
-            label="商品ID"
-            rules={[{ required: true, message: '请输入商品ID' }]}
-            extra="雪花 ID 为字符串，请勿用数字输入控件。"
-          >
-            <Input placeholder="如 900001" />
-          </Form.Item>
-          {modalAction === 'receive' && (
-            <Form.Item name="productName" label="商品名称">
-              <Input placeholder="首次建库存时建议填写" />
+        <Space style={{ marginBottom: 16 }} size="large" wrap>
+          <Statistic title="库存行数" value={total} />
+          <Statistic
+            title="可用总量"
+            value={rows.reduce((s, r) => s + r.availableQty, 0)}
+          />
+          <Statistic
+            title="预留总量"
+            value={rows.reduce((s, r) => s + r.reservedQty, 0)}
+          />
+        </Space>
+
+        <Table
+          rowKey="id"
+          loading={loading}
+          columns={columns}
+          dataSource={rows}
+          pagination={{
+            current: page,
+            pageSize,
+            total,
+            showSizeChanger: true,
+            onChange: (p, s) => {
+              setPage(p);
+              setPageSize(s);
+            },
+          }}
+        />
+
+        <Modal
+          title={modalAction ? `库存 · ${ACTION_META[modalAction].label}` : ''}
+          open={modalAction !== null}
+          onCancel={() => setModalAction(null)}
+          footer={null}
+          destroyOnHidden
+        >
+          <Form form={form} layout="vertical" onFinish={(v) => void submitAction(v)}>
+            <Form.Item
+              name="productId"
+              label="商品ID"
+              rules={[{ required: true, message: '请输入商品ID' }]}
+              extra="雪花 ID 为字符串，请勿用数字输入控件。"
+            >
+              <Input placeholder="如 900001" />
             </Form.Item>
-          )}
-          <Form.Item name="warehouseCode" label="仓库编码" initialValue="DEFAULT">
-            <Input placeholder="DEFAULT" />
-          </Form.Item>
-          <Form.Item
-            name="quantity"
-            label="数量"
-            rules={[{ required: true, message: '请输入数量' }]}
-          >
-            <InputNumber min={0} precision={0} style={{ width: '100%' }} />
-          </Form.Item>
-          <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
-            <Space>
-              <Button onClick={() => setModalAction(null)}>取消</Button>
-              <AuthButton
-                code={BonePermissionCodes.COMMERCE_INVENTORY_WRITE}
-                type="primary"
-                htmlType="submit"
-                loading={submitting}
-                danger={modalAction ? ACTION_META[modalAction].danger : false}
-              >
+            {modalAction === 'receive' && (
+              <Form.Item name="productName" label="商品名称">
+                <Input placeholder="首次建库存时建议填写" />
+              </Form.Item>
+            )}
+            <Form.Item name="warehouseCode" label="仓库编码" initialValue="DEFAULT">
+              <Input placeholder="DEFAULT" />
+            </Form.Item>
+            <Form.Item
+              name="quantity"
+              label="数量"
+              rules={[{ required: true, message: '请输入数量' }]}
+            >
+              <InputNumber min={0} precision={0} style={{ width: '100%' }} />
+            </Form.Item>
+            <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
+              <Space>
+                <Button onClick={() => setModalAction(null)}>取消</Button>
+                <AuthButton
+                  code={BonePermissionCodes.COMMERCE_INVENTORY_WRITE}
+                  type="primary"
+                  htmlType="submit"
+                  loading={submitting}
+                  danger={modalAction ? ACTION_META[modalAction].danger : false}
+                >
                 提交
-              </AuthButton>
-            </Space>
-          </Form.Item>
-        </Form>
-      </Modal>
-    </Card>
+                </AuthButton>
+              </Space>
+            </Form.Item>
+          </Form>
+        </Modal>
+      </Card>
+    </PageScaffold>
+  
   );
 };

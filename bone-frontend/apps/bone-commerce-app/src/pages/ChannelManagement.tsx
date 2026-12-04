@@ -15,7 +15,7 @@ import {
   message,
 } from 'antd';
 import { CloudDownloadOutlined, ReloadOutlined } from '@ant-design/icons';
-import { Auth, AuthButton } from '@bone/ui';
+import { PageScaffold, Auth, AuthButton } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import { formatDate, normalizeTotal } from '@bone/shared-utils';
 import { channelApi, channelOrderApi } from '../services/api';
@@ -209,113 +209,118 @@ export const ChannelManagement: React.FC = () => {
   ];
 
   return (
-    <Card
-      title="销售渠道"
-      extra={
-        <Space>
-          <Button icon={<ReloadOutlined />} onClick={() => void fetchChannels()}>
-            刷新
-          </Button>
-          <AuthButton
-            code={BonePermissionCodes.COMMERCE_CHANNEL_WRITE}
-            type="primary"
-            icon={<CloudDownloadOutlined />}
-            onClick={() => setPullOpen(true)}
-          >
-            渠道拉单
-          </AuthButton>
-        </Space>
-      }
-    >
-      <Table
-        rowKey="id"
-        loading={loading}
-        columns={columns}
-        dataSource={rows}
-        pagination={{
-          current: page,
-          pageSize,
-          total,
-          showSizeChanger: true,
-          onChange: (p, s) => {
-            setPage(p);
-            setPageSize(s);
-          },
-        }}
-      />
 
-      <Modal
-        title="渠道订单拉取（模拟渠道推送）"
-        open={pullOpen}
-        onCancel={() => setPullOpen(false)}
-        footer={null}
-        destroyOnHidden
+    <PageScaffold
+      title="渠道管理"
+    >
+      <Card
+        extra={
+          <Space>
+            <Button icon={<ReloadOutlined />} onClick={() => void fetchChannels()}>
+            刷新
+            </Button>
+            <AuthButton
+              code={BonePermissionCodes.COMMERCE_CHANNEL_WRITE}
+              type="primary"
+              icon={<CloudDownloadOutlined />}
+              onClick={() => setPullOpen(true)}
+            >
+            渠道拉单
+            </AuthButton>
+          </Space>
+        }
       >
-        <Form form={form} layout="vertical" onFinish={(v) => void submitPull(v)}>
-          <Form.Item
-            name="channelCode"
-            label="渠道"
-            rules={[{ required: true, message: '请选择渠道' }]}
-          >
-            <Select
-              options={rows
-                .filter((r) => r.enabled)
-                .map((r) => ({
-                  value: r.channelCode,
-                  label: CHANNEL_META[r.channelCode]?.label ?? r.channelCode,
-                }))}
-            />
-          </Form.Item>
-          <Form.Item
-            name="channelOrderNo"
-            label="渠道原始订单号"
-            rules={[{ required: true, message: '请输入渠道订单号' }]}
-            extra="同一渠道订单号重复提交会返回同一内部订单（幂等）。"
-          >
-            <Input placeholder="如 TB20261005001" />
-          </Form.Item>
-          <Form.Item name="buyerNick" label="渠道买家昵称">
-            <Input placeholder="用于归并到同一内部客户" />
-          </Form.Item>
-          <Form.Item
-            name="productId"
-            label="内部商品ID"
-            rules={[{ required: true, message: '请输入商品ID' }]}
-            extra="会按「渠道前缀 + 商品ID」组装渠道 SKU 编码。"
-          >
-            <Input placeholder="如 900001" />
-          </Form.Item>
-          <Form.Item
-            name="quantity"
-            label="数量"
-            initialValue={1}
-            rules={[{ required: true, message: '请输入数量' }]}
-          >
-            <InputNumber min={1} style={{ width: '100%' }} />
-          </Form.Item>
-          <Form.Item
-            name="unitPrice"
-            label="渠道成交单价"
-            initialValue={99}
-            rules={[{ required: true, message: '请输入单价' }]}
-          >
-            <InputNumber min={0.01} step={1} precision={2} style={{ width: '100%' }} />
-          </Form.Item>
-          <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
-            <Space>
-              <Button onClick={() => setPullOpen(false)}>取消</Button>
-              <AuthButton
-                code={BonePermissionCodes.COMMERCE_CHANNEL_WRITE}
-                type="primary"
-                htmlType="submit"
-                loading={submitting}
-              >
+        <Table
+          rowKey="id"
+          loading={loading}
+          columns={columns}
+          dataSource={rows}
+          pagination={{
+            current: page,
+            pageSize,
+            total,
+            showSizeChanger: true,
+            onChange: (p, s) => {
+              setPage(p);
+              setPageSize(s);
+            },
+          }}
+        />
+
+        <Modal
+          title="渠道订单拉取（模拟渠道推送）"
+          open={pullOpen}
+          onCancel={() => setPullOpen(false)}
+          footer={null}
+          destroyOnHidden
+        >
+          <Form form={form} layout="vertical" onFinish={(v) => void submitPull(v)}>
+            <Form.Item
+              name="channelCode"
+              label="渠道"
+              rules={[{ required: true, message: '请选择渠道' }]}
+            >
+              <Select
+                options={rows
+                  .filter((r) => r.enabled)
+                  .map((r) => ({
+                    value: r.channelCode,
+                    label: CHANNEL_META[r.channelCode]?.label ?? r.channelCode,
+                  }))}
+              />
+            </Form.Item>
+            <Form.Item
+              name="channelOrderNo"
+              label="渠道原始订单号"
+              rules={[{ required: true, message: '请输入渠道订单号' }]}
+              extra="同一渠道订单号重复提交会返回同一内部订单（幂等）。"
+            >
+              <Input placeholder="如 TB20261005001" />
+            </Form.Item>
+            <Form.Item name="buyerNick" label="渠道买家昵称">
+              <Input placeholder="用于归并到同一内部客户" />
+            </Form.Item>
+            <Form.Item
+              name="productId"
+              label="内部商品ID"
+              rules={[{ required: true, message: '请输入商品ID' }]}
+              extra="会按「渠道前缀 + 商品ID」组装渠道 SKU 编码。"
+            >
+              <Input placeholder="如 900001" />
+            </Form.Item>
+            <Form.Item
+              name="quantity"
+              label="数量"
+              initialValue={1}
+              rules={[{ required: true, message: '请输入数量' }]}
+            >
+              <InputNumber min={1} style={{ width: '100%' }} />
+            </Form.Item>
+            <Form.Item
+              name="unitPrice"
+              label="渠道成交单价"
+              initialValue={99}
+              rules={[{ required: true, message: '请输入单价' }]}
+            >
+              <InputNumber min={0.01} step={1} precision={2} style={{ width: '100%' }} />
+            </Form.Item>
+            <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
+              <Space>
+                <Button onClick={() => setPullOpen(false)}>取消</Button>
+                <AuthButton
+                  code={BonePermissionCodes.COMMERCE_CHANNEL_WRITE}
+                  type="primary"
+                  htmlType="submit"
+                  loading={submitting}
+                >
                 拉取并落单
-              </AuthButton>
-            </Space>
-          </Form.Item>
-        </Form>
-      </Modal>
-    </Card>
+                </AuthButton>
+              </Space>
+            </Form.Item>
+          </Form>
+        </Modal>
+      </Card>
+    </PageScaffold>
+  
   );
 };

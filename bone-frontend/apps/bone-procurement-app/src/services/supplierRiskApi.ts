@@ -1,4 +1,4 @@
-import { createApiClient } from '@bone/shared-services';
+import { createApiClient, getGlobalContext } from '@bone/shared-services';
 
 /** 与后端 QualificationController / RiskController 的 @RequestMapping 严格一致。 */
 export const PROCUREMENT_BASE = '/api/v1/procurement';
@@ -32,6 +32,16 @@ export interface DisposeAlertPayload {
   decision: string;
 }
 
+/** 读取当前登录租户（与 supplierApi.resolveTenantId 同口径），仅用于回填必填查询参数。 */
+function resolveTenantId(): number {
+  const ctx = getGlobalContext() as { tenantId?: string | number } | undefined;
+  const raw =
+    ctx?.tenantId ??
+    (typeof localStorage !== 'undefined' ? localStorage.getItem('tenantId') : null);
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : 0;
+}
+
 function unwrap<T>(envelope: unknown): RiskResult<T> {
   const env = envelope as { success?: boolean; message?: string; data?: T } | null;
   if (!env || env.success === false) {
@@ -60,7 +70,10 @@ export const supplierRiskApi = {
     try {
       return unwrap<PerformanceScoreDTO[]>(
         await apiClient.get(`${PROCUREMENT_BASE}${RISK_PATH}`, {
-          params: { supplierId },
+          // tenantId 是后端 @RequestParam 必填项（RiskController#scores）；漏发直接 400
+          // 「请求参数缺失:tenantId」，页面只能显示「无法确认」。租户真源仍是 JWT，
+          // 这里只是把登录态里已有的租户回填给必填参数。
+          params: { tenantId: resolveTenantId(), supplierId },
         }),
       );
     } catch (error) {

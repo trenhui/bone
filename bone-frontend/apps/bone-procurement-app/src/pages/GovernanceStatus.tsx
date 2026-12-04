@@ -1,3 +1,4 @@
+import { PageScaffold } from '@bone/ui';
 import React, { useEffect, useState } from 'react';
 import { Alert, Card, Descriptions, Space, Table, Tag, Typography } from 'antd';
 import { Link } from 'react-router-dom';
@@ -69,59 +70,65 @@ const GovernanceStatus: React.FC = () => {
   ];
 
   return (
-    <Space direction="vertical" style={{ width: '100%' }}>
-      <Card title="AI 治理态势">
-        {postureError && <Alert type="warning" message={postureError} showIcon />}
-        {posture && !postureError && (
-          <Descriptions bordered size="small" column={1}>
-            <Descriptions.Item label="汇总判词">
-              <Tag color={postureVerdictColor(displayedVerdict)}>
-                {postureVerdictTextOrRaw(displayedVerdict)}
-              </Tag>
-              {killSwitchEngaged && (
-                <Typography.Text type="secondary">（全域总闸已停用，AI 路径冻结，不展示为全部正常）</Typography.Text>
-              )}
-            </Descriptions.Item>
-            <Descriptions.Item label="需关注 / 不可判定能力">
-              {posture.attentionCount} / {posture.undeterminedCount}
-            </Descriptions.Item>
-            <Descriptions.Item label="能力明细">
-              <Table<CapabilityPostureEntryDTO>
-                size="small"
-                pagination={false}
-                rowKey="code"
-                dataSource={posture.capabilities}
-                columns={columns}
-              />
-            </Descriptions.Item>
-            <Descriptions.Item label="合同审查披露">
-              <Link to="/contract-review">查看合同审查披露</Link>
-              <Typography.Text type="secondary">（披露按单次审查查询，此处仅提供入口）</Typography.Text>
-            </Descriptions.Item>
-          </Descriptions>
-        )}
-      </Card>
-      <Card title="AI 治理状态">
-        {readinessError && <Alert type="warning" message={readinessError} showIcon />}
-        {data && (
-          <Descriptions bordered size="small" column={1}>
-            <Descriptions.Item label="就绪度判词">
-              <Tag color={verdictColor(data.verdict)}>{verdictTextOrRaw(data.verdict)}</Tag>
-              <span>（{readinessText(data.verdict)}）</span>
-            </Descriptions.Item>
-            <Descriptions.Item label="治理能力">
-              {data.governanceEnabled ? <Tag color="blue">已启用</Tag> : <Tag>未启用</Tag>}
-            </Descriptions.Item>
-            <Descriptions.Item label="全域总闸">
-              {data.killSwitchEngaged ? <Tag color="red">已停用 AI</Tag> : <Tag color="green">正常运行</Tag>}
-            </Descriptions.Item>
-            <Descriptions.Item label="说明">
-              <Typography.Text type="secondary">{data.authorizationNotice}</Typography.Text>
-            </Descriptions.Item>
-          </Descriptions>
-        )}
-      </Card>
-    </Space>
+
+    <PageScaffold
+      title="AI 治理状态"
+    >
+      <Space direction="vertical" style={{ width: '100%' }}>
+        <Card title="AI 治理态势">
+          {postureError && <Alert type="warning" message={postureError} showIcon />}
+          {posture && !postureError && (
+            <Descriptions bordered size="small" column={1}>
+              <Descriptions.Item label="汇总判词">
+                <Tag color={postureVerdictColor(displayedVerdict)}>
+                  {postureVerdictTextOrRaw(displayedVerdict)}
+                </Tag>
+                {killSwitchEngaged && (
+                  <Typography.Text type="secondary">（全域总闸已停用，AI 路径冻结，不展示为全部正常）</Typography.Text>
+                )}
+              </Descriptions.Item>
+              <Descriptions.Item label="需关注 / 不可判定能力">
+                {posture.attentionCount} / {posture.undeterminedCount}
+              </Descriptions.Item>
+              <Descriptions.Item label="能力明细">
+                <Table<CapabilityPostureEntryDTO>
+                  size="small"
+                  pagination={false}
+                  rowKey="code"
+                  dataSource={posture.capabilities}
+                  columns={columns}
+                />
+              </Descriptions.Item>
+              <Descriptions.Item label="合同审查披露">
+                <Link to="/contract-review">查看合同审查披露</Link>
+                <Typography.Text type="secondary">（披露按单次审查查询，此处仅提供入口）</Typography.Text>
+              </Descriptions.Item>
+            </Descriptions>
+          )}
+        </Card>
+        <Card title="AI 治理状态">
+          {readinessError && <Alert type="warning" message={readinessError} showIcon />}
+          {data && (
+            <Descriptions bordered size="small" column={1}>
+              <Descriptions.Item label="就绪度判词">
+                <Tag color={verdictColor(data.verdict)}>{verdictTextOrRaw(data.verdict)}</Tag>
+                <span>（{readinessText(data.verdict)}）</span>
+              </Descriptions.Item>
+              <Descriptions.Item label="治理能力">
+                {data.governanceEnabled ? <Tag color="blue">已启用</Tag> : <Tag>未启用</Tag>}
+              </Descriptions.Item>
+              <Descriptions.Item label="全域总闸">
+                {data.killSwitchEngaged ? <Tag color="red">已停用 AI</Tag> : <Tag color="green">正常运行</Tag>}
+              </Descriptions.Item>
+              <Descriptions.Item label="说明">
+                <Typography.Text type="secondary">{data.authorizationNotice}</Typography.Text>
+              </Descriptions.Item>
+            </Descriptions>
+          )}
+        </Card>
+      </Space>
+    </PageScaffold>
+  
   );
 };
 

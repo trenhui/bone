@@ -82,6 +82,16 @@ class InitCoverageGateTest(unittest.TestCase):
         self.write_baseline([])
         self.assertEqual(self.run_gate(), 0)
 
+    def test_ADD_COLUMN_IF_NOT_EXISTS不得把IF当成列名(self):
+        """0176/0177/0179/0180 同款：幂等加列不能被解析成 `表.if` 假缺口。
+
+        2026-12-04：旧 ADD_COL_RX 会把 `ADD COLUMN IF NOT EXISTS \`c\`` 解析成列 `if`，
+        产生 `t_a.if` 假缺口。修法：正则显式吃掉 IF NOT EXISTS 前缀，取真实列名。
+        """
+        ddl = "ALTER TABLE t_a ADD COLUMN IF NOT EXISTS `c1` VARCHAR(16) DEFAULT NULL;"
+        self.assertEqual(gate.ADD_COL_RX.findall(ddl), ["c1"])
+        self.assertNotIn("if", [c.lower() for c in gate.ADD_COL_RX.findall(ddl)])
+
     def test_建表未并入全量应判红(self):
         """核心判据：新环境灌 init 缺表，且不会报错，只能靠门禁发现。"""
         self.write_init("t_a")

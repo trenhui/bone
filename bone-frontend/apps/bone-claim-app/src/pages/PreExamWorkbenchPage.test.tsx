@@ -67,11 +67,17 @@ vi.mock('../hooks/useDualReviewThreshold', () => ({
   useDualReviewThreshold: () => ({ threshold: 10000, error: null }),
 }));
 
-vi.mock('@bone/ui', () => ({
-  Auth: ({ children }: { children: React.ReactNode }) => children,
-  AuthButton: ({ children, code: _code, ...rest }: { children: React.ReactNode; code: string }) =>
-    createElement('button', rest, children),
-}));
+vi.mock('@bone/ui', async (importOriginal) => {
+  // 部分替身：AuthButton/Auth 换成可见按钮，其余导出（PageScaffold 等）保留真实实现。
+  // 整模块替换会让页面骨架变 undefined，页面直接渲染失败（不是断言失败）。
+  const actual = await importOriginal<typeof import('@bone/ui')>();
+  return {
+    ...actual,
+    Auth: ({ children }: { children: React.ReactNode }) => children,
+    AuthButton: ({ children, code: _code, ...rest }: { children: React.ReactNode; code: string }) =>
+      createElement('button', rest, children),
+  };
+});
 
 import { PreExamWorkbenchPage } from './PreExamWorkbenchPage';
 

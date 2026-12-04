@@ -1,6 +1,7 @@
 import React from 'react';
-import { PageContainer, ProCard } from '@ant-design/pro-components';
+import { ProCard } from '@ant-design/pro-components';
 import type { ReactNode } from 'react';
+import { PageScaffold } from '@bone/ui';
 
 export interface ModulePageProps {
   /** 页面主标题，如「组织机构管理」 */
@@ -20,8 +21,11 @@ export interface ModulePageProps {
 
 /**
  * IAM 模块统一页面外框。
- * 采用 Ant Design Pro 的 PageContainer + ProCard，使账号/角色/权限/组织/菜单等
- * 全部页面拥有统一的企业级观感：标题 + 描述 + 右上操作区 + 可选统计行 + 卡片正文。
+ *
+ * <p>标题/描述/操作区改用平台共用的 `PageScaffold`（不再用 Pro 的 PageContainer）：
+ * 前者与 claim 的保单页、metadata 的实体页是同一套结构与层级（Title level=4 + 副标题 + actions），
+ * 12 个 IAM 页面因此一次性对齐，无需逐页改页头。ProCard 仍保留作正文容器——
+ * 卡片圆角/内边距属于本应用观感，不属于平台骨架。
  */
 const ModulePage: React.FC<ModulePageProps> = ({
   title,
@@ -33,19 +37,14 @@ const ModulePage: React.FC<ModulePageProps> = ({
   bodyStyle,
 }) => {
   return (
-    <PageContainer
-      header={{ title }}
-      content={description}
-      extra={extra}
-      style={{ paddingBlockEnd: 0 }}
-    >
+    <PageScaffold title={title} subtitle={description} actions={extra}>
       {statistics && <div style={{ marginBlockEnd: 16 }}>{statistics}</div>}
       {card ? (
         <ProCard style={{ padding: 0, ...bodyStyle }}>{children}</ProCard>
       ) : (
         children
       )}
-    </PageContainer>
+    </PageScaffold>
   );
 };
 

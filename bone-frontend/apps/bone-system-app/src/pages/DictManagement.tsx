@@ -46,7 +46,7 @@ import type {
 } from '@/types';
 import { dictApi } from '@/services/api';
 import { invalidateDictCache } from '@/hooks/useDict';
-import { Auth, AuthButton, usePermission } from '@bone/ui';
+import { PageScaffold, Auth, AuthButton, usePermission } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -692,526 +692,542 @@ const DictManagement: React.FC = () => {
   ];
 
   return (
-    <Row gutter={16}>
-      <Col span={7}>
-        <Card
-          title={t('system.dictManagement.dictTypeTitle')}
-          extra={
-            <AuthButton
-              code={BonePermissionCodes.SYS_DICT_WRITE}
-              type="primary"
-              size="small"
-              icon={<PlusOutlined />}
-              onClick={openCreateType}
-            >
-              {t('system.dictManagement.create')}
-            </AuthButton>
-          }
-        >
-          <Space direction="vertical" style={{ width: '100%' }} size={8}>
-            <Input
-              placeholder={t('system.dictManagement.searchTypePlaceholder')}
-              prefix={<SearchOutlined />}
-              allowClear
-              value={typeKeyword}
-              onChange={(e) => setTypeKeyword(e.target.value)}
-              onPressEnter={fetchTypes}
-            />
-            <Select
-              allowClear
-              placeholder={t('system.dictManagement.filterByCategory')}
-              style={{ width: '100%' }}
-              value={typeCategory}
-              onChange={setTypeCategory}
-              options={[
-                { value: 'ENUM', label: t('system.dictManagement.catEnum') },
-                { value: 'LIST', label: t('system.dictManagement.catList') },
-                { value: 'CASCADE', label: t('system.dictManagement.catCascade') },
-              ]}
-            />
-            <Table
-              rowKey="code"
-              size="small"
-              loading={typeLoading}
-              columns={typeColumns}
-              dataSource={types}
-              pagination={false}
-              scroll={{ y: 520 }}
-              onRow={(r) => ({ onClick: () => setSelectedType(r) })}
-            />
-          </Space>
-        </Card>
-      </Col>
 
-      <Col span={17}>
-        <Card
-          title={selectedType ? `${selectedType.name}（${selectedType.code}）` : t('system.dictManagement.dictItemTitle')}
-          extra={
-            <Space wrap>
-              <Button icon={<ReloadOutlined />} onClick={() => fetchItems()} disabled={!selectedType}>
-                {t('system.dictManagement.refresh')}
-              </Button>
-              {/* 引用方清单是只读影响预览（不改服务端状态），按只读处理不加门禁。 */}
-              <Button icon={<LinkOutlined />} onClick={openBindings} disabled={!selectedType}>
-                {t('system.dictManagement.bindings')}
-              </Button>
-              {isEnum && (
-                /* 打开枚举漂移抽屉只是查看差异（只读），真正的写操作是抽屉内的
-                   「同步到字典」，在那里门禁。 */
-                <Button icon={<SyncOutlined />} onClick={openEnumDrawer} disabled={!selectedType}>
-                  {t('system.dictManagement.enumSync')}
-                </Button>
-              )}
-              {/* 导出是纯下载，不改服务端状态，按只读处理，不加门禁。 */}
-              <Button icon={<DownloadOutlined />} onClick={exportType} disabled={!selectedType}>
-                {t('system.dictManagement.export')}
-              </Button>
-              {/* 导入会写入字典项，属写操作。Upload 会cloneElement 其 children，
-                  故用 <Auth> 包外层而非 AuthButton。 */}
-              <Auth code={BonePermissionCodes.SYS_DICT_WRITE}>
-                <Upload beforeUpload={importType} showUploadList={false} accept=".json">
-                  <Button icon={<UploadOutlined />} disabled={!selectedType}>
-                    {t('system.dictManagement.import')}
-                  </Button>
-                </Upload>
-              </Auth>
+    <PageScaffold
+      title="字典管理"
+    >
+      <Row gutter={16}>
+        <Col span={7}>
+          <Card
+            title={t('system.dictManagement.dictTypeTitle')}
+            extra={
               <AuthButton
                 code={BonePermissionCodes.SYS_DICT_WRITE}
                 type="primary"
-                icon={<PlusOutlined />}
-                onClick={() => openCreateItem()}
-                disabled={!selectedType}
-              >
-                {t('system.dictManagement.createItem')}
-              </AuthButton>
-            </Space>
-          }
-        >
-          {!selectedType ? (
-            <Empty description={t('system.dictManagement.selectTypeHint')} />
-          ) : (
-            <>
-              <Descriptions size="small" column={4} style={{ marginBottom: 12 }}>
-                <Descriptions.Item label={t('system.dictManagement.descCategory')}>
-                  <Tag color={CATEGORY_COLOR[selectedType.category ?? 'LIST']}>{selectedType.category}</Tag>
-                </Descriptions.Item>
-                <Descriptions.Item label={t('system.dictManagement.descValueType')}>
-                  {selectedType.valueType ?? 'STRING'}
-                  {selectedType.valueRegex ? ` / ${selectedType.valueRegex}` : ''}
-                </Descriptions.Item>
-                <Descriptions.Item label={t('system.dictManagement.descCodeSegments')}>
-                  {selectedType.codeSegments || '-'}
-                </Descriptions.Item>
-                <Descriptions.Item label={t('system.dictManagement.descOperation')}>
-                  <Space size={0}>
-                    <AuthButton
-                      code={BonePermissionCodes.SYS_DICT_WRITE}
-                      type="link"
-                      size="small"
-                      onClick={() => openEditType(selectedType)}
-                    >
-                      {t('system.dictManagement.editType')}
-                    </AuthButton>
-                    <Auth code={BonePermissionCodes.SYS_DICT_WRITE}>
-                      <Popconfirm
-                        title={t('system.dictManagement.deleteTypeConfirm', { name: selectedType.name })}
-                        onConfirm={() => removeType(selectedType)}
-                      >
-                        <Button type="link" size="small" danger disabled={selectedType.builtin === 1}>
-                          {t('system.dictManagement.deleteType')}
-                        </Button>
-                      </Popconfirm>
-                    </Auth>
-                  </Space>
-                </Descriptions.Item>
-              </Descriptions>
-
-              <Space style={{ marginBottom: 12 }} wrap>
-                <Input
-                  placeholder={t('system.dictManagement.searchItemPlaceholder')}
-                  prefix={<SearchOutlined />}
-                  allowClear
-                  style={{ width: 220 }}
-                  value={itemKeyword}
-                  onChange={(e) => setItemKeyword(e.target.value)}
-                />
-                {isCascade && (
-                  <Select
-                    style={{ width: 200 }}
-                    value={hierarchyCode}
-                    onChange={setHierarchyCode}
-                    options={hierarchies.map((h) => ({
-                      value: h,
-                      label: t('system.dictManagement.hierarchyView', { h }),
-                    }))}
-                  />
-                )}
-                <Space size={4}>
-                  <Switch size="small" checked={onlyEnabled} onChange={setOnlyEnabled} />
-                  <Typography.Text type="secondary">{t('system.dictManagement.onlyEnabled')}</Typography.Text>
-                </Space>
-              </Space>
-
-              <Table
-                rowKey="id"
                 size="small"
-                loading={itemLoading}
-                columns={itemColumns}
-                dataSource={items}
-                pagination={false}
-                scroll={{ x: 1080 }}
+                icon={<PlusOutlined />}
+                onClick={openCreateType}
+              >
+                {t('system.dictManagement.create')}
+              </AuthButton>
+            }
+          >
+            <Space direction="vertical" style={{ width: '100%' }} size={8}>
+              <Input
+                placeholder={t('system.dictManagement.searchTypePlaceholder')}
+                prefix={<SearchOutlined />}
+                allowClear
+                value={typeKeyword}
+                onChange={(e) => setTypeKeyword(e.target.value)}
+                onPressEnter={fetchTypes}
               />
-            </>
-          )}
-        </Card>
-      </Col>
-
-      {/* 类型表单 */}
-      {/* 弹窗「确定」由 antd 内部渲染，不能替换为 AuthButton；用 <Auth> 包住 Modal。 */}
-      <Auth code={BonePermissionCodes.SYS_DICT_WRITE}>
-        <Modal
-          title={editingType ? t('system.dictManagement.editDictType') : t('system.dictManagement.createDictType')}
-          open={typeModalOpen}
-          onCancel={() => setTypeModalOpen(false)}
-          onOk={submitType}
-          width={560}
-          destroyOnHidden
-        >
-          <Form form={typeForm} layout="vertical">
-            <Form.Item
-              name="code"
-              label={t('system.dictManagement.fieldScopeCode')}
-              rules={[{ required: true, message: t('system.dictManagement.scopeCodeRequired') }]}
-            >
-              <Input placeholder={t('system.dictManagement.scopeCodePlaceholder')} disabled={!!editingType} />
-            </Form.Item>
-            <Form.Item
-              name="name"
-              label={t('system.dictManagement.fieldScopeName')}
-              rules={[{ required: true, message: t('system.dictManagement.scopeNameRequired') }]}
-            >
-              <Input placeholder={t('system.dictManagement.scopeNamePlaceholder')} />
-            </Form.Item>
-            <Form.Item name="category" label={t('system.dictManagement.fieldScopeCategory')} rules={[{ required: true }]}>
               <Select
+                allowClear
+                placeholder={t('system.dictManagement.filterByCategory')}
+                style={{ width: '100%' }}
+                value={typeCategory}
+                onChange={setTypeCategory}
                 options={[
-                  { value: 'ENUM', label: t('system.dictManagement.catEnumDesc') },
-                  { value: 'LIST', label: t('system.dictManagement.catListDesc') },
-                  { value: 'CASCADE', label: t('system.dictManagement.catCascadeDesc') },
+                  { value: 'ENUM', label: t('system.dictManagement.catEnum') },
+                  { value: 'LIST', label: t('system.dictManagement.catList') },
+                  { value: 'CASCADE', label: t('system.dictManagement.catCascade') },
                 ]}
               />
-            </Form.Item>
-            <Form.Item name="moduleCode" label={t('system.dictManagement.fieldModule')}>
-              <Input placeholder={t('system.dictManagement.modulePlaceholder')} />
-            </Form.Item>
-            <Form.Item noStyle shouldUpdate={(prev, cur) => prev.category !== cur.category}>
-              {({ getFieldValue }) =>
-                getFieldValue('category') === 'ENUM' ? (
-                  <Form.Item
-                    name="enumClass"
-                    label={t('system.dictManagement.fieldEnumClass')}
-                    rules={[{ required: true, message: t('system.dictManagement.enumClassRequired') }]}
-                  >
-                    <Input placeholder={t('system.dictManagement.enumClassPlaceholder')} />
-                  </Form.Item>
-                ) : null
-              }
-            </Form.Item>
-            <Form.Item noStyle shouldUpdate={(prev, cur) => prev.category !== cur.category}>
-              {({ getFieldValue }) =>
-                getFieldValue('category') === 'CASCADE' ? (
-                  <Form.Item name="maxDepth" label={t('system.dictManagement.fieldMaxDepth')}>
-                    <InputNumber min={0} max={10} style={{ width: '100%' }} />
-                  </Form.Item>
-                ) : null
-              }
-            </Form.Item>
-            <Space size={16} align="start">
-              <Form.Item name="valueType" label={t('system.dictManagement.fieldValueType')}>
-                <Select style={{ width: 160 }} options={valueTypeOptions} />
-              </Form.Item>
-              <Form.Item name="valueRegex" label={t('system.dictManagement.fieldValueRegex')}>
-                <Input style={{ width: 200 }} placeholder={t('system.dictManagement.valueRegexPlaceholder')} />
-              </Form.Item>
+              <Table
+                rowKey="code"
+                size="small"
+                loading={typeLoading}
+                columns={typeColumns}
+                dataSource={types}
+                pagination={false}
+                scroll={{ y: 520 }}
+                // 行可点之前只有鼠标路径：键盘用户 Tab 不到、也选不中字典类型。
+                // 补 tabIndex + Enter/Space（`role` 保持 table 语义，不能改成 button）。
+                onRow={(r) => ({
+                  tabIndex: 0,
+                  onClick: () => setSelectedType(r),
+                  onKeyDown: (event) => {
+                    if (event.key !== 'Enter' && event.key !== ' ') return;
+                    event.preventDefault();
+                    setSelectedType(r);
+                  },
+                })}
+              />
             </Space>
-            <Form.Item
-              name="codeSegments"
-              label={t('system.dictManagement.fieldCodeSegments')}
-              tooltip={t('system.dictManagement.codeSegmentsTooltip')}
-            >
-              <Input placeholder={t('system.dictManagement.codeSegmentsPlaceholder')} />
-            </Form.Item>
-            <Form.Item name="description" label={t('system.dictManagement.fieldDescription')}>
-              <Input.TextArea rows={2} />
-            </Form.Item>
-            <Space size={16}>
-              <Form.Item name="sort" label={t('system.dictManagement.fieldSort')} initialValue={0}>
-                <InputNumber />
-              </Form.Item>
-              <Form.Item
-                name="status"
-                label={t('system.dictManagement.fieldEnabled')}
-                valuePropName="checked"
-                getValueProps={(v) => ({ checked: v !== 0 })}
-                normalize={(v) => (v ? 1 : 0)}
-              >
-                <Switch />
-              </Form.Item>
-            </Space>
-          </Form>
-        </Modal>
-      </Auth>
+          </Card>
+        </Col>
 
-      {/* 项表单 */}
-      <Auth code={BonePermissionCodes.SYS_DICT_WRITE}>
-        <Modal
-          title={editingItem ? t('system.dictManagement.editDictItem') : t('system.dictManagement.createDictItem')}
-          open={itemModalOpen}
-          onCancel={() => setItemModalOpen(false)}
-          onOk={submitItem}
-          width={620}
-          destroyOnHidden
-        >
-          <Form
-            form={itemForm}
-            layout="vertical"
-            initialValues={{ tagType: 'default', status: 1, sort: 0, isDefault: false }}
-          >
-            <Form.Item name="typeCode" label={t('system.dictManagement.fieldOwnerScope')}>
-              <Input disabled />
-            </Form.Item>
-            {isCascade && (
-              <Space size={16} align="start">
-                <Form.Item name="hierarchyCode" label={t('system.dictManagement.fieldHierarchyView')}>
-                  <Select
-                    style={{ width: 160 }}
-                    options={hierarchies.map((h) => ({ value: h, label: h }))}
-                  />
-                </Form.Item>
-                <Form.Item name="parentCode" label={t('system.dictManagement.fieldParentItem')}>
-                  <TreeSelect
-                    allowClear
-                    showSearch
-                    treeDefaultExpandAll
-                    style={{ width: 240 }}
-                    placeholder={t('system.dictManagement.parentPlaceholder')}
-                    treeNodeFilterProp="title"
-                    treeData={parentOptions}
-                  />
-                </Form.Item>
-              </Space>
-            )}
-            <Form.Item
-              name="code"
-              label={t('system.dictManagement.fieldCode')}
-              rules={[{ required: true, message: t('system.dictManagement.codeRequired') }]}
-            >
-              <Input placeholder={t('system.dictManagement.codePlaceholder')} disabled={!!editingItem} />
-            </Form.Item>
-            <Form.Item
-              name="label"
-              label={t('system.dictManagement.fieldLabel')}
-              rules={[{ required: true, message: t('system.dictManagement.labelRequired') }]}
-            >
-              <Input placeholder={t('system.dictManagement.labelPlaceholder')} />
-            </Form.Item>
-            <Form.Item
-              name="value"
-              label={t('system.dictManagement.fieldValue')}
-              tooltip={t('system.dictManagement.valueTooltip', {
-                constraint: `${selectedType?.valueType ?? 'STRING'}${
-                  selectedType?.valueRegex ? ' / ' + selectedType.valueRegex : ''
-                }`,
-              })}
-            >
-              <Input placeholder={t('system.dictManagement.valuePlaceholder')} />
-            </Form.Item>
-            <Form.Item
-              name="externalCode"
-              label={t('system.dictManagement.fieldExternalCode')}
-              tooltip={t('system.dictManagement.externalCodeTooltip')}
-            >
-              <Input placeholder={t('system.dictManagement.externalCodePlaceholder')} />
-            </Form.Item>
-            <Form.Item
-              label={t('system.dictManagement.fieldEffectiveRange')}
-              tooltip={t('system.dictManagement.effectiveRangeTooltip')}
-            >
-              <Space>
-                <Form.Item name="effectiveFrom" noStyle>
-                  <DatePicker showTime placeholder={t('system.dictManagement.effectiveFromPlaceholder')} />
-                </Form.Item>
-                <Form.Item name="effectiveTo" noStyle>
-                  <DatePicker showTime placeholder={t('system.dictManagement.effectiveToPlaceholder')} />
-                </Form.Item>
-              </Space>
-            </Form.Item>
-            <Form.Item name="tagType" label={t('system.dictManagement.fieldTagType')}>
-              <Select options={tagTypeOptions} />
-            </Form.Item>
-            <Form.Item
-              name="i18nKey"
-              label={t('system.dictManagement.fieldI18nKey')}
-              tooltip={t('system.dictManagement.i18nKeyTooltip')}
-            >
-              <Input placeholder={t('system.dictManagement.i18nKeyPlaceholder')} />
-            </Form.Item>
-            <Form.Item label={t('system.dictManagement.fieldTranslations')}>
-              <Form.List name="texts" initialValue={itemTexts}>
-                {(fields, { add, remove }) => (
-                  <Space direction="vertical" style={{ width: '100%' }}>
-                    {fields.map((field) => (
-                      <Space key={field.key} align="baseline">
-                        <Form.Item {...field} name={[field.name, 'language']} rules={[{ required: true }]}>
-                          <Select
-                            style={{ width: 130 }}
-                            options={languageOptions}
-                            placeholder={t('system.dictManagement.langPlaceholder')}
-                          />
-                        </Form.Item>
-                        <Form.Item {...field} name={[field.name, 'label']} rules={[{ required: true }]}>
-                          <Input
-                            style={{ width: 200 }}
-                            placeholder={t('system.dictManagement.translationLabelPlaceholder')}
-                          />
-                        </Form.Item>
-                        <Button type="link" danger onClick={() => remove(field.name)}>
-                          {t('system.dictManagement.remove')}
-                        </Button>
-                      </Space>
-                    ))}
-                    <Button type="dashed" block onClick={() => add({ language: 'en-US' })}>
-                      {t('system.dictManagement.addTranslation')}
+        <Col span={17}>
+          <Card
+            title={selectedType ? `${selectedType.name}（${selectedType.code}）` : t('system.dictManagement.dictItemTitle')}
+            extra={
+              <Space wrap>
+                <Button icon={<ReloadOutlined />} onClick={() => fetchItems()} disabled={!selectedType}>
+                  {t('system.dictManagement.refresh')}
+                </Button>
+                {/* 引用方清单是只读影响预览（不改服务端状态），按只读处理不加门禁。 */}
+                <Button icon={<LinkOutlined />} onClick={openBindings} disabled={!selectedType}>
+                  {t('system.dictManagement.bindings')}
+                </Button>
+                {isEnum && (
+                /* 打开枚举漂移抽屉只是查看差异（只读），真正的写操作是抽屉内的
+                   「同步到字典」，在那里门禁。 */
+                  <Button icon={<SyncOutlined />} onClick={openEnumDrawer} disabled={!selectedType}>
+                    {t('system.dictManagement.enumSync')}
+                  </Button>
+                )}
+                {/* 导出是纯下载，不改服务端状态，按只读处理，不加门禁。 */}
+                <Button icon={<DownloadOutlined />} onClick={exportType} disabled={!selectedType}>
+                  {t('system.dictManagement.export')}
+                </Button>
+                {/* 导入会写入字典项，属写操作。Upload 会cloneElement 其 children，
+                  故用 <Auth> 包外层而非 AuthButton。 */}
+                <Auth code={BonePermissionCodes.SYS_DICT_WRITE}>
+                  <Upload beforeUpload={importType} showUploadList={false} accept=".json">
+                    <Button icon={<UploadOutlined />} disabled={!selectedType}>
+                      {t('system.dictManagement.import')}
                     </Button>
+                  </Upload>
+                </Auth>
+                <AuthButton
+                  code={BonePermissionCodes.SYS_DICT_WRITE}
+                  type="primary"
+                  icon={<PlusOutlined />}
+                  onClick={() => openCreateItem()}
+                  disabled={!selectedType}
+                >
+                  {t('system.dictManagement.createItem')}
+                </AuthButton>
+              </Space>
+            }
+          >
+            {!selectedType ? (
+              <Empty description={t('system.dictManagement.selectTypeHint')} />
+            ) : (
+              <>
+                <Descriptions size="small" column={4} style={{ marginBottom: 12 }}>
+                  <Descriptions.Item label={t('system.dictManagement.descCategory')}>
+                    <Tag color={CATEGORY_COLOR[selectedType.category ?? 'LIST']}>{selectedType.category}</Tag>
+                  </Descriptions.Item>
+                  <Descriptions.Item label={t('system.dictManagement.descValueType')}>
+                    {selectedType.valueType ?? 'STRING'}
+                    {selectedType.valueRegex ? ` / ${selectedType.valueRegex}` : ''}
+                  </Descriptions.Item>
+                  <Descriptions.Item label={t('system.dictManagement.descCodeSegments')}>
+                    {selectedType.codeSegments || '-'}
+                  </Descriptions.Item>
+                  <Descriptions.Item label={t('system.dictManagement.descOperation')}>
+                    <Space size={0}>
+                      <AuthButton
+                        code={BonePermissionCodes.SYS_DICT_WRITE}
+                        type="link"
+                        size="small"
+                        onClick={() => openEditType(selectedType)}
+                      >
+                        {t('system.dictManagement.editType')}
+                      </AuthButton>
+                      <Auth code={BonePermissionCodes.SYS_DICT_WRITE}>
+                        <Popconfirm
+                          title={t('system.dictManagement.deleteTypeConfirm', { name: selectedType.name })}
+                          onConfirm={() => removeType(selectedType)}
+                        >
+                          <Button type="link" size="small" danger disabled={selectedType.builtin === 1}>
+                            {t('system.dictManagement.deleteType')}
+                          </Button>
+                        </Popconfirm>
+                      </Auth>
+                    </Space>
+                  </Descriptions.Item>
+                </Descriptions>
+
+                <Space style={{ marginBottom: 12 }} wrap>
+                  <Input
+                    placeholder={t('system.dictManagement.searchItemPlaceholder')}
+                    prefix={<SearchOutlined />}
+                    allowClear
+                    style={{ width: 220 }}
+                    value={itemKeyword}
+                    onChange={(e) => setItemKeyword(e.target.value)}
+                  />
+                  {isCascade && (
+                    <Select
+                      style={{ width: 200 }}
+                      value={hierarchyCode}
+                      onChange={setHierarchyCode}
+                      options={hierarchies.map((h) => ({
+                        value: h,
+                        label: t('system.dictManagement.hierarchyView', { h }),
+                      }))}
+                    />
+                  )}
+                  <Space size={4}>
+                    <Switch size="small" checked={onlyEnabled} onChange={setOnlyEnabled} />
+                    <Typography.Text type="secondary">{t('system.dictManagement.onlyEnabled')}</Typography.Text>
                   </Space>
-                )}
-              </Form.List>
-            </Form.Item>
-            <Form.Item name="description" label={t('system.dictManagement.fieldRemark')}>
-              <Input.TextArea rows={2} />
-            </Form.Item>
-            <Space size={16}>
-              <Form.Item name="sort" label={t('system.dictManagement.fieldSort')} initialValue={0}>
-                <InputNumber />
+                </Space>
+
+                <Table
+                  rowKey="id"
+                  size="small"
+                  loading={itemLoading}
+                  columns={itemColumns}
+                  dataSource={items}
+                  pagination={false}
+                  scroll={{ x: 1080 }}
+                />
+              </>
+            )}
+          </Card>
+        </Col>
+
+        {/* 类型表单 */}
+        {/* 弹窗「确定」由 antd 内部渲染，不能替换为 AuthButton；用 <Auth> 包住 Modal。 */}
+        <Auth code={BonePermissionCodes.SYS_DICT_WRITE}>
+          <Modal
+            title={editingType ? t('system.dictManagement.editDictType') : t('system.dictManagement.createDictType')}
+            open={typeModalOpen}
+            onCancel={() => setTypeModalOpen(false)}
+            onOk={submitType}
+            width={560}
+            destroyOnHidden
+          >
+            <Form form={typeForm} layout="vertical">
+              <Form.Item
+                name="code"
+                label={t('system.dictManagement.fieldScopeCode')}
+                rules={[{ required: true, message: t('system.dictManagement.scopeCodeRequired') }]}
+              >
+                <Input placeholder={t('system.dictManagement.scopeCodePlaceholder')} disabled={!!editingType} />
               </Form.Item>
               <Form.Item
-                name="status"
-                label={t('system.dictManagement.fieldEnabled')}
-                valuePropName="checked"
-                getValueProps={(v) => ({ checked: v !== 0 })}
-                normalize={(v) => (v ? 1 : 0)}
+                name="name"
+                label={t('system.dictManagement.fieldScopeName')}
+                rules={[{ required: true, message: t('system.dictManagement.scopeNameRequired') }]}
               >
-                <Switch />
+                <Input placeholder={t('system.dictManagement.scopeNamePlaceholder')} />
               </Form.Item>
-              <Form.Item name="isDefault" label={t('system.dictManagement.default')} valuePropName="checked">
-                <Switch />
+              <Form.Item name="category" label={t('system.dictManagement.fieldScopeCategory')} rules={[{ required: true }]}>
+                <Select
+                  options={[
+                    { value: 'ENUM', label: t('system.dictManagement.catEnumDesc') },
+                    { value: 'LIST', label: t('system.dictManagement.catListDesc') },
+                    { value: 'CASCADE', label: t('system.dictManagement.catCascadeDesc') },
+                  ]}
+                />
               </Form.Item>
-            </Space>
-          </Form>
-        </Modal>
-      </Auth>
+              <Form.Item name="moduleCode" label={t('system.dictManagement.fieldModule')}>
+                <Input placeholder={t('system.dictManagement.modulePlaceholder')} />
+              </Form.Item>
+              <Form.Item noStyle shouldUpdate={(prev, cur) => prev.category !== cur.category}>
+                {({ getFieldValue }) =>
+                  getFieldValue('category') === 'ENUM' ? (
+                    <Form.Item
+                      name="enumClass"
+                      label={t('system.dictManagement.fieldEnumClass')}
+                      rules={[{ required: true, message: t('system.dictManagement.enumClassRequired') }]}
+                    >
+                      <Input placeholder={t('system.dictManagement.enumClassPlaceholder')} />
+                    </Form.Item>
+                  ) : null
+                }
+              </Form.Item>
+              <Form.Item noStyle shouldUpdate={(prev, cur) => prev.category !== cur.category}>
+                {({ getFieldValue }) =>
+                  getFieldValue('category') === 'CASCADE' ? (
+                    <Form.Item name="maxDepth" label={t('system.dictManagement.fieldMaxDepth')}>
+                      <InputNumber min={0} max={10} style={{ width: '100%' }} />
+                    </Form.Item>
+                  ) : null
+                }
+              </Form.Item>
+              <Space size={16} align="start">
+                <Form.Item name="valueType" label={t('system.dictManagement.fieldValueType')}>
+                  <Select style={{ width: 160 }} options={valueTypeOptions} />
+                </Form.Item>
+                <Form.Item name="valueRegex" label={t('system.dictManagement.fieldValueRegex')}>
+                  <Input style={{ width: 200 }} placeholder={t('system.dictManagement.valueRegexPlaceholder')} />
+                </Form.Item>
+              </Space>
+              <Form.Item
+                name="codeSegments"
+                label={t('system.dictManagement.fieldCodeSegments')}
+                tooltip={t('system.dictManagement.codeSegmentsTooltip')}
+              >
+                <Input placeholder={t('system.dictManagement.codeSegmentsPlaceholder')} />
+              </Form.Item>
+              <Form.Item name="description" label={t('system.dictManagement.fieldDescription')}>
+                <Input.TextArea rows={2} />
+              </Form.Item>
+              <Space size={16}>
+                <Form.Item name="sort" label={t('system.dictManagement.fieldSort')} initialValue={0}>
+                  <InputNumber />
+                </Form.Item>
+                <Form.Item
+                  name="status"
+                  label={t('system.dictManagement.fieldEnabled')}
+                  valuePropName="checked"
+                  getValueProps={(v) => ({ checked: v !== 0 })}
+                  normalize={(v) => (v ? 1 : 0)}
+                >
+                  <Switch />
+                </Form.Item>
+              </Space>
+            </Form>
+          </Modal>
+        </Auth>
 
-      {/* 枚举漂移抽屉 */}
-      <Drawer
-        title={t('system.dictManagement.enumSyncTitle', { code: selectedType?.code ?? '' })}
-        open={enumDrawerOpen}
-        onClose={() => setEnumDrawerOpen(false)}
-        width={560}
-        extra={
-          <AuthButton code={BonePermissionCodes.SYS_DICT_WRITE} type="primary" onClick={runSync}>
-            {t('system.dictManagement.syncToDict')}
-          </AuthButton>
-        }
-      >
-        {!enumDiff ? (
-          <Empty description={t('system.dictManagement.noDriftData')} />
-        ) : (
-          <Space direction="vertical" style={{ width: '100%' }} size={12}>
-            <Alert
-              type={enumDiff.consistent ? 'success' : 'warning'}
-              showIcon
-              message={
-                enumDiff.consistent
-                  ? t('system.dictManagement.enumConsistent')
-                  : t('system.dictManagement.enumDrift')
-              }
-              description={t('system.dictManagement.enumClassDesc', { enumClass: enumDiff.enumClass ?? '-' })}
-            />
-            <div>
-              <Typography.Text strong>{t('system.dictManagement.missingInDictTitle')}</Typography.Text>
-              <div style={{ marginTop: 6 }}>
-                {enumDiff.missingInDict.length ? (
-                  enumDiff.missingInDict.map((c) => (
-                    <Tag key={c} color="blue">
-                      {c}
-                    </Tag>
-                  ))
-                ) : (
-                  <Typography.Text type="secondary">{t('system.dictManagement.none')}</Typography.Text>
-                )}
+        {/* 项表单 */}
+        <Auth code={BonePermissionCodes.SYS_DICT_WRITE}>
+          <Modal
+            title={editingItem ? t('system.dictManagement.editDictItem') : t('system.dictManagement.createDictItem')}
+            open={itemModalOpen}
+            onCancel={() => setItemModalOpen(false)}
+            onOk={submitItem}
+            width={620}
+            destroyOnHidden
+          >
+            <Form
+              form={itemForm}
+              layout="vertical"
+              initialValues={{ tagType: 'default', status: 1, sort: 0, isDefault: false }}
+            >
+              <Form.Item name="typeCode" label={t('system.dictManagement.fieldOwnerScope')}>
+                <Input disabled />
+              </Form.Item>
+              {isCascade && (
+                <Space size={16} align="start">
+                  <Form.Item name="hierarchyCode" label={t('system.dictManagement.fieldHierarchyView')}>
+                    <Select
+                      style={{ width: 160 }}
+                      options={hierarchies.map((h) => ({ value: h, label: h }))}
+                    />
+                  </Form.Item>
+                  <Form.Item name="parentCode" label={t('system.dictManagement.fieldParentItem')}>
+                    <TreeSelect
+                      allowClear
+                      showSearch
+                      treeDefaultExpandAll
+                      style={{ width: 240 }}
+                      placeholder={t('system.dictManagement.parentPlaceholder')}
+                      treeNodeFilterProp="title"
+                      treeData={parentOptions}
+                    />
+                  </Form.Item>
+                </Space>
+              )}
+              <Form.Item
+                name="code"
+                label={t('system.dictManagement.fieldCode')}
+                rules={[{ required: true, message: t('system.dictManagement.codeRequired') }]}
+              >
+                <Input placeholder={t('system.dictManagement.codePlaceholder')} disabled={!!editingItem} />
+              </Form.Item>
+              <Form.Item
+                name="label"
+                label={t('system.dictManagement.fieldLabel')}
+                rules={[{ required: true, message: t('system.dictManagement.labelRequired') }]}
+              >
+                <Input placeholder={t('system.dictManagement.labelPlaceholder')} />
+              </Form.Item>
+              <Form.Item
+                name="value"
+                label={t('system.dictManagement.fieldValue')}
+                tooltip={t('system.dictManagement.valueTooltip', {
+                  constraint: `${selectedType?.valueType ?? 'STRING'}${
+                    selectedType?.valueRegex ? ' / ' + selectedType.valueRegex : ''
+                  }`,
+                })}
+              >
+                <Input placeholder={t('system.dictManagement.valuePlaceholder')} />
+              </Form.Item>
+              <Form.Item
+                name="externalCode"
+                label={t('system.dictManagement.fieldExternalCode')}
+                tooltip={t('system.dictManagement.externalCodeTooltip')}
+              >
+                <Input placeholder={t('system.dictManagement.externalCodePlaceholder')} />
+              </Form.Item>
+              <Form.Item
+                label={t('system.dictManagement.fieldEffectiveRange')}
+                tooltip={t('system.dictManagement.effectiveRangeTooltip')}
+              >
+                <Space>
+                  <Form.Item name="effectiveFrom" noStyle>
+                    <DatePicker showTime placeholder={t('system.dictManagement.effectiveFromPlaceholder')} />
+                  </Form.Item>
+                  <Form.Item name="effectiveTo" noStyle>
+                    <DatePicker showTime placeholder={t('system.dictManagement.effectiveToPlaceholder')} />
+                  </Form.Item>
+                </Space>
+              </Form.Item>
+              <Form.Item name="tagType" label={t('system.dictManagement.fieldTagType')}>
+                <Select options={tagTypeOptions} />
+              </Form.Item>
+              <Form.Item
+                name="i18nKey"
+                label={t('system.dictManagement.fieldI18nKey')}
+                tooltip={t('system.dictManagement.i18nKeyTooltip')}
+              >
+                <Input placeholder={t('system.dictManagement.i18nKeyPlaceholder')} />
+              </Form.Item>
+              <Form.Item label={t('system.dictManagement.fieldTranslations')}>
+                <Form.List name="texts" initialValue={itemTexts}>
+                  {(fields, { add, remove }) => (
+                    <Space direction="vertical" style={{ width: '100%' }}>
+                      {fields.map((field) => (
+                        <Space key={field.key} align="baseline">
+                          <Form.Item {...field} name={[field.name, 'language']} rules={[{ required: true }]}>
+                            <Select
+                              style={{ width: 130 }}
+                              options={languageOptions}
+                              placeholder={t('system.dictManagement.langPlaceholder')}
+                            />
+                          </Form.Item>
+                          <Form.Item {...field} name={[field.name, 'label']} rules={[{ required: true }]}>
+                            <Input
+                              style={{ width: 200 }}
+                              placeholder={t('system.dictManagement.translationLabelPlaceholder')}
+                            />
+                          </Form.Item>
+                          <Button type="link" danger onClick={() => remove(field.name)}>
+                            {t('system.dictManagement.remove')}
+                          </Button>
+                        </Space>
+                      ))}
+                      <Button type="dashed" block onClick={() => add({ language: 'en-US' })}>
+                        {t('system.dictManagement.addTranslation')}
+                      </Button>
+                    </Space>
+                  )}
+                </Form.List>
+              </Form.Item>
+              <Form.Item name="description" label={t('system.dictManagement.fieldRemark')}>
+                <Input.TextArea rows={2} />
+              </Form.Item>
+              <Space size={16}>
+                <Form.Item name="sort" label={t('system.dictManagement.fieldSort')} initialValue={0}>
+                  <InputNumber />
+                </Form.Item>
+                <Form.Item
+                  name="status"
+                  label={t('system.dictManagement.fieldEnabled')}
+                  valuePropName="checked"
+                  getValueProps={(v) => ({ checked: v !== 0 })}
+                  normalize={(v) => (v ? 1 : 0)}
+                >
+                  <Switch />
+                </Form.Item>
+                <Form.Item name="isDefault" label={t('system.dictManagement.default')} valuePropName="checked">
+                  <Switch />
+                </Form.Item>
+              </Space>
+            </Form>
+          </Modal>
+        </Auth>
+
+        {/* 枚举漂移抽屉 */}
+        <Drawer
+          title={t('system.dictManagement.enumSyncTitle', { code: selectedType?.code ?? '' })}
+          open={enumDrawerOpen}
+          onClose={() => setEnumDrawerOpen(false)}
+          width={560}
+          extra={
+            <AuthButton code={BonePermissionCodes.SYS_DICT_WRITE} type="primary" onClick={runSync}>
+              {t('system.dictManagement.syncToDict')}
+            </AuthButton>
+          }
+        >
+          {!enumDiff ? (
+            <Empty description={t('system.dictManagement.noDriftData')} />
+          ) : (
+            <Space direction="vertical" style={{ width: '100%' }} size={12}>
+              <Alert
+                type={enumDiff.consistent ? 'success' : 'warning'}
+                showIcon
+                message={
+                  enumDiff.consistent
+                    ? t('system.dictManagement.enumConsistent')
+                    : t('system.dictManagement.enumDrift')
+                }
+                description={t('system.dictManagement.enumClassDesc', { enumClass: enumDiff.enumClass ?? '-' })}
+              />
+              <div>
+                <Typography.Text strong>{t('system.dictManagement.missingInDictTitle')}</Typography.Text>
+                <div style={{ marginTop: 6 }}>
+                  {enumDiff.missingInDict.length ? (
+                    enumDiff.missingInDict.map((c) => (
+                      <Tag key={c} color="blue">
+                        {c}
+                      </Tag>
+                    ))
+                  ) : (
+                    <Typography.Text type="secondary">{t('system.dictManagement.none')}</Typography.Text>
+                  )}
+                </div>
               </div>
-            </div>
-            <div>
-              <Typography.Text strong type="danger">
-                {t('system.dictManagement.missingInEnumTitle')}
+              <div>
+                <Typography.Text strong type="danger">
+                  {t('system.dictManagement.missingInEnumTitle')}
+                </Typography.Text>
+                <div style={{ marginTop: 6 }}>
+                  {enumDiff.missingInEnum.length ? (
+                    enumDiff.missingInEnum.map((c) => (
+                      <Tag key={c} color="red">
+                        {c}
+                      </Tag>
+                    ))
+                  ) : (
+                    <Typography.Text type="secondary">{t('system.dictManagement.none')}</Typography.Text>
+                  )}
+                </div>
+              </div>
+              <div>
+                <Typography.Text strong>{t('system.dictManagement.valueDriftTitle')}</Typography.Text>
+                <div style={{ marginTop: 6 }}>
+                  {enumDiff.valueDrift.length ? (
+                    enumDiff.valueDrift.map((c) => (
+                      <Tag key={c} color="orange">
+                        {c}
+                      </Tag>
+                    ))
+                  ) : (
+                    <Typography.Text type="secondary">{t('system.dictManagement.none')}</Typography.Text>
+                  )}
+                </div>
+              </div>
+              <Typography.Text type="secondary">
+                {t('system.dictManagement.syncIdempotent')}
               </Typography.Text>
-              <div style={{ marginTop: 6 }}>
-                {enumDiff.missingInEnum.length ? (
-                  enumDiff.missingInEnum.map((c) => (
-                    <Tag key={c} color="red">
-                      {c}
-                    </Tag>
-                  ))
-                ) : (
-                  <Typography.Text type="secondary">{t('system.dictManagement.none')}</Typography.Text>
-                )}
-              </div>
-            </div>
-            <div>
-              <Typography.Text strong>{t('system.dictManagement.valueDriftTitle')}</Typography.Text>
-              <div style={{ marginTop: 6 }}>
-                {enumDiff.valueDrift.length ? (
-                  enumDiff.valueDrift.map((c) => (
-                    <Tag key={c} color="orange">
-                      {c}
-                    </Tag>
-                  ))
-                ) : (
-                  <Typography.Text type="secondary">{t('system.dictManagement.none')}</Typography.Text>
-                )}
-              </div>
-            </div>
-            <Typography.Text type="secondary">
-              {t('system.dictManagement.syncIdempotent')}
-            </Typography.Text>
-          </Space>
-        )}
-      </Drawer>
+            </Space>
+          )}
+        </Drawer>
 
-      {/* 引用方清单（v1.1 §5.4）：Salesforce 式「改前先看影响」 */}
-      <Drawer
-        title={t('system.dictManagement.bindingsTitle')}
-        width={720}
-        open={bindingDrawerOpen}
-        onClose={() => setBindingDrawerOpen(false)}
-      >
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginBottom: 12 }}
-          message={t('system.dictManagement.bindingsDesc')}
-        />
-        <Table
-          rowKey="fieldId"
-          loading={bindingLoading}
-          columns={bindingColumns}
-          dataSource={bindings}
-          pagination={false}
-          size="small"
-          locale={{ emptyText: t('system.dictManagement.bindingsEmpty') }}
-        />
-      </Drawer>
-    </Row>
+        {/* 引用方清单（v1.1 §5.4）：Salesforce 式「改前先看影响」 */}
+        <Drawer
+          title={t('system.dictManagement.bindingsTitle')}
+          width={720}
+          open={bindingDrawerOpen}
+          onClose={() => setBindingDrawerOpen(false)}
+        >
+          <Alert
+            type="info"
+            showIcon
+            style={{ marginBottom: 12 }}
+            message={t('system.dictManagement.bindingsDesc')}
+          />
+          <Table
+            rowKey="fieldId"
+            loading={bindingLoading}
+            columns={bindingColumns}
+            dataSource={bindings}
+            pagination={false}
+            size="small"
+            locale={{ emptyText: t('system.dictManagement.bindingsEmpty') }}
+          />
+        </Drawer>
+      </Row>
+    </PageScaffold>
+  
   );
 };
 

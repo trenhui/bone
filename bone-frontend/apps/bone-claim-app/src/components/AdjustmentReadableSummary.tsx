@@ -261,17 +261,17 @@ export function buildReadableAdjustment(result: AdjustmentResult): ReadableAdjus
   const deductDetail =
     totalDeduct <= EPS
       ? `未触发免赔（免赔额 ${money(snapshot?.deductibleBefore)}，本案前已用 ${money(
-          snapshot?.deductibleUsedBefore,
-        )}）。`
+        snapshot?.deductibleUsedBefore,
+      )}）。`
       : snapshot
         ? `发票级 ${money(snapshot.invoiceDeduct)} + 年度免赔 ${money(
-            snapshot.deduct,
-          )}（口径 ${deductibleLabel('deductibleKind', snapshot.deductibleKind)} · ${deductibleLabel(
-            'deductibleTarget',
-            snapshot.deductibleTarget,
-          )}）+ 理算级 ${money(snapshot.adjustDeduct)}，年度已用 ${money(
-            snapshot.deductibleUsedBefore,
-          )}。`
+          snapshot.deduct,
+        )}（口径 ${deductibleLabel('deductibleKind', snapshot.deductibleKind)} · ${deductibleLabel(
+          'deductibleTarget',
+          snapshot.deductibleTarget,
+        )}）+ 理算级 ${money(snapshot.adjustDeduct)}，年度已用 ${money(
+          snapshot.deductibleUsedBefore,
+        )}。`
         : `按明细行汇总扣减 ${money(annualDeduct)}（无复算快照，口径可能不完整）。`;
 
   const hitDetail = snapshot?.ratioHits?.length
@@ -284,11 +284,11 @@ export function buildReadableAdjustment(result: AdjustmentResult): ReadableAdjus
 
   const capDetail = capped
     ? `比例赔付 ${money(ratioPayout)}，被责任限额截断 ${money(
-        capAmount,
-      )}，实付 ${money(payout)}。`
+      capAmount,
+    )}，实付 ${money(payout)}。`
     : `未触发限额截断（责任限额 ${money(snapshot?.limit)}，本案前已用 ${money(
-        snapshot?.limitUsedBefore,
-      )}，本次占用 ${money(occupied)}）。`;
+      snapshot?.limitUsedBefore,
+    )}，本次占用 ${money(occupied)}）。`;
 
   const stepSource = snapshot ? '复算快照（后端原值）' : '明细行汇总（快照缺失）';
   const steps: ReadableStep[] = [
@@ -329,14 +329,14 @@ export function buildReadableAdjustment(result: AdjustmentResult): ReadableAdjus
   const formula = snapshot
     ? snapshot.deductibleTarget === 'INVOICE_AMOUNT'
       ? `(${money(base)} − ${money(invoiceDeduct)} − ${money(annualDeduct)}) × ${ratioText} − ${money(
-          adjustDeduct,
-        )}${capped ? ' → 经限额截断' : ''} = ${money(payout)}`
+        adjustDeduct,
+      )}${capped ? ' → 经限额截断' : ''} = ${money(payout)}`
       : `(${money(base)} − ${money(invoiceDeduct)}) × ${ratioText} − ${money(annualDeduct)} − ${money(
-          adjustDeduct,
-        )}${capped ? ' → 经限额截断' : ''} = ${money(payout)}`
+        adjustDeduct,
+      )}${capped ? ' → 经限额截断' : ''} = ${money(payout)}`
     : `明细汇总：合理费用 ${money(base)} − 免赔 ${money(annualDeduct)} → 应付 ${money(
-        ratioPayout,
-      )} → 实付 ${money(payout)}`;
+      ratioPayout,
+    )} → 实付 ${money(payout)}`;
 
   const rows: ReadableLineRow[] = lines.map((line, index) => {
     const snap = parseLineSnapshot(line.inputSnapshot);
@@ -378,12 +378,12 @@ export function buildReadableAdjustment(result: AdjustmentResult): ReadableAdjus
       label: '免赔口径',
       value: snapshot
         ? `${deductibleLabel('deductibleKind', snapshot.deductibleKind)} / ${deductibleLabel(
-            'deductibleTarget',
-            snapshot.deductibleTarget,
-          )} / ${deductibleLabel('deductibleGranularity', snapshot.deductibleGranularity)} / ${deductibleLabel(
-            'deductibleBasis',
-            snapshot.deductibleBasis,
-          )}`
+          'deductibleTarget',
+          snapshot.deductibleTarget,
+        )} / ${deductibleLabel('deductibleGranularity', snapshot.deductibleGranularity)} / ${deductibleLabel(
+          'deductibleBasis',
+          snapshot.deductibleBasis,
+        )}`
         : '快照缺失，见审计明细',
     },
     {

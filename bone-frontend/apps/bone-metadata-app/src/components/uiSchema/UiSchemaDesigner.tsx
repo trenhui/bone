@@ -1067,6 +1067,7 @@ export default function UiSchemaDesigner({ entityId, entityCode, fields, onGoPub
       )}
       {narrow && leftDrawerOpen && (
         <div
+          aria-hidden="true"
           onClick={() => setLeftDrawerOpen(false)}
           style={{ position: 'fixed', inset: 0, zIndex: 1040, background: 'rgba(0,0,0,.45)' }}
         />
@@ -1292,6 +1293,11 @@ export default function UiSchemaDesigner({ entityId, entityCode, fields, onGoPub
     >
       <Input
         autoFocus
+        role="combobox"
+        aria-expanded
+        aria-controls="uis-cmd-list"
+        aria-autocomplete="list"
+        aria-activedescendant={cmdFiltered.length ? `uis-cmd-opt-${Math.min(cmdActive, cmdFiltered.length - 1)}` : undefined}
         placeholder="搜索命令，如：全屏 / 校验 / 撤销 / 跳到 结构（↑↓ 选择，Enter 执行）"
         value={cmdQuery}
         onChange={(e) => setCmdQuery(e.target.value)}
@@ -1310,7 +1316,7 @@ export default function UiSchemaDesigner({ entityId, entityCode, fields, onGoPub
         }}
         style={{ marginBottom: 10 }}
       />
-      <div style={{ maxHeight: '50vh', overflow: 'auto' }}>
+      <div role="listbox" id="uis-cmd-list" aria-label="可用命令" style={{ maxHeight: '50vh', overflow: 'auto' }}>
         {cmdFiltered.length === 0 ? (
           <Empty description="无匹配命令" />
         ) : (
@@ -1319,6 +1325,10 @@ export default function UiSchemaDesigner({ entityId, entityCode, fields, onGoPub
             return (
               <div
                 key={c.key}
+                id={`uis-cmd-opt-${idx}`}
+                role="option"
+                aria-selected={active}
+                aria-disabled={c.disabled || undefined}
                 ref={active ? cmdActiveRef : undefined}
                 onClick={() => { if (!c.disabled) { c.run(); setCmdOpen(false); } }}
                 onMouseEnter={() => setCmdActive(idx)}

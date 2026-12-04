@@ -9,7 +9,7 @@ import { subscribeLocaleChange, i18n } from '@bone/shared-utils';
 void i18n;
 import './dayjs-setup';
 import './index.css';
-import { AppAntdProvider } from './components/AppAntdProvider';
+import { BoneAppProvider } from '@bone/ui';
 
 let root: Root | null = null;
 
@@ -29,9 +29,9 @@ function render(props?: QiankunProps) {
   root = createRoot(mountNode);
   root.render(
     <React.StrictMode>
-      <AppAntdProvider>
+      <BoneAppProvider>
         <App />
-      </AppAntdProvider>
+      </BoneAppProvider>
     </React.StrictMode>,
   );
 }

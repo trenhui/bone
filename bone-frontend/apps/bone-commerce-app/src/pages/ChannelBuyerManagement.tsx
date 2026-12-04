@@ -14,7 +14,7 @@ import {
   message,
 } from 'antd';
 import { ReloadOutlined, TeamOutlined, WarningOutlined } from '@ant-design/icons';
-import { AuthButton } from '@bone/ui';
+import { PageScaffold, AuthButton } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import { normalizeTotal, formatDate } from '@bone/shared-utils';
 import { channelBuyerApi } from '../services/api';
@@ -236,117 +236,120 @@ export const ChannelBuyerManagement: React.FC = () => {
   ];
 
   return (
-    <Card
-      title="渠道买家映射"
-      extra={
-        <Space>
-          <Select
-            placeholder="渠道"
-            allowClear
-            style={{ width: 130 }}
-            value={channelCode}
-            onChange={(v) => {
-              setChannelCode(v);
-              setPage(1);
-            }}
-            options={Object.entries(CHANNEL_META).map(([value, meta]) => ({
-              value,
-              label: meta.label,
-            }))}
-          />
-          <Select
-            style={{ width: 160 }}
-            value={boundFilter}
-            onChange={(v) => {
-              setBoundFilter(v);
-              setPage(1);
-            }}
-            options={[
-              { value: 'all', label: '全部' },
-              { value: 'shadow', label: '仅待绑定（影子）' },
-              { value: 'bound', label: '仅已绑定' },
-            ]}
-          />
-          <Button icon={<ReloadOutlined />} onClick={() => void fetchRows()}>
-            刷新
-          </Button>
-        </Space>
-      }
+
+    <PageScaffold
+      title="买家映射"
     >
-      <Space style={{ marginBottom: 16 }} size="large" wrap>
-        <Statistic title="映射总数" value={total} />
-        <Statistic
-          title="本页待绑定"
-          value={rows.filter((r) => !r.bound).length}
-          prefix={<WarningOutlined />}
-        />
-        <Statistic title="本页已绑定" value={rows.filter((r) => r.bound).length} prefix={<TeamOutlined />} />
-      </Space>
-
-      <Table
-        rowKey="id"
-        loading={loading}
-        columns={columns}
-        dataSource={rows}
-        pagination={{
-          current: page,
-          pageSize,
-          total,
-          showSizeChanger: true,
-          onChange: (p, s) => {
-            setPage(p);
-            setPageSize(s);
-          },
-        }}
-      />
-
-      <Modal
-        title={
-          modal
-            ? `${modal.mode === 'bind' ? '绑定' : '改绑'}内部客户 · ${modal.row.channelBuyerNick ?? modal.row.channelBuyerId}`
-            : ''
+      <Card
+        extra={
+          <Space>
+            <Select
+              placeholder="渠道"
+              allowClear
+              style={{ width: 130 }}
+              value={channelCode}
+              onChange={(v) => {
+                setChannelCode(v);
+                setPage(1);
+              }}
+              options={Object.entries(CHANNEL_META).map(([value, meta]) => ({
+                value,
+                label: meta.label,
+              }))} />
+            <Select
+              style={{ width: 160 }}
+              value={boundFilter}
+              onChange={(v) => {
+                setBoundFilter(v);
+                setPage(1);
+              }}
+              options={[
+                { value: 'all', label: '全部' },
+                { value: 'shadow', label: '仅待绑定（影子）' },
+                { value: 'bound', label: '仅已绑定' },
+              ]} />
+            <Button icon={<ReloadOutlined />} onClick={() => void fetchRows()}>
+            刷新
+            </Button>
+          </Space>
         }
-        open={modal !== null}
-        onCancel={() => setModal(null)}
-        footer={null}
-        destroyOnHidden
       >
-        <Form form={form} layout="vertical" onFinish={(v) => void submit(v)}>
-          <Form.Item
-            name="customerId"
-            label="内部客户ID"
-            rules={[{ required: true, message: '请输入内部客户ID' }]}
-            extra="雪花 ID 为字符串，请勿用数字输入控件（会丢精度）。"
-          >
-            <Input placeholder="如 2001" />
-          </Form.Item>
-          <Form.Item name="customerName" label="客户名称（快照，便于运营识别）">
-            <Input placeholder="选填" />
-          </Form.Item>
-          {modal?.mode === 'rebind' && (
+        <Space style={{ marginBottom: 16 }} size="large" wrap>
+          <Statistic title="映射总数" value={total} />
+          <Statistic
+            title="本页待绑定"
+            value={rows.filter((r) => !r.bound).length}
+            prefix={<WarningOutlined />}
+          />
+          <Statistic title="本页已绑定" value={rows.filter((r) => r.bound).length} prefix={<TeamOutlined />} />
+        </Space>
+
+        <Table
+          rowKey="id"
+          loading={loading}
+          columns={columns}
+          dataSource={rows}
+          pagination={{
+            current: page,
+            pageSize,
+            total,
+            showSizeChanger: true,
+            onChange: (p, s) => {
+              setPage(p);
+              setPageSize(s);
+            },
+          }}
+        />
+
+        <Modal
+          title={
+            modal
+              ? `${modal.mode === 'bind' ? '绑定' : '改绑'}内部客户 · ${modal.row.channelBuyerNick ?? modal.row.channelBuyerId}`
+              : ''
+          }
+          open={modal !== null}
+          onCancel={() => setModal(null)}
+          footer={null}
+          destroyOnHidden
+        >
+          <Form form={form} layout="vertical" onFinish={(v) => void submit(v)}>
             <Form.Item
-              name="reason"
-              label="改绑原因"
-              rules={[{ required: true, message: '改绑必须填写原因（影响历史订单归属，需留痕）' }]}
+              name="customerId"
+              label="内部客户ID"
+              rules={[{ required: true, message: '请输入内部客户ID' }]}
+              extra="雪花 ID 为字符串，请勿用数字输入控件（会丢精度）。"
             >
-              <Input.TextArea rows={3} placeholder="如：售后申诉核实后确认绑错" />
+              <Input placeholder="如 2001" />
             </Form.Item>
-          )}
-          <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
-            <Space>
-              <Button onClick={() => setModal(null)}>取消</Button>
-              <AuthButton
-                code={BonePermissionCodes.COMMERCE_CHANNEL_BUYER_WRITE}
-                type="primary"
-                htmlType="submit"
-                loading={submitting}
+            <Form.Item name="customerName" label="客户名称（快照，便于运营识别）">
+              <Input placeholder="选填" />
+            </Form.Item>
+            {modal?.mode === 'rebind' && (
+              <Form.Item
+                name="reason"
+                label="改绑原因"
+                rules={[{ required: true, message: '改绑必须填写原因（影响历史订单归属，需留痕）' }]}
               >
+                <Input.TextArea rows={3} placeholder="如：售后申诉核实后确认绑错" />
+              </Form.Item>
+            )}
+            <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
+              <Space>
+                <Button onClick={() => setModal(null)}>取消</Button>
+                <AuthButton
+                  code={BonePermissionCodes.COMMERCE_CHANNEL_BUYER_WRITE}
+                  type="primary"
+                  htmlType="submit"
+                  loading={submitting}
+                >
                 提交
-              </AuthButton>
-            </Space>
-          </Form.Item>
-        </Form>
-      </Modal>
-    </Card>
+                </AuthButton>
+              </Space>
+            </Form.Item>
+          </Form>
+        </Modal>
+      </Card>
+    </PageScaffold>
+  
   );
 };

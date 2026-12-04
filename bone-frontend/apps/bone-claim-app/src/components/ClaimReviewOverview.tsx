@@ -1697,66 +1697,66 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                           const disp = dispositions[gapKey];
                           const done = disp?.disposition === 'DONE';
                           return (
-                          <tr
-                            key={s.id}
-                            tabIndex={0}
-                            data-review-risk=""
-                            data-testid={`review-risk-${s.id}`}
-                            style={done
-                              ? { background: 'transparent', borderLeft: '3px solid var(--claim-success)', opacity: 0.62 }
-                              : SIGNAL_ROW_STYLE[s.tone]}
-                          >
-                            <td className="claim-gap-priority">
-                              <span
-                                aria-label={`处理顺序 ${i + 1}`}
-                                style={{
-                                  display: 'inline-block', width: 18, height: 18, borderRadius: '50%',
-                                  fontSize: 12, lineHeight: '18px', textAlign: 'center',
-                                  background: done ? 'var(--claim-success)' : s.tone === 'block' ? 'var(--claim-error)' : 'var(--claim-warning)',
-                                  color: '#fff', fontWeight: 600,
-                                }}
-                              >{i + 1}</span>
-                            </td>
-                            <td>
-                              <Tag color={TONE_META[s.tone].color} style={{ marginInlineEnd: 6 }}>{TONE_META[s.tone].label}</Tag>
-                              <Typography.Text strong style={done ? { textDecoration: 'line-through' } : undefined}>{s.title}</Typography.Text>
-                              <div style={{ color: 'var(--claim-text-secondary)', fontSize: 12, marginTop: 2 }}>{s.fact}</div>
-                              <Typography.Text type="secondary" style={{ fontSize: 12 }}>来源：{s.source}</Typography.Text>
-                              {done && disp ? (
-                                <Tooltip title="处置人取自登录态身份（员工ID）；处置事实对同案所有人可见，可回放">
-                                  <Typography.Text type="success" style={{ display: 'block', fontSize: 12 }}>
+                            <tr
+                              key={s.id}
+                              tabIndex={0}
+                              data-review-risk=""
+                              data-testid={`review-risk-${s.id}`}
+                              style={done
+                                ? { background: 'transparent', borderLeft: '3px solid var(--claim-success)', opacity: 0.62 }
+                                : SIGNAL_ROW_STYLE[s.tone]}
+                            >
+                              <td className="claim-gap-priority">
+                                <span
+                                  aria-label={`处理顺序 ${i + 1}`}
+                                  style={{
+                                    display: 'inline-block', width: 18, height: 18, borderRadius: '50%',
+                                    fontSize: 12, lineHeight: '18px', textAlign: 'center',
+                                    background: done ? 'var(--claim-success)' : s.tone === 'block' ? 'var(--claim-error)' : 'var(--claim-warning)',
+                                    color: '#fff', fontWeight: 600,
+                                  }}
+                                >{i + 1}</span>
+                              </td>
+                              <td>
+                                <Tag color={TONE_META[s.tone].color} style={{ marginInlineEnd: 6 }}>{TONE_META[s.tone].label}</Tag>
+                                <Typography.Text strong style={done ? { textDecoration: 'line-through' } : undefined}>{s.title}</Typography.Text>
+                                <div style={{ color: 'var(--claim-text-secondary)', fontSize: 12, marginTop: 2 }}>{s.fact}</div>
+                                <Typography.Text type="secondary" style={{ fontSize: 12 }}>来源：{s.source}</Typography.Text>
+                                {done && disp ? (
+                                  <Tooltip title="处置人取自登录态身份（员工ID）；处置事实对同案所有人可见，可回放">
+                                    <Typography.Text type="success" style={{ display: 'block', fontSize: 12 }}>
                                     已处理 · 处理人 {disp.handlerId}
-                                    {disp.handlerRole ? `（${disp.handlerRole}）` : ''}
-                                    {disp.handledAt ? ` · ${formatDateTime(disp.handledAt)}` : ''}
-                                  </Typography.Text>
-                                </Tooltip>
-                              ) : null}
-                            </td>
-                            <td className="claim-gap-owner">{signalOwner(s, currentOwnerRole)}</td>
-                            <td className="claim-gap-action">
-                              <Space size={2} direction="vertical" style={{ alignItems: 'flex-end', width: '100%' }}>
-                                {s.anchor || s.tab ? (
-                                  <Tooltip title={s.action}>
-                                    <Button
-                                      type="link" size="small" className="claim-gap-link"
-                                      style={A11Y_CLICK_TARGET}
-                                      onClick={() => (s.anchor ? goAnchor(s.anchor, { onlyAbnormal: true }) : goTab(s.tab))}
-                                    >{s.action} <ArrowRightOutlined /></Button>
+                                      {disp.handlerRole ? `（${disp.handlerRole}）` : ''}
+                                      {disp.handledAt ? ` · ${formatDateTime(disp.handledAt)}` : ''}
+                                    </Typography.Text>
                                   </Tooltip>
-                                ) : (
-                                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>{s.action}</Typography.Text>
-                                )}
-                                {done ? null : (
-                                  <Button
-                                    type="link" size="small"
-                                    style={{ ...A11Y_CLICK_TARGET, padding: 0, fontSize: 11 }}
-                                    loading={dispositionSyncing === gapKey}
-                                    onClick={() => void recordDisposition(gapKey, s.id, 'DONE')}
-                                  >标记已处理</Button>
-                                )}
-                              </Space>
-                            </td>
-                          </tr>
+                                ) : null}
+                              </td>
+                              <td className="claim-gap-owner">{signalOwner(s, currentOwnerRole)}</td>
+                              <td className="claim-gap-action">
+                                <Space size={2} direction="vertical" style={{ alignItems: 'flex-end', width: '100%' }}>
+                                  {s.anchor || s.tab ? (
+                                    <Tooltip title={s.action}>
+                                      <Button
+                                        type="link" size="small" className="claim-gap-link"
+                                        style={A11Y_CLICK_TARGET}
+                                        onClick={() => (s.anchor ? goAnchor(s.anchor, { onlyAbnormal: true }) : goTab(s.tab))}
+                                      >{s.action} <ArrowRightOutlined /></Button>
+                                    </Tooltip>
+                                  ) : (
+                                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>{s.action}</Typography.Text>
+                                  )}
+                                  {done ? null : (
+                                    <Button
+                                      type="link" size="small"
+                                      style={{ ...A11Y_CLICK_TARGET, padding: 0, fontSize: 11 }}
+                                      loading={dispositionSyncing === gapKey}
+                                      onClick={() => void recordDisposition(gapKey, s.id, 'DONE')}
+                                    >标记已处理</Button>
+                                  )}
+                                </Space>
+                              </td>
+                            </tr>
                           );
                         })}
                       </tbody>
@@ -1817,110 +1817,110 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
           默认折叠为一行摘要，展开后保留逐项勾选；同源项动作只在上方缺口表出现一次。
         */}
           <div id="claim-checklist">
-          <Collapse
-            size="small"
-            style={{ marginTop: 12 }}
-            data-testid="claim-checklist-collapse"
-            items={[{
-              key: 'checklist',
-              label: (
-                <Space size={8} wrap>
-                  <Typography.Text strong>审核核对清单</Typography.Text>
-                  <Tag color={checked.length === CHECKLIST.length ? 'green' : 'default'} style={{ marginInlineEnd: 0 }}>
-                    {checked.length}/{CHECKLIST.length}
-                  </Tag>
-                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>流程自查 · 不占缺口表</Typography.Text>
-                </Space>
-              ),
-              children: (
-                <>
-                  <div style={{ marginBottom: 8 }}>
-                    <Tooltip title="勾选仅保存在本机浏览器，不写入后端审计轨迹；审批结论仍以核赔工作台为准">
-                      <Typography.Text type="secondary" style={{ fontSize: 12, cursor: 'help' }}>本地勾选</Typography.Text>
-                    </Tooltip>
-                  </div>
-            {nextUnchecked ? (
-              <div style={{ marginBottom: 10 }}>
-                <Button
-                  size="small"
-                  type="dashed"
-                  data-testid="claim-next-check"
-                  onClick={() => (nextUnchecked.tab ? goTab(nextUnchecked.tab) : goAnchor(nextUnchecked.anchor))}
-                >
+            <Collapse
+              size="small"
+              style={{ marginTop: 12 }}
+              data-testid="claim-checklist-collapse"
+              items={[{
+                key: 'checklist',
+                label: (
+                  <Space size={8} wrap>
+                    <Typography.Text strong>审核核对清单</Typography.Text>
+                    <Tag color={checked.length === CHECKLIST.length ? 'green' : 'default'} style={{ marginInlineEnd: 0 }}>
+                      {checked.length}/{CHECKLIST.length}
+                    </Tag>
+                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>流程自查 · 不占缺口表</Typography.Text>
+                  </Space>
+                ),
+                children: (
+                  <>
+                    <div style={{ marginBottom: 8 }}>
+                      <Tooltip title="勾选仅保存在本机浏览器，不写入后端审计轨迹；审批结论仍以核赔工作台为准">
+                        <Typography.Text type="secondary" style={{ fontSize: 12, cursor: 'help' }}>本地勾选</Typography.Text>
+                      </Tooltip>
+                    </div>
+                    {nextUnchecked ? (
+                      <div style={{ marginBottom: 10 }}>
+                        <Button
+                          size="small"
+                          type="dashed"
+                          data-testid="claim-next-check"
+                          onClick={() => (nextUnchecked.tab ? goTab(nextUnchecked.tab) : goAnchor(nextUnchecked.anchor))}
+                        >
                 下一个未核对：{nextUnchecked.label} <ArrowRightOutlined />
-                </Button>
-              </div>
-            ) : (
-              <div style={{ marginBottom: 10 }}>
-                <Typography.Text type="success">6 项已全部勾选（本机记录，不构成审批结论）</Typography.Text>
-              </div>
-            )}
-            <table className="claim-gap-table" aria-label="审核核对清单">
-              <thead>
-                <tr>
-                  <th className="claim-gap-priority">✓</th>
-                  <th>核对项</th>
-                  <th className="claim-gap-owner">责任</th>
-                  <th className="claim-gap-action">动作</th>
-                </tr>
-              </thead>
-              <tbody>
-                {CHECKLIST.map((item) => {
-                  const sameAsRisk = primaryRisks.some(
-                    (s) => (item.anchor && s.anchor === item.anchor) || (item.tab && s.tab === item.tab),
-                  );
-                  const itemOwner = signalOwner(
-                    { id: `check-${item.id}`, tone: 'review', title: item.label, fact: item.detail, action: '去核对', source: '审核核对清单', tab: item.tab, anchor: item.anchor },
-                    currentOwnerRole,
-                  );
-                  return (
-                    <tr key={item.id} style={checked.includes(item.id) ? { opacity: 0.6 } : undefined}>
-                      <td className="claim-gap-priority">
-                        <Checkbox
-                          checked={checked.includes(item.id)}
-                          aria-label={`核对：${item.label}`}
-                          onChange={(e) => setChecked((prev) => (
-                            e.target.checked ? [...prev, item.id] : prev.filter((id) => id !== item.id)
-                          ))}
-                        />
-                      </td>
-                      <td>
-                        <span style={{ textDecoration: checked.includes(item.id) ? 'line-through' : undefined }}>
-                          {item.label}
-                        </span>
-                        <div style={{ color: 'var(--claim-text-secondary)', fontSize: 12 }} title={item.detail}>{item.detail}</div>
-                        {sameAsRisk ? (
-                          <Typography.Text type="secondary" style={{ fontSize: 11 }}>同上方风险项</Typography.Text>
-                        ) : null}
-                      </td>
-                      <td className="claim-gap-owner">{itemOwner}</td>
-                      <td className="claim-gap-action">
-                        {!sameAsRisk && (item.tab || item.anchor) ? (
-                          <Button
-                            type="link" size="small"
-                            aria-label={`去核对：${item.label}`}
-                            style={{ ...A11Y_CLICK_TARGET, padding: '0 4px' }}
-                            onClick={() => (item.tab ? goTab(item.tab) : goAnchor(item.anchor))}
-                          >去核对</Button>
-                        ) : (
-                          <Typography.Text
-                            type="secondary"
-                            style={{ fontSize: 11 }}
-                            title={sameAsRisk ? '与上方缺口同源，动作入口在上方对应行，避免重复入口' : '该核对项无需跳转'}
-                          >
+                        </Button>
+                      </div>
+                    ) : (
+                      <div style={{ marginBottom: 10 }}>
+                        <Typography.Text type="success">6 项已全部勾选（本机记录，不构成审批结论）</Typography.Text>
+                      </div>
+                    )}
+                    <table className="claim-gap-table" aria-label="审核核对清单">
+                      <thead>
+                        <tr>
+                          <th className="claim-gap-priority">✓</th>
+                          <th>核对项</th>
+                          <th className="claim-gap-owner">责任</th>
+                          <th className="claim-gap-action">动作</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {CHECKLIST.map((item) => {
+                          const sameAsRisk = primaryRisks.some(
+                            (s) => (item.anchor && s.anchor === item.anchor) || (item.tab && s.tab === item.tab),
+                          );
+                          const itemOwner = signalOwner(
+                            { id: `check-${item.id}`, tone: 'review', title: item.label, fact: item.detail, action: '去核对', source: '审核核对清单', tab: item.tab, anchor: item.anchor },
+                            currentOwnerRole,
+                          );
+                          return (
+                            <tr key={item.id} style={checked.includes(item.id) ? { opacity: 0.6 } : undefined}>
+                              <td className="claim-gap-priority">
+                                <Checkbox
+                                  checked={checked.includes(item.id)}
+                                  aria-label={`核对：${item.label}`}
+                                  onChange={(e) => setChecked((prev) => (
+                                    e.target.checked ? [...prev, item.id] : prev.filter((id) => id !== item.id)
+                                  ))}
+                                />
+                              </td>
+                              <td>
+                                <span style={{ textDecoration: checked.includes(item.id) ? 'line-through' : undefined }}>
+                                  {item.label}
+                                </span>
+                                <div style={{ color: 'var(--claim-text-secondary)', fontSize: 12 }} title={item.detail}>{item.detail}</div>
+                                {sameAsRisk ? (
+                                  <Typography.Text type="secondary" style={{ fontSize: 11 }}>同上方风险项</Typography.Text>
+                                ) : null}
+                              </td>
+                              <td className="claim-gap-owner">{itemOwner}</td>
+                              <td className="claim-gap-action">
+                                {!sameAsRisk && (item.tab || item.anchor) ? (
+                                  <Button
+                                    type="link" size="small"
+                                    aria-label={`去核对：${item.label}`}
+                                    style={{ ...A11Y_CLICK_TARGET, padding: '0 4px' }}
+                                    onClick={() => (item.tab ? goTab(item.tab) : goAnchor(item.anchor))}
+                                  >去核对</Button>
+                                ) : (
+                                  <Typography.Text
+                                    type="secondary"
+                                    style={{ fontSize: 11 }}
+                                    title={sameAsRisk ? '与上方缺口同源，动作入口在上方对应行，避免重复入口' : '该核对项无需跳转'}
+                                  >
                             —
-                          </Typography.Text>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-                </>
-              ),
-            }]}
-          />
+                                  </Typography.Text>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </>
+                ),
+              }]}
+            />
           </div>
         </Card>
 
@@ -2011,157 +2011,157 @@ export function ClaimReviewOverview(props: ClaimReviewOverviewProps): ReactEleme
                 label: `人员扩展与影像（${evidenceDigest.total} 张 · ${evidenceDigest.unverified} 张待核验）`,
                 children: (
                   <>
-            {/* 干系人扩展信息补录：只在已加载到人员时显示，避免把「读取失败」误做成可编辑的空白表单。 */}
-            {partiesLoaded && augment.stakeholders.length > 0 ? (
-              <div
-                data-testid="stakeholder-profile-list"
-                style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 }}
-              >
-                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                    {/* 干系人扩展信息补录：只在已加载到人员时显示，避免把「读取失败」误做成可编辑的空白表单。 */}
+                    {partiesLoaded && augment.stakeholders.length > 0 ? (
+                      <div
+                        data-testid="stakeholder-profile-list"
+                        style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 }}
+                      >
+                        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                   人员扩展信息（关系 / 受益份额 / 对公主体）
-                </Typography.Text>
-                {augment.stakeholders.map((s) => (
-                  <StakeholderProfileModal
-                    key={s.stakeholderId}
-                    claimId={claimId}
-                    row={s}
-                    buttonLabel={profileButtonLabel(augment.stakeholders, s)}
-                    onUpdated={onStakeholderUpdated}
-                  />
-                ))}
-              </div>
-            ) : null}
-            {/* 核心单证缩略图：TPA 审核最高频动作是看图核票，不能只藏在材料 Tab 里 */}
-            {previewDocs.length > 0 ? (
-              <div>
-                {/*
+                        </Typography.Text>
+                        {augment.stakeholders.map((s) => (
+                          <StakeholderProfileModal
+                            key={s.stakeholderId}
+                            claimId={claimId}
+                            row={s}
+                            buttonLabel={profileButtonLabel(augment.stakeholders, s)}
+                            onUpdated={onStakeholderUpdated}
+                          />
+                        ))}
+                      </div>
+                    ) : null}
+                    {/* 核心单证缩略图：TPA 审核最高频动作是看图核票，不能只藏在材料 Tab 里 */}
+                    {previewDocs.length > 0 ? (
+                      <div>
+                        {/*
                   集合口径先行：9 张影像的「待核验·已锁定·置信度未提供」往往完全相同，
                   逐张重复三行微字信息量为零，还会把真正的异常淹掉。这里先给一行集合事实，
                   卡片内只在偏离集合常态时才标状态，异常自然跳出来。
                 */}
-                <div
-                  data-testid="claim-doc-digest"
-                  style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}
-                >
-                  <Typography.Text style={{ fontSize: 12 }}>
+                        <div
+                          data-testid="claim-doc-digest"
+                          style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}
+                        >
+                          <Typography.Text style={{ fontSize: 12 }}>
                     影像 {evidenceDigest.total} 张 · 已锁定 {evidenceDigest.locked}/{evidenceDigest.total}
-                    {evidenceDigest.verified > 0 ? ` · 已核验 ${evidenceDigest.verified}` : ''}
-                  </Typography.Text>
-                  {/*
+                            {evidenceDigest.verified > 0 ? ` · 已核验 ${evidenceDigest.verified}` : ''}
+                          </Typography.Text>
+                          {/*
                     每个分句带「·」前缀：原来靠 10px 间隙分隔，窄屏读起来像「已锁定 9/9 9 张待核验」一串数字。
                     状态语义由文案承载，不用浅橙字（对比度不足）。
                   */}
-                  {evidenceDigest.unverified > 0 ? (
-                    <Typography.Text style={{ fontSize: 12, fontWeight: 600 }}>
+                          {evidenceDigest.unverified > 0 ? (
+                            <Typography.Text style={{ fontSize: 12, fontWeight: 600 }}>
                       · {evidenceDigest.unverified} 张待核验
-                    </Typography.Text>
-                  ) : null}
-                  {evidenceDigest.lowConfidence > 0 ? (
-                    <Typography.Text style={{ fontSize: 12, color: 'var(--claim-error)' }}>
+                            </Typography.Text>
+                          ) : null}
+                          {evidenceDigest.lowConfidence > 0 ? (
+                            <Typography.Text style={{ fontSize: 12, color: 'var(--claim-error)' }}>
                       · {evidenceDigest.lowConfidence} 张 OCR 低置信
-                    </Typography.Text>
-                  ) : null}
-                  {evidenceDigest.clarityAbnormal > 0 ? (
-                    <Typography.Text style={{ fontSize: 12, color: 'var(--claim-error)' }}>
+                            </Typography.Text>
+                          ) : null}
+                          {evidenceDigest.clarityAbnormal > 0 ? (
+                            <Typography.Text style={{ fontSize: 12, color: 'var(--claim-error)' }}>
                       · {evidenceDigest.clarityAbnormal} 张清晰度不足
-                    </Typography.Text>
-                  ) : null}
-                  {/* 「未提供」必须显式说出来：静默缺失会被当成高置信 */}
-                  {evidenceDigest.confidenceMissing > 0 ? (
-                    <Tooltip title="后端未返回 OCR 置信度；未提供不等于高置信，模糊件仍须人看。">
-                      <Typography.Text type="secondary" style={{ fontSize: 12, cursor: 'help' }}>
+                            </Typography.Text>
+                          ) : null}
+                          {/* 「未提供」必须显式说出来：静默缺失会被当成高置信 */}
+                          {evidenceDigest.confidenceMissing > 0 ? (
+                            <Tooltip title="后端未返回 OCR 置信度；未提供不等于高置信，模糊件仍须人看。">
+                              <Typography.Text type="secondary" style={{ fontSize: 12, cursor: 'help' }}>
                         · {evidenceDigest.confidenceMissing} 张未提供置信度（≠高置信）
-                      </Typography.Text>
-                    </Tooltip>
-                  ) : null}
-                  {evidenceDigest.total > previewDocs.length ? (
-                    <Button type="link" size="small" style={{ padding: 0, height: 'auto' }} onClick={() => goTab('material')}>
+                              </Typography.Text>
+                            </Tooltip>
+                          ) : null}
+                          {evidenceDigest.total > previewDocs.length ? (
+                            <Button type="link" size="small" style={{ padding: 0, height: 'auto' }} onClick={() => goTab('material')}>
                       查看全部 {evidenceDigest.total} 张 <ArrowRightOutlined />
-                    </Button>
-                  ) : null}
-                </div>
-                {missingImageRefs.size > 0 ? (
-                  /* 历史种子曾引用已被清理的 MinIO 对象：是数据缺失，不是文件服务不可用。 */
-                  <Typography.Text
-                    style={{ display: 'block', fontSize: 12, color: 'var(--claim-error)', marginBottom: 6 }}
-                  >
-                    {missingImageRefs.size} 张影像对象不存在（文件服务正常）；请到材料与 OCR 页核对来源。
-                  </Typography.Text>
-                ) : null}
-                {previewAllMissing ? null : (
-                  <div
-                    data-testid="claim-doc-strip"
-                    style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'stretch' }}
-                  >
-                    {previewDocs.map((doc) => {
-                      const label = doc.docType ? CORE_DOC_LABEL[doc.docType] ?? doc.docType : '未分类';
-                      const ocrOk = doc.ocrStatus === 'DONE' && doc.verifyValid === 'VALID';
-                      const lockText = doc.locked ? '已锁定' : '未锁定';
-                      const tier = ocrConfidenceTier(doc.ocrConfidence);
-                      // 个体异常；但若整条缩略图全部异常，逐张标橙等于没标，交给上方聚合行说
-                      const deviates = !ocrOk || !doc.locked;
-                      const markAbnormal = deviates && !allDocsDeviate;
-                      return (
-                        <button
-                          key={doc.id}
-                          type="button"
-                          onClick={() => goTab('material')}
-                          title={`${label} · ${ocrOk ? '已解析' : '待核验'} · ${lockText}${tier ? ` · ${tier.label}` : ' · 置信度未提供'}`}
-                          aria-label={`查看${label}（${ocrOk ? '已解析' : '待核验'}，${lockText}${tier ? `，${tier.label}` : '，置信度未提供'}）`}
-                          style={{
-                            display: 'flex', flexDirection: 'column', gap: 3, padding: 4,
-                            background: 'var(--claim-bg)', border: markAbnormal ? '1px solid var(--claim-warning)' : '1px solid var(--claim-border)',
-                            borderRadius: 6, cursor: 'pointer', width: 80,
-                          }}
-                        >
-                          {isPreviewableImage(doc.fileRef) && doc.fileRef && missingImageRefs.has(doc.fileRef) ? (
-                            <span                           style={{
-                              width: 76, height: 48, borderRadius: 4, background: 'var(--claim-fill)',
-                              display: 'flex', alignItems: 'center', justifyContent: 'center',
-                              color: 'var(--claim-text-secondary)', fontSize: 12,
-                            }}>对象缺失</span>
-                          ) : isPreviewableImage(doc.fileRef) ? (
-                            <EvidenceImage
-                              fileRef={doc.fileRef}
-                              alt={label}
-                              onFailure={(kind) => handleImageFailure(doc.fileRef, kind)}
-                              style={{
-                                width: 76, height: 48, objectFit: 'cover', borderRadius: 4,
-                                display: 'block', background: 'var(--claim-fill)',
-                              }}
-                            />
-                          ) : (
-                            <span                           style={{
-                              width: 76, height: 48, borderRadius: 4, background: 'var(--claim-fill)',
-                              display: 'flex', alignItems: 'center', justifyContent: 'center',
-                              color: 'var(--claim-text-secondary)', fontSize: 12,
-                            }}>{label.slice(0, 2)}</span>
-                          )}
-                          <span style={{
-                            fontSize: 12, color: 'var(--claim-text)', whiteSpace: 'nowrap',
-                            overflow: 'hidden', textOverflow: 'ellipsis',
-                          }}>{label}</span>
-                          {markAbnormal ? (
-                            <span style={{ fontSize: 10, color: ocrOk ? 'var(--claim-success)' : 'var(--claim-warning)' }}>
-                              {ocrOk ? '已解析' : '待核验'} · {lockText}
-                            </span>
+                            </Button>
                           ) : null}
-                          {/* 置信度只在后端确实给出数值时成档；未提供改由上方聚合行统一说明，不再逐张挂灰标签 */}
-                          {tier ? (
-                            <Tag
-                              color={tier.color}
-                              style={{ marginInlineEnd: 0, padding: '0 4px', fontSize: 10, lineHeight: '16px' }}
-                            >
-                              {tier.label}
-                            </Tag>
-                          ) : null}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            ) : null}
+                        </div>
+                        {missingImageRefs.size > 0 ? (
+                        /* 历史种子曾引用已被清理的 MinIO 对象：是数据缺失，不是文件服务不可用。 */
+                          <Typography.Text
+                            style={{ display: 'block', fontSize: 12, color: 'var(--claim-error)', marginBottom: 6 }}
+                          >
+                            {missingImageRefs.size} 张影像对象不存在（文件服务正常）；请到材料与 OCR 页核对来源。
+                          </Typography.Text>
+                        ) : null}
+                        {previewAllMissing ? null : (
+                          <div
+                            data-testid="claim-doc-strip"
+                            style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'stretch' }}
+                          >
+                            {previewDocs.map((doc) => {
+                              const label = doc.docType ? CORE_DOC_LABEL[doc.docType] ?? doc.docType : '未分类';
+                              const ocrOk = doc.ocrStatus === 'DONE' && doc.verifyValid === 'VALID';
+                              const lockText = doc.locked ? '已锁定' : '未锁定';
+                              const tier = ocrConfidenceTier(doc.ocrConfidence);
+                              // 个体异常；但若整条缩略图全部异常，逐张标橙等于没标，交给上方聚合行说
+                              const deviates = !ocrOk || !doc.locked;
+                              const markAbnormal = deviates && !allDocsDeviate;
+                              return (
+                                <button
+                                  key={doc.id}
+                                  type="button"
+                                  onClick={() => goTab('material')}
+                                  title={`${label} · ${ocrOk ? '已解析' : '待核验'} · ${lockText}${tier ? ` · ${tier.label}` : ' · 置信度未提供'}`}
+                                  aria-label={`查看${label}（${ocrOk ? '已解析' : '待核验'}，${lockText}${tier ? `，${tier.label}` : '，置信度未提供'}）`}
+                                  style={{
+                                    display: 'flex', flexDirection: 'column', gap: 3, padding: 4,
+                                    background: 'var(--claim-bg)', border: markAbnormal ? '1px solid var(--claim-warning)' : '1px solid var(--claim-border)',
+                                    borderRadius: 6, cursor: 'pointer', width: 80,
+                                  }}
+                                >
+                                  {isPreviewableImage(doc.fileRef) && doc.fileRef && missingImageRefs.has(doc.fileRef) ? (
+                                    <span                           style={{
+                                      width: 76, height: 48, borderRadius: 4, background: 'var(--claim-fill)',
+                                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                      color: 'var(--claim-text-secondary)', fontSize: 12,
+                                    }}>对象缺失</span>
+                                  ) : isPreviewableImage(doc.fileRef) ? (
+                                    <EvidenceImage
+                                      fileRef={doc.fileRef}
+                                      alt={label}
+                                      onFailure={(kind) => handleImageFailure(doc.fileRef, kind)}
+                                      style={{
+                                        width: 76, height: 48, objectFit: 'cover', borderRadius: 4,
+                                        display: 'block', background: 'var(--claim-fill)',
+                                      }}
+                                    />
+                                  ) : (
+                                    <span                           style={{
+                                      width: 76, height: 48, borderRadius: 4, background: 'var(--claim-fill)',
+                                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                      color: 'var(--claim-text-secondary)', fontSize: 12,
+                                    }}>{label.slice(0, 2)}</span>
+                                  )}
+                                  <span style={{
+                                    fontSize: 12, color: 'var(--claim-text)', whiteSpace: 'nowrap',
+                                    overflow: 'hidden', textOverflow: 'ellipsis',
+                                  }}>{label}</span>
+                                  {markAbnormal ? (
+                                    <span style={{ fontSize: 10, color: ocrOk ? 'var(--claim-success)' : 'var(--claim-warning)' }}>
+                                      {ocrOk ? '已解析' : '待核验'} · {lockText}
+                                    </span>
+                                  ) : null}
+                                  {/* 置信度只在后端确实给出数值时成档；未提供改由上方聚合行统一说明，不再逐张挂灰标签 */}
+                                  {tier ? (
+                                    <Tag
+                                      color={tier.color}
+                                      style={{ marginInlineEnd: 0, padding: '0 4px', fontSize: 10, lineHeight: '16px' }}
+                                    >
+                                      {tier.label}
+                                    </Tag>
+                                  ) : null}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    ) : null}
                   </>
                 ),
               }]}

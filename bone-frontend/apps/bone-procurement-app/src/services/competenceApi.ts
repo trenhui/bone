@@ -6,8 +6,10 @@ export const COMPETENCE_BASE = '/api/v1/procurement';
 const apiClient = createApiClient('');
 
 export interface PermissionExamDTO {
-  id?: number;
-  tenantId?: number;
+  // 后端 PermissionExam extends AbstractEntity<Long>，Long 经骨核全局序列化为 JSON string；
+  // 响应 DTO 必须声明 string，否则雪花 ID 超 2^53 会被静默截断（前端 ID 类型门禁 R1）。
+  id?: string;
+  tenantId?: string;
   examNo: string;
   roleKey: string;
   categoryId?: string | null;

@@ -32,7 +32,7 @@ import {
 } from '@ant-design/icons';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import dayjs from 'dayjs';
-import { AuthButton } from '@bone/ui';
+import { AuthButton, ListReport, PageScaffold } from '@bone/ui';
 import { useClaimQuery } from '../hooks/useClaimQuery';
 import { useConfirmAction } from '../hooks/useConfirmAction';
 import { useSavedViews } from '../hooks/useSavedViews';
@@ -41,7 +41,6 @@ import { PERMISSIONS } from '../constants/permissions';
 import { formatMoney } from '../services/money';
 import { ERROR_CODES } from '../constants/errorCodes';
 import { resolveErrorCode, resolveErrorMessage } from '@bone/shared-utils';
-import { PageHeader } from '../components/PageHeader';
 import { ClaimQueryBar } from '../components/ClaimQueryBar';
 import { PolicyNoLink } from '../components/PolicyNoLink';
 import { parsePolicyNoFromSearch } from '../workbench/policyDeepLinks';
@@ -332,6 +331,13 @@ export function PolicyManagementPage(): ReactElement {
   }, []);
 
   const openDetail = useCallback(async (policyNo: string, fallback: PolicyView | null = null) => {
+    // 详情与 URL 同一真源：打开时写入 `policyNo`（关闭时由 Drawer onClose 删除）。
+    // 这样列表行点击、刷新、复制分享、浏览器后退是同一套还原路径，不再只有 PolicyNoLink 写 URL。
+    const next = new URLSearchParams(searchParams);
+    if (next.get('policyNo') !== policyNo) {
+      next.set('policyNo', policyNo);
+      setSearchParams(next, { replace: true });
+    }
     setDetailPolicyNo(policyNo);
     setDetail(fallback); // 列表行兜底避免闪空白；深链进入时为 null → 显示 Spin
     setDetailLoading(true);
@@ -348,7 +354,7 @@ export function PolicyManagementPage(): ReactElement {
     }
     // 聚合详情失败不阻断基础信息，但必须把错误暴露出来并提供重试——静默降级会让运营把"接口挂了"读成"没配置"。
     void loadPolicyDetail(policyNo);
-  }, [message, loadPolicyDetail]);
+  }, [message, loadPolicyDetail, searchParams, setSearchParams]);
 
   // 深链进入时自动打开详情：详情实现仍只有下方 Drawer 一份，这里只把 URL 参数翻译成打开动作。
   useEffect(() => {
@@ -471,317 +477,315 @@ export function PolicyManagementPage(): ReactElement {
   return (
     <div>
       {!isFocusMode && (<>
-        <PageHeader
+        <PageScaffold
           title="保单管理"
-          description="维护保单的承保期间、规则开关与被保人清单。规则启用后，该保单方可接受新报案。"
-        />
-
-        <Card>
-          <Space style={{ marginBottom: 16 }} wrap>
-            <ClaimQueryBar
-              keyword={keyword}
-              onKeyword={setKeyword}
-              onRefresh={() => void load()}
-              placeholder="保单号 / 保司保单号 / 名称"
-              views={savedViews.views}
-              onApplyView={(view) => applyQueryString(view.queryString)}
-              onSaveView={(name) => savedViews.save(name, currentQueryString())}
-              onRemoveView={savedViews.remove}
-              onTogglePin={savedViews.togglePin}
-              actions={
-                <Select
-                  placeholder="规则开关"
-                  allowClear
-                  style={{ width: 160 }}
-                  value={configStatus}
-                  onChange={(v) => setFilter('configStatus', v ?? '')}
-                  options={Object.entries(POLICY_CONFIG_STATUS_META).map(([value, meta]) => ({
-                    value,
-                    label: meta.label,
-                  }))}
-                />
-              }
-            />
-            <AuthButton
-              code={PERMISSIONS.POLICY_READ}
-              icon={<DownloadOutlined />}
-              loading={exporting}
-              onClick={() => void exportCsv()}
-            >
-            导出 CSV
-            </AuthButton>
-            {/* 决策图编排是 hidden 路由（不占 IAM 菜单），从配置面下钻进入，避免功能不可达 */}
-            <AuthButton
-              code={PERMISSIONS.POLICY_READ}
-              icon={<SettingOutlined />}
-              onClick={() => navigate('/decision-graph')}
-            >
-            决策图编排
-            </AuthButton>
-            <AuthButton
-              code={PERMISSIONS.POLICY_WRITE}
-              type="primary"
-              icon={<PlusOutlined />}
-              onClick={openCreate}
-            >
-            新建保单
-            </AuthButton>
-            <AuthButton
-              code={PERMISSIONS.POLICY_WRITE}
-              icon={<UploadOutlined />}
-              onClick={() => setImportOpen(true)}
-            >
-            批量导入
-            </AuthButton>
-          </Space>
-
-          {/* 结构化筛选对齐 TPA 团险保单列表：精确单号 + 模糊公司 + 日期区间，全部进 URL 可分享可重放。 */}
-          <Space wrap size={8} style={{ marginBottom: 16 }}>
-            <Input
-              allowClear
-              aria-label="平台保单号（精确）"
-              placeholder="平台保单号（精确）"
-              style={{ width: 180 }}
-              value={query.filters.policyNo ?? ''}
-              onChange={(e) => setFilter('policyNo', e.target.value)}
-            />
-            <Input
-              allowClear
-              aria-label="保司保单号（精确）"
-              placeholder="保司保单号（精确）"
-              style={{ width: 180 }}
-              value={query.filters.insurerPolicyNo ?? ''}
-              onChange={(e) => setFilter('insurerPolicyNo', e.target.value)}
-            />
-            <Input
-              allowClear
-              aria-label="保险公司"
-              placeholder="保险公司"
-              style={{ width: 170 }}
-              value={query.filters.insuranceName ?? ''}
-              onChange={(e) => setFilter('insuranceName', e.target.value)}
-            />
-            <Input
-              allowClear
-              aria-label="投保公司"
-              placeholder="投保公司"
-              style={{ width: 170 }}
-              value={query.filters.insureName ?? ''}
-              onChange={(e) => setFilter('insureName', e.target.value)}
-            />
-            <DatePicker.RangePicker
-              aria-label="生效起区间"
-              placeholder={['生效起从', '生效起到']}
-              style={{ width: 240 }}
-              value={effectiveStartRange}
-              onChange={(range) => {
-                for (const [key, value] of dateRangeFilters('effectiveStart', range)) {
-                  setFilter(key, value);
+          subtitle="维护保单的承保期间、规则开关与被保人清单。规则启用后，该保单方可接受新报案。"
+          actions={(
+            <>
+              <AuthButton
+                code={PERMISSIONS.POLICY_READ}
+                icon={<DownloadOutlined />}
+                loading={exporting}
+                onClick={() => void exportCsv()}
+              >
+              导出 CSV
+              </AuthButton>
+              {/* 决策图编排是 hidden 路由（不占 IAM 菜单），从配置面下钻进入，避免功能不可达 */}
+              <AuthButton
+                code={PERMISSIONS.POLICY_READ}
+                icon={<SettingOutlined />}
+                onClick={() => navigate('/decision-graph')}
+              >
+              决策图编排
+              </AuthButton>
+              <AuthButton
+                code={PERMISSIONS.POLICY_WRITE}
+                type="primary"
+                icon={<PlusOutlined />}
+                onClick={openCreate}
+              >
+              新建保单
+              </AuthButton>
+              <AuthButton
+                code={PERMISSIONS.POLICY_WRITE}
+                icon={<UploadOutlined />}
+                onClick={() => setImportOpen(true)}
+              >
+              批量导入
+              </AuthButton>
+            </>
+          )}
+        >
+          <Card>
+            <Space style={{ marginBottom: 16 }} wrap>
+              <ClaimQueryBar
+                keyword={keyword}
+                onKeyword={setKeyword}
+                onRefresh={() => void load()}
+                placeholder="保单号 / 保司保单号 / 名称"
+                views={savedViews.views}
+                onApplyView={(view) => applyQueryString(view.queryString)}
+                onSaveView={(name) => savedViews.save(name, currentQueryString())}
+                onRemoveView={savedViews.remove}
+                onTogglePin={savedViews.togglePin}
+                actions={
+                  <Select
+                    placeholder="规则开关"
+                    allowClear
+                    style={{ width: 160 }}
+                    value={configStatus}
+                    onChange={(v) => setFilter('configStatus', v ?? '')}
+                    options={Object.entries(POLICY_CONFIG_STATUS_META).map(([value, meta]) => ({
+                      value,
+                      label: meta.label,
+                    }))}
+                  />
                 }
-              }}
-            />
-            <DatePicker.RangePicker
-              aria-label="生效止区间"
-              placeholder={['生效止从', '生效止到']}
-              style={{ width: 240 }}
-              value={effectiveEndRange}
-              onChange={(range) => {
-                for (const [key, value] of dateRangeFilters('effectiveEnd', range)) {
-                  setFilter(key, value);
-                }
-              }}
-            />
-          </Space>
+              />
+            </Space>
 
-          <Table<PolicyView>
-            aria-label="保单列表"
-            rowKey="policyNo"
-            loading={loading}
-            dataSource={rows}
-            size="small"
-            // 空态要给下一步动作，不能只显示 antd 默认「暂无数据」：
-            // 结构化筛选字段多，用户很容易把时间区间或精确单号填错而以为系统没数据。
-            locale={{
-              emptyText: (
-                <Space direction="vertical" size={8}>
-                  <Typography.Text type="secondary">当前筛选条件下没有保单</Typography.Text>
+            {/* 结构化筛选对齐 TPA 团险保单列表：精确单号 + 模糊公司 + 日期区间，全部进 URL 可分享可重放。 */}
+            <Space wrap size={8} style={{ marginBottom: 16 }}>
+              <Input
+                allowClear
+                aria-label="平台保单号（精确）"
+                placeholder="平台保单号（精确）"
+                style={{ width: 180 }}
+                value={query.filters.policyNo ?? ''}
+                onChange={(e) => setFilter('policyNo', e.target.value)}
+              />
+              <Input
+                allowClear
+                aria-label="保司保单号（精确）"
+                placeholder="保司保单号（精确）"
+                style={{ width: 180 }}
+                value={query.filters.insurerPolicyNo ?? ''}
+                onChange={(e) => setFilter('insurerPolicyNo', e.target.value)}
+              />
+              <Input
+                allowClear
+                aria-label="保险公司"
+                placeholder="保险公司"
+                style={{ width: 170 }}
+                value={query.filters.insuranceName ?? ''}
+                onChange={(e) => setFilter('insuranceName', e.target.value)}
+              />
+              <Input
+                allowClear
+                aria-label="投保公司"
+                placeholder="投保公司"
+                style={{ width: 170 }}
+                value={query.filters.insureName ?? ''}
+                onChange={(e) => setFilter('insureName', e.target.value)}
+              />
+              <DatePicker.RangePicker
+                aria-label="生效起区间"
+                placeholder={['生效起从', '生效起到']}
+                style={{ width: 240 }}
+                value={effectiveStartRange}
+                onChange={(range) => {
+                  for (const [key, value] of dateRangeFilters('effectiveStart', range)) {
+                    setFilter(key, value);
+                  }
+                }}
+              />
+              <DatePicker.RangePicker
+                aria-label="生效止区间"
+                placeholder={['生效止从', '生效止到']}
+                style={{ width: 240 }}
+                value={effectiveEndRange}
+                onChange={(range) => {
+                  for (const [key, value] of dateRangeFilters('effectiveEnd', range)) {
+                    setFilter(key, value);
+                  }
+                }}
+              />
+            </Space>
+
+            <ListReport<PolicyView>
+              ariaLabel="保单列表"
+              rowKey="policyNo"
+              loading={loading}
+              rows={rows}
+              // 行打开：详情抽屉与 URL 的 `policyNo` 参数互为一体（刷新/分享可还原）。
+              onRowOpen={(r) => void openDetail(r.policyNo, r)}
+              pagination={{
+                page,
+                size: pageSize,
+                total,
+                onChange: (p, s) => {
+                  setPage(p ?? 1);
+                  setSize(s ?? 10);
+                },
+              }}
+              // 空态要给下一步动作，不能只显示 antd 默认「暂无数据」：
+              // 结构化筛选字段多，用户很容易把时间区间或精确单号填错而以为系统没数据。
+              empty={{
+                title: '当前筛选条件下没有保单',
+                action: (
                   <Button size="small" onClick={resetQuery}>
                   清除筛选
                   </Button>
-                </Space>
-              ),
-            }}
-            scroll={{ x: 1400 }}
-            pagination={{
-              current: page,
-              pageSize,
-              total,
-              showSizeChanger: true,
-              showTotal: (t) => `共 ${t} 条`,
-              // 翻页走 pagination.onChange 而非 table.onChange：后者的第二参是 filters
-              // （Record<string, FilterValue|null>），在有过滤列的表里类型会漂，
-              // 写 `p.current` 拿到的是 filters 而不是分页对象。
-              onChange: (p, s) => {
-                setPage(p ?? 1);
-                setSize(s ?? 10);
-              },
-            }}
-            columns={[
-              {
-                title: '保单号',
-                dataIndex: 'policyNo',
-                width: 160,
-                fixed: 'left',
-                render: (v: string, r: PolicyView) => (
-                  <PolicyNoLink policyNo={v ?? r.policyNo} testId={`policy-no-link-${r.policyNo}`} />
                 ),
-              },
-              {
-                title: '保司保单号',
-                dataIndex: 'insurerPolicyNo',
-                width: 170,
-                ellipsis: true,
-                render: (v: string) => v || '—',
-              },
-              {
-                title: '保单名称',
-                dataIndex: 'policyName',
-                width: 200,
-                ellipsis: true,
-                render: (v: string, r: PolicyView) => (
-                  <Space size={4} wrap>
-                    <Typography.Text ellipsis={{ tooltip: v }}>{v || '—'}</Typography.Text>
-                    {/* stale 是后端已算好的"上游快照过期"事实：列表可见，避免只进导出 CSV */}
-                    {r.stale && <Tag color="red">快照过期</Tag>}
-                  </Space>
-                ),
-              },
-              {
-                title: '保单类型',
-                dataIndex: 'policyType',
-                width: 90,
-                render: (v: string) => {
-                  const meta = policyTypeLabel(v);
-                  return <Tag color={meta.color}>{meta.label}</Tag>;
+              }}
+              columns={[
+                {
+                  title: '保单号',
+                  dataIndex: 'policyNo',
+                  width: 160,
+                  fixed: 'left',
+                  render: (v: string, r: PolicyView) => (
+                    <PolicyNoLink policyNo={v ?? r.policyNo} testId={`policy-no-link-${r.policyNo}`} />
+                  ),
                 },
-              },
-              { title: '保险公司', dataIndex: 'insurerName', width: 140, ellipsis: true },
-              { title: '分公司', dataIndex: 'branchName', width: 140, ellipsis: true },
-              { title: '投保公司', dataIndex: 'insureName', width: 160, ellipsis: true },
-              {
-                title: '承保期间',
-                width: 200,
-                render: (_, r) =>
-                  `${dayjs(r.effectiveStart).format('YYYY-MM-DD')} ~ ${dayjs(r.effectiveEnd).format('YYYY-MM-DD')}`,
-              },
-              {
-                title: '等待期',
-                dataIndex: 'waitingPeriod',
-                width: 90,
-                render: (v: number) => (v > 0 ? `${v} 天` : '无'),
-              },
-              {
-                title: '被保人',
-                width: 240,
-                render: (_, r) => {
-                  const list = parseInsuredSnapshot(r.insuredSnapshot);
-                  // 个人保单 = 单人单账户：多于一人只可能是保单类型标错或名单串单，
-                  // 后果是责任额度池开到不存在的人头上。列表上直接标红，别等到发布责任才被后端拦。
-                  const individual = (r.policyType || 'GROUP') === 'INDIVIDUAL';
-                  const mismatch = individual && list.length > 1;
-                  if (list.length === 0) {
-                    return <Typography.Text type="secondary">未录入</Typography.Text>;
-                  }
-                  return (
-                    <Typography.Text
-                      type={mismatch ? 'danger' : undefined}
-                      ellipsis={{ tooltip: mismatch ? `${list.join('、')}（个人保单应为 1 人）` : list.join('、') }}
-                    >
-                      {list.length} 人（{list[0]}
-                      {list.length > 1 ? ' 等' : ''}）
-                      {mismatch ? ' · 个人保单应仅 1 人' : ''}
-                    </Typography.Text>
-                  );
+                {
+                  title: '保司保单号',
+                  dataIndex: 'insurerPolicyNo',
+                  width: 170,
+                  ellipsis: true,
+                  render: (v: string) => v || '—',
                 },
-              },
-              {
-                title: '规则开关',
-                dataIndex: 'configStatus',
-                width: 110,
-                render: (v: PolicyConfigStatus) => {
-                  const meta = POLICY_CONFIG_STATUS_META[v] ?? {
-                    color: 'default',
-                    label: v,
-                  };
-                  return <Tag color={meta.color}>{meta.label}</Tag>;
+                {
+                  title: '保单名称',
+                  dataIndex: 'policyName',
+                  width: 200,
+                  ellipsis: true,
+                  render: (v: string, r: PolicyView) => (
+                    <Space size={4} wrap>
+                      <Typography.Text ellipsis={{ tooltip: v }}>{v || '—'}</Typography.Text>
+                      {/* stale 是后端已算好的"上游快照过期"事实：列表可见，避免只进导出 CSV */}
+                      {r.stale && <Tag color="red">快照过期</Tag>}
+                    </Space>
+                  ),
                 },
-              },
-              {
-                title: '操作',
-                width: 220,
-                fixed: 'right',
-                render: (_, r) => (
-                  <Space size={4}>
-                    <AuthButton
-                      code={PERMISSIONS.POLICY_READ}
-                      type="link"
-                      size="small"
-                      icon={<EyeOutlined />}
-                      onClick={() => void openDetail(r.policyNo, r)}
-                    >
+                {
+                  title: '保单类型',
+                  dataIndex: 'policyType',
+                  width: 90,
+                  render: (v: string) => {
+                    const meta = policyTypeLabel(v);
+                    return <Tag color={meta.color}>{meta.label}</Tag>;
+                  },
+                },
+                { title: '保险公司', dataIndex: 'insurerName', width: 140, ellipsis: true },
+                { title: '分公司', dataIndex: 'branchName', width: 140, ellipsis: true },
+                { title: '投保公司', dataIndex: 'insureName', width: 160, ellipsis: true },
+                {
+                  title: '承保期间',
+                  width: 200,
+                  render: (_, r) =>
+                    `${dayjs(r.effectiveStart).format('YYYY-MM-DD')} ~ ${dayjs(r.effectiveEnd).format('YYYY-MM-DD')}`,
+                },
+                {
+                  title: '等待期',
+                  dataIndex: 'waitingPeriod',
+                  width: 90,
+                  render: (v: number) => (v > 0 ? `${v} 天` : '无'),
+                },
+                {
+                  title: '被保人',
+                  width: 240,
+                  render: (_, r) => {
+                    const list = parseInsuredSnapshot(r.insuredSnapshot);
+                    // 个人保单 = 单人单账户：多于一人只可能是保单类型标错或名单串单，
+                    // 后果是责任额度池开到不存在的人头上。列表上直接标红，别等到发布责任才被后端拦。
+                    const individual = (r.policyType || 'GROUP') === 'INDIVIDUAL';
+                    const mismatch = individual && list.length > 1;
+                    if (list.length === 0) {
+                      return <Typography.Text type="secondary">未录入</Typography.Text>;
+                    }
+                    return (
+                      <Typography.Text
+                        type={mismatch ? 'danger' : undefined}
+                        ellipsis={{ tooltip: mismatch ? `${list.join('、')}（个人保单应为 1 人）` : list.join('、') }}
+                      >
+                        {list.length} 人（{list[0]}
+                        {list.length > 1 ? ' 等' : ''}）
+                        {mismatch ? ' · 个人保单应仅 1 人' : ''}
+                      </Typography.Text>
+                    );
+                  },
+                },
+                {
+                  title: '规则开关',
+                  dataIndex: 'configStatus',
+                  width: 110,
+                  render: (v: PolicyConfigStatus) => {
+                    const meta = POLICY_CONFIG_STATUS_META[v] ?? {
+                      color: 'default',
+                      label: v,
+                    };
+                    return <Tag color={meta.color}>{meta.label}</Tag>;
+                  },
+                },
+                {
+                  title: '操作',
+                  width: 220,
+                  fixed: 'right',
+                  render: (_, r) => (
+                  // 行本身可点（进详情）；操作区拦掉冒泡，避免「点启用」顺带打开详情抽屉。
+                    <Space size={4} onClick={(event) => event.stopPropagation()}>
+                      <AuthButton
+                        code={PERMISSIONS.POLICY_READ}
+                        type="link"
+                        size="small"
+                        icon={<EyeOutlined />}
+                        onClick={() => void openDetail(r.policyNo, r)}
+                      >
                     详情
-                    </AuthButton>
-                    {/* 层级下钻：保单 → 计划配置（配置面第一层：计划 → 险种 → 责任 → 额度）。
+                      </AuthButton>
+                      {/* 层级下钻：保单 → 计划配置（配置面第一层：计划 → 险种 → 责任 → 额度）。
                       计划/险种/责任强依附保单（0093 已撤下其独立菜单），「配置」按钮是
                       唯一入口：这里把保单上下文带进去，后续层级在各自页面内逐级下钻
                       （/plan 计划行「责任配置」→ /liability?policyNo=&planId=）。 */}
-                    <AuthButton
-                      code={PERMISSIONS.POLICY_READ}
-                      type="link"
-                      size="small"
-                      icon={<SettingOutlined />}
-                      onClick={() => navigate(`/plan?policyNo=${encodeURIComponent(r.policyNo)}`)}
-                    >
+                      <AuthButton
+                        code={PERMISSIONS.POLICY_READ}
+                        type="link"
+                        size="small"
+                        icon={<SettingOutlined />}
+                        onClick={() => navigate(`/plan?policyNo=${encodeURIComponent(r.policyNo)}`)}
+                      >
                     配置
-                    </AuthButton>
-                    <AuthButton
-                      code={PERMISSIONS.POLICY_WRITE}
-                      type="link"
-                      size="small"
-                      icon={<EditOutlined />}
-                      onClick={() => openEdit(r)}
-                    >
+                      </AuthButton>
+                      <AuthButton
+                        code={PERMISSIONS.POLICY_WRITE}
+                        type="link"
+                        size="small"
+                        icon={<EditOutlined />}
+                        onClick={() => openEdit(r)}
+                      >
                     编辑
-                    </AuthButton>
-                    <AuthButton
-                      code={PERMISSIONS.POLICY_WRITE}
-                      type="link"
-                      size="small"
-                      icon={<PlayCircleOutlined />}
-                      disabled={r.configStatus === 'ACTIVE'}
-                      loading={processingKey === r.policyNo}
-                      onClick={() => toggle(r, 'activate')}
-                    >
+                      </AuthButton>
+                      <AuthButton
+                        code={PERMISSIONS.POLICY_WRITE}
+                        type="link"
+                        size="small"
+                        icon={<PlayCircleOutlined />}
+                        disabled={r.configStatus === 'ACTIVE'}
+                        loading={processingKey === r.policyNo}
+                        onClick={() => toggle(r, 'activate')}
+                      >
                     启用
-                    </AuthButton>
-                    <AuthButton
-                      code={PERMISSIONS.POLICY_WRITE}
-                      type="link"
-                      size="small"
-                      danger
-                      icon={<PauseCircleOutlined />}
-                      disabled={r.configStatus === 'PAUSE'}
-                      loading={processingKey === r.policyNo}
-                      onClick={() => toggle(r, 'pause')}
-                    >
+                      </AuthButton>
+                      <AuthButton
+                        code={PERMISSIONS.POLICY_WRITE}
+                        type="link"
+                        size="small"
+                        danger
+                        icon={<PauseCircleOutlined />}
+                        disabled={r.configStatus === 'PAUSE'}
+                        loading={processingKey === r.policyNo}
+                        onClick={() => toggle(r, 'pause')}
+                      >
                     停用
-                    </AuthButton>
-                  </Space>
-                ),
-              },
-            ]}
-          />
-        </Card>
+                      </AuthButton>
+                    </Space>
+                  ),
+                },
+              ]}
+            />
+          </Card>
+        </PageScaffold>
 
         <Modal
           title="新建保单"

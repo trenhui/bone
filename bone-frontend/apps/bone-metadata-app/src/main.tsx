@@ -4,7 +4,7 @@ import { renderWithQiankun, qiankunWindow, type QiankunProps } from 'vite-plugin
 import App from './App';
 import { subscribeLocaleChange } from '@bone/shared-utils';
 import './index.css';
-import { AppAntdProvider } from './components/AppAntdProvider';
+import { BoneAppProvider } from '@bone/ui';
 import AppErrorBoundary from './components/AppErrorBoundary';
 
 let root: Root | null = null;
@@ -25,11 +25,11 @@ function render(props?: QiankunProps) {
   root = createRoot(mountNode);
   root.render(
     <React.StrictMode>
-      <AppAntdProvider>
+      <BoneAppProvider>
         <AppErrorBoundary>
           <App />
         </AppErrorBoundary>
-      </AppAntdProvider>
+      </BoneAppProvider>
     </React.StrictMode>,
   );
 }

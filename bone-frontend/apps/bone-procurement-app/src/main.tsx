@@ -5,7 +5,7 @@ import App from './App';
 import './index.css';
 import { subscribeLocaleChange } from '@bone/shared-utils';
 import { setQiankunToken } from '@bone/shared-services';
-import { AppAntdProvider } from './components/AppAntdProvider';
+import { BoneAppProvider } from '@bone/ui';
 
 let root: Root | null = null;
 
@@ -22,9 +22,9 @@ function render(props?: QiankunProps) {
   root = createRoot(mountNode);
   root.render(
     <React.StrictMode>
-      <AppAntdProvider>
+      <BoneAppProvider>
         <App />
-      </AppAntdProvider>
+      </BoneAppProvider>
     </React.StrictMode>,
   );
 }

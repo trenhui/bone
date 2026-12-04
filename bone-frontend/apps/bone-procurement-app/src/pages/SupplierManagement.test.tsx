@@ -42,13 +42,19 @@ vi.mock('../services/supplierApi', () => ({
 }));
 
 // AuthButton 保留按钮语义但去掉权限上下文依赖，避免测试被权限体系阻断
-vi.mock('@bone/ui', () => ({
-  AuthButton: ({ children, onClick, ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement>) => (
-    <button onClick={onClick} {...stripCode(rest)}>
-      {children}
-    </button>
-  ),
-}));
+// 只替 AuthButton，其余导出（PageScaffold / ListReport 等）保留真实实现：
+// 整模块替换会让页面骨架变 undefined，页面渲染期直接抛错，断言全部失效。
+vi.mock('@bone/ui', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@bone/ui')>();
+  return {
+    ...actual,
+    AuthButton: ({ children, onClick, ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement>) => (
+      <button onClick={onClick} {...stripCode(rest)}>
+        {children}
+      </button>
+    ),
+  };
+});
 
 // 剔除自定义权限 prop（code），避免 React 未知属性告警
 function stripCode(rest: Record<string, unknown>) {

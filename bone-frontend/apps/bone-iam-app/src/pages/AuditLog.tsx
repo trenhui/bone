@@ -229,7 +229,7 @@ const AuditLogPage: React.FC = () => {
       key: 'action',
       width: 60,
       render: (_: unknown, record: AuditLog) => (
-        <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => showDetail(record)} />
+        <Button type="link" size="small" icon={<EyeOutlined />} aria-label="查看审计详情" onClick={() => showDetail(record)} />
       ),
     },
   ];

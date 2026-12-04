@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Card, Form, Input, Modal, Select, Space, Table, Tag } from 'antd';
 import { CheckOutlined, CloseOutlined, PlusOutlined } from '@ant-design/icons';
-import { AuthButton } from '@bone/ui';
+import { PageScaffold, AuthButton } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import { qualityIssueApi } from '../services/api';
 import type { QualityIssue } from '../types/governance';
@@ -98,66 +98,72 @@ const QualityIssueBoard: React.FC = () => {
   ];
 
   return (
-    <Card
-      title={`质量整改工单（未关闭 ${openCount} 单 · 发布软门禁）`}
-      extra={
-        <Space>
-          {/* 模型来自全局作用域（EntityScopeContext）：与分类 / 治理 / 字段页面共享 */}
-          <EntityScopeSelect width={240} />
-          <Select
-            allowClear
-            placeholder="状态"
-            style={{ width: 120 }}
-            onChange={(v) => setStatus(v)}
-            options={['OPEN', 'FIXED', 'CLOSED', 'IGNORED'].map((s) => ({ value: s, label: s }))}
-          />
-          <AuthButton code={BonePermissionCodes.MASTERDATA_QUALITY_WRITE} type="primary" icon={<PlusOutlined />} disabled={!entityId} onClick={() => setCreateOpen(true)}>
-            建工单
-          </AuthButton>
-        </Space>
-      }
-    >
-      <Table rowKey="id" columns={columns} dataSource={rows} pagination={{ pageSize: 10 }} />
 
-      <Modal
-        title="新建整改工单"
-        open={createOpen}
-        onCancel={() => setCreateOpen(false)}
-        destroyOnHidden
-        onOk={async () => {
-          let v: Record<string, unknown>;
-          try {
-            v = await form.validateFields();
-          } catch {
-            return; // 字段级校验错误由 Form.Item 就地展示
-          }
-          try {
-            await qualityIssueApi.create({ ...v, masterDataEntityId: entityId, assigneeId: v.assigneeId ? Number(v.assigneeId) : undefined });
-            message.success('工单已创建');
-            setCreateOpen(false);
-            form.resetFields();
-            void load(entityId, status);
-          } catch {
-            message.error('创建工单失败');
-          }
-        }}
+    <PageScaffold
+      title="质量问题"
+    >
+      <Card
+        title={`质量整改工单（未关闭 ${openCount} 单 · 发布软门禁）`}
+        extra={
+          <Space>
+            {/* 模型来自全局作用域（EntityScopeContext）：与分类 / 治理 / 字段页面共享 */}
+            <EntityScopeSelect width={240} />
+            <Select
+              allowClear
+              placeholder="状态"
+              style={{ width: 120 }}
+              onChange={(v) => setStatus(v)}
+              options={['OPEN', 'FIXED', 'CLOSED', 'IGNORED'].map((s) => ({ value: s, label: s }))}
+            />
+            <AuthButton code={BonePermissionCodes.MASTERDATA_QUALITY_WRITE} type="primary" icon={<PlusOutlined />} disabled={!entityId} onClick={() => setCreateOpen(true)}>
+            建工单
+            </AuthButton>
+          </Space>
+        }
       >
-        <Form form={form} layout="vertical">
-          <Form.Item name="issueDesc" label="问题描述" rules={[{ required: true, message: '描述不能为空' }]}>
-            <Input.TextArea rows={3} />
-          </Form.Item>
-          <Form.Item name="severity" label="严重度" initialValue="MEDIUM">
-            <Select options={['HIGH', 'MEDIUM', 'LOW'].map((s) => ({ value: s, label: s }))} />
-          </Form.Item>
-          <Form.Item name="recordId" label="关联记录ID（可空）">
-            <Input type="number" />
-          </Form.Item>
-          <Form.Item name="assigneeId" label="指派处理人ID（可空）">
-            <Input type="number" />
-          </Form.Item>
-        </Form>
-      </Modal>
-    </Card>
+        <Table rowKey="id" columns={columns} dataSource={rows} pagination={{ pageSize: 10 }} />
+
+        <Modal
+          title="新建整改工单"
+          open={createOpen}
+          onCancel={() => setCreateOpen(false)}
+          destroyOnHidden
+          onOk={async () => {
+            let v: Record<string, unknown>;
+            try {
+              v = await form.validateFields();
+            } catch {
+              return; // 字段级校验错误由 Form.Item 就地展示
+            }
+            try {
+              await qualityIssueApi.create({ ...v, masterDataEntityId: entityId, assigneeId: v.assigneeId ? Number(v.assigneeId) : undefined });
+              message.success('工单已创建');
+              setCreateOpen(false);
+              form.resetFields();
+              void load(entityId, status);
+            } catch {
+              message.error('创建工单失败');
+            }
+          }}
+        >
+          <Form form={form} layout="vertical">
+            <Form.Item name="issueDesc" label="问题描述" rules={[{ required: true, message: '描述不能为空' }]}>
+              <Input.TextArea rows={3} />
+            </Form.Item>
+            <Form.Item name="severity" label="严重度" initialValue="MEDIUM">
+              <Select options={['HIGH', 'MEDIUM', 'LOW'].map((s) => ({ value: s, label: s }))} />
+            </Form.Item>
+            <Form.Item name="recordId" label="关联记录ID（可空）">
+              <Input type="number" />
+            </Form.Item>
+            <Form.Item name="assigneeId" label="指派处理人ID（可空）">
+              <Input type="number" />
+            </Form.Item>
+          </Form>
+        </Modal>
+      </Card>
+    </PageScaffold>
+  
   );
 };
 

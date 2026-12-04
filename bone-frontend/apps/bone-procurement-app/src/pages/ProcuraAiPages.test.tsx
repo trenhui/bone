@@ -18,6 +18,21 @@ vi.mock('antd', () => {
     Title: passthrough,
   });
   return {
+    // 页面骨架用 antd 的 theme.useToken 取副标题配色；整模块替身缺 theme 会让
+    // 任何包了 PageScaffold 的页面在渲染期抛 "No theme export"（不是断言失败）。
+    theme: {
+      useToken: () => ({
+        token: {
+          colorTextSecondary: '#595959',
+          colorPrimary: '#1677ff',
+          colorError: '#cf1322',
+          colorSuccess: '#389e0d',
+          colorWarning: '#d46b08',
+          colorBgContainer: '#ffffff',
+          colorBorder: '#d9d9d9',
+        },
+      }),
+    },
     Card: ({ title, children }: { title?: string; children?: React.ReactNode }) => (
       <section>
         <h2>{title}</h2>

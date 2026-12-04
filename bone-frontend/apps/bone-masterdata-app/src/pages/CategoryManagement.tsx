@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, Card, Form, Input, InputNumber, Modal, Popconfirm, Space, Tree, TreeSelect } from 'antd';
 import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
-import { Auth, AuthButton } from '@bone/ui';
+import { PageScaffold, Auth, AuthButton } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import { categoryApi } from '../services/api';
 import type { MasterDataCategory } from '../types/governance';
@@ -150,120 +150,125 @@ const CategoryManagement: React.FC = () => {
   );
 
   return (
-    <Card
-      title="分类体系"
-      extra={
-        <Space>
-          <EntityScopeSelect width={260} />
-          <AuthButton code={BonePermissionCodes.MASTERDATA_CATEGORIES_WRITE} type="primary" icon={<PlusOutlined />} disabled={!entityId} onClick={openCreate}>
-            新建分类
-          </AuthButton>
-          <Button icon={<ReloadOutlined />} disabled={!entityId} onClick={() => void load(entityId)}>
-            刷新
-          </Button>
-        </Space>
-      }
-    >
-      {rows.length === 0 ? (
-        emptyNode
-      ) : (
-        <Tree
-          treeData={treeData}
-          // defaultExpandAll 只在首次挂载时生效，而 treeData 是异步到达的（挂载时为空数组），
-          // 直接用会导致「进来是折叠的、每次都要手点」。改用受控 expandedKeys + 数据到达后展开。
-          expandedKeys={expandedKeys}
-          onExpand={(keys) => setExpandedKeys(keys.map(String))}
-          autoExpandParent
-          titleRender={(node) => {
-            const cat = rows.find((r) => String(r.id) === node.key);
-            return (
-              <Space>
-                <span>{node.title}</span>
-                {cat && (
-                  <AuthButton code={BonePermissionCodes.MASTERDATA_CATEGORIES_WRITE} size="small" type="text" onClick={() => openEdit(cat)}>
-                    编辑
-                  </AuthButton>
-                )}
-                {/* Popconfirm 会对 children 做 cloneElement：用 <Auth> 包外层，不能把内部 Button 换成 AuthButton */}
-                <Auth code={BonePermissionCodes.MASTERDATA_CATEGORIES_WRITE}>
-                  <Popconfirm
-                    title="删除该分类？（有子分类时不可删）"
-                    onConfirm={async () => {
-                      try {
-                        await categoryApi.delete(node.key);
-                        message.success('已删除');
-                        void load(entityId);
-                      } catch {
-                        message.error('删除失败（可能存在子分类）');
-                      }
-                    }}
-                  >
-                    <Button size="small" type="text" danger>
-                      删除
-                    </Button>
-                  </Popconfirm>
-                </Auth>
-              </Space>
-            );
-          }}
-        />
-      )}
-      {loading && <div style={{ padding: '12px 0', color: 'rgba(0,0,0,0.45)' }}>加载中…</div>}
 
-      <Modal
-        title={editing ? `编辑分类 · ${editing.code}` : '新建分类'}
-        open={modalOpen}
-        onCancel={closeModal}
-        destroyOnHidden
-        onOk={submit}
+    <PageScaffold
+      title="分类管理"
+    >
+      <Card
+        extra={
+          <Space>
+            <EntityScopeSelect width={260} />
+            <AuthButton code={BonePermissionCodes.MASTERDATA_CATEGORIES_WRITE} type="primary" icon={<PlusOutlined />} disabled={!entityId} onClick={openCreate}>
+            新建分类
+            </AuthButton>
+            <Button icon={<ReloadOutlined />} disabled={!entityId} onClick={() => void load(entityId)}>
+            刷新
+            </Button>
+          </Space>
+        }
       >
-        <Form
-          key={editing ? `edit-${editing.id}` : 'create'}
-          form={form}
-          layout="vertical"
-          preserve={false}
-          initialValues={
-            editing
-              ? {
-                code: editing.code,
-                name: editing.name,
-                description: editing.description,
-                sortOrder: editing.sortOrder
-              }
-              : { sortOrder: 0 }
-          }
+        {rows.length === 0 ? (
+          emptyNode
+        ) : (
+          <Tree
+            treeData={treeData}
+            // defaultExpandAll 只在首次挂载时生效，而 treeData 是异步到达的（挂载时为空数组），
+            // 直接用会导致「进来是折叠的、每次都要手点」。改用受控 expandedKeys + 数据到达后展开。
+            expandedKeys={expandedKeys}
+            onExpand={(keys) => setExpandedKeys(keys.map(String))}
+            autoExpandParent
+            titleRender={(node) => {
+              const cat = rows.find((r) => String(r.id) === node.key);
+              return (
+                <Space>
+                  <span>{node.title}</span>
+                  {cat && (
+                    <AuthButton code={BonePermissionCodes.MASTERDATA_CATEGORIES_WRITE} size="small" type="text" onClick={() => openEdit(cat)}>
+                    编辑
+                    </AuthButton>
+                  )}
+                  {/* Popconfirm 会对 children 做 cloneElement：用 <Auth> 包外层，不能把内部 Button 换成 AuthButton */}
+                  <Auth code={BonePermissionCodes.MASTERDATA_CATEGORIES_WRITE}>
+                    <Popconfirm
+                      title="删除该分类？（有子分类时不可删）"
+                      onConfirm={async () => {
+                        try {
+                          await categoryApi.delete(node.key);
+                          message.success('已删除');
+                          void load(entityId);
+                        } catch {
+                          message.error('删除失败（可能存在子分类）');
+                        }
+                      }}
+                    >
+                      <Button size="small" type="text" danger>
+                      删除
+                      </Button>
+                    </Popconfirm>
+                  </Auth>
+                </Space>
+              );
+            }}
+          />
+        )}
+        {loading && <div style={{ padding: '12px 0', color: 'rgba(0,0,0,0.45)' }}>加载中…</div>}
+
+        <Modal
+          title={editing ? `编辑分类 · ${editing.code}` : '新建分类'}
+          open={modalOpen}
+          onCancel={closeModal}
+          destroyOnHidden
+          onOk={submit}
         >
-          <Form.Item
-            name="code"
-            label="分类编码"
-            rules={[{ required: true, message: '编码不能为空' }]}
-            extra={editing ? '编码创建后不可修改（实体内唯一）' : undefined}
+          <Form
+            key={editing ? `edit-${editing.id}` : 'create'}
+            form={form}
+            layout="vertical"
+            preserve={false}
+            initialValues={
+              editing
+                ? {
+                  code: editing.code,
+                  name: editing.name,
+                  description: editing.description,
+                  sortOrder: editing.sortOrder
+                }
+                : { sortOrder: 0 }
+            }
           >
-            <Input disabled={!!editing} />
-          </Form.Item>
-          <Form.Item name="name" label="分类名称" rules={[{ required: true, message: '名称不能为空' }]}>
-            <Input />
-          </Form.Item>
-          <Form.Item name="description" label="描述">
-            <Input.TextArea rows={2} />
-          </Form.Item>
-          <Form.Item name="sortOrder" label="排序号" extra="同级按升序排列，默认 0">
-            <InputNumber style={{ width: '100%' }} min={0} />
-          </Form.Item>
-          {!editing && (
-            <Form.Item name="parentCategoryId" label="父分类（留空=根节点）">
-              <TreeSelect
-                allowClear
-                treeDefaultExpandAll
-                placeholder="留空则创建根节点"
-                treeData={treeData}
-                fieldNames={{ label: 'title', value: 'key', children: 'children' }}
-              />
+            <Form.Item
+              name="code"
+              label="分类编码"
+              rules={[{ required: true, message: '编码不能为空' }]}
+              extra={editing ? '编码创建后不可修改（实体内唯一）' : undefined}
+            >
+              <Input disabled={!!editing} />
             </Form.Item>
-          )}
-        </Form>
-      </Modal>
-    </Card>
+            <Form.Item name="name" label="分类名称" rules={[{ required: true, message: '名称不能为空' }]}>
+              <Input />
+            </Form.Item>
+            <Form.Item name="description" label="描述">
+              <Input.TextArea rows={2} />
+            </Form.Item>
+            <Form.Item name="sortOrder" label="排序号" extra="同级按升序排列，默认 0">
+              <InputNumber style={{ width: '100%' }} min={0} />
+            </Form.Item>
+            {!editing && (
+              <Form.Item name="parentCategoryId" label="父分类（留空=根节点）">
+                <TreeSelect
+                  allowClear
+                  treeDefaultExpandAll
+                  placeholder="留空则创建根节点"
+                  treeData={treeData}
+                  fieldNames={{ label: 'title', value: 'key', children: 'children' }}
+                />
+              </Form.Item>
+            )}
+          </Form>
+        </Modal>
+      </Card>
+    </PageScaffold>
+  
   );
 };
 

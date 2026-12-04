@@ -105,7 +105,7 @@ export function ClaimQueryBar({
       )}
       {onRefresh && (
         <Tooltip title="刷新">
-          <Button icon={<ReloadOutlined />} onClick={onRefresh} />
+          <Button icon={<ReloadOutlined />} aria-label="刷新查询结果" onClick={onRefresh} />
         </Tooltip>
       )}
       {onSaveView && (
@@ -157,6 +157,7 @@ export function ClaimQueryBar({
                     type="text"
                     size="small"
                     icon={<PushpinOutlined />}
+                    aria-label={`${v.pinned ? '取消置顶' : '置顶'}视图 ${v.name}`}
                     onClick={(e) => { e.stopPropagation(); onTogglePin?.(v.id); }}
                   />
                 </Tooltip>
@@ -166,6 +167,7 @@ export function ClaimQueryBar({
                     size="small"
                     danger
                     icon={<DeleteOutlined />}
+                    aria-label={`删除视图 ${v.name}`}
                     onClick={(e) => { e.stopPropagation(); onRemoveView(v.id); }}
                   />
                 </Tooltip>

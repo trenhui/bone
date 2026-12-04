@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, createContext, useContext } from 'react';
+import { clickableProps } from '@bone/ui';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   Alert, Button, Card, Descriptions, Empty, Form, Input, InputNumber, List, Modal,
@@ -108,7 +109,15 @@ const EditableCell: React.FC<EditableCellProps> = (props) => {
   }
 
   const childNode = editable ? (
-    <div onClick={() => setEditing(true)} title="点击行内编辑" style={{ cursor: 'pointer', minHeight: 24, padding: '2px 0' }}>
+    <div
+      {...clickableProps({
+        onClick: () => setEditing(true),
+        label: `编辑单元格 ${dataIndex}`,
+        description: '按回车进入行内编辑',
+      })}
+      title="点击行内编辑"
+      style={{ minHeight: 24, padding: '2px 0' }}
+    >
       {children}
     </div>
   ) : children;
@@ -497,7 +506,7 @@ const EntityDetail: React.FC = () => {
     { title: '长度', dataIndex: 'length', key: 'length', width: 60, onCell: (record) => ({ record, dataIndex: 'length', cellType: 'number', onSave: saveFieldInline, editable: true } as unknown as React.TdHTMLAttributes<HTMLTableCellElement>), render: (v: number | null) => v ?? '—' },
     { title: '必填', dataIndex: 'required', key: 'required', width: 50, onCell: (record) => ({ record, dataIndex: 'required', cellType: 'boolean', onSave: saveFieldInline, editable: true } as unknown as React.TdHTMLAttributes<HTMLTableCellElement>), render: (v: boolean) => v ? <Tag color="red">是</Tag> : <Tag>否</Tag> },
     { title: '数据治理', key: 'governance', width: 200, render: (_: unknown, record: MetaField) => (<Space size={4} wrap>{record.pii && <Tag color="red">PII</Tag>}{record.dataClassification && <Tag color={DATA_CLASSIFICATION_MAP[record.dataClassification]?.color ?? 'default'}>{DATA_CLASSIFICATION_MAP[record.dataClassification]?.label ?? record.dataClassification}</Tag>}{record.sensitivityLevel && <Tag color={SENSITIVITY_LEVEL_MAP[record.sensitivityLevel]?.color ?? 'default'}>{record.sensitivityLevel}</Tag>}{record.dataSteward && <Tag color="blue">管家:{record.dataSteward}</Tag>}</Space>) },
-    { title: '操作', key: 'action', width: 170, render: (_, record) => (<Space><Tooltip title="查看字段详情"><Button type="link" size="small" onClick={() => openDetail(record)}>查看</Button></Tooltip><Tooltip title="编辑字段属性"><Button type="link" size="small" icon={<EditOutlined />} onClick={() => openEdit(record)} /></Tooltip>{entity?.status === 1 ? (<Tooltip title="已发布实体不可删除字段；结构性变更须先归档或回退草稿"><Button type="link" size="small" danger icon={<DeleteOutlined />} disabled /></Tooltip>) : (<Popconfirm title="确认删除？" description="删除字段可能导致业务数据异常，请谨慎操作。" onConfirm={() => handleDeleteField(record.id)}><Tooltip title="删除字段"><Button type="link" size="small" danger icon={<DeleteOutlined />} /></Tooltip></Popconfirm>)}</Space>) },
+    { title: '操作', key: 'action', width: 170, render: (_, record) => (<Space><Tooltip title="查看字段详情"><Button type="link" size="small" onClick={() => openDetail(record)}>查看</Button></Tooltip><Tooltip title="编辑字段属性"><Button type="link" size="small" icon={<EditOutlined />} aria-label="编辑字段属性" onClick={() => openEdit(record)} /></Tooltip>{entity?.status === 1 ? (<Tooltip title="已发布实体不可删除字段；结构性变更须先归档或回退草稿"><Button type="link" size="small" danger icon={<DeleteOutlined />} aria-label="删除字段（已发布实体不可删）" disabled /></Tooltip>) : (<Popconfirm title="确认删除？" description="删除字段可能导致业务数据异常，请谨慎操作。" onConfirm={() => handleDeleteField(record.id)}><Tooltip title="删除字段"><Button type="link" size="small" danger icon={<DeleteOutlined />} aria-label="删除字段" /></Tooltip></Popconfirm>)}</Space>) },
   ];
 
   if (!entity) return <div className="page"><Text>加载中...</Text></div>;

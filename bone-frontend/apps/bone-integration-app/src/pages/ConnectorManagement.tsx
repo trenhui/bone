@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Card, Table, Button, Modal, Form, Input, Select, message, Popconfirm } from 'antd';
+import { Card, Button, Modal, Form, Input, Select, message, Popconfirm } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, ReloadOutlined, CheckCircleOutlined, CloseCircleOutlined, SearchOutlined } from '@ant-design/icons';
 import { connectorApi } from '../services/api';
 import { normalizeTotal, resolveErrorMessage } from '@bone/shared-utils';
-import { Auth, AuthButton } from '@bone/ui';
+import { Auth, AuthButton, ListReport, PageScaffold } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import type { Connector, CreateConnectorReq, UpdateConnectorReq } from '../types';
 
@@ -267,43 +267,61 @@ export const ConnectorManagement: React.FC = () => {
     },
   ];
 
+  const createButton = (
+    <AuthButton
+      code={BonePermissionCodes.INTEGRATION_CONNECTORS_WRITE}
+      type="primary"
+      icon={<PlusOutlined />}
+      onClick={handleAdd}
+    >
+      新建连接器
+    </AuthButton>
+  );
+
   return (
     <div>
-      <Card
+      <PageScaffold
         title="连接器管理"
-        extra={
-          <AuthButton
-            code={BonePermissionCodes.INTEGRATION_CONNECTORS_WRITE}
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={handleAdd}
-          >
-            新建连接器
-          </AuthButton>
-        }
+        subtitle="维护与外部系统的连接配置。测试会真实调用下游一次，按写操作门禁。"
+        actions={createButton}
       >
-        <Input
-          placeholder="搜索连接器名称 / 类型"
-          prefix={<SearchOutlined />}
-          allowClear
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-          style={{ width: 300, marginBottom: 16 }}
-        />
-        <Table
-          columns={columns}
-          dataSource={filteredConnectors}
-          rowKey="id"
-          loading={loading}
-          pagination={{
-            current: page,
-            pageSize,
-            total,
-            onChange: (page) => setPage(page),
-            onShowSizeChange: (_, size) => setPageSize(size),
-          }}
-        />
-      </Card>
+        <Card>
+          <ListReport
+            ariaLabel="连接器列表"
+            rowKey="id"
+            rows={filteredConnectors}
+            columns={columns}
+            loading={loading}
+            pagination={{
+              page,
+              size: pageSize,
+              total,
+              // 分页变化后回到第 1 页：list report 的 onChange 同时给出页码与页大小，
+              // 这里保留原页面的“改页大小也重新取数”行为。
+              onChange: (nextPage, nextSize) => {
+                setPage(nextSize !== pageSize ? 1 : nextPage);
+                setPageSize(nextSize);
+              },
+            }}
+            filters={(
+              <Input
+                aria-label="搜索连接器名称或类型"
+                placeholder="搜索连接器名称 / 类型"
+                prefix={<SearchOutlined />}
+                allowClear
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                style={{ width: 300 }}
+              />
+            )}
+            empty={{
+              title: '还没有连接器',
+              description: '新建后即可在流程编排中引用。',
+              action: createButton,
+            }}
+          />
+        </Card>
+      </PageScaffold>
 
       <Modal
         title={isEdit ? '编辑连接器' : '新建连接器'}

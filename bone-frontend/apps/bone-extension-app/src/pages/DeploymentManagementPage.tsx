@@ -1,3 +1,4 @@
+import { PageScaffold } from '@bone/ui';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Card, Empty, List, Select, Spin, Tag, message } from 'antd';
 import {
@@ -45,57 +46,61 @@ const DeploymentManagementPage: React.FC = () => {
   }, []);
 
   return (
-    <Card
+
+    <PageScaffold
       title="部署管理"
-      extra={
-        <Select
-          allowClear
-          placeholder="选择插件"
-          style={{ width: 220 }}
-          value={pluginId}
-          onChange={(v) => {
-            setPluginId(v);
-            if (v != null) {
-              loadState(v).catch((e) => message.error(formatStudioError(e, '加载部署状态失败')));
-            } else {
-              setState(null);
-              setGraph(null);
-            }
-          }}
-          options={plugins.map((p) => ({ value: p.id, label: p.name }))}
-        />
-      }
     >
-      <Spin spinning={loading}>
-        {pluginId == null ? (
-          <Empty description="请选择插件查看部署状态" />
-        ) : state == null ? (
-          <Empty description="暂无部署数据" />
-        ) : (
-          <>
-            <DeploymentStateDiagram state={state} />
-            <Card size="small" title="依赖关系（详设 §12.3）" style={{ marginTop: 16 }}>
-              {graph && graph.nodes.length > 0 ? (
-                <List
-                  size="small"
-                  dataSource={graph.nodes}
-                  renderItem={(n) => (
-                    <List.Item>
-                      <Tag color={n.enabled ? 'green' : 'default'}>{n.name}</Tag>
-                      <span style={{ color: '#999' }}>
-                        {n.deploymentStatus ?? '未部署'}
-                      </span>
-                    </List.Item>
-                  )}
-                />
-              ) : (
-                <Empty description="无依赖节点" />
-              )}
-            </Card>
-          </>
-        )}
-      </Spin>
-    </Card>
+      <Card
+        extra={
+          <Select
+            allowClear
+            placeholder="选择插件"
+            style={{ width: 220 }}
+            value={pluginId}
+            onChange={(v) => {
+              setPluginId(v);
+              if (v != null) {
+                loadState(v).catch((e) => message.error(formatStudioError(e, '加载部署状态失败')));
+              } else {
+                setState(null);
+                setGraph(null);
+              }
+            }}
+            options={plugins.map((p) => ({ value: p.id, label: p.name }))} />
+        }
+      >
+        <Spin spinning={loading}>
+          {pluginId == null ? (
+            <Empty description="请选择插件查看部署状态" />
+          ) : state == null ? (
+            <Empty description="暂无部署数据" />
+          ) : (
+            <>
+              <DeploymentStateDiagram state={state} />
+              <Card size="small" title="依赖关系（详设 §12.3）" style={{ marginTop: 16 }}>
+                {graph && graph.nodes.length > 0 ? (
+                  <List
+                    size="small"
+                    dataSource={graph.nodes}
+                    renderItem={(n) => (
+                      <List.Item>
+                        <Tag color={n.enabled ? 'green' : 'default'}>{n.name}</Tag>
+                        <span style={{ color: '#999' }}>
+                          {n.deploymentStatus ?? '未部署'}
+                        </span>
+                      </List.Item>
+                    )}
+                  />
+                ) : (
+                  <Empty description="无依赖节点" />
+                )}
+              </Card>
+            </>
+          )}
+        </Spin>
+      </Card>
+    </PageScaffold>
+  
   );
 };
 

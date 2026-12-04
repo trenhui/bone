@@ -15,7 +15,7 @@ import {
   message,
 } from 'antd';
 import { CloudUploadOutlined, ReloadOutlined, SyncOutlined } from '@ant-design/icons';
-import { Auth, AuthButton } from '@bone/ui';
+import { PageScaffold, Auth, AuthButton } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import { formatDate, normalizeTotal } from '@bone/shared-utils';
 import { channelProductApi } from '../services/api';
@@ -221,126 +221,129 @@ export const ChannelProductManagement: React.FC = () => {
   ];
 
   return (
-    <Card
-      title="渠道商品上架"
-      extra={
-        <Space>
-          <Select
-            allowClear
-            placeholder="渠道筛选"
-            style={{ width: 130 }}
-            value={filterChannel || undefined}
-            onChange={(v) => {
-              setFilterChannel(v ?? '');
-              setPage(1);
-            }}
-            options={Object.keys(CHANNEL_META).map((c) => ({
-              value: c,
-              label: CHANNEL_META[c].label,
-            }))}
-          />
-          <Select
-            allowClear
-            placeholder="状态筛选"
-            style={{ width: 130 }}
-            value={filterStatus || undefined}
-            onChange={(v) => {
-              setFilterStatus(v ?? '');
-              setPage(1);
-            }}
-            options={Object.keys(LISTING_STATUS_META).map((s) => ({
-              value: s,
-              label: LISTING_STATUS_META[s].label,
-            }))}
-          />
-          <Button icon={<ReloadOutlined />} onClick={() => void fetchRows()}>
-            刷新
-          </Button>
-          <AuthButton
-            code={BonePermissionCodes.COMMERCE_PRODUCT_WRITE}
-            type="primary"
-            icon={<CloudUploadOutlined />}
-            onClick={() => setListOpen(true)}
-          >
-            商品上架
-          </AuthButton>
-        </Space>
-      }
-    >
-      <Table
-        rowKey="id"
-        loading={loading}
-        columns={columns}
-        dataSource={rows}
-        pagination={{
-          current: page,
-          pageSize,
-          total,
-          showSizeChanger: true,
-          onChange: (p, s) => {
-            setPage(p);
-            setPageSize(s);
-          },
-        }}
-      />
 
-      <Modal
-        title="商品上架到渠道"
-        open={listOpen}
-        onCancel={() => setListOpen(false)}
-        footer={null}
-        destroyOnHidden
-      >
-        <Form form={form} layout="vertical" onFinish={(v) => void submitList(v)}>
-          <Form.Item
-            name="channelCode"
-            label="渠道"
-            rules={[{ required: true, message: '请选择渠道' }]}
-          >
+    <PageScaffold
+      title="商品上架"
+    >
+      <Card
+        extra={
+          <Space>
             <Select
+              allowClear
+              placeholder="渠道筛选"
+              style={{ width: 130 }}
+              value={filterChannel || undefined}
+              onChange={(v) => {
+                setFilterChannel(v ?? '');
+                setPage(1);
+              }}
               options={Object.keys(CHANNEL_META).map((c) => ({
                 value: c,
                 label: CHANNEL_META[c].label,
-              }))}
-            />
-          </Form.Item>
-          <Form.Item
-            name="productId"
-            label="内部商品ID"
-            rules={[{ required: true, message: '请输入商品ID' }]}
-            extra="雪花 ID 为字符串，请勿用数字输入控件。"
-          >
-            <Input placeholder="如 900001" />
-          </Form.Item>
-          <Form.Item
-            name="productName"
-            label="商品名称"
-            rules={[{ required: true, message: '请输入商品名称' }]}
-          >
-            <Input placeholder="渠道侧展示标题" />
-          </Form.Item>
-          <Form.Item
-            name="listingPrice"
-            label="挂牌价"
-            rules={[{ required: true, message: '请输入挂牌价' }]}
-          >
-            <InputNumber min={0.01} step={1} precision={2} style={{ width: '100%' }} />
-          </Form.Item>
-          <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
-            <Space>
-              <Button onClick={() => setListOpen(false)}>取消</Button>
-              <AuthButton
-                code={BonePermissionCodes.COMMERCE_PRODUCT_WRITE}
-                type="primary"
-                htmlType="submit"
-                loading={submitting}
-              >
+              }))} />
+            <Select
+              allowClear
+              placeholder="状态筛选"
+              style={{ width: 130 }}
+              value={filterStatus || undefined}
+              onChange={(v) => {
+                setFilterStatus(v ?? '');
+                setPage(1);
+              }}
+              options={Object.keys(LISTING_STATUS_META).map((s) => ({
+                value: s,
+                label: LISTING_STATUS_META[s].label,
+              }))} />
+            <Button icon={<ReloadOutlined />} onClick={() => void fetchRows()}>
+            刷新
+            </Button>
+            <AuthButton
+              code={BonePermissionCodes.COMMERCE_PRODUCT_WRITE}
+              type="primary"
+              icon={<CloudUploadOutlined />}
+              onClick={() => setListOpen(true)}
+            >
+            商品上架
+            </AuthButton>
+          </Space>
+        }
+      >
+        <Table
+          rowKey="id"
+          loading={loading}
+          columns={columns}
+          dataSource={rows}
+          pagination={{
+            current: page,
+            pageSize,
+            total,
+            showSizeChanger: true,
+            onChange: (p, s) => {
+              setPage(p);
+              setPageSize(s);
+            },
+          }}
+        />
+
+        <Modal
+          title="商品上架到渠道"
+          open={listOpen}
+          onCancel={() => setListOpen(false)}
+          footer={null}
+          destroyOnHidden
+        >
+          <Form form={form} layout="vertical" onFinish={(v) => void submitList(v)}>
+            <Form.Item
+              name="channelCode"
+              label="渠道"
+              rules={[{ required: true, message: '请选择渠道' }]}
+            >
+              <Select
+                options={Object.keys(CHANNEL_META).map((c) => ({
+                  value: c,
+                  label: CHANNEL_META[c].label,
+                }))}
+              />
+            </Form.Item>
+            <Form.Item
+              name="productId"
+              label="内部商品ID"
+              rules={[{ required: true, message: '请输入商品ID' }]}
+              extra="雪花 ID 为字符串，请勿用数字输入控件。"
+            >
+              <Input placeholder="如 900001" />
+            </Form.Item>
+            <Form.Item
+              name="productName"
+              label="商品名称"
+              rules={[{ required: true, message: '请输入商品名称' }]}
+            >
+              <Input placeholder="渠道侧展示标题" />
+            </Form.Item>
+            <Form.Item
+              name="listingPrice"
+              label="挂牌价"
+              rules={[{ required: true, message: '请输入挂牌价' }]}
+            >
+              <InputNumber min={0.01} step={1} precision={2} style={{ width: '100%' }} />
+            </Form.Item>
+            <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
+              <Space>
+                <Button onClick={() => setListOpen(false)}>取消</Button>
+                <AuthButton
+                  code={BonePermissionCodes.COMMERCE_PRODUCT_WRITE}
+                  type="primary"
+                  htmlType="submit"
+                  loading={submitting}
+                >
                 提交上架
-              </AuthButton>
-            </Space>
-          </Form.Item>
-        </Form>
-      </Modal>
-    </Card>
+                </AuthButton>
+              </Space>
+            </Form.Item>
+          </Form>
+        </Modal>
+      </Card>
+    </PageScaffold>
+  
   );
 };

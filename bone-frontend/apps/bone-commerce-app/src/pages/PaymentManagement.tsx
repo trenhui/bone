@@ -14,7 +14,7 @@ import {
   message,
 } from 'antd';
 import { DollarOutlined, SearchOutlined, RollbackOutlined } from '@ant-design/icons';
-import { Auth, AuthButton } from '@bone/ui';
+import { PageScaffold, Auth, AuthButton } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import { formatDate } from '@bone/shared-utils';
 import { paymentApi } from '../services/api';
@@ -160,117 +160,123 @@ export const PaymentManagement: React.FC = () => {
   };
 
   return (
-    <div>
-      <Space direction="vertical" size={16} style={{ width: '100%' }}>
-        <Card title="发起支付">
-          <Form form={initiateForm} layout="inline" onFinish={initiate}>
-            <Form.Item
-              name="orderId"
-              rules={[{ required: true, message: '请输入订单号' }]}
-            >
-              <Input placeholder="订单号（如 761591360082935808）" style={{ width: 260 }} />
-            </Form.Item>
-            <Form.Item>
-              <AuthButton
-                code={BonePermissionCodes.ORDER_PAYMENT_WRITE}
-                type="primary"
-                htmlType="submit"
-                icon={<DollarOutlined />}
-                loading={initiating}
+
+    <PageScaffold
+      title="支付管理"
+    >
+      <div>
+        <Space direction="vertical" size={16} style={{ width: '100%' }}>
+          <Card title="发起支付">
+            <Form form={initiateForm} layout="inline" onFinish={initiate}>
+              <Form.Item
+                name="orderId"
+                rules={[{ required: true, message: '请输入订单号' }]}
               >
+                <Input placeholder="订单号（如 761591360082935808）" style={{ width: 260 }} />
+              </Form.Item>
+              <Form.Item>
+                <AuthButton
+                  code={BonePermissionCodes.ORDER_PAYMENT_WRITE}
+                  type="primary"
+                  htmlType="submit"
+                  icon={<DollarOutlined />}
+                  loading={initiating}
+                >
                 发起支付
-              </AuthButton>
-            </Form.Item>
-          </Form>
-          {lastPayUrl && (
-            <div style={{ marginTop: 12 }}>
-              <Typography.Text type="secondary">支付链接：</Typography.Text>
-              <Typography.Link href={lastPayUrl} target="_blank" rel="noreferrer">
-                {lastPayUrl}
-              </Typography.Link>
-            </div>
-          )}
-          {/* 为什么明说「不提供模拟回调」：回调端点恒签名校验，密钥只存在于服务端；
-              前端模拟等于把密钥下发浏览器。见 services/api.ts 同名注释。 */}
-          <div style={{ marginTop: 8, color: '#8c8c8c', fontSize: 12 }}>
-            说明：支付结果由渠道 server-to-server 回调推进（服务端 HMAC 验签），
-            此处不提供模拟回调；联调由回归脚本以服务端签名覆盖。
-          </div>
-        </Card>
-
-        <Card title="查询支付单">
-          <Form form={queryForm} layout="inline" onFinish={query}>
-            <Form.Item
-              name="paymentId"
-              rules={[{ required: true, message: '请输入支付单号' }]}
-            >
-              <Input placeholder="支付单号" style={{ width: 260 }} />
-            </Form.Item>
-            <Form.Item>
-              <Button
-                htmlType="submit"
-                icon={<SearchOutlined />}
-                loading={querying}
-              >
-                查询
-              </Button>
-            </Form.Item>
-          </Form>
-        </Card>
-
-        {detail && (
-          <Card
-            title={`支付单 ${detail.paymentId}`}
-            extra={
-              <Tag color={STATUS_META[detail.status]?.color ?? 'default'}>
-                {STATUS_META[detail.status]?.label ?? detail.status}
-              </Tag>
-            }
-          >
-            <Descriptions column={2} size="small" bordered>
-              <Descriptions.Item label="支付单号">{detail.paymentId}</Descriptions.Item>
-              <Descriptions.Item label="订单号">{detail.orderId}</Descriptions.Item>
-              <Descriptions.Item label="客户ID">{detail.customerId}</Descriptions.Item>
-              <Descriptions.Item label="金额">
-                ¥{Number(detail.amount).toFixed(2)}
-              </Descriptions.Item>
-              <Descriptions.Item label="支付渠道">{detail.channel || '—'}</Descriptions.Item>
-              <Descriptions.Item label="渠道流水号">
-                {detail.channelTradeNo || '—'}
-              </Descriptions.Item>
-              <Descriptions.Item label="支付时间">
-                {detail.paidAt ? formatDate(detail.paidAt) : '—'}
-              </Descriptions.Item>
-              <Descriptions.Item label="退款时间">
-                {detail.refundedAt ? formatDate(detail.refundedAt) : '—'}
-              </Descriptions.Item>
-              <Descriptions.Item label="退款金额">
-                {detail.refundAmount != null
-                  ? `¥${Number(detail.refundAmount).toFixed(2)}`
-                  : '—'}
-              </Descriptions.Item>
-              <Descriptions.Item label="创建时间">
-                {formatDate(detail.createdAt)}
-              </Descriptions.Item>
-            </Descriptions>
-
-            {detail.payUrl && (
+                </AuthButton>
+              </Form.Item>
+            </Form>
+            {lastPayUrl && (
               <div style={{ marginTop: 12 }}>
-                <Typography.Text type="secondary">支付链接：</Typography.Text>{' '}
-                <Typography.Link href={detail.payUrl} target="_blank" rel="noreferrer">
-                  {detail.payUrl}
+                <Typography.Text type="secondary">支付链接：</Typography.Text>
+                <Typography.Link href={lastPayUrl} target="_blank" rel="noreferrer">
+                  {lastPayUrl}
                 </Typography.Link>
               </div>
             )}
-
-            <RefundSection
-              paymentId={detail.paymentId}
-              status={detail.status}
-              onDone={() => query({ paymentId: detail.paymentId })}
-            />
+            {/* 为什么明说「不提供模拟回调」：回调端点恒签名校验，密钥只存在于服务端；
+              前端模拟等于把密钥下发浏览器。见 services/api.ts 同名注释。 */}
+            <div style={{ marginTop: 8, color: '#8c8c8c', fontSize: 12 }}>
+            说明：支付结果由渠道 server-to-server 回调推进（服务端 HMAC 验签），
+            此处不提供模拟回调；联调由回归脚本以服务端签名覆盖。
+            </div>
           </Card>
-        )}
-      </Space>
-    </div>
+
+          <Card title="查询支付单">
+            <Form form={queryForm} layout="inline" onFinish={query}>
+              <Form.Item
+                name="paymentId"
+                rules={[{ required: true, message: '请输入支付单号' }]}
+              >
+                <Input placeholder="支付单号" style={{ width: 260 }} />
+              </Form.Item>
+              <Form.Item>
+                <Button
+                  htmlType="submit"
+                  icon={<SearchOutlined />}
+                  loading={querying}
+                >
+                查询
+                </Button>
+              </Form.Item>
+            </Form>
+          </Card>
+
+          {detail && (
+            <Card
+              title={`支付单 ${detail.paymentId}`}
+              extra={
+                <Tag color={STATUS_META[detail.status]?.color ?? 'default'}>
+                  {STATUS_META[detail.status]?.label ?? detail.status}
+                </Tag>
+              }
+            >
+              <Descriptions column={2} size="small" bordered>
+                <Descriptions.Item label="支付单号">{detail.paymentId}</Descriptions.Item>
+                <Descriptions.Item label="订单号">{detail.orderId}</Descriptions.Item>
+                <Descriptions.Item label="客户ID">{detail.customerId}</Descriptions.Item>
+                <Descriptions.Item label="金额">
+                ¥{Number(detail.amount).toFixed(2)}
+                </Descriptions.Item>
+                <Descriptions.Item label="支付渠道">{detail.channel || '—'}</Descriptions.Item>
+                <Descriptions.Item label="渠道流水号">
+                  {detail.channelTradeNo || '—'}
+                </Descriptions.Item>
+                <Descriptions.Item label="支付时间">
+                  {detail.paidAt ? formatDate(detail.paidAt) : '—'}
+                </Descriptions.Item>
+                <Descriptions.Item label="退款时间">
+                  {detail.refundedAt ? formatDate(detail.refundedAt) : '—'}
+                </Descriptions.Item>
+                <Descriptions.Item label="退款金额">
+                  {detail.refundAmount != null
+                    ? `¥${Number(detail.refundAmount).toFixed(2)}`
+                    : '—'}
+                </Descriptions.Item>
+                <Descriptions.Item label="创建时间">
+                  {formatDate(detail.createdAt)}
+                </Descriptions.Item>
+              </Descriptions>
+
+              {detail.payUrl && (
+                <div style={{ marginTop: 12 }}>
+                  <Typography.Text type="secondary">支付链接：</Typography.Text>{' '}
+                  <Typography.Link href={detail.payUrl} target="_blank" rel="noreferrer">
+                    {detail.payUrl}
+                  </Typography.Link>
+                </div>
+              )}
+
+              <RefundSection
+                paymentId={detail.paymentId}
+                status={detail.status}
+                onDone={() => query({ paymentId: detail.paymentId })}
+              />
+            </Card>
+          )}
+        </Space>
+      </div>
+    </PageScaffold>
+  
   );
 };

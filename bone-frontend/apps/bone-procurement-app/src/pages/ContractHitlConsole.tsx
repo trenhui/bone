@@ -1,3 +1,4 @@
+import { PageScaffold } from '@bone/ui';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, Card, Descriptions, Input, Select, Space, Typography } from 'antd';
 import { useSearchParams } from 'react-router-dom';
@@ -60,14 +61,16 @@ const ContractHitlConsole: React.FC = () => {
 
   if (!reviewId) {
     return (
-      <Card title="合同人工终决">
-        <Alert
-          type="warning"
-          showIcon
-          message="缺少审查编号，无法终决"
-          description="请在 URL 中显式提供 reviewId；不接受默认审查或自报结论。"
-        />
-      </Card>
+      <PageScaffold title="合同人工终决">
+        <Card>
+          <Alert
+            type="warning"
+            showIcon
+            message="缺少审查编号，无法终决"
+            description="请在 URL 中显式提供 reviewId；不接受默认审查或自报结论。"
+          />
+        </Card>
+      </PageScaffold>
     );
   }
 
@@ -90,60 +93,66 @@ const ContractHitlConsole: React.FC = () => {
   };
 
   return (
-    <Card title="合同人工终决" loading={!report && !error}>
-      {error && <Alert type="error" message={error} showIcon />}
-      {report && !error && (
-        <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-          <Descriptions bordered size="small" column={1}>
-            <Descriptions.Item label="审查编号">{report.reviewId}</Descriptions.Item>
-            <Descriptions.Item label="合同编号">{report.contractNo}</Descriptions.Item>
-            <Descriptions.Item label="审查状态">{report.status}</Descriptions.Item>
-            <Descriptions.Item label="AI 建议风险">{displayRiskLevel(report.riskLevel)}</Descriptions.Item>
-            <Descriptions.Item label="AI 参与情况">
-              {disclosure
-                ? resolveDisclosureText(
-                  disclosure.aiAvailableCode,
-                  disclosure.disclosureText,
-                )
-                : '无法确认'}
-              {disclosure ? `（原始码：${disclosure.aiAvailableCode}）` : ''}
-            </Descriptions.Item>
-            <Descriptions.Item label="人工终决状态">
-              {report.humanFinalized ? '已终决' : '待人工终决'}
-            </Descriptions.Item>
-            <Descriptions.Item label="人工终决理由">{report.humanReason ?? '尚未终决'}</Descriptions.Item>
-          </Descriptions>
 
-          <Typography.Text type="secondary">
+    <PageScaffold
+      title="合同人工终决"
+    >
+      <Card  loading={!report && !error}>
+        {error && <Alert type="error" message={error} showIcon />}
+        {report && !error && (
+          <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+            <Descriptions bordered size="small" column={1}>
+              <Descriptions.Item label="审查编号">{report.reviewId}</Descriptions.Item>
+              <Descriptions.Item label="合同编号">{report.contractNo}</Descriptions.Item>
+              <Descriptions.Item label="审查状态">{report.status}</Descriptions.Item>
+              <Descriptions.Item label="AI 建议风险">{displayRiskLevel(report.riskLevel)}</Descriptions.Item>
+              <Descriptions.Item label="AI 参与情况">
+                {disclosure
+                  ? resolveDisclosureText(
+                    disclosure.aiAvailableCode,
+                    disclosure.disclosureText,
+                  )
+                  : '无法确认'}
+                {disclosure ? `（原始码：${disclosure.aiAvailableCode}）` : ''}
+              </Descriptions.Item>
+              <Descriptions.Item label="人工终决状态">
+                {report.humanFinalized ? '已终决' : '待人工终决'}
+              </Descriptions.Item>
+              <Descriptions.Item label="人工终决理由">{report.humanReason ?? '尚未终决'}</Descriptions.Item>
+            </Descriptions>
+
+            <Typography.Text type="secondary">
             AI 结论仅作待复核建议；复核人与租户由后端按登录态权威记录，前端不自报。
-          </Typography.Text>
+            </Typography.Text>
 
-          {canFinalize(report) ? (
-            <Space direction="vertical" style={{ width: '100%' }}>
-              <Input.TextArea
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder="请填写人工终决理由"
-                rows={3}
-              />
-              <Select
-                value={risk}
-                onChange={setRisk}
-                options={FINAL_RISK_LEVELS.map((level) => ({
-                  value: level,
-                  label: displayRiskLevel(level),
-                }))}
-              />
-              <Button type="primary" loading={submitting} onClick={finalize}>
+            {canFinalize(report) ? (
+              <Space direction="vertical" style={{ width: '100%' }}>
+                <Input.TextArea
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder="请填写人工终决理由"
+                  rows={3}
+                />
+                <Select
+                  value={risk}
+                  onChange={setRisk}
+                  options={FINAL_RISK_LEVELS.map((level) => ({
+                    value: level,
+                    label: displayRiskLevel(level),
+                  }))}
+                />
+                <Button type="primary" loading={submitting} onClick={finalize}>
                 提交人工终决
-              </Button>
-            </Space>
-          ) : (
-            <Alert type="info" showIcon message="该审查已人工终决，不可由他人覆写。" />
-          )}
-        </Space>
-      )}
-    </Card>
+                </Button>
+              </Space>
+            ) : (
+              <Alert type="info" showIcon message="该审查已人工终决，不可由他人覆写。" />
+            )}
+          </Space>
+        )}
+      </Card>
+    </PageScaffold>
+  
   );
 };
 

@@ -19,21 +19,38 @@ const {
   pushResponseHandler,
   throughInterceptors,
 } = vi.hoisted(() => {
-  const handlers: Array<(r: unknown) => unknown> = [];
-  const apply = (r: unknown) => handlers.reduce((acc, h) => h(acc), r);
+  /**
+   * 按 axios 语义成对保存拦截器：`use(onFulfilled, onRejected)`。
+   *
+   * 早先这里只保存 onFulfilled 并用数组 reduce 串起来，于是**只会跑成功路径**：
+   * 共享 apiClient 对「2xx + success:false」抛出的普通 Error 会直接越过后续 onRejected，
+   * 消费端的错误归一拦截器在单测里形同不存在（真机却生效）——测试与运行时两套行为。
+   */
+  type Pair = {
+    onFulfilled?: (v: unknown) => unknown;
+    onRejected?: (e: unknown) => unknown;
+  };
+  const handlers: Pair[] = [];
+  const applyChain = (initial: Promise<unknown>) =>
+    handlers.reduce<Promise<unknown>>(
+      (p, h) => p.then(h.onFulfilled, h.onRejected),
+      initial,
+    );
   return {
     mockGet: vi.fn(),
     mockPost: vi.fn(),
     mockPut: vi.fn(),
     mockDelete: vi.fn(),
-    applyResponseInterceptors: apply,
-    pushResponseHandler: (h: (r: unknown) => unknown) => {
-      handlers.push(h);
+    pushResponseHandler: (onFulfilled?: unknown, onRejected?: unknown) => {
+      handlers.push({
+        onFulfilled: typeof onFulfilled === 'function' ? (onFulfilled as Pair['onFulfilled']) : undefined,
+        onRejected: typeof onRejected === 'function' ? (onRejected as Pair['onRejected']) : undefined,
+      });
     },
     throughInterceptors:
-        (fn: (...args: unknown[]) => unknown) =>
-          (...args: unknown[]) =>
-            Promise.resolve(fn(...args)).then(apply),
+      (fn: (...args: unknown[]) => unknown) =>
+        (...args: unknown[]) =>
+          applyChain(Promise.resolve().then(() => fn(...args))),
   };
 });
 
@@ -47,8 +64,8 @@ vi.mock('axios', () => ({
       interceptors: {
         request: { use: vi.fn() },
         response: {
-          use: (onFulfilled: (r: unknown) => unknown) => {
-            pushResponseHandler(onFulfilled);
+          use: (onFulfilled?: unknown, onRejected?: unknown) => {
+            pushResponseHandler(onFulfilled, onRejected);
           },
         },
       },

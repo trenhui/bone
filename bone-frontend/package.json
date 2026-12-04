@@ -18,7 +18,8 @@
     "lint": "npm run lint --workspaces --if-present",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:extension-app": "npm run test --workspace=bone-extension-app -- --run"
+    "test:extension-app": "npm run test --workspace=bone-extension-app -- --run",
+    "audit:a11y": "node ../scripts/e2e/ui/a11y-static-audit.mjs --check"
   },
   "overrides": {
     "antd": "5.27.6",

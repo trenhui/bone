@@ -10,10 +10,29 @@ vi.mock('antd', () => {
   const passthrough = ({ children }: { children?: React.ReactNode }) => <div>{children}</div>;
   const Descriptions = Object.assign(passthrough, { Item: passthrough });
   const Typography = Object.assign(passthrough, {
+    // 页面骨架用 Typography.Title 渲染标题；缺它会渲染成 undefined 并整页抛错。
+    Title: passthrough,
     Paragraph: passthrough,
     Text: passthrough,
   });
+  // 骨架的标题用 Typography.Title；替身只给了 Text/Paragraph，缺 Title 会渲染成 undefined。
+  Object.assign(Typography, { Title: passthrough });
   return {
+    // 页面骨架用 antd 的 theme.useToken 取副标题配色；整模块替身缺 theme 会让
+    // 任何包了 PageScaffold 的页面在渲染期抛 "No theme export"（不是断言失败）。
+    theme: {
+      useToken: () => ({
+        token: {
+          colorTextSecondary: '#595959',
+          colorPrimary: '#1677ff',
+          colorError: '#cf1322',
+          colorSuccess: '#389e0d',
+          colorWarning: '#d46b08',
+          colorBgContainer: '#ffffff',
+          colorBorder: '#d9d9d9',
+        },
+      }),
+    },
     Card: ({ title, children }: { title?: string; children?: React.ReactNode }) => (
       <section>
         <h2>{title}</h2>
@@ -40,6 +59,8 @@ vi.mock('antd', () => {
       </button>
     ),
     Descriptions,
+    // 页面骨架用 Breadcrumb（只在传 breadcrumb 时渲染）；替身缺它会让 JSX 拿到 undefined。
+    Breadcrumb: passthrough,
     Space: passthrough,
     Typography,
     Input: Object.assign(

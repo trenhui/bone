@@ -16,7 +16,7 @@ import {
   message,
 } from 'antd';
 import { CarOutlined, ReloadOutlined } from '@ant-design/icons';
-import { Auth, AuthButton } from '@bone/ui';
+import { PageScaffold, Auth, AuthButton } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import { formatDate, normalizeTotal } from '@bone/shared-utils';
 import { shipmentApi } from '../services/api';
@@ -248,189 +248,192 @@ export const ShipmentManagement: React.FC = () => {
   const statusSteps = traces.length > 0;
 
   return (
-    <Card
-      title="发货物流"
-      extra={
-        <Space>
-          <Select
-            allowClear
-            placeholder="渠道筛选"
-            style={{ width: 130 }}
-            value={filterChannel || undefined}
-            onChange={(v) => {
-              setFilterChannel(v ?? '');
-              setPage(1);
-            }}
-            options={Object.keys(CHANNEL_META).map((c) => ({
-              value: c,
-              label: CHANNEL_META[c].label,
-            }))}
-          />
-          <Select
-            allowClear
-            placeholder="状态筛选"
-            style={{ width: 130 }}
-            value={filterStatus || undefined}
-            onChange={(v) => {
-              setFilterStatus(v ?? '');
-              setPage(1);
-            }}
-            options={Object.keys(SHIPMENT_STATUS_META).map((s) => ({
-              value: s,
-              label: SHIPMENT_STATUS_META[s].label,
-            }))}
-          />
-          <Button icon={<ReloadOutlined />} onClick={() => void fetchRows()}>
-            刷新
-          </Button>
-          <AuthButton
-            code={BonePermissionCodes.COMMERCE_SHIPMENT_WRITE}
-            type="primary"
-            icon={<CarOutlined />}
-            onClick={() => setCreateOpen(true)}
-          >
-            新建发货单
-          </AuthButton>
-        </Space>
-      }
-    >
-      <Table
-        rowKey="id"
-        loading={loading}
-        columns={columns}
-        dataSource={rows}
-        pagination={{
-          current: page,
-          pageSize,
-          total,
-          showSizeChanger: true,
-          onChange: (p, s) => {
-            setPage(p);
-            setPageSize(s);
-          },
-        }}
-      />
 
-      <Modal
-        title="新建发货单"
-        open={createOpen}
-        onCancel={() => setCreateOpen(false)}
-        footer={null}
-        destroyOnHidden
-      >
-        <Form form={createForm} layout="vertical" onFinish={(v) => void submitCreate(v)}>
-          <Form.Item
-            name="orderId"
-            label="订单ID"
-            rules={[{ required: true, message: '请输入订单ID' }]}
-          >
-            <Input placeholder="雪花 ID 字符串" />
-          </Form.Item>
-          <Form.Item name="channelCode" label="渠道">
+    <PageScaffold
+      title="发货物流"
+    >
+      <Card
+        extra={
+          <Space>
             <Select
               allowClear
+              placeholder="渠道筛选"
+              style={{ width: 130 }}
+              value={filterChannel || undefined}
+              onChange={(v) => {
+                setFilterChannel(v ?? '');
+                setPage(1);
+              }}
               options={Object.keys(CHANNEL_META).map((c) => ({
                 value: c,
                 label: CHANNEL_META[c].label,
+              }))} />
+            <Select
+              allowClear
+              placeholder="状态筛选"
+              style={{ width: 130 }}
+              value={filterStatus || undefined}
+              onChange={(v) => {
+                setFilterStatus(v ?? '');
+                setPage(1);
+              }}
+              options={Object.keys(SHIPMENT_STATUS_META).map((s) => ({
+                value: s,
+                label: SHIPMENT_STATUS_META[s].label,
+              }))} />
+            <Button icon={<ReloadOutlined />} onClick={() => void fetchRows()}>
+            刷新
+            </Button>
+            <AuthButton
+              code={BonePermissionCodes.COMMERCE_SHIPMENT_WRITE}
+              type="primary"
+              icon={<CarOutlined />}
+              onClick={() => setCreateOpen(true)}
+            >
+            新建发货单
+            </AuthButton>
+          </Space>
+        }
+      >
+        <Table
+          rowKey="id"
+          loading={loading}
+          columns={columns}
+          dataSource={rows}
+          pagination={{
+            current: page,
+            pageSize,
+            total,
+            showSizeChanger: true,
+            onChange: (p, s) => {
+              setPage(p);
+              setPageSize(s);
+            },
+          }}
+        />
+
+        <Modal
+          title="新建发货单"
+          open={createOpen}
+          onCancel={() => setCreateOpen(false)}
+          footer={null}
+          destroyOnHidden
+        >
+          <Form form={createForm} layout="vertical" onFinish={(v) => void submitCreate(v)}>
+            <Form.Item
+              name="orderId"
+              label="订单ID"
+              rules={[{ required: true, message: '请输入订单ID' }]}
+            >
+              <Input placeholder="雪花 ID 字符串" />
+            </Form.Item>
+            <Form.Item name="channelCode" label="渠道">
+              <Select
+                allowClear
+                options={Object.keys(CHANNEL_META).map((c) => ({
+                  value: c,
+                  label: CHANNEL_META[c].label,
+                }))}
+              />
+            </Form.Item>
+            <Form.Item name="receiverName" label="收货人">
+              <Input />
+            </Form.Item>
+            <Form.Item name="receiverPhone" label="收货电话">
+              <Input />
+            </Form.Item>
+            <Form.Item name="receiverAddress" label="收货地址">
+              <Input.TextArea rows={2} />
+            </Form.Item>
+            <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
+              <Space>
+                <Button onClick={() => setCreateOpen(false)}>取消</Button>
+                <AuthButton
+                  code={BonePermissionCodes.COMMERCE_SHIPMENT_WRITE}
+                  type="primary"
+                  htmlType="submit"
+                  loading={submitting}
+                >
+                创建
+                </AuthButton>
+              </Space>
+            </Form.Item>
+          </Form>
+        </Modal>
+
+        <Modal
+          title="发货（生成运单号并回传渠道）"
+          open={shipTarget !== null}
+          onCancel={() => setShipTarget(null)}
+          footer={null}
+          destroyOnHidden
+        >
+          <Form form={shipForm} layout="vertical" onFinish={(v) => void submitShip(v)}>
+            <Form.Item name="logisticsCompany" label="物流公司" initialValue="顺丰速运">
+              <Select
+                options={[
+                  { value: '顺丰速运', label: '顺丰速运' },
+                  { value: '中通快递', label: '中通快递' },
+                  { value: '圆通速递', label: '圆通速递' },
+                ]}
+              />
+            </Form.Item>
+            <Form.Item
+              name="trackingNo"
+              label="运单号"
+              rules={[{ required: true, message: '运单号不能为空' }]}
+              extra="无运单号的「已发货」是虚假发货，服务端会拒绝。"
+            >
+              <Input placeholder="如 SF1234567890" />
+            </Form.Item>
+            <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
+              <Space>
+                <Button onClick={() => setShipTarget(null)}>取消</Button>
+                <AuthButton
+                  code={BonePermissionCodes.COMMERCE_SHIPMENT_WRITE}
+                  type="primary"
+                  htmlType="submit"
+                  loading={submitting}
+                >
+                确认发货
+                </AuthButton>
+              </Space>
+            </Form.Item>
+          </Form>
+        </Modal>
+
+        <Drawer
+          title="物流轨迹"
+          width={480}
+          open={traceOpen}
+          onClose={() => setTraceOpen(false)}
+        >
+          {traceLoading ? (
+            <div>加载中…</div>
+          ) : statusSteps ? (
+            <Timeline
+              items={traces.map((t) => ({
+                children: (
+                  <div>
+                    <div style={{ fontWeight: 600 }}>{t.traceDesc}</div>
+                    <div style={{ opacity: 0.6, fontSize: 12 }}>
+                      {formatDate(t.traceTime)} · {t.traceStatus ?? '—'}
+                    </div>
+                  </div>
+                ),
               }))}
             />
-          </Form.Item>
-          <Form.Item name="receiverName" label="收货人">
-            <Input />
-          </Form.Item>
-          <Form.Item name="receiverPhone" label="收货电话">
-            <Input />
-          </Form.Item>
-          <Form.Item name="receiverAddress" label="收货地址">
-            <Input.TextArea rows={2} />
-          </Form.Item>
-          <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
-            <Space>
-              <Button onClick={() => setCreateOpen(false)}>取消</Button>
-              <AuthButton
-                code={BonePermissionCodes.COMMERCE_SHIPMENT_WRITE}
-                type="primary"
-                htmlType="submit"
-                loading={submitting}
-              >
-                创建
-              </AuthButton>
-            </Space>
-          </Form.Item>
-        </Form>
-      </Modal>
-
-      <Modal
-        title="发货（生成运单号并回传渠道）"
-        open={shipTarget !== null}
-        onCancel={() => setShipTarget(null)}
-        footer={null}
-        destroyOnHidden
-      >
-        <Form form={shipForm} layout="vertical" onFinish={(v) => void submitShip(v)}>
-          <Form.Item name="logisticsCompany" label="物流公司" initialValue="顺丰速运">
-            <Select
-              options={[
-                { value: '顺丰速运', label: '顺丰速运' },
-                { value: '中通快递', label: '中通快递' },
-                { value: '圆通速递', label: '圆通速递' },
-              ]}
+          ) : (
+            <Steps
+              direction="vertical"
+              size="small"
+              current={0}
+              items={[{ title: '暂无轨迹', description: '发货并同步后可见' }]}
             />
-          </Form.Item>
-          <Form.Item
-            name="trackingNo"
-            label="运单号"
-            rules={[{ required: true, message: '运单号不能为空' }]}
-            extra="无运单号的「已发货」是虚假发货，服务端会拒绝。"
-          >
-            <Input placeholder="如 SF1234567890" />
-          </Form.Item>
-          <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
-            <Space>
-              <Button onClick={() => setShipTarget(null)}>取消</Button>
-              <AuthButton
-                code={BonePermissionCodes.COMMERCE_SHIPMENT_WRITE}
-                type="primary"
-                htmlType="submit"
-                loading={submitting}
-              >
-                确认发货
-              </AuthButton>
-            </Space>
-          </Form.Item>
-        </Form>
-      </Modal>
-
-      <Drawer
-        title="物流轨迹"
-        width={480}
-        open={traceOpen}
-        onClose={() => setTraceOpen(false)}
-      >
-        {traceLoading ? (
-          <div>加载中…</div>
-        ) : statusSteps ? (
-          <Timeline
-            items={traces.map((t) => ({
-              children: (
-                <div>
-                  <div style={{ fontWeight: 600 }}>{t.traceDesc}</div>
-                  <div style={{ opacity: 0.6, fontSize: 12 }}>
-                    {formatDate(t.traceTime)} · {t.traceStatus ?? '—'}
-                  </div>
-                </div>
-              ),
-            }))}
-          />
-        ) : (
-          <Steps
-            direction="vertical"
-            size="small"
-            current={0}
-            items={[{ title: '暂无轨迹', description: '发货并同步后可见' }]}
-          />
-        )}
-      </Drawer>
-    </Card>
+          )}
+        </Drawer>
+      </Card>
+    </PageScaffold>
+  
   );
 };

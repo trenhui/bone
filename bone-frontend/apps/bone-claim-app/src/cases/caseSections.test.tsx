@@ -43,16 +43,21 @@ vi.mock('../services/evidence', () => ({
     batchOcr: vi.fn(),
   },
 }));
-vi.mock('@bone/ui', () => ({
-  // 让授权按钮在测试里全部可见，负向断言才有判别力（隐藏不等于不存在）。
-  AuthButton: ({
-    children, onClick, disabled, title,
-  }: {
-    children?: ReactNode; onClick?: () => void; disabled?: boolean; title?: string;
-  }) => (
-    <button type="button" onClick={onClick} disabled={disabled} title={title}>{children}</button>
-  ),
-}));
+// 只替 AuthButton（让授权按钮全部可见，负向断言才有判别力），其余导出保留真实实现：
+// useUrlState / useUnsavedGuard 等共享 hook 有真实行为，整模块替身会让它们变成 undefined。
+vi.mock('@bone/ui', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@bone/ui')>();
+  return {
+    ...actual,
+    AuthButton: ({
+      children, onClick, disabled, title,
+    }: {
+      children?: ReactNode; onClick?: () => void; disabled?: boolean; title?: string;
+    }) => (
+      <button type="button" onClick={onClick} disabled={disabled} title={title}>{children}</button>
+    ),
+  };
+});
 vi.mock('@bone/ui-schema', () => ({
   SchemaRenderer: () => <div data-testid="schema-renderer" />,
   resolveVisibleActions: () => [

@@ -107,7 +107,11 @@ def ops_of(path):
 
 
 ALTER_RX = re.compile(r"ALTER\s+TABLE\s+`?([A-Za-z0-9_]+)`?\s+([^;]*);", re.I | re.S)
-ADD_COL_RX = re.compile(r"\bADD\s+(?:COLUMN\s+)?`?([A-Za-z0-9_]+)`?", re.I)
+# 2026-12-04：必须显式吃掉 IF NOT EXISTS 前缀，否则 `ADD COLUMN IF NOT EXISTS \`c\``
+# 会把关键字 IF 当成列名（0176/0177/0179/0180 的幂等加列被误报成 init 缺列：
+# `t_proc_requisition.if` 等三个假缺口）。吃掉前缀后 col 取真实列名。
+ADD_COL_RX = re.compile(
+    r"\bADD\s+(?:COLUMN\s+)?(?:IF\s+NOT\s+EXISTS\s+)?`?([A-Za-z0-9_]+)`?", re.I)
 DROP_COL_RX = re.compile(r"\bDROP\s+(?:COLUMN\s+)?`?([A-Za-z0-9_]+)`?", re.I)
 CHANGE_COL_RX = re.compile(
     r"\bCHANGE\s+(?:COLUMN\s+)?`?([A-Za-z0-9_]+)`?\s+`?([A-Za-z0-9_]+)`?", re.I)

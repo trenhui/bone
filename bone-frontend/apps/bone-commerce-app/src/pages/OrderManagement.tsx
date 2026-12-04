@@ -22,7 +22,7 @@ import {
   SearchOutlined,
   DollarOutlined,
 } from '@ant-design/icons';
-import { Auth, AuthButton } from '@bone/ui';
+import { Auth, AuthButton, ListReport, PageScaffold } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import { formatDate, normalizeTotal } from '@bone/shared-utils';
 import { orderApi, paymentApi } from '../services/api';
@@ -273,76 +273,88 @@ export const OrderManagement: React.FC = () => {
     },
   ];
 
+  const createButton = (
+    <AuthButton
+      code={BonePermissionCodes.ORDER_ORDERS_WRITE}
+      type="primary"
+      icon={<PlusOutlined />}
+      // 不在此处 form.resetFields()：此刻 Modal 还没渲染，form 实例未绑定任何 Form 元素，
+      // antd 会告警「Instance created by useForm is not connected to any Form element」。
+      // 弹窗已设 destroyOnHidden，每次打开都是全新 Form，本就无需手动重置。
+      onClick={() => setCreateOpen(true)}
+    >
+      新建订单
+    </AuthButton>
+  );
+
   return (
     <div>
-      <Card style={{ marginBottom: 16 }}>
-        <Space wrap>
-          <Input
-            allowClear
-            placeholder="客户ID"
-            style={{ width: 180 }}
-            value={filterCustomerId}
-            onChange={(e) => setFilterCustomerId(e.target.value)}
-          />
-          <Select
-            allowClear
-            placeholder="订单状态"
-            style={{ width: 160 }}
-            value={filterStatus || undefined}
-            onChange={(v) => setFilterStatus(v ?? '')}
-            options={Object.entries(STATUS_META).map(([value, m]) => ({
-              value,
-              label: m.label,
-            }))}
-          />
-          <Button
-            type="primary"
-            icon={<SearchOutlined />}
-            onClick={() => {
-              setPage(1);
-              void fetchOrders();
+      <PageScaffold
+        title="订单管理"
+        subtitle="渠道订单的受理、发货与取消。查询条件与分页由服务端执行，刷新即按当前条件重取。"
+        actions={createButton}
+      >
+        <Card>
+          <ListReport
+            ariaLabel="订单列表"
+            rowKey="id"
+            rows={rows}
+            columns={columns}
+            loading={loading}
+            pagination={{
+              page,
+              size: pageSize,
+              total,
+              onChange: (nextPage, nextSize) => {
+                setPage(nextPage);
+                setPageSize(nextSize);
+              },
             }}
-          >
+            filters={(
+              <Space wrap>
+                <Input
+                  aria-label="客户 ID"
+                  allowClear
+                  placeholder="客户ID"
+                  style={{ width: 180 }}
+                  value={filterCustomerId}
+                  onChange={(e) => setFilterCustomerId(e.target.value)}
+                />
+                <Select
+                  allowClear
+                  aria-label="订单状态"
+                  placeholder="订单状态"
+                  style={{ width: 160 }}
+                  value={filterStatus || undefined}
+                  onChange={(v) => setFilterStatus(v ?? '')}
+                  options={Object.entries(STATUS_META).map(([value, m]) => ({
+                    value,
+                    label: m.label,
+                  }))}
+                />
+                <Button
+                  type="primary"
+                  icon={<SearchOutlined />}
+                  onClick={() => {
+                    setPage(1);
+                    void fetchOrders();
+                  }}
+                >
             查询
-          </Button>
-          <Button icon={<ReloadOutlined />} onClick={() => void fetchOrders()}>
+                </Button>
+                <Button icon={<ReloadOutlined />} onClick={() => void fetchOrders()}>
             刷新
-          </Button>
-          <AuthButton
-            code={BonePermissionCodes.ORDER_ORDERS_WRITE}
-            type="primary"
-            icon={<PlusOutlined />}
-            // 不在此处 form.resetFields()：此刻 Modal 还没渲染，form 实例未绑定任何
-            // Form 元素，antd 会告警「Instance created by useForm is not connected to
-            // any Form element」。弹窗已设 destroyOnHidden，每次打开都是全新 Form，
-            // 本就无需手动重置。
-            onClick={() => setCreateOpen(true)}
-          >
-            新建订单
-          </AuthButton>
-        </Space>
-      </Card>
-
-      <Card>
-        <Table
-          rowKey="id"
-          loading={loading}
-          dataSource={rows}
-          columns={columns}
-          scroll={{ x: 1100 }}
-          pagination={{
-            current: page,
-            pageSize,
-            total,
-            showSizeChanger: true,
-            showTotal: (t) => `共 ${t} 条`,
-            onChange: (p, s) => {
-              setPage(p);
-              setPageSize(s);
-            },
-          }}
-        />
-      </Card>
+                </Button>
+              </Space>
+            )}
+            empty={{
+              title: '没有符合条件的订单',
+              description: '放宽客户 ID 或订单状态后重试；新建订单不受筛选影响。',
+              action: createButton,
+            }}
+          />
+        </Card>
+      </PageScaffold>
 
       <Modal
         title="新建订单"

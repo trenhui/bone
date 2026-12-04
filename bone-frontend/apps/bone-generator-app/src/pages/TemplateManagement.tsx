@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Table, Button, Modal, Form, Input, Select, message, Typography, Space, Card, Tag, Popconfirm } from 'antd';
+import { Button, Modal, Form, Input, Select, message, Typography, Space, Card, Tag, Popconfirm } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, EyeOutlined, SearchOutlined } from '@ant-design/icons';
 import { pageRecords, templateApi } from '../services/api';
-import { Auth, AuthButton } from '@bone/ui';
+import { Auth, AuthButton, ListReport, PageScaffold } from '@bone/ui';
 import { BonePermissionCodes } from '@bone/shared-types';
 import { resolveErrorMessage } from '@bone/shared-utils';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 const { TextArea } = Input;
 const { Option } = Select;
 
@@ -32,6 +32,9 @@ const TemplateManagement: React.FC = () => {
   const [form] = Form.useForm();
   const [previewTemplate, setPreviewTemplate] = useState<TemplateItem | null>(null);
   const [keyword, setKeyword] = useState('');
+  // 本地分页：后端一次取 100 条，翻页只切前端数据（与改造前 antd 默认行为一致）。
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const loadTemplates = useCallback(async () => {
     try {
@@ -209,42 +212,64 @@ const TemplateManagement: React.FC = () => {
     },
   ];
 
+  const createButton = (
+    <AuthButton
+      code={BonePermissionCodes.GENERATOR_TEMPLATES_WRITE}
+      type="primary"
+      icon={<PlusOutlined />}
+      onClick={handleAddTemplate}
+    >
+      新建模板
+    </AuthButton>
+  );
+
   return (
     <div style={{ padding: '24px' }}>
-      <Card>
-        <Title level={4}>模板管理</Title>
-        
-        <div style={{ marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Input
-            placeholder="搜索模板名称 / 编码 / 类型"
-            prefix={<SearchOutlined />}
-            allowClear
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            style={{ width: 300 }}
+      <PageScaffold
+        title="代码生成模板"
+        subtitle="代码生成模板：类型与语言决定哪个生成器认领，发布后新生成任务即刻生效。"
+        actions={createButton}
+      >
+        <Card>
+          <ListReport
+            ariaLabel="代码模板列表"
+            rowKey="id"
+            rows={filteredTemplates}
+            columns={columns}
+            loading={loading}
+            // 前端筛选 + 本地分页（后端一次取 100 条），与改造前一致，不悄悄改成服务端分页。
+            pagination={{
+              page,
+              size: pageSize,
+              total: filteredTemplates.length,
+              onChange: (nextPage, nextSize) => {
+                setPage(nextSize !== pageSize ? 1 : nextPage);
+                setPageSize(nextSize);
+              },
+            }}
+            filters={(
+              <Input
+                aria-label="搜索模板名称、编码或类型"
+                placeholder="搜索模板名称 / 编码 / 类型"
+                prefix={<SearchOutlined />}
+                allowClear
+                value={keyword}
+                onChange={(e) => {
+                  setKeyword(e.target.value);
+                  // 改了关键字还停在第 3 页会看到空列表，回首页是唯一不误导的行为。
+                  setPage(1);
+                }}
+                style={{ width: 300 }}
+              />
+            )}
+            empty={{
+              title: '还没有模板',
+              description: '新建模板后可在此预览、编辑与发布。',
+              action: createButton,
+            }}
           />
-          <AuthButton
-            code={BonePermissionCodes.GENERATOR_TEMPLATES_WRITE}
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={handleAddTemplate}
-          >
-            新建模板
-          </AuthButton>
-        </div>
-        
-        <Table
-          columns={columns}
-          dataSource={filteredTemplates}
-          rowKey="id"
-          loading={loading}
-          pagination={{
-            pageSize: 10,
-            showSizeChanger: true,
-            showQuickJumper: true,
-          }}
-        />
-      </Card>
+        </Card>
+      </PageScaffold>
 
       {/* 新增/编辑模板弹窗 */}
       <Modal
