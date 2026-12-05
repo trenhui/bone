@@ -3,6 +3,8 @@ package com.bone.aiintegration.infrastructure.integration;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.bone.aiintegration.domain.model.ExternalCall;
@@ -11,12 +13,14 @@ import com.bone.aiintegration.domain.model.IntegrationMode;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class HttpExternalSystemAdapterTest {
 
   private final HttpClient client = mock(HttpClient.class);
-  private final HttpExternalSystemAdapter adapter = new HttpExternalSystemAdapter(client);
+  private final HttpExternalSystemAdapter adapter =
+      new HttpExternalSystemAdapter(client, host -> List.of("93.184.216.34"));
 
   private ExternalCall call(IntegrationMode mode, String endpoint) {
     return new ExternalCall("c1", 42L, "SYS", endpoint, "{\"a\":1}", mode, "corr-1");
@@ -59,5 +63,13 @@ class HttpExternalSystemAdapterTest {
     ExternalCallOutcome o = adapter.call(call(IntegrationMode.AUTOMATED, "https://ext/api"));
     assertThat(o.httpStatus()).isEqualTo(0);
     assertThat(o.error()).contains("boom");
+  }
+
+  @Test
+  void call_rejects_ssrf_endpoint_without_sending_request() throws Exception {
+    org.assertj.core.api.Assertions.assertThatThrownBy(
+            () -> adapter.call(call(IntegrationMode.AUTOMATED, "http://10.0.0.1/api")))
+        .isInstanceOf(IllegalArgumentException.class);
+    verify(client, never()).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
   }
 }

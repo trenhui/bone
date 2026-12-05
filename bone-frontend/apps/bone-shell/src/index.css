@@ -10,6 +10,24 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* ── 字号阶梯（type scale）——Shell 内字号唯一真源 ─────────────────
+   中文界面最小可读字号是 12px：汉字在小字号下笔画间距不足 1px，抗锯齿会把
+   「言 / 畫 / 事」这类多横字糊成实心块；拉丁小写在 10px 仍可辨认，CJK 不行。
+   对标 Ant Design（12 / 14 / 16 / 20 / 24）、Material 3（label 12 / body 14）、
+   Tailwind（xs 12 / sm 14）、Bootstrap（.75rem / .875rem）——都是辅助 12、
+   正文 14。故本阶梯取 11–17 六档，禁止再新增 9 / 10.5 / 12.5 / 13.5 这类
+   半像素字号：0.5px 的差值肉眼不可辨，却让行高与字重无法对齐，整页显"散"。
+   用 rem 而不是 px，是为了让用户改浏览器默认字体时界面跟着放大（Chrome
+   「设置 → 字体大小」正是改根字号），而不是被钉死在 16px 上。 */
+:root {
+  --bone-fs-micro: 0.6875rem; /* 11px 全大写拉丁微标签、计数徽标（不含 CJK 正文） */
+  --bone-fs-meta: 0.75rem; /* 12px 元信息：端口、时间、计数、脚注、表头 */
+  --bone-fs-aux: 0.8125rem; /* 13px 辅助正文：说明、状态、子菜单、表格正文 */
+  --bone-fs-body: 0.875rem; /* 14px 正文与一级标签：菜单项、列表名、KPI 标题 */
+  --bone-fs-lead: 0.9375rem; /* 15px 强调正文：磁贴名、品牌字标 */
+  --bone-fs-title: 1.0625rem; /* 17px 区块标题 */
+}
+
 body {
   margin: 0;
   padding: 0;

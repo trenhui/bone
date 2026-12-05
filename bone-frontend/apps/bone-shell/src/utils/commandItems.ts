@@ -17,6 +17,10 @@
  * 在 claim-app 的 `workbench/caseDeepLinks.ts::parseCaseLocation`（fail-closed），shell 不重复判定。
  */
 import type { ShellMenuItem } from '../shellContext';
+import { menuTarget } from './menuItems';
+
+// 历史调用点从命令面板模块 import；拼装口径已收口到 menuItems，这里只做兼容再导出。
+export { menuTarget };
 
 export type CommandGroup = 'case' | 'menu' | 'intent';
 
@@ -64,10 +68,6 @@ export function flattenMenuLeaves(items: readonly ShellMenuItem[] | null | undef
   };
   walk(items);
   return out;
-}
-
-export function menuTarget(leaf: MenuLeaf): string {
-  return leaf.hash ? `${leaf.path}#${leaf.hash}` : leaf.path;
 }
 
 /**

@@ -1612,6 +1612,7 @@
    "file": "bone-platform/bone-iam/src/main/java/com/bone/iam/adapter/web/controller/MenuController.java",
    "cases": [
     "api-v1-iam-menus-classification.py",
+    "ui/admin-console-links-probe.mjs",
     "ui/claim-single-nav-probe.mjs",
     "ui/micro-app-matrix-probe.mjs",
     "ui/page-scaffold-consistency-probe.mjs"
@@ -3126,6 +3127,7 @@
    "cases": [
     "api-sweep.py",
     "real-id-sweep.py",
+    "ui/admin-console-links-probe.mjs",
     "write-sweep.py"
    ]
   },
@@ -5751,6 +5753,15 @@
   },
   {
    "http": "POST",
+   "path": "/api/ai/v1/copilot/ask",
+   "controller": "CopilotController",
+   "file": "bone-ai/bone-ai-server/src/main/java/com/bone/aiserver/web/CopilotController.java",
+   "cases": [
+    "api-ai-v1-copilot-ask.py"
+   ]
+  },
+  {
+   "http": "POST",
    "path": "/api/ai/v1/claim",
    "controller": "ClaimController",
    "file": "bone-ai/bone-ai-server/src/main/java/com/bone/aiserver/web/ClaimController.java",
@@ -5968,8 +5979,8 @@
   }
  ],
  "summary": {
-  "endpoints": 730,
-  "covered": 269,
+  "endpoints": 731,
+  "covered": 270,
   "uncovered": 461
  }
 }

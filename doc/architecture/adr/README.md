@@ -56,6 +56,7 @@
 | [0046](./0046-claim-ocr-selection-and-trusted-parsing.md) | 智能理赔 OCR 技术选型与可信文档解析架构 — 分层选型（PaddleOCR 3.7.x 基础底座 + GLM-OCR VLM 主力候选 + MiniCPM-OCR/Jev 质量评估）、Jev 非终判、专用识别+通用解析+字段级可信度+规则校验+人工审核、五层可信度、DDD 独立边界、三阶段落地（**已接受**，2026-11-06；取代初版「PaddleOCR 唯一主引擎」结论） |
 | [0047](./0047-claim-report-case-one-to-many-implementation-selection.md) | 报案 1:0..N 赔案拆分 — 保留 `ClaimIntakePort` 单事务收口（不用无事务 Orchestrator）+ `report_id NOT NULL` + 接口面 `/api/v1/claims/reports/…`（复用既有网关白名单，零网关改动）+ 弃冗余列 `t_claim_case.report_no`（0140 清理）（**已接受**，2026-11-22；否决「保留对方 / 两套并存 / 换前缀 / 回退 1:1 / 迁移按环境择一」五路） |
 | [0048](./0048-tool-audit-vs-evidence-separation.md) | 工具审计不复用证据表 — 审计（尝试序列，每次尝试一行）与证据（结论依据，一次调用一条）分表；复用 `ai_trace_snapshot` 会被 ADR-0042 的唯一索引折叠掉越权/重试证据（**提议**，L3 待审批；配套设计见 `Bone-Agent运行态持久化-详细设计-待L3审批.md`） |
+| [0049](./0049-agent-runtime-self-checkpoint-vs-durable-execution.md) | Agent 运行态：当前自建 Checkpoint + 适配层，不引入完整 Temporal — 定义三个重评触发条件（跨版本迁移 / 多日 Saga / 自建成本超引入成本），把「不上 Temporal」从结论改为带判据的决策（**提议**，待架构师审批；不含 DDL/代码实施） |
 
 **非编号附录**
 

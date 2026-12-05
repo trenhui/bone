@@ -1,63 +1,43 @@
 import { useCallback, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Alert, Progress, Spin } from 'antd';
+import { Alert, Spin } from 'antd';
 import {
   UserOutlined,
-  UserAddOutlined,
   DatabaseOutlined,
   LinkOutlined,
-  SettingOutlined,
   AppstoreOutlined,
-  CodeOutlined,
-  ShoppingOutlined,
-  DollarOutlined,
   ReloadOutlined,
   ApartmentOutlined,
   TeamOutlined,
   ApiOutlined,
-  ThunderboltOutlined,
   CloudServerOutlined,
   BellOutlined,
-  RocketOutlined,
   CheckCircleOutlined,
+  AuditOutlined,
+  SafetyCertificateOutlined,
+  DownOutlined,
 } from '@ant-design/icons';
 import {
   fetchConsoleOverview,
-  fetchQuickActions,
+  fetchMyClaimTaskCount,
+  fetchPendingApprovalCount,
   type ConsoleOverview,
-  type QuickAction,
+  type TaskCount,
 } from '../services/consoleApi';
 import { formatDate, formatNumber } from '@bone/shared-utils';
-import BrandMark from '../components/BrandMark';
 import { ThemeContext, type ShellMenuItem } from '../shellContext';
 import { buildPersonaSpaces } from '../utils/personaSpaces';
 import { buildWorkbenchGroups } from '../utils/homeWorkbench';
-import { flattenLeaves } from '../utils/menuItems';
+import { flattenLeaves, menuTarget } from '../utils/menuItems';
 import { reconcile, togglePin, useNavRefs } from '../utils/navPreferences';
 
 const OVERVIEW_REFRESH_MS = 30_000;
 
-const QUICK_ACTION_ICONS: Record<string, ReactNode> = {
-  UserOutlined: <UserAddOutlined />,
-  DatabaseOutlined: <DatabaseOutlined />,
-  LinkOutlined: <LinkOutlined />,
-  SettingOutlined: <SettingOutlined />,
-  AppstoreOutlined: <AppstoreOutlined />,
-  CodeOutlined: <CodeOutlined />,
-};
-
-/** 快捷操作按业务域差异化配色，便于视觉分区快速定位 */
-const QUICK_ACTION_ACCENTS: Record<string, string> = {
-  iam: 'linear-gradient(135deg,#1677ff,#69b1ff)',
-  metadata: 'linear-gradient(135deg,#52c41a,#95de64)',
-  masterdata: 'linear-gradient(135deg,#13c2c2,#5cdbd3)',
-  integration: 'linear-gradient(135deg,#fa8c16,#ffc069)',
-  system: 'linear-gradient(135deg,#722ed1,#b37feb)',
-  extension: 'linear-gradient(135deg,#eb2f96,#ff85c0)',
-  commerce: 'linear-gradient(135deg,#faad14,#ffd666)',
-  generator: 'linear-gradient(135deg,#2f54eb,#85a5ff)',
-};
-const DEFAULT_QUICK_ACCENT = 'linear-gradient(135deg,#1677ff,#4096ff)';
+/** 健康探测延迟的"偏高"阈值（ms）。
+ *  健康探测 = 网关跳一次服务，正常应在 100–200ms；超过 200ms 说明链路或实例有压力，
+ *  此时把延迟染成警示色，而不是让 119ms 与 400ms 一个颜色——判断不该留给读者自己记阈值。
+ *  未上报（null / ''）显示「—」，与「0ms」区分。 */
+const LATENCY_WARN_MS = 200;
 
 /** BONE 平台真实架构能力 —— 用于"架构能力墙"展示框架专业度 */
 const CAPABILITIES: { icon: ReactNode; title: string; desc: string }[] = [
@@ -131,43 +111,36 @@ function toNum(v: number | string | undefined | null): number {
 
 const fmtNum = (v?: number | string): string =>
   v === undefined || v === null || v === '' ? '—' : formatNumber(toNum(v));
-const fmtMoney = (v?: number | string): string =>
-  v === undefined || v === null || v === '' ? '—' : `¥${formatNumber(toNum(v))}`;
 
-function ResourceRing({
-  percent,
+/**
+ * 运行时指标行：细进度条 + 右对齐数值。
+ * percent=null 表示「无有效采样/基准」，必须显示「未采样」而不是 0%——假 0 会误导运维判断。
+ */
+function VitalRow({
   label,
-  sub,
-  from,
-  to,
+  percent,
+  text,
 }: {
-  /** null = 该指标无有效基准（如 JVM 未设 -Xmx），显示「—」而非误导性的 0% */
   percent: number | null;
   label: string;
-  sub?: string;
-  from: string;
-  to: string;
+  text: string;
 }): JSX.Element {
   const hasValue = percent !== null;
   return (
-    <div className="db-ring">
-      <Progress
-        type="dashboard"
-        percent={hasValue ? Math.min(100, Math.max(0, Math.round(percent))) : 0}
-        size={118}
-        strokeColor={hasValue ? { '0%': from, '100%': to } : 'var(--bone-color-border)'}
-        trailColor="var(--bone-color-border-secondary)"
-        format={() => (
-          <span
-            className={hasValue ? 'db-ring-pct' : 'db-ring-pct db-ring-pct-na'}
-            style={{ color: hasValue ? 'var(--bone-color-text)' : 'var(--bone-color-text-tertiary)' }}
-          >
-            {hasValue ? `${Math.min(100, Math.max(0, Math.round(percent)))}%` : '—'}
-          </span>
-        )}
-      />
-      <div className="db-ring-label">{label}</div>
-      {sub && <div className="db-ring-sub">{sub}</div>}
+    <div className={hasValue ? 'db-vital' : 'db-vital db-vital-na'}>
+      <div className="db-vital-top">
+        <span className="db-vital-label">
+          <span className={`db-dot ${hasValue ? 'up' : 'idle'}`} />
+          {label}
+        </span>
+        <span className="db-vital-val">{hasValue ? `${Math.round(percent)}%` : text}</span>
+      </div>
+      <span className="db-vital-bar">
+        <span
+          className="db-vital-fill"
+          style={{ width: hasValue ? `${Math.min(100, Math.max(0, percent))}%` : '0%' }}
+        />
+      </span>
     </div>
   );
 }
@@ -192,19 +165,26 @@ export default function DashboardPage({ menuConfig = [] }: { menuConfig?: ShellM
   );
 
   const [overview, setOverview] = useState<ConsoleOverview | null>(null);
-  const [quickActions, setQuickActions] = useState<QuickAction[]>([]);
+  // 首屏待办计数来自既有真源，接口不可用时 available=false，不伪造 0
+  const [tasks, setTasks] = useState<{ claim: TaskCount; approval: TaskCount }>({
+    claim: { total: 0, available: false },
+    approval: { total: 0, available: false },
+  });
+  // 平台内核磁贴默认收起：首屏优先展示业务应用，与侧栏入口去重
+  const [kernelExpanded, setKernelExpanded] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const [overviewData, actions] = await Promise.all([
+      const [overviewData, claim, approval] = await Promise.all([
         fetchConsoleOverview(),
-        fetchQuickActions(),
+        fetchMyClaimTaskCount(),
+        fetchPendingApprovalCount(),
       ]);
       setOverview(overviewData);
-      setQuickActions(actions);
+      setTasks({ claim, approval });
       setError(overviewData ? null : '无法加载系统概览，请确认 bone-system 已启动（端口 8083）');
     } catch {
       setError('加载控制台数据失败');
@@ -215,10 +195,18 @@ export default function DashboardPage({ menuConfig = [] }: { menuConfig?: ShellM
 
   useEffect(() => {
     void load();
+    // 页面隐藏时暂停轮询，回到前台立即补一次：避免多微应用同屏时后台持续请求
     const timer = window.setInterval(() => {
-      void load();
+      if (!document.hidden) void load();
     }, OVERVIEW_REFRESH_MS);
-    return () => window.clearInterval(timer);
+    const onVisibilityChange = () => {
+      if (!document.hidden) void load();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
   }, [load]);
 
   const onRefresh = useCallback(async () => {
@@ -230,65 +218,42 @@ export default function DashboardPage({ menuConfig = [] }: { menuConfig?: ShellM
     }
   }, [load]);
 
+  // 只保留「平台运行」口径的真值指标：扩展插件 / 订单 / 交易额长期为 0，
+  // 在平台控制台首页属噪音（会把平台误读为业务看板），已从首屏移除。
   const stats = useMemo(() => {
     const km = overview?.keyMetrics ?? {};
-    // color 驱动每张卡的图标芯片与 hover 描边（CSS 变量 --kpi-color），一色一卡、克制不花
+    const svc = overview?.services ?? [];
+    const up = svc.filter((s) => {
+      const n = (s.status ?? '').toLowerCase();
+      return n === 'up' || n === 'running';
+    }).length;
     return [
+      { title: '用户数量', desc: '注册账户', value: fmtNum(km.userCount), icon: <UserOutlined /> },
+      { title: '实体数量', desc: '元数据建模实体', value: fmtNum(km.entityCount), icon: <DatabaseOutlined /> },
+      { title: '集成流程', desc: '活动集成流程', value: fmtNum(km.integrationFlowCount), icon: <LinkOutlined /> },
       {
-        title: '用户数量',
-        desc: '注册账户',
-        value: fmtNum(km.userCount),
-        icon: <UserOutlined />,
-        color: '#1677ff',
-      },
-      {
-        title: '实体数量',
-        desc: '建模实体',
-        value: fmtNum(km.entityCount),
-        icon: <DatabaseOutlined />,
-        color: '#52c41a',
-      },
-      {
-        title: '集成流程',
-        desc: '活动集成',
-        value: fmtNum(km.integrationFlowCount),
-        icon: <LinkOutlined />,
-        color: '#fa8c16',
-      },
-      {
-        title: '扩展插件',
-        desc: '已安装',
-        value: fmtNum(km.extensionPluginCount),
-        icon: <AppstoreOutlined />,
-        color: '#722ed1',
-      },
-      {
-        title: '订单数量',
-        desc: '累计订单',
-        value: fmtNum(km.orderCount),
-        icon: <ShoppingOutlined />,
-        color: '#13c2c2',
-      },
-      {
-        title: '交易总额',
-        desc: '累计成交',
-        value: fmtMoney(km.transactionAmount),
-        icon: <DollarOutlined />,
-        color: '#faad14',
+        title: '服务健康',
+        desc: svc.length > 0 ? `已监控 ${svc.length} 个服务` : '健康注册表未就绪',
+        value: svc.length > 0 ? `${up}/${svc.length}` : '—',
+        icon: <CloudServerOutlined />,
       },
     ];
   }, [overview]);
 
   const resourceUsage = overview?.resourceUsage;
-  const keyMetrics = overview?.keyMetrics ?? {};
   const memUsed = toNum(resourceUsage?.memoryUsedBytes);
   const memMax = toNum(resourceUsage?.memoryMaxBytes);
   // JVM 未显式配置 -Xmx 时后端返回 -1：此时没有分母，不能算百分比（否则恒为 0% 且误导）
   const memoryPercent = memMax > 0 ? (memUsed / memMax) * 100 : null;
-  const memorySub =
-    memMax > 0
-      ? `${formatBytes(memUsed)} / ${formatBytes(memMax)}`
-      : `已用 ${formatBytes(memUsed)} · 未设上限`;
+
+  // JvmResourceUsageGatewayAdapter 目前把 cpuPercent / diskUsedPercent 硬编码为 0（未采样）。
+  // 0 在这里不是「占用 0%」而是「没有采集器」，不能当真值展示，否则是假绿。
+  const sampledPercent = (v: number | string | undefined): number | null => {
+    const n = toNum(v);
+    return n > 0 ? Math.min(100, n) : null;
+  };
+  const cpuPercent = sampledPercent(resourceUsage?.cpuPercent);
+  const diskPercent = sampledPercent(resourceUsage?.diskUsedPercent);
 
   const services = overview?.services ?? [];
   const upCount = services.filter((s) => {
@@ -297,6 +262,14 @@ export default function DashboardPage({ menuConfig = [] }: { menuConfig?: ShellM
   }).length;
 
   const alerts = overview?.alerts;
+
+  // 平台内核组默认收起：它承载的是平台自身管理入口，与侧栏高度重叠，属次要信息。
+  // 收起态不再占一整行空白，改为页头右侧的「展开平台内核（N）」按钮。
+  const kernelGroup = workbenchGroups.find((group) => group.layer === 'kernel');
+  const visibleGroups = workbenchGroups.filter(
+    (group) => group.layer !== 'kernel' || kernelExpanded,
+  );
+  const allUp = services.length > 0 && upCount === services.length;
 
   if (loading) {
     return (
@@ -311,37 +284,119 @@ export default function DashboardPage({ menuConfig = [] }: { menuConfig?: ShellM
 
   return (
     <div className={`dashboard ${resolvedTheme}`}>
-      {/* ── Hero 横幅 ── */}
-      <section className="db-hero">
-        <div className="db-hero-left">
-          <div className="db-hero-logo">
-            <BrandMark size={30} />
-          </div>
-          <div>
-            <h1 className="db-hero-title">BONE 平台控制台</h1>
-            <p className="db-hero-sub">元数据驱动 · DDD + CQRS · 微前端开发平台</p>
-            <span className="db-hero-chip">
-              <span className="db-live-dot" />
-              系统运行中 · 实时数据
+      {/* ── 页头：只保留一个页面级信息源（标题 / 新鲜度 / 刷新），
+             原深色品牌横幅与侧栏 Logo 重复且宣称「实时」而实际 30s 轮询，已移除。 ── */}
+      <header className="db-page-head">
+        <div className="db-page-head-main">
+          {/* 眉标位原来只放英文 kicker（纯装饰）；改成面包屑后同一个位置承担"我在哪一层"
+              —— 从侧栏、全局搜索、深链进来的人不用回看左侧菜单就能定位。 */}
+          <nav className="db-crumb" aria-label="面包屑">
+            <span className="db-crumb-node">平台控制台</span>
+            <span className="db-crumb-sep" aria-hidden="true">/</span>
+            {/* 末段用「导航名」而不是 h1 文案：h1 是页面内容标题（平台运行总览），
+                面包屑回答的是「我在导航树的哪一格」。两者字面相同会读成重复。 */}
+            <span className="db-crumb-current" aria-current="page">首页仪表盘</span>
+          </nav>
+          <h1 className="db-page-title">平台运行总览</h1>
+          <p className="db-page-sub">
+            <span className={`db-page-state ${allUp ? 'is-ok' : 'is-warn'}`}>
+              <span className="db-page-state-dot" aria-hidden="true" />
+              {services.length === 0 ? '状态未知' : allUp ? '系统运行中' : '存在异常服务'}
             </span>
-          </div>
+            <span className="db-page-sep" aria-hidden="true">·</span>
+            <span aria-live="polite">
+              {overview?.updatedAt ? `更新于 ${formatDate(overview.updatedAt)}` : '读取中…'}
+            </span>
+            <span className="db-page-sep" aria-hidden="true">·</span>
+            <span>每 30 秒自动刷新</span>
+          </p>
         </div>
-        <div className="db-hero-right">
-          {overview?.updatedAt && <span className="db-hero-time">数据更新于 {formatDate(overview.updatedAt)}</span>}
+        <div className="db-page-actions">
           <button className="db-refresh" onClick={onRefresh} disabled={refreshing}>
             <ReloadOutlined spin={refreshing} />
             {refreshing ? '刷新中…' : '刷新数据'}
           </button>
+        </div>
+      </header>
+
+      {/* ── 今日待办：跨业务域真实任务计数，首屏第一优先级 ── */}
+      <section className="db-todo" aria-label="今日待办">
+        <div className="db-todo-head">
+          <div>
+            <h2 className="db-todo-title">需要你处理的任务</h2>
+            <span className="db-todo-hint">按当前账号权限聚合 · 来自理赔任务与审批中心</span>
+          </div>
+        </div>
+        <div className="db-todo-grid">
+          <Link
+            to="/sclaim/claim/workbench"
+            className={`db-todo-card db-todo-claim${
+              tasks.claim.available && tasks.claim.total === 0 ? ' db-todo-quiet' : ''
+            }`}
+          >
+            <span className="db-todo-card-glow" aria-hidden="true" />
+            <span className="db-todo-ico"><AuditOutlined /></span>
+            <span className="db-todo-body">
+              <span className="db-todo-num">{tasks.claim.available ? tasks.claim.total : '—'}</span>
+              <span className="db-todo-name">理赔待办</span>
+              <span className="db-todo-desc">
+                {!tasks.claim.available
+                  ? '任务服务暂不可用'
+                  : tasks.claim.total > 0
+                    ? '初审 · 理算 · 复评任务'
+                    : '暂无待处理任务'}
+              </span>
+            </span>
+            <span className="db-todo-go" aria-hidden="true">→</span>
+          </Link>
+          <Link
+            to="/metadata/approval-center"
+            className={`db-todo-card db-todo-approval${
+              tasks.approval.available && tasks.approval.total === 0 ? ' db-todo-quiet' : ''
+            }`}
+          >
+            <span className="db-todo-card-glow" aria-hidden="true" />
+            <span className="db-todo-ico"><SafetyCertificateOutlined /></span>
+            <span className="db-todo-body">
+              <span className="db-todo-num">
+                {tasks.approval.available ? tasks.approval.total : '—'}
+              </span>
+              <span className="db-todo-name">流程审批</span>
+              <span className="db-todo-desc">
+                {!tasks.approval.available
+                  ? '审批服务暂不可用'
+                  : tasks.approval.total > 0
+                    ? '跨单据待办 · 可直接办理'
+                    : '暂无待处理审批'}
+              </span>
+            </span>
+            <span className="db-todo-go" aria-hidden="true">→</span>
+          </Link>
         </div>
       </section>
 
       {/* ── 角色化工作台（置顶 + 最近 + 应用磁贴网格）：Workday / Oracle / SAP Fiori 共识 ── */}
       <section className="db-workbench" aria-label="我的工作台">
         <div className="db-wb-head">
-          <div>
+          <div className="db-wb-head-main">
             <h2 className="db-wb-title">我的工作台</h2>
-            <span className="db-wb-sub">常用置顶 · 最近访问 · 应用磁贴 — 按你的角色聚合，一屏可达</span>
           </div>
+          {kernelGroup && (
+            <button
+              type="button"
+              className="db-wb-more"
+              aria-expanded={kernelExpanded}
+              aria-label={
+                kernelExpanded
+                  ? '收起平台内核'
+                  : `展开平台内核，共 ${kernelGroup.tiles.length} 个应用`
+              }
+              onClick={() => setKernelExpanded((v) => !v)}
+            >
+              {kernelExpanded ? '收起平台内核' : `平台内核 ${kernelGroup.tiles.length}`}
+              <DownOutlined className="db-wb-more-ico" rotate={kernelExpanded ? 180 : 0} />
+            </button>
+          )}
         </div>
 
         {(pinnedLeaves.length > 0 || recentLeaves.length > 0) && (
@@ -355,7 +410,7 @@ export default function DashboardPage({ menuConfig = [] }: { menuConfig?: ShellM
                 <div className="db-wb-chips">
                   {pinnedLeaves.map((leaf) => (
                     <span className="db-wb-chip" key={leaf.key}>
-                      <Link to={`${leaf.path}${leaf.hash ? `#${leaf.hash}` : ''}`} className="db-wb-chip-link">
+                      <Link to={menuTarget(leaf)} className="db-wb-chip-link">
                         <span className="db-wb-chip-ico">{leaf.icon}</span>{leaf.label}
                       </Link>
                       <button
@@ -380,7 +435,7 @@ export default function DashboardPage({ menuConfig = [] }: { menuConfig?: ShellM
                   {recentLeaves.map((leaf) => (
                     <Link
                       key={leaf.key}
-                      to={`${leaf.path}${leaf.hash ? `#${leaf.hash}` : ''}`}
+                      to={menuTarget(leaf)}
                       className="db-wb-chip db-wb-chip-link"
                     >
                       <span className="db-wb-chip-ico">{leaf.icon}</span>{leaf.label}
@@ -393,10 +448,10 @@ export default function DashboardPage({ menuConfig = [] }: { menuConfig?: ShellM
         )}
 
         <div className="db-wb-groups">
-          {workbenchGroups.map((group) => (
+          {visibleGroups.map((group) => (
             <div className="db-wb-group" key={group.layer}>
               <div className="db-wb-group-head">
-                <span className={`db-wb-layer db-wb-layer-${group.layer}`}>{group.label}</span>
+                <span className="db-wb-layer">{group.label}</span>
                 <span className="db-wb-group-count">{group.tiles.length} 个应用</span>
               </div>
               <div className="db-wb-tiles">
@@ -416,34 +471,177 @@ export default function DashboardPage({ menuConfig = [] }: { menuConfig?: ShellM
             </div>
           ))}
         </div>
+
+        {/* 角色空间：同一批授权入口只在这里再收一次，替代原独立的「我的工作区」区块 */}
+        {personaSpaces.length > 0 && (
+          <div className="db-wb-spaces">
+            <span className="db-wb-spaces-label">按角色进入</span>
+            {personaSpaces.map((space) => (
+              <Link
+                key={space.workspace}
+                to={space.entryPath ?? '/'}
+                className="db-wb-space"
+                aria-label={`进入${space.workspace}`}
+              >
+                {space.workspace}
+                <span className="db-wb-space-count">{space.leafCount}</span>
+              </Link>
+            ))}
+            <span className="db-wb-spaces-hint">仅显示已授权业务域</span>
+          </div>
+        )}
       </section>
 
       {error && (
         <Alert type="warning" message={error} showIcon style={{ borderRadius: 12 }} />
       )}
 
-      {/* ── KPI 指标 ── */}
-      <section className="db-kpis">
-        {stats.map((stat, i) => (
-          <div
-            className="db-kpi"
-            style={{ animationDelay: `${i * 70}ms`, '--kpi-color': stat.color } as CSSProperties}
-            key={stat.title}
-          >
-            <div className="db-kpi-icon">{stat.icon}</div>
-            <div className="db-kpi-body">
-              <div className="db-kpi-value">{stat.value}</div>
-              <div className="db-kpi-title">{stat.title}</div>
-              <div className="db-kpi-desc">{stat.desc}</div>
-            </div>
+      {/* ── 平台运行指标：4 项真值口径，单色克制，不做彩虹卡 ── */}
+      <section className="db-kpi-block" aria-label="平台运行指标">
+        <div className="db-kpi-head">
+          <div>
+            <h2 className="db-kpi-title-line">平台运行指标</h2>
           </div>
-        ))}
+          <span className="db-kpi-hint">平台运行口径 · 不含业务经营指标</span>
+        </div>
+        <div className="db-kpis">
+          {stats.map((stat, i) => (
+            <div
+              className="db-kpi"
+              style={{ animationDelay: `${i * 60}ms` } as CSSProperties}
+              key={stat.title}
+            >
+              <div className="db-kpi-icon">{stat.icon}</div>
+              <div className="db-kpi-body">
+                <div className="db-kpi-value">{stat.value}</div>
+                <div className="db-kpi-title">{stat.title}</div>
+                <div className="db-kpi-desc">{stat.desc}</div>
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
 
-      {/* ── Agent 协作台入口（v5 三处入口之一：控制台总览 · 治理视角） ── */}
-      <section className="db-agent-strip">
+      {/* ── 平台状态：运行时指标 + 服务健康 + 告警合并为一张高密度卡 ──
+          原「系统资源 / 服务健康 / 系统告警」三块各占半屏，其中三环全部无采样、
+          告警区整块空白，零信息却占首屏以下最大版面，故合并为一行一条的真实状态。 */}
+      <section className="db-section db-status" aria-label="平台状态">
+        <div className="db-section-head">
+          <h2 className="db-section-title">
+            <CloudServerOutlined className="db-section-icon" />
+            平台状态
+          </h2>
+          <span className="db-section-extra">
+            {services.length > 0 ? `${services.length} 个已登记服务 · 30s 探测` : '健康注册表未就绪'}
+          </span>
+        </div>
+
+        <div className="db-vitals">
+          <VitalRow label="CPU 使用率" percent={cpuPercent} text="未采样" />
+          <VitalRow label="JVM 内存" percent={memoryPercent} text={`已用 ${formatBytes(memUsed)}`} />
+          <VitalRow label="磁盘占用" percent={diskPercent} text="未采样" />
+        </div>
+        <p className="db-vitals-note">
+          {overview?.updatedAt ? `采样于 ${formatDate(overview.updatedAt)} · ` : ''}
+          CPU / 磁盘采样器未接入，JVM 未设堆上限；未采样指标显示「未采样」，不按 0% 计。
+        </p>
+
+        {/* 图例把"颜色什么意思"显式写出来：不用读者猜橙色是慢还是挂了；
+            阈值也写在旁边，避免界面里藏一个只有作者记得的魔法数字。 */}
+        <div className="db-svc-legend">
+          <span className="db-svc-legend-rule">延迟 ≥ {LATENCY_WARN_MS}ms 记为偏高</span>
+          <span className="db-svc-legend-items">
+            <span className="db-svc-legend-item">
+              <i className="db-dot up" aria-hidden="true" />
+              正常
+            </span>
+            <span className="db-svc-legend-item">
+              <i className="db-dot warn" aria-hidden="true" />
+              延迟偏高
+            </span>
+            <span className="db-svc-legend-item">
+              <i className="db-dot down" aria-hidden="true" />
+              异常
+            </span>
+          </span>
+        </div>
+
+        <div className="db-svcs">
+          {services.length === 0 ? (
+            <div className="db-empty">暂无服务状态数据</div>
+          ) : (
+            services.map((item) => {
+              const st = serviceState(item.status);
+              const latency = toNum(item.latencyMs);
+              const hasLatency = item.latencyMs != null && item.latencyMs !== '';
+              const latencyWarn = hasLatency && latency >= LATENCY_WARN_MS;
+              return (
+                <div
+                  key={item.serviceCode ?? item.name}
+                  className="db-svc"
+                  title={`${item.name ?? item.serviceCode} · ${st.text}${hasLatency ? ` · ${latency} ms` : ' · 延迟未上报'}`}
+                >
+                  <span className="db-svc-name">
+                    <span className={`db-dot ${st.cls}`} aria-hidden="true" />
+                    <span className="db-svc-label">{item.name ?? item.serviceCode}</span>
+                    {item.port && <span className="db-svc-port">:{item.port}</span>}
+                  </span>
+                  {/* 延迟列始终占位：缺值显示「—」，8 行数字才能继续纵向对齐。
+                      偏高时同时给颜色 + 文字标记：窄屏隐去图例后，颜色不单独承担语义。 */}
+                  <span className={`db-svc-latency${latencyWarn ? ' is-warn' : ''}`}>
+                    {hasLatency ? `${latency} ms` : '—'}
+                    {latencyWarn && (
+                      <>
+                        {' '}
+                        <span className="db-svc-lat-tag">偏高</span>
+                      </>
+                    )}
+                  </span>
+                  {st.cls !== 'up' ? (
+                    <span className="db-svc-state" style={{ color: 'var(--bone-color-error)' }}>
+                      {st.text}
+                    </span>
+                  ) : (
+                    /* 正常态视觉上只用绿点（省掉 8 次「运行中」），但读屏需要显式状态 */
+                    <span className="db-sr-only">{st.text}</span>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        <div className="db-alertbar">
+          <span className="db-alertbar-label">
+            <BellOutlined /> 系统告警
+            {alerts && alerts.length > 0 && (
+              <span className="db-badge-count">{alerts.length} 条</span>
+            )}
+          </span>
+          {!alerts || alerts.length === 0 ? (
+            <span className="db-alertbar-empty">
+              <CheckCircleOutlined /> 暂无告警数据（告警源尚未接入）
+            </span>
+          ) : (
+            <span className="db-alertbar-list">
+              {alerts.map((alert, index) => {
+                const as = alertStyle(alert.level);
+                return (
+                  <span key={index} className="db-alert-pill" style={{ background: as.bg, color: as.color }}>
+                    <span className="db-alert-badge" style={{ background: as.dot }} />
+                    {alert.message ?? '告警'}
+                  </span>
+                );
+              })}
+            </span>
+          )}
+        </div>
+      </section>
+
+      {/* ── Agent 协作台：治理类入口，属平台运维范畴，放在「平台状态」之后，
+             不再插在运行指标与平台状态之间打断「平台脉搏」的阅读节奏。 ── */}
+      <section className="db-agent-strip" aria-label="Agent 协作台">
         <div className="db-agent-main">
-          <div className="db-agent-kicker">AI Agent 协作</div>
           <h2 className="db-agent-title">Agent 协作台</h2>
           <p className="db-agent-desc">
             结构化事件流 · 工具七要素 · 写操作 prepare/commit 闸门 · 全链可回放
@@ -465,199 +663,31 @@ export default function DashboardPage({ menuConfig = [] }: { menuConfig?: ShellM
         </div>
       </section>
 
-      {/* ── 系统资源 | 服务健康 ── */}
-      <div className="db-grid-2">
-        <section className="db-section">
-          <div className="db-section-head">
-            <h2 className="db-section-title">
-              <ThunderboltOutlined className="db-section-icon" />
-              系统资源
-            </h2>
-            <span className="db-section-extra">实时占用</span>
-          </div>
-          <div className="db-rings">
-            <ResourceRing
-              percent={resourceUsage ? toNum(resourceUsage.cpuPercent) : null}
-              label="CPU 使用率"
-              sub={resourceUsage ? `${toNum(resourceUsage.cpuPercent)}%` : undefined}
-              from="#1677ff"
-              to="#69b1ff"
-            />
-            <ResourceRing
-              percent={memoryPercent}
-              label="JVM 内存"
-              sub={memorySub}
-              from="#13c2c2"
-              to="#5cdbd3"
-            />
-            <ResourceRing
-              percent={resourceUsage ? toNum(resourceUsage.diskUsedPercent) : null}
-              label="磁盘占用"
-              sub={resourceUsage ? `${toNum(resourceUsage.diskUsedPercent)}%` : undefined}
-              from="#fa8c16"
-              to="#ffc069"
-            />
-          </div>
-          <div className="db-jvm">
-            <div className="db-jvm-item">
-              <div className="db-jvm-val">{fmtNum(keyMetrics.jvmThreadsLive)}</div>
-              <div className="db-jvm-lbl">活跃线程</div>
-            </div>
-            <div className="db-jvm-item">
-              <div className="db-jvm-val">{fmtNum(keyMetrics.jvmThreadsDaemon)}</div>
-              <div className="db-jvm-lbl">守护线程</div>
-            </div>
-          </div>
-        </section>
-
-        <section className="db-section">
-          <div className="db-section-head">
-            <h2 className="db-section-title">
-              <CloudServerOutlined className="db-section-icon" />
-              服务健康
-            </h2>
-            <span className="db-section-extra">
-              {upCount}/{services.length} 正常
+      {/* ── 平台能力：营销式 6 卡墙降级为一行 chips，保留专业度、不再占半屏 ── */}
+      <section className="db-caps" aria-label="平台架构能力">
+        <span className="db-caps-kicker">PLATFORM CAPABILITY</span>
+        <div className="db-caps-list">
+          {CAPABILITIES.map((cap) => (
+            <span className="db-cap" key={cap.title} title={cap.desc}>
+              <span className="db-cap-ico">{cap.icon}</span>
+              {cap.title}
             </span>
-          </div>
-          {services.length === 0 ? (
-            <div className="db-empty">暂无服务状态数据</div>
-          ) : (
-            services.map((item) => {
-              const st = serviceState(item.status);
-              return (
-                <div key={item.serviceCode ?? item.name} className="db-svc">
-                  <span className="db-svc-name">
-                    <span className={`db-dot ${st.cls}`} />
-                    {item.name ?? item.serviceCode}
-                    {item.port && <span className="db-svc-port">:{item.port}</span>}
-                  </span>
-                  {item.latencyMs != null && item.latencyMs !== '' && (
-                    <span className="db-svc-latency">{toNum(item.latencyMs)} ms</span>
-                  )}
-                  <span className="db-svc-status" style={{ color: 'var(--bone-color-text-secondary)' }}>
-                    {st.text}
-                  </span>
-                </div>
-              );
-            })
-          )}
-        </section>
-      </div>
-
-      {/* ── 架构能力 | 系统告警 ── */}
-      <div className="db-grid-2">
-        <section className="db-section">
-          <div className="db-section-head">
-            <h2 className="db-section-title">
-              <ApartmentOutlined className="db-section-icon" />
-              BONE 架构能力
-            </h2>
-          </div>
-          <div className="db-arch-grid">
-            {CAPABILITIES.map((cap) => (
-              <div className="db-arch" key={cap.title}>
-                <div className="db-arch-ico">{cap.icon}</div>
-                <div>
-                  <div className="db-arch-title">{cap.title}</div>
-                  <div className="db-arch-desc">{cap.desc}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="db-section">
-          <div className="db-section-head">
-            <h2 className="db-section-title">
-              <BellOutlined className="db-section-icon" />
-              系统告警
-            </h2>
-            {alerts && alerts.length > 0 && (
-              <span className="db-section-extra db-badge-count">{alerts.length} 条</span>
-            )}
-          </div>
-          {!alerts || alerts.length === 0 ? (
-            <div className="db-empty-panel">
-              <CheckCircleOutlined />
-              <span>暂无告警，系统运行平稳</span>
-            </div>
-          ) : (
-            alerts.map((alert, index) => {
-              const as = alertStyle(alert.level);
-              return (
-                <div key={index} className="db-alert">
-                  <span className="db-alert-badge" style={{ background: as.dot }} />
-                  <span className="db-alert-msg">{alert.message ?? '告警'}</span>
-                  <span
-                    className="db-alert-level"
-                    style={{ background: as.bg, color: as.color }}
-                  >
-                    {alert.level ?? 'info'}
-                  </span>
-                </div>
-              );
-            })
-          )}
-        </section>
-      </div>
-
-      {/* ── 我的工作区（P3 / Fiori Space 语义：随角色变化，入口来自 IAM 授权菜单） ── */}
-      {personaSpaces.length > 0 && (
-        <section className="db-section">
-          <div className="db-section-head">
-            <h2 className="db-section-title">
-              <AppstoreOutlined className="db-section-icon" />
-              我的工作区
-            </h2>
-            <span className="db-section-hint">按你的角色聚合 · 仅显示已授权业务域</span>
-          </div>
-          <div className="db-spaces">
-            {personaSpaces.map((space) => (
-              <Link
-                key={space.workspace}
-                to={space.entryPath ?? '/'}
-                className="db-space-card"
-                aria-label={`进入${space.workspace}`}
-              >
-                <div className="db-space-top">
-                  <span className="db-space-name">{space.workspace}</span>
-                  {space.layer && <span className="db-space-layer">{space.layer}</span>}
-                </div>
-                <div className="db-space-meta">{space.leafCount} 个可用功能</div>
-                <div className="db-space-go">进入工作区 →</div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* ── 快捷操作 ── */}
-      <section className="db-section">
-        <div className="db-section-head">
-          <h2 className="db-section-title">
-            <RocketOutlined className="db-section-icon" />
-            快捷操作
-          </h2>
+          ))}
         </div>
-        {quickActions.length === 0 ? (
-          <div className="db-empty">暂无快捷操作配置</div>
-        ) : (
-          <div className="db-quick">
-            {quickActions.map((action) => (
-              <Link key={action.id} to={action.path} className="db-quick-item">
-                <div
-                  className="db-quick-ico"
-                  style={{ background: QUICK_ACTION_ACCENTS[action.id] ?? DEFAULT_QUICK_ACCENT }}
-                >
-                  {QUICK_ACTION_ICONS[action.icon ?? ''] ?? <AppstoreOutlined />}
-                </div>
-                <span>{action.title}</span>
-              </Link>
-            ))}
-          </div>
-        )}
       </section>
+
+      {/* 原「我的工作区」大卡网格已合并进上方「我的工作台」的角色空间行：
+          同一批入口出现第三遍（侧栏 + 磁贴 + 工作区卡）属重复导航，故不再单列区块。 */}
+
+      {/* 环境标注：截图、投屏、演示稿最容易丢掉的上下文。不标环境，
+          读者无法判断 8/8 是真绿还是本地 mock 的绿。 */}
+      <p className="db-env-note">
+        <span className="db-env-dot" aria-hidden="true" />
+        {import.meta.env.PROD ? '生产环境' : '本地开发环境（非生产）'}
+        <span className="db-env-sep" aria-hidden="true">·</span>
+        指标与状态实时读取自 bone 服务，每 30 秒自动刷新
+      </p>
+
     </div>
   );
 }

@@ -1,108 +1,273 @@
-/* 平台管理（Setup）总览页 —— 与业务页面同视觉语言，但更"工具化"：高密度、少留白。 */
+/* 平台管理（Setup）总览页 —— 2025 企业控制台视觉基线：
+   中性色主导、1px 边框划分结构、极轻阴影只给浮层、品牌色仅作强调（面积 < 视口 5%）。
+   间距走 4px 网格；动效 160ms ease-out；数字统一 tabular-nums；明暗主题靠 token 切换，
+   不靠 filter 反色。刻意不使用大面积渐变、玻璃拟态与彩色装饰——那是营销页语汇。 */
 
 .admin-console {
-  padding: 24px;
-  max-width: 1320px;
+  max-width: 1360px;
   margin: 0 auto;
+  padding: 32px 32px 64px;
 }
 
-.ac-head {
+/* ── 页头 ───────────────────────────────────────────────────── */
+
+/* 标题与统计量同一行：右半边不再留一片空白，也不必为了三个数字单开一条横幅 */
+.ac-header {
+  position: relative;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  padding: 18px 20px;
-  border: 1px solid var(--bone-color-border-secondary);
-  border-radius: 10px;
-  background: var(--bone-color-bg-container);
+  gap: 40px;
+}
+
+/* 极轻的品牌氛围：只在标题左上角铺一层几乎不可见的径向光，面积远低于 5%，
+   用来把视线锚到标题，不用渐变铺满整块。 */
+.ac-header::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -52px;
+  left: -52px;
+  width: 520px;
+  height: 220px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--bone-color-primary) 6%, transparent),
+    transparent
+  );
+  pointer-events: none;
 }
 
 .ac-head-main {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
+  flex: 1 1 auto;
   min-width: 0;
+  max-width: 640px;
 }
 
-.ac-head-ico {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 38px;
-  height: 38px;
-  border-radius: 9px;
-  background: var(--bone-color-primary-bg);
+.ac-eyebrow {
+  display: block;
+  margin-bottom: 10px;
   color: var(--bone-color-primary);
-  font-size: 19px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .ac-title {
   margin: 0;
-  font-size: 18px;
-  font-weight: 600;
   color: var(--bone-color-text);
-  line-height: 1.4;
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.024em;
+  line-height: 1.1;
 }
 
 .ac-sub {
-  margin: 4px 0 0;
-  font-size: 12.5px;
-  color: var(--bone-color-text-tertiary);
+  margin: 10px 0 0;
+  color: var(--bone-color-text-secondary);
+  font-size: 13.5px;
   line-height: 1.6;
 }
 
-.ac-head-meta {
+/* 统计量：竖排数字 + 短标签，格与格之间只用一条 1px 竖线，
+   不做边框盒子——它是标题的附注，不是一块独立的内容区 */
+.ac-stats {
   display: flex;
-  align-items: center;
-  gap: 6px;
   flex: none;
-  padding-top: 4px;
-  font-size: 12px;
-  color: var(--bone-color-text-tertiary);
+  align-items: flex-start;
+  padding-top: 2px;
+}
+
+.ac-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 0 24px;
+}
+
+.ac-metric:first-child {
+  padding-left: 0;
+}
+
+.ac-metric + .ac-metric {
+  border-left: 1px solid var(--bone-color-border-secondary);
+}
+
+.ac-metric-num {
+  color: var(--bone-color-text);
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
-.ac-empty {
-  margin-top: 48px;
+.ac-metric-label {
+  color: var(--bone-color-text-secondary);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
-.ac-domain {
+/* ── 工具条：搜索 + 按域筛选 ─────────────────────────────────── */
+
+.ac-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   margin-top: 26px;
+}
+
+.ac-search {
+  flex: 1 1 300px;
+  max-width: 420px;
+}
+
+/* AntD 输入框是 CSS-in-JS：这里只覆盖结构与焦点环，配色仍走 token。
+   焦点环 3px、offset 为 0（边框本身即 offset），与全站键盘焦点一致。 */
+.ac-search .ant-input-affix-wrapper {
+  height: 38px;
+  padding: 0 12px;
+  border-color: var(--bone-color-border);
+  border-radius: 9px;
+  background: var(--bone-color-bg-container);
+  box-shadow: none;
+}
+
+.ac-search .ant-input-affix-wrapper:hover {
+  border-color: color-mix(in srgb, var(--bone-color-primary) 55%, var(--bone-color-border));
+}
+
+.ac-search .ant-input-affix-wrapper-focused {
+  border-color: var(--bone-color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bone-color-primary) 14%, transparent);
+}
+
+.ac-search .ant-input-prefix {
+  margin-right: 8px;
+  color: var(--bone-color-text-tertiary);
+}
+
+/* 分段控件：未选中是中性描边，选中只加 9% 品牌底 + 品牌字色。
+   50 个入口里先收窄到域，比逐条扫卡片快；计数直接给在按钮里，不点也知道条目量。 */
+.ac-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ac-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--bone-color-border-secondary);
+  border-radius: 8px;
+  background: var(--bone-color-bg-container);
+  color: var(--bone-color-text-secondary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease-out,
+    background-color 0.16s ease-out,
+    color 0.16s ease-out;
+}
+
+.ac-filter:hover {
+  border-color: color-mix(in srgb, var(--bone-color-primary) 45%, var(--bone-color-border-secondary));
+  color: var(--bone-color-text);
+}
+
+.ac-filter[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--bone-color-primary) 55%, transparent);
+  background: color-mix(in srgb, var(--bone-color-primary) 9%, transparent);
+  color: var(--bone-color-primary);
+  font-weight: 600;
+}
+
+.ac-filter:focus-visible {
+  outline: 2px solid var(--bone-color-primary);
+  outline-offset: 2px;
+}
+
+.ac-filter-count {
+  color: var(--bone-color-text-secondary);
+  font-size: 10.5px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.ac-filter[aria-pressed='true'] .ac-filter-count {
+  color: inherit;
+  opacity: 0.72;
+}
+
+.ac-hint {
+  margin: 10px 0 0;
+  color: var(--bone-color-text-secondary);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 分区 ───────────────────────────────────────────────────── */
+
+.ac-domain {
+  margin-top: 38px;
 }
 
 .ac-domain-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+/* 分区的唯一色块：30px 品牌淡底，面积小到只是给眼睛一个"新段落"的路标 */
+.ac-domain-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--bone-color-primary) 9%, transparent);
+  color: var(--bone-color-primary);
+  font-size: 15px;
 }
 
 .ac-domain-name {
   margin: 0;
-  font-size: 14px;
-  font-weight: 600;
   color: var(--bone-color-text);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.014em;
 }
 
 .ac-domain-layer {
   margin: 0;
   border: 0;
   border-radius: 4px;
+  padding: 0 6px;
   font-size: 10.5px;
   line-height: 17px;
-  padding: 0 6px;
   font-variant-numeric: tabular-nums;
 }
 
-/* 层级色与侧栏徽标同源，避免同一概念两套配色 */
+/* 层级色只区分内核层与业务层，不做四色装饰 */
 .ac-layer-L0 {
-  background: var(--bone-color-fill-tertiary);
+  background: color-mix(in srgb, var(--bone-color-text) 8%, transparent);
   color: var(--bone-color-text-secondary);
 }
 
 .ac-layer-L1 {
-  background: var(--bone-color-primary-bg);
+  background: color-mix(in srgb, var(--bone-color-primary) 12%, transparent);
   color: var(--bone-color-primary);
 }
 
@@ -120,46 +285,84 @@
   min-width: 20px;
   padding: 0 6px;
   border-radius: 9px;
-  background: var(--bone-color-fill-quaternary);
-  color: var(--bone-color-text-tertiary);
+  background: color-mix(in srgb, var(--bone-color-text) 5%, transparent);
+  color: var(--bone-color-text-secondary);
   font-size: 11px;
   line-height: 18px;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
-.ac-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 10px;
+/* 标题右侧的延伸细线：把"分区"从"又一个列表"变成有边界的区块，比加背景色更轻 */
+.ac-domain-rule {
+  flex: 1;
+  height: 1px;
+  margin-left: 4px;
+  background: var(--bone-color-border-secondary);
 }
 
+/* ── 卡片 ───────────────────────────────────────────────────── */
+
+.ac-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(256px, 1fr));
+  gap: 12px;
+}
+
+/* 卡片不设图标底块：50 个灰方块是纯噪音，图标本身已足够区分。
+   区分靠 1px 边框 + 留白，hover 时才给品牌色与 1px 贴地阴影。 */
 .ac-card {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
-  padding: 10px 12px;
+  padding: 14px 16px;
   border: 1px solid var(--bone-color-border-secondary);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--bone-color-bg-container);
+  color: inherit;
+  font: inherit;
   text-align: left;
   cursor: pointer;
   transition:
-    border-color 0.14s,
-    box-shadow 0.14s,
-    transform 0.14s;
+    border-color 0.16s ease-out,
+    box-shadow 0.16s ease-out,
+    background-color 0.16s ease-out,
+    transform 0.16s ease-out;
 }
 
-.ac-card:hover {
-  border-color: var(--bone-color-primary-border);
-  box-shadow: var(--bone-shadow-sm);
+/* 左缘 2px 强调条：hover 时出现，告诉眼睛"这一张是当前目标"，
+   比整块变色更克制，也不会让网格看起来在闪 */
+.ac-card::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: -1px;
+  width: 2px;
+  border-radius: 0 2px 2px 0;
+  background: var(--bone-color-primary);
+  opacity: 0;
+  transition: opacity 0.16s ease-out;
+}
+
+.ac-card:hover,
+.ac-card:focus-visible {
+  border-color: color-mix(in srgb, var(--bone-color-primary) 38%, var(--bone-color-border-secondary));
+  background: color-mix(in srgb, var(--bone-color-primary) 2%, var(--bone-color-bg-container));
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
   transform: translateY(-1px);
+}
+
+.ac-card:hover::before,
+.ac-card:focus-visible::before {
+  opacity: 1;
 }
 
 .ac-card:focus-visible {
   outline: 2px solid var(--bone-color-primary);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 .ac-card-ico {
@@ -167,48 +370,170 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  background: var(--bone-color-fill-quaternary);
-  color: var(--bone-color-text-secondary);
-  font-size: 14px;
+  width: 20px;
+  height: 20px;
+  color: var(--bone-color-text-tertiary);
+  font-size: 16px;
+  transition: color 0.16s ease-out;
+}
+
+.ac-card:hover .ac-card-ico,
+.ac-card:focus-visible .ac-card-ico {
+  color: var(--bone-color-primary);
 }
 
 .ac-card-text {
   display: flex;
   flex-direction: column;
+  gap: 3px;
   min-width: 0;
 }
 
 .ac-card-name {
-  font-size: 13px;
   color: var(--bone-color-text);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.006em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* 路径是给实施/运维看的：出问题时能直接报出地址，比报中文名更快定位 */
+/* 路径是给实施/运维看的排障真值：不能被省略号截成「看起来对」的半截路径，
+   允许在任意位置换行；数字与符号用等宽字体保证纵向对齐。 */
 .ac-card-path {
-  font-size: 10.5px;
-  color: var(--bone-color-text-quaternary);
+  color: var(--bone-color-text-secondary);
   font-family: var(--bone-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 11.5px;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ac-card-arrow {
+  flex: none;
+  margin-left: auto;
+  color: var(--bone-color-primary);
+  font-size: 10px;
+  opacity: 0;
+  transform: translateX(-3px);
+  transition:
+    opacity 0.16s ease-out,
+    transform 0.16s ease-out;
+}
+
+.ac-card:hover .ac-card-arrow,
+.ac-card:focus-visible .ac-card-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ── 页脚 ───────────────────────────────────────────────────── */
+
+/* 只交代"这些入口从哪来、被裁剪过"，不写版权与版本号这类没人看的字 */
+.ac-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 44px;
+  padding-top: 16px;
+  border-top: 1px solid var(--bone-color-divider);
+  color: var(--bone-color-text-secondary);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ac-foot-sep {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--bone-color-text-secondary) 55%, transparent);
+}
+
+/* ── 空态 ───────────────────────────────────────────────────── */
+
+.ac-empty {
+  margin-top: 32px;
+  padding: 40px 20px;
+  border: 1px dashed var(--bone-color-border);
+  border-radius: 10px;
+  background: var(--bone-color-bg-container);
+}
+
+/* ── 响应式与无障碍 ─────────────────────────────────────────── */
+
+@media (max-width: 960px) {
+  .ac-header {
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .ac-metric:first-child {
+    padding-left: 0;
+  }
 }
 
 @media (max-width: 720px) {
   .admin-console {
-    padding: 14px;
+    padding: 20px 14px 40px;
   }
 
-  .ac-head {
+  .ac-title {
+    font-size: 25px;
+  }
+
+  .ac-metric {
+    padding: 0 16px;
+  }
+
+  .ac-metric-num {
+    font-size: 22px;
+  }
+
+  .ac-toolbar {
     flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .ac-search {
+    max-width: none;
   }
 
   .ac-grid {
     grid-template-columns: 1fr;
+  }
+
+  .ac-card-arrow {
+    display: none;
+  }
+
+  .ac-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .ac-foot-sep {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-card,
+  .ac-card::before,
+  .ac-card-ico,
+  .ac-card-arrow,
+  .ac-filter {
+    transition: none;
+  }
+
+  .ac-card-arrow {
+    transform: none;
+  }
+
+  .ac-card:hover,
+  .ac-card:focus-visible {
+    transform: none;
   }
 }

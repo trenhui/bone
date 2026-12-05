@@ -13,6 +13,7 @@
  */
 import type { ShellMenuItem } from '../shellContext';
 import type { AppManifestEntry, ManifestIntent } from '../services/appManifestApi';
+import { menuTarget } from './menuItems';
 
 export interface NavigateIntent {
   object: string;
@@ -107,6 +108,6 @@ export function resolveIntent(
   for (const [k, v] of Object.entries(intent.params ?? {})) query.set(k, v);
   if (intent.correlationId) query.set('correlationId', intent.correlationId);
   const qs = query.toString();
-  const base = leaf.hash ? `${leaf.path}#${leaf.hash}` : leaf.path;
+  const base = menuTarget(leaf);
   return { target: qs ? `${base}?${qs}` : base, menuKey: leaf.key };
 }

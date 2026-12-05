@@ -17,6 +17,27 @@ export const UNGROUPED_WORKSPACE = '未分组';
 export const ADMIN_CONSOLE_PATH = '/admin';
 
 /**
+ * 菜单叶子 → 可直接交给 `navigate()` / `<Link to>` 的完整 URL。
+ *
+ * <p>后端 `iam_menu.path` 在 `App.tsx` 的 `parseMenuPath` 里被拆成两段：HashRouter 微应用
+ * （iam/system/metadata/...）得到 `path=/iam` + `hash=/accounts`；BrowserRouter 的 SynapClaim
+ * 得到整段 `path=/sclaim/claim/pre-exam`、无 hash。任何只取 `leaf.path` 的调用点都会把
+ * 50 个平台页都指向 `/iam` 这种应用根，或者直接渲染出重复短路径——平台管理聚合页踩过。
+ *
+ * <p>因此**所有从菜单构造导航目标的地方都走这里**，不再各处写 `path + '#' + hash`。
+ * hash 容忍带前导 `#` / 缺前导 `/` 的历史数据；空 hash 不产出尾随 `#`（BrowserRouter 的
+ * 路径末尾加 `#` 会改变 URL 规范形，也让偏好快照的 key 漂移）。
+ */
+export function menuTarget(node: { path?: string | null; hash?: string | null }): string {
+  const path = (node.path ?? '').trim();
+  if (!path) return '';
+  const raw = (node.hash ?? '').trim().replace(/^#/, '');
+  if (!raw) return path;
+  const hash = raw.startsWith('/') ? raw : `/${raw}`;
+  return `${path}#${hash}`;
+}
+
+/**
  * 平台域：管理员与实施人员的工作区，**不进入业务导航**。
  *
  * <p>判定用 workspace（岗位工作区）而不是 appId：一个平台域可能横跨多个 appId

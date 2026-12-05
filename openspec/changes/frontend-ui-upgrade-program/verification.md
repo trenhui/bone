@@ -76,3 +76,99 @@
 ## 八、代码状态
 
 改动已提交到 `dev`，随本次前端升级同批入库。E2E 证据以截图与探针脚本为准；Comet 状态机仍停在 open（18/18 任务），未伪造 SDK check 回执、未改 `comet-state.yaml`，验收证据以本文件与命令输出为准。
+
+## 九、平台管理（/admin）第三轮视觉重做（2026-12-05 22:00 起，工作树未提交）
+
+前两版被否：v1 参考 Demo（营销页语汇），v2 克制但四个硬伤仍在——页头右半屏空、三格指标条横跨 1125px 只放 3 个数字、50 张卡各带一个灰底图标块、50 个入口没有按域收窄的入口。
+
+本轮（只改 `AdminConsolePage.tsx` + `admin-console.css`）：
+
+| 项 | v2 | v3 |
+|---|---|---|
+| 统计量 | 独占一条全宽三格横幅 | 标题右侧竖排统计簇，1px 竖线分隔，27px tabular 数字 |
+| 域导航 | 无 | 分段筛选「全部 + 4 域」带计数，`aria-pressed`，可与搜索叠加 |
+| 卡片 | 32px 灰底图标块 + 13px 卡名 + 11px 路径 | 去底块、图标 16px 中性色 hover 转品牌色；卡名 14px / 路径 11.5px；内边距 14×16 |
+| 字号层级 | h1 31 / 分区 16 | h1 34 / 分区 17，标题→统计→工具条→分区 逐级递减 |
+| hover | 边框变色 + 左缘 2px 条 | 叠加 `translateY(-1px)` + `0 2px 6px` 贴地阴影（`prefers-reduced-motion` 下关闭） |
+| 页脚 | 无 | 交代菜单真源端点与权限裁剪口径 |
+
+门禁（本机实测）：admin 组件测试 **10/10**（新增域筛选收窄/恢复、域+关键词叠加与一键重置）· shell 全部单测 **173/173** · 链接探针 **17/17**（新增 4 条筛选断言，与菜单真源比对 50 张卡仍逐条相等）· typecheck RC=0 · eslint RC=0 · a11y 静态审计 235 tsx 0 命中 · 三视口截图 1920（4 列）/1280（3 列）/390（1 列），本页无横向溢出。
+
+两处边界：`/` 键未绑定为本页搜索快捷键——它已归属侧栏菜单筛选（`CommandPalette.tsx` 有明确注释），两个监听抢焦点属缺陷；390 宽下顶栏 `.header-right` 618px 造成横向滚动属 shell 全局问题，未在本页修。
+
+## 十、AI 原生方案 v11：O10 出站防护 Java 落地与联调复测（2026-12-05 22:0x–22:1x，工作树未提交）
+
+承接诊断报告 O10「SsrfGuard 是死代码、仅字符串级防护」的实证结论，把设计契约推进为真实代码；同时按用户要求把 v5–v9 全量探针在真机前后端环境下重跑到通过。
+
+### 10.1 Java 侧改动（唯一真源 + 双拦截）
+
+| 文件 | 改动 |
+|---|---|
+| `bone-ai/bone-ai-integration/.../domain/service/SsrfGuard.java` | 由零调用的静态方法重构为唯一真源：注入式 `HostResolver`（生产 JDK DNS、测试确定性）；拒非 http(s)、缺 host、userinfo 混淆、保留主机名；判定**解析后的 IP**——IPv4 私网/CGNAT/链路本地/云元数据/保留网段、IPv6 ULA/link-local/mapped-IPv4；任一解析结果命中即拒，解析失败/空结果 fail-closed。 |
+| `.../application/IntegrationApplicationService.java` | `invoke()` 在调用端口**之前**强制 `SsrfGuard.validate(call.endpoint())`；新增可注入 resolver 的构造器，原两参构造器保持兼容。消费方即使覆盖 `ExternalSystemPort` 也无法绕过。 |
+| `.../infrastructure/integration/HttpExternalSystemAdapter.java` | 删除私有 `guardAgainstSsrf` 重复实现，改调同一 `SsrfGuard`；新增带 resolver 构造器。 |
+| `.../src/test/.../SsrfGuardTest.java`（新增） | 8 条：公网放行、非 http(s)/缺 host、userinfo、保留主机名、9 类 IP 字面量、域名解析到内网、多 IP 中任一内网、DNS 失败/空结果。 |
+| `IntegrationServiceTest` / `HttpExternalSystemAdapterTest` | 各加 1 条：内网 endpoint 被拒后 `verifyNoInteractions(port, audit)` / `verify(client, never()).send(...)`。 |
+
+### 10.2 验证结果（全部实测，非推断）
+
+| 检查 | 结果 |
+|---|---|
+| Java 集成模块 `mvn -o -pl bone-ai/bone-ai-integration spotless:check test` | **37/37 通过**（新增 10 条，含 ArchUnit 12 条），BUILD SUCCESS |
+| `mvn -o -pl bone-ai/bone-ai-app -am -DskipTests compile` | 19 模块全部 SUCCESS，跨模块签名兼容 |
+| 前端 `npm run typecheck`（11 应用） | RC=0 |
+| 真机联调环境 | shell :3000 / gateway :8888 / iam :8081 / claim :8087 / procurement :8090 / ai :8091 / metadata :9001 均 200 |
+| 网关冒烟（admin/123456 登录后的 Bearer） | `/api/v1/iam/menus/current` 200、`/api/v1/claims/query` 200、`/api/v1/console/overview` 200 |
+| E2E 探针（真机登录 + 真实网关） | v5 **52/52**、v6 **44/44**、v7 **33/33**、v8 **23/23**、v9 **21/21**，合计 **173/173**，无 console error / 5xx |
+
+### 10.3 未做与边界（下轮输入）
+
+1. **L4 网络层 egress 隔离**未做——SsrfGuard 是解析时快照，DNS rebinding 仍需网络策略兜底，属 L4 完全禁止 AI 执行。
+2. **DDL 唯一索引 / AgentRun 四表**未做——属 L3 待审批，不自行改库。
+3. **notification 的 Webhook 白名单合并**未做——`WebhookNotificationAdapter.guardHost()` 仍是第二份字符串级实现（且缺解析后 IP 判定），需独立改动并补跨模块依赖评估。
+4. **`/api/v1/ai-advisory/capabilities` 经网关 404**——本机 :8091 运行的是 2026-10-31 旧 `ai.jar`（`jar tf` 无 `IntegrationController`），与本次 Java 源码改动无关；真机验证 SSRF HTTP 端点须先重建并重启 ai 服务，本轮以单测 + 编译为准，不宣称 HTTP 端点已联调通过。
+5. **未提交 / 未 push**——共享树仍有并行会话在途改动（`/admin`、`DashboardPage` 等），新测试文件已 `git add` 防 clean 扫掉，已跟踪修改留工作树。
+
+## 十一、问 AI 抽屉真实可用化（v12，2026-12-05 22:1x–22:3x，工作树未提交）
+
+用户要求「问 AI 弹出的窗口要真实可用」。本轮把 v9 的纯前端演示状态机升级为**前后端真实闭环**，保留原演示链（v5–v9 探针零回归）。
+
+### 11.1 真实后端链路
+
+| 层 | 改动 |
+|---|---|
+| `bone-ai-server/.../web/CopilotController.java`（新增） | `POST /api/ai/v1/copilot/ask`：系统提示词按业务域由服务端选择（前端只传 goal/domain/traceId），模型/温度/令牌上限服务端决定；经 `LlmGatewayApplicationService` 治理链调用真实模型；租户优先取网关盖章的 `X-Tenant-Id`；finally 清理 TenantContext。 |
+| `bone-ai-server/.../web/AiPipelineController.java` | 修复真实缺陷：调用编排服务前未设 TenantContext，导致 `TENANT_CONTEXT_MISSING` 500；补 header 优先 + 请求体回落 + clear。 |
+| `bone-gateway/src/main/resources/application.yml` | 补 `/api/ai/**` → `BONE_AI_URI`（默认 `127.0.0.1:8091`）路由；此前前端经网关调用该前缀整体 404 且后端无日志。 |
+| `.run-jars/start-gateway.sh` | export `BONE_AI_URI`。 |
+
+### 11.2 前端交互（业界实践）
+
+- `services/copilotApi.ts`（新增）：经网关 POST，Bearer token；非 2xx 保留真实 `errorCode`；响应缺 answer 显式报错；`newTraceId()` 贯穿前后端证据链。
+- `ContextualAiInput.tsx`：提交后**并行**调用真实端点（不阻塞原受控链演示）；AbortController 支持取消与 90s 超时；真实回答 / 模型 / traceId / provider 凭据 / 耗时展示；错误码与重试可见；2000 字上限与计数；⌘/Ctrl+Enter 提交；Drawer 每次打开重置上下文并中止在途请求。
+- 诚实边界：deck 声明改为「工具执行链为零实现契约演示；AI 回答由后端真实模型网关生成」。
+
+### 11.3 联调环境修复（本地，不改仓库脚本）
+
+1. 本地库按 `bone-init.sql` 原 DDL 补建 `ai_trace_snapshot`（证据留痕表缺失导致 LLM 调用后 500）；**仓库 SQL 未改**，生产仍需 L3 走迁移。
+2. AI 服务启动参数 `--server.max-http-request-header-size=65536`：JWT 4.5KB + 网关注入头超过 Tomcat 默认 8KB，触发 `Request header is too large` 400 并导致网关熔断。
+3. 重建并部署 `ai.jar`、`gateway.jar` 到 `.run-jars/`（旧包备份为 `*.bak-20261205-pre-*`）。
+
+### 11.4 验证结果（全部实测）
+
+| 检查 | 结果 |
+|---|---|
+| 真实回答经网关 | HTTP **200**，1.58s，model=`deepseek-flash`，含 requestId / traceId / finishReason=stop |
+| Java 单测 | 集成模块 37/37；`AiPipelineControllerTest` + `CopilotControllerTest` **6/6** |
+| 前端单测 | shell **177/177**（新增 copilotApi 4 条） |
+| typecheck / lint / a11y / build | RC=0 / RC=0 / 0 命中 / shell 生产构建成功 |
+| E2E 探针 | v5 52/52 · v6 44/44 · v7 33/33 · v8 23/23 · v9 21/21 · **v10 真实回答 12/12**，合计 **185/185**，0 console error / 0 5xx |
+| 视觉 | `outputs/ui-upgrade-screenshots/agent-copilot-v10-real-answer.png` 核验无截断/重叠/溢出 |
+
+### 11.5 未做与边界（下轮输入）
+
+1. **流式输出未做**：当前为同步返回（实测 1.5s）；网关已有 `streamInvoke`，接 SSE 需新增流式端点与前端增量渲染。
+2. **多轮对话未做**：当前每次提交是独立 traceId，无会话上下文回填。
+3. **启发式提示注入策略默认关闭**：避免业务文本误伤；如需强制开启须先做误伤率评测（属配置+策略变更）。
+4. **按 systemId 目标白名单、webhook 双实现合并、L4 egress、DDL 审批**仍为第十节遗留项。
+5. **未提交 / 未 push**；本地库补表与 `.run-jars` 新 jar 均属环境动作，不进仓库。

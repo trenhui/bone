@@ -10,6 +10,7 @@ import {
   type AgentModeId,
 } from './agentStudioData';
 import { useAgentRun } from './useAgentRun';
+import AgentSubNav from './AgentSubNav';
 import './agent-studio.css';
 
 const TONE_COLOR: Record<string, string> = {
@@ -95,6 +96,8 @@ export default function AgentStudioPage(): JSX.Element {
           AG-UI 事件流 · 工具调用作为一等事件 · prepare/commit 分离 · A2UI 声明式工件
         </p>
       </header>
+
+      <AgentSubNav />
 
       <div className="as-protocol">
         <span>

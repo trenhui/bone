@@ -1,5 +1,13 @@
 import { AGENT_MODES } from './agentStudioData';
+import {
+  DELEGATION_CHAIN,
+  GUARD_LAYERS,
+  R4_HARD_RULES,
+  TOKEN_EXCHANGE,
+} from './agentNativeData';
+import AgentSubNav from './AgentSubNav';
 import './agent-studio.css';
+import './agent-native.css';
 
 const TRUST_CHAIN = [
   {
@@ -39,8 +47,10 @@ export default function GuardrailsPage(): JSX.Element {
       <header className="as-head">
         <div className="as-crumb">Agent 协作台 / 权限与护栏</div>
         <h1 className="as-title">权限与护栏</h1>
-        <p className="as-sub">Agent 不提权 · 副作用必确认 · 全链可回放</p>
+        <p className="as-sub">Agent 不提权 · 副作用必确认 · 全链可回放 · 委托授权链</p>
       </header>
+
+      <AgentSubNav />
 
       <section className="as-panel">
         <div className="as-panel-h">
@@ -57,6 +67,100 @@ export default function GuardrailsPage(): JSX.Element {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* 委托授权链：Agent 权限不得大于委托用户，用户权限变更后旧授权失效 */}
+      <section className="as-panel" style={{ marginTop: 12 }}>
+        <div className="as-panel-h">
+          <strong>委托授权链</strong>
+          <span className="as-pill purple">每次调用重新校验</span>
+          <span className="as-grow" />
+          <span className="as-note">User → Agent → DelegationContext → ApplicationService</span>
+        </div>
+        <div className="as-panel-b">
+          <ol className="an-delegation">
+            {DELEGATION_CHAIN.map((d) => (
+              <li key={d.n}>
+                <span className="an-deleg-n">{d.n}</span>
+                <span className="an-deleg-body">
+                  <b>{d.name}</b>
+                  <span>{d.detail}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <div className="as-note" style={{ marginTop: 8 }}>
+            连接器真实地址与密钥由服务端管理，禁止 Agent 访问任意 URL / DB；R4 操作在授权上限处恒拒。
+          </div>
+        </div>
+      </section>
+
+      {/* O1/O2 · 四位置护栏：OpenAI defense in depth，把「分级」扩成纵深防御 */}
+      <section className="as-panel" style={{ marginTop: 12 }}>
+        <div className="as-panel-h">
+          <strong>护栏四位置分层</strong>
+          <span className="as-pill info">defense in depth</span>
+          <span className="as-grow" />
+          <span className="as-note">OWASP LLM01 注入 / LLM05 输出处理 · 五态输出</span>
+        </div>
+        <div className="as-panel-b">
+          <div className="ao-layers">
+            {GUARD_LAYERS.map((layer) => (
+              <div className={`ao-layer tone-${layer.tone}`} key={layer.guard}>
+                <div className="ao-layer-head">
+                  <span className="ao-layer-pos">{layer.position}</span>
+                  <b className="mono">{layer.guard}</b>
+                </div>
+                <div className="ao-layer-checks">{layer.checks}</div>
+                <div className="ao-layer-out">输出：{layer.outputs}</div>
+              </div>
+            ))}
+          </div>
+          <div className="as-note" style={{ marginTop: 8 }}>
+            来自业界实践：不可信数据（合同正文 / RAG 检索结果）绝不直接驱动工具行为，只抽取结构化字段；
+            结构化输出限制注入在节点间传导。真实检测在 gateway 前置过滤器实现，此处为契约演示。
+          </div>
+        </div>
+      </section>
+
+      {/* O4 · R4 四条硬约束：把「永不自动」精确为「永不无人工批准地自动」 */}
+      <section className="as-panel" style={{ marginTop: 12 }}>
+        <div className="as-panel-h">
+          <strong>R4 四条硬约束</strong>
+          <span className="as-pill bad">永不无人工批准地自动</span>
+        </div>
+        <div className="as-panel-b">
+          <ol className="ao-r4-rules">
+            {R4_HARD_RULES.map((rule) => (
+              <li key={rule.id}>
+                <span className="ao-r4-id mono">{rule.id}</span>
+                <span className="ao-r4-body">
+                  <b>{rule.rule}</b>
+                  <span>{rule.detail}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* O5 · 委托 token exchange：让「Agent 不提权」成为可验证的密码学事实 */}
+      <section className="as-panel" style={{ marginTop: 12 }}>
+        <div className="as-panel-h">
+          <strong>委托 token exchange</strong>
+          <span className="as-pill purple">需 bone-iam 实现</span>
+        </div>
+        <div className="as-panel-b">
+          <ol className="ao-exchange">
+            {TOKEN_EXCHANGE.map((t) => (
+              <li key={t.step}>
+                <span className="ao-ex-step mono">{t.step}</span>
+                <span className="ao-ex-flow mono">{t.from} → {t.to}</span>
+                <span className="ao-ex-note">{t.note}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 

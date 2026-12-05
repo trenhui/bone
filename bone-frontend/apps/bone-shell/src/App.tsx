@@ -68,6 +68,11 @@ import ProfilePage from './pages/Profile';
 import AgentStudioPage from './pages/agent-studio/AgentStudioPage';
 import ToolRegistryPage from './pages/agent-studio/ToolRegistryPage';
 import GuardrailsPage from './pages/agent-studio/GuardrailsPage';
+import RuntimePage from './pages/agent-studio/RuntimePage';
+import FlowsPage from './pages/agent-studio/FlowsPage';
+import EvidencePage from './pages/agent-studio/EvidencePage';
+import IntentInputPage from './pages/agent-studio/IntentInputPage';
+import ContextualAiInput from './pages/agent-studio/ContextualAiInput';
 import AppLauncher, { AGENT_LAUNCHER_APP, buildLauncherApps } from './components/AppLauncher';
 import SideNav from './components/SideNav';
 import {
@@ -79,6 +84,7 @@ import Authorized from './auth/Authorized';
 import {
   ADMIN_CONSOLE_PATH,
   buildMenuItems as buildShellMenuItems,
+  menuTarget,
   splitByPlatform,
 } from './utils/menuItems';
 import { PermissionCodes, clearScopes, persistScopesFromToken, readScopes } from './auth/jwt';
@@ -918,10 +924,9 @@ function AppContent({
     };
     const item = findItemByKey(menuConfig);
     if (item?.path) {
-      // 使用字符串形式导航，确保 pathname 和 hash 正确设置
-      // item.hash 格式为 "/accounts"，拼接为 "/iam#/accounts"
-      const fullPath = item.hash ? `${item.path}#${item.hash}` : item.path;
-      navigate(fullPath);
+      // 字符串形式导航：HashRouter 微应用得到 `/iam#/accounts`，BrowserRouter 的
+      // 理赔页得到整段 `/sclaim/claim/pre-exam`。拼装口径唯一真源在 menuItems.menuTarget。
+      navigate(menuTarget(item));
     }
   };
 
@@ -1180,6 +1185,10 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
     if (pathname.startsWith('/agent-studio')) {
       if (pathname === '/agent-studio/tools') return '工具注册表';
       if (pathname === '/agent-studio/guard') return '权限与护栏';
+      if (pathname === '/agent-studio/runtime') return '运行态持久化';
+      if (pathname === '/agent-studio/flows') return '业务闭环';
+      if (pathname === '/agent-studio/evidence') return '证据与评测';
+      if (pathname === '/agent-studio/intent') return '目标输入';
       return 'Agent 协作会话';
     }
     const currentHash = hash.replace('#', '');
@@ -1432,6 +1441,9 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
                 <span className="header-agent-text">Agent 协作</span>
               </button>
             </Tooltip>
+            {/* 就地 AI 输入（v9 · Copilot Agent Mode）：在当前业务页面直接下达目标，
+                自动带入路由推断的上下文。与「Agent 协作台」跳转入口分工：这里是输入界面，那里是事件流演示。 */}
+            <ContextualAiInput pathname={location.pathname} />
             {/* Fiori shell bar：enterprise search 与通知并列常驻。结果只用 IAM 已下发的可见菜单。 */}
             <CommandPalette menuConfig={menuConfig} onNavigate={(target) => navigate(target)} />
             <Popover
@@ -1567,6 +1579,12 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
             <Route path="/agent-studio/studio" element={<AgentStudioPage />} />
             <Route path="/agent-studio/tools" element={<ToolRegistryPage />} />
             <Route path="/agent-studio/guard" element={<GuardrailsPage />} />
+            {/* v6 纵深页：运行态 / 业务闭环 / 证据评测，与 v5 三页共享前缀与深链恢复 */}
+            <Route path="/agent-studio/runtime" element={<RuntimePage />} />
+            <Route path="/agent-studio/flows" element={<FlowsPage />} />
+            <Route path="/agent-studio/evidence" element={<EvidencePage />} />
+            {/* v8：受控目标输入界面，与预置脚本演示会话页并存 */}
+            <Route path="/agent-studio/intent" element={<IntentInputPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Content>

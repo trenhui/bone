@@ -66,6 +66,13 @@ spring:
             allowedHeaders: "*"
             allowCredentials: true
       routes:
+        # AI 编排 / 治理面（bone-ai-server:8091）：路径前缀是 /api/ai/**，非 /api/v1/**。
+        # 网关按前缀白名单转发，缺此路由时前端经网关调用直接 404 且后端无日志。
+        # 上游必须写 127.0.0.1（localhost 在 macOS 优先解析 ::1，会熔断成 503）。
+        - id: bone-ai
+          uri: ${BONE_AI_URI:http://127.0.0.1:8091}
+          predicates:
+            - Path=/api/ai/**
         - id: extension-studio
           uri: ${BONE_EXTENSION_STUDIO_URI:http://localhost:8088}
           predicates:

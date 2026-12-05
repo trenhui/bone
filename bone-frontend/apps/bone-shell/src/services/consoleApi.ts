@@ -70,3 +70,36 @@ export async function fetchQuickActions(): Promise<QuickAction[]> {
   const { data } = await axios.get<BoneApiResponse<QuickAction[]>>('/api/v1/console/quick-actions');
   return isOk(data) ? data.data ?? [] : [];
 }
+
+/**
+ * 首屏待办计数：只取 total，size=1 避免把任务明细拉到首页。
+ *
+ * <p>两个接口都是既有真源：理赔「我的任务」由 CurrentOperator 定位办理人；
+ * 审批中心待办直接读 wf_task。计数失败时返回 available=false，前端显示「不可用」而非伪造 0。
+ */
+export type TaskCount = { total: number; available: boolean };
+
+function toCount(v: number | string | undefined): number {
+  const n = typeof v === 'string' ? Number(v) : v;
+  return typeof n === 'number' && Number.isFinite(n) ? Math.max(0, n) : 0;
+}
+
+async function fetchTaskCount(url: string): Promise<TaskCount> {
+  try {
+    const { data } = await axios.get<BoneApiResponse<{ total?: number | string }>>(url);
+    if (!isOk(data)) return { total: 0, available: false };
+    return { total: toCount(data.data?.total), available: true };
+  } catch {
+    return { total: 0, available: false };
+  }
+}
+
+/** 我的理赔任务数（源：GET /api/v1/claims/tasks/my）。 */
+export function fetchMyClaimTaskCount(): Promise<TaskCount> {
+  return fetchTaskCount('/api/v1/claims/tasks/my?page=1&size=1');
+}
+
+/** 我的跨单据审批待办数（源：GET /api/v1/runtime/approval/tasks/pending）。 */
+export function fetchPendingApprovalCount(): Promise<TaskCount> {
+  return fetchTaskCount('/api/v1/runtime/approval/tasks/pending?page=1&size=1');
+}

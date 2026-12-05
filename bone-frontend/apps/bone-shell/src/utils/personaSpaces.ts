@@ -5,7 +5,12 @@
  * 也不硬编码任何应用入口。非业务用户看不到业务卡片是因为菜单里没有，不是前端藏的。
  */
 import type { ShellMenuItem } from '../shellContext';
-import { groupByWorkspace, isPlatformWorkspace, UNGROUPED_WORKSPACE } from './menuItems';
+import {
+  groupByWorkspace,
+  isPlatformWorkspace,
+  menuTarget,
+  UNGROUPED_WORKSPACE,
+} from './menuItems';
 
 export interface PersonaSpace {
   workspace: string;
@@ -32,7 +37,7 @@ function firstLeafPath(items: readonly ShellMenuItem[]): string | null {
       const nested = firstLeafPath(node.children);
       if (nested) return nested;
     } else if (node.path) {
-      return node.hash ? `${node.path}#${node.hash}` : node.path;
+      return menuTarget(node);
     }
   }
   return null;

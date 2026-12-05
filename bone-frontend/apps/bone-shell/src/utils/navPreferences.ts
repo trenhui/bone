@@ -12,7 +12,7 @@
  * - 跨组件同步用 storage 事件 + 同源自定义事件：storage 事件跨标签页，自定义事件覆盖同页两组件。
  */
 import { useCallback, useEffect, useState } from 'react';
-import type { NavLeaf } from './menuItems';
+import { menuTarget, type NavLeaf } from './menuItems';
 
 export const PINS_KEY = 'bone-shell:nav:pins';
 export const RECENT_KEY = 'bone-shell:nav:recent';
@@ -73,11 +73,11 @@ export function writeRefs(storageKey: string, refs: NavRef[]): void {
  */
 export function reconcile(refs: NavRef[], leaves: NavLeaf[]): NavLeaf[] {
   const byKey = new Map(leaves.map((leaf) => [leaf.key, leaf]));
-  const byPath = new Map(leaves.map((leaf) => [`${leaf.path}#${leaf.hash ?? ''}`, leaf]));
+  const byPath = new Map(leaves.map((leaf) => [menuTarget(leaf), leaf]));
   const out: NavLeaf[] = [];
   const seen = new Set<string>();
   for (const ref of refs) {
-    const hit = byKey.get(ref.key) ?? byPath.get(`${ref.path}#${ref.hash ?? ''}`);
+    const hit = byKey.get(ref.key) ?? byPath.get(menuTarget(ref));
     if (!hit || seen.has(hit.key) || !hit.personalizable) continue;
     seen.add(hit.key);
     out.push(hit);

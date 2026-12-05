@@ -9,6 +9,7 @@ import {
   groupByWorkspace,
   isPlatformWorkspace,
   markMatch,
+  menuTarget,
   PLATFORM_WORKSPACES,
   splitByPlatform,
   UNGROUPED_WORKSPACE,
@@ -329,5 +330,27 @@ describe('filterByApp', () => {
   it('不修改原树（剪枝必须产出新节点）', () => {
     filterByApp(TREE, 'iam');
     expect(TREE[1].children).toHaveLength(1);
+  });
+});
+
+describe('menuTarget', () => {
+  it('HashRouter 微应用：拼出 pathname + hash 的完整 URL（不能只剩 /iam）', () => {
+    expect(menuTarget({ path: '/iam', hash: '/accounts' })).toBe('/iam#/accounts');
+    expect(menuTarget({ path: '/metadata', hash: '/entities' })).toBe('/metadata#/entities');
+  });
+
+  it('BrowserRouter 的 SynapClaim：整段 pathname 原样返回，不追加空 hash', () => {
+    expect(menuTarget({ path: '/sclaim/claim/pre-exam' })).toBe('/sclaim/claim/pre-exam');
+    expect(menuTarget({ path: '/sclaim/claim/submit', hash: '' })).toBe('/sclaim/claim/submit');
+  });
+
+  it('容忍历史脏数据：hash 带前导 # 或缺前导 /，不产出双 #', () => {
+    expect(menuTarget({ path: '/iam', hash: '#/roles' })).toBe('/iam#/roles');
+    expect(menuTarget({ path: '/system', hash: 'config' })).toBe('/system#/config');
+  });
+
+  it('空 path 返回空串（调用方据此跳过导航，不制造相对 URL）', () => {
+    expect(menuTarget({})).toBe('');
+    expect(menuTarget({ hash: '/accounts' })).toBe('');
   });
 });

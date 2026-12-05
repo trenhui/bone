@@ -9,6 +9,12 @@ import { SearchOutlined } from '@ant-design/icons';
 import type { ShellMenuItem } from '../shellContext';
 import { buildCommandItems, type CommandItem } from '../utils/commandItems';
 
+/** 快捷键提示按平台显示：Mac 为 ⌘K，其余为 Ctrl K，避免非 Mac 用户看到无效提示。 */
+const SHORTCUT_HINT =
+  typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
+    ? '⌘K'
+    : 'Ctrl K';
+
 /**
  * Shell 顶栏常驻的全局检索 / 命令面板（⌘K / Ctrl+K 唤起）。
  *
@@ -87,7 +93,7 @@ export default function CommandPalette({ menuConfig, onNavigate }: CommandPalett
         onClick={() => setOpen(true)}
         title="全局检索（⌘K / Ctrl+K）"
       >
-        <span className="command-palette-trigger-label">搜索 <kbd>⌘K</kbd></span>
+        <span className="command-palette-trigger-label">搜索 <kbd>{SHORTCUT_HINT}</kbd></span>
       </Button>
       <Modal
         open={open}

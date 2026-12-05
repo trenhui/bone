@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { Drawer } from 'antd';
 import { AGENT_TOOLS, type AgentTool } from './agentStudioData';
+import { GOVERNANCE_FIELDS, RISK_GUARDS, RISK_TIERS } from './agentNativeData';
+import AgentSubNav from './AgentSubNav';
 import './agent-studio.css';
+import './agent-native.css';
 
 function riskPill(risk: AgentTool['risk']): string {
   if (risk === '高') {
@@ -41,8 +44,10 @@ export default function ToolRegistryPage(): JSX.Element {
           工具注册表
           <span className="as-demo-tag">演示数据 · 后端零实现</span>
         </h1>
-        <p className="as-sub">Tool 七要素契约 · 缺一即 CI 失败 · MCP 工具面</p>
+        <p className="as-sub">Tool 七要素契约 · 缺一即 CI 失败 · R0–R4 风险分级 · 构造期降级拦截</p>
       </header>
+
+      <AgentSubNav />
 
       <div className="as-callout">
         每个注册给 Agent 的 Tool 必须齐备七要素：名称、描述、输入 schema、权限级别、HITL 要求、
@@ -99,6 +104,54 @@ export default function ToolRegistryPage(): JSX.Element {
         </div>
       </section>
 
+      {/* R0–R4 风险分级：等级用 ordinal 比较，禁可配映射；R4 永不自动 */}
+      <section className="as-panel" style={{ marginTop: 12 }}>
+        <div className="as-panel-h">
+          <strong>R0–R4 风险分级</strong>
+          <span className="as-pill bad">R4 永不自动</span>
+          <span className="as-grow" />
+          <span className="as-note">等级顺序固定，禁止配置成「把付款配成 R0」</span>
+        </div>
+        <div className="as-panel-b">
+          <div className="an-tiers">
+            {RISK_TIERS.map((t) => (
+              <div className={`an-tier tone-${t.tone}`} key={t.level}>
+                <div className="an-tier-head">
+                  <span className="an-tier-level">{t.level}</span>
+                  <b>{t.name}</b>
+                  <span className={`as-pill ${t.auto ? 'ok' : 'warn'}`}>
+                    {t.auto ? '可自动' : '需人工'}
+                  </span>
+                </div>
+                <div className="an-tier-ex">{t.examples}</div>
+                <div className="an-tier-strategy">{t.strategy}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 构造期降级拦截：把「永不自动」从 review 纪律变成编译期事实 */}
+      <section className="as-panel" style={{ marginTop: 12 }}>
+        <div className="as-panel-h">
+          <strong>构造期降级拦截</strong>
+          <span className="as-pill info">注册即校验</span>
+          <span className="as-grow" />
+          <span className="as-note">只看工具名最后一段动词，不受前缀影响</span>
+        </div>
+        <div className="as-panel-b" style={{ padding: 0, overflowX: 'auto' }}>
+          <div className="an-guard-rules" role="list">
+            {RISK_GUARDS.map((g) => (
+              <div className="an-guard-rule" role="listitem" key={g.rule}>
+                <div className="an-guard-rule-name mono">{g.rule}</div>
+                <div className="an-guard-rule-actions mono">{g.actions}</div>
+                <div className="an-guard-rule-effect">{g.effect}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <Drawer
         title={active ? `${active.name} · 七要素契约` : '七要素契约'}
         placement="right"
@@ -115,6 +168,26 @@ export default function ToolRegistryPage(): JSX.Element {
             <pre className="as-code">{sevenElements(active)}</pre>
             <div className="as-note" style={{ marginTop: 10 }}>
               CI 校验：缺任一要素即失败；L3 写操作必须 HITL + prepare/commit，否则禁止注册。
+            </div>
+            {/* O3 · 生产治理五项：方案原只说「再补」，此处定义为必填 Schema（演示） */}
+            <div className="ao-gov-title" style={{ marginTop: 16 }}>
+              生产治理五项（O3 · 必填元数据）
+            </div>
+            <div className="ao-gov-fields">
+              {GOVERNANCE_FIELDS.map((f) => (
+                <div className="ao-gov-field" key={f.key}>
+                  <div className="ao-gov-head">
+                    <b className="mono">{f.key}</b>
+                    <span>{f.label}</span>
+                    {f.required && <span className="as-pill bad">必填</span>}
+                  </div>
+                  <div className="ao-gov-example mono">{f.example}</div>
+                </div>
+              ))}
+            </div>
+            <div className="as-note" style={{ marginTop: 10 }}>
+              七要素统一为 name / version / inputSchema / outputSchema / riskLevel / idempotent / timeoutMs，
+              加上以上五项治理字段；缺字段或 R4 声明 autoApprovable 时构造期抛异常。
             </div>
           </>
         )}

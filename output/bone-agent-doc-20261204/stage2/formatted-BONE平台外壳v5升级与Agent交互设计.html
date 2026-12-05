@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="docx-page-size" content="A4">
+<title>BONE 平台外壳 v5 升级说明与 Agent 交互设计</title>
+<style>
+:root{
+  --fs-h1: 18pt;
+  --fs-h2: 14pt;
+  --fs-h3: 12pt;
+  --fs-body: 12pt;
+  --fs-table: 12pt;
+  --fs-meta: 10.5pt;
+  --fs-title: 22pt;
+  --ff-heading: "SimHei", "黑体", sans-serif;
+  --ff-body: "SimSun", "宋体", serif;
+  --lh-body: 1.75;
+  --lh-heading: 1.4;
+  --fw-bold: 700;
+  --fw-normal: 400;
+  --color-primary: #1f4e79;
+  --color-text: #1a1a1a;
+  --color-muted: #595959;
+  --color-border: #bfbfbf;
+  --color-bg: #f2f2f2;
+  --color-head-bg: #e7eef5;
+  --spacing-paragraph: 0.55em;
+  --spacing-section: 1.8em;
+  --spacing-cell: 5pt;
+  --page-content-width: 15.6cm;
+  --margin-page: 2.4cm;
+  --border-width: 0.75pt;
+}
+@page{
+  margin: var(--margin-page);
+  @bottom-center { content: counter(page); }
+}
+body{
+  max-width: var(--page-content-width);
+  margin-left: auto;
+  margin-right: auto;
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+}
+p{
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+  text-indent: 2em;
+  text-align: justify;
+  margin: var(--spacing-paragraph) 0;
+}
+p.doc-head{
+  font-family: var(--ff-heading);
+  font-size: var(--fs-title);
+  font-weight: var(--fw-bold);
+  color: var(--color-primary);
+  text-align: center;
+  text-indent: 0;
+  line-height: var(--lh-heading);
+  margin: 0 0 var(--spacing-paragraph) 0;
+}
+p.doc-meta{
+  font-family: var(--ff-body);
+  font-size: var(--fs-meta);
+  color: var(--color-muted);
+  text-align: center;
+  text-indent: 0;
+  margin: 0 0 var(--spacing-section) 0;
+}
+h1{
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-bold);
+  color: var(--color-primary);
+  line-height: var(--lh-heading);
+  margin: var(--spacing-section) 0 var(--spacing-paragraph) 0;
+  text-indent: 0;
+}
+h2{
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-bold);
+  color: var(--color-text);
+  line-height: var(--lh-heading);
+  margin: var(--spacing-section) 0 var(--spacing-paragraph) 0;
+  text-indent: 0;
+}
+h3{
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-bold);
+  color: var(--color-text);
+  line-height: var(--lh-heading);
+  margin: var(--spacing-paragraph) 0 var(--spacing-paragraph) 0;
+  text-indent: 0;
+}
+table{
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--spacing-paragraph) 0 var(--spacing-section) 0;
+  font-family: var(--ff-body);
+  font-size: var(--fs-table);
+}
+th{
+  font-family: var(--ff-heading);
+  font-size: var(--fs-table);
+  font-weight: var(--fw-bold);
+  color: var(--color-text);
+  background: var(--color-head-bg);
+  border: var(--border-width) solid var(--color-border);
+  padding: var(--spacing-cell);
+  text-align: left;
+  vertical-align: middle;
+}
+td{
+  font-family: var(--ff-body);
+  font-size: var(--fs-table);
+  color: var(--color-text);
+  border: var(--border-width) solid var(--color-border);
+  padding: var(--spacing-cell);
+  text-align: left;
+  vertical-align: top;
+  line-height: var(--lh-body);
+}
+strong{
+  font-weight: var(--fw-bold);
+}
+</style>
+</head>
+<body>
+<section role="body">
+
+<p class="doc-head">BONE 平台外壳 v5 升级说明与 Agent 交互设计</p>
+<p class="doc-meta">版本 v5 · 2026-12-04 · 内部技术文档</p>
+
+<h1 id="section-1">一、文档目的与范围</h1>
+<p>本文档整理 BONE 平台外壳交互原型的第五版升级内容，并给出外壳与 AI Agent 之间的交互设计。读者对象是平台产品、前端架构与 AI 中台研发三方，用于方案评审与后续排期对齐。</p>
+<p>需要先明确一个边界：本文描述的 Agent 协作能力是<strong>设计目标与可交互原型</strong>，不是仓库中已经交付的功能。仓库现状是工具调用、MCP 服务端、Agent 卡片在全仓 Java 代码中零命中，模型请求对象只有八个字段、没有工具维度。原型的作用是把交互形态先固定下来，让后续研发有可对照的验收标尺，而不是宣称能力已经上线。</p>
+<p>第五版只做了一件事：在原有的平台外壳里增加一个「Agent 协作台」，把 Agent 如何调用平台工具、人如何观察和干预这个过程，做成可以亲手操作的界面。前四版已经完成的框架功能地图、菜单功能分类、多皮肤等能力全部保留，未做删改。</p>
+
+<h1 id="section-2">二、v5 升级概览</h1>
+<p>这一版不是功能堆叠，而是在既有外壳上补一条缺失的交互链路。下面先说明为什么现在必须补，再列出具体改了什么、什么没变。</p>
+
+<h2>（一）升级背景</h2>
+<p>前四版解决的是「人怎么用外壳」：应用怎么注册、导航怎么统一、菜单怎么归属、权限怎么联动。但中台与 Agent 深度连接还差一段：Agent 不能只会聊天，它必须能调用平台工具，而人必须能看见它调了什么、能随时叫停、出问题能追责。</p>
+<p>业界的做法在 2026 年已经收敛为四个互不替代的协议层：MCP 管 Agent 与工具之间怎么发现和调用，A2A 管 Agent 与 Agent 之间怎么委派，AG-UI 管 Agent 与前端之间怎么传结构化事件，A2UI 管 Agent 怎么声明界面组件。四个层面各管一段，不能用聊天文本糊在一起。</p>
+<p>第五版就是把 AG-UI 这一层，加上工具契约与人工确认闸门，做成能点开、能操作、能看到结果的形态。</p>
+
+<h2>（二）设计原则</h2>
+<p>在动手之前先定了五条原则，用来判断某个交互该不该做。</p>
+<table>
+<thead>
+<tr><th>原则</th><th>含义</th><th>反面做法</th></tr>
+</thead>
+<tbody>
+<tr><td>可见</td><td>Agent 的每一步都能被看到，不是黑盒等待</td><td>只显示「正在思考」</td></tr>
+<tr><td>可控</td><td>任何时刻可以暂停、改参、取消、转人工</td><td>只能等它跑完或整体中止</td></tr>
+<tr><td>可责</td><td>每次写操作有确认人、幂等键、证据链</td><td>日志只有一句「执行成功」</td></tr>
+<tr><td>最小权限</td><td>工具分级授权，Agent 不提权</td><td>用一个超级账号代所有用户执行</td></tr>
+<tr><td>可回放</td><td>一次任务的全部事件能按同一标识串起来</td><td>多套追踪标识互相对不上</td></tr>
+</tbody>
+</table>
+<p>五条里最容易在实现时被牺牲的是「可控」。因为暂停与改参需要在事件层留下可恢复的状态，实现成本高于一次性执行。但企业场景中，不能打断的自动化基本无法通过合规评审。</p>
+
+<h2>（三）变更清单</h2>
+<table>
+<thead>
+<tr><th>变更项</th><th>内容</th><th>影响范围</th></tr>
+</thead>
+<tbody>
+<tr><td>新增应用</td><td>Agent 协作台，路由前缀 /agent-studio，含协作会话、工具注册表、权限与护栏三个页面</td><td>应用注册表、导航、切换器</td></tr>
+<tr><td>新增入口</td><td>顶栏「Agent 协作」按钮、九宫格磁贴、控制台总览快捷入口</td><td>外壳顶栏、应用切换器</td></tr>
+<tr><td>新增数据模型</td><td>五个工具契约、九类事件类型、三种协作模式、一段标准事件剧本</td><td>前端演示数据</td></tr>
+<tr><td>新增交互</td><td>事件流逐步推进、审批闸门暂停、确认/改参/拒绝/转人工四种处置</td><td>协作会话页</td></tr>
+<tr><td>新增契约</td><td>C4 Agent 与 UI 的事件契约，写入契约抽屉</td><td>平台契约</td></tr>
+<tr><td>版本标识</td><td>标题与品牌区由 v4 更新为 v5</td><td>全局</td></tr>
+</tbody>
+</table>
+
+<h2>（四）保持不变的部分</h2>
+<p>框架功能地图仍然按十三个真实微应用分组展示一百一十二项菜单，每项可点开查看五步整合链路；菜单功能分类仍然是四层两桶的判定体系；六套皮肤仍然只切换语义令牌、组件零改动；意图深链、权限双链、租户切换等交互均未改动。第五版之前的所有验收判据继续有效，不需要重新基线。</p>
+
+<h1 id="section-3">三、Agent 协作台的产品形态</h1>
+<p>协作台的产品判断是：不做成一个大聊天框。聊天框适合探索性对话，不适合有副作用的执行。下面说明页面如何拆分，以及一次会话的状态如何组织。</p>
+
+<h2>（一）信息架构</h2>
+<p>协作台由三个各司其职的页面组成，不是一个聊天窗口。</p>
+<table>
+<thead>
+<tr><th>页面</th><th>回答的问题</th><th>主要内容</th></tr>
+</thead>
+<tbody>
+<tr><td>协作会话</td><td>一次任务里 Agent 做了什么、现在卡在哪、我该做什么</td><td>结构化事件流、审批卡片、会话状态、实时护栏</td></tr>
+<tr><td>工具注册表</td><td>Agent 到底能调用哪些能力、边界在哪</td><td>五个工具的七要素契约、权限级别、风险等级</td></tr>
+<tr><td>权限与护栏</td><td>凭什么相信它不会越权、出事能不能查</td><td>四段信任边界、三种协作模式对照</td></tr>
+</tbody>
+</table>
+<p>把「会话」与「注册表」分开，是因为这两件事的变更频率和责任主体不同。工具契约由平台侧定义、走代码评审；会话是运行时的、按次产生。混在一个界面里，用户会误以为看到的事件列表就是能力清单。</p>
+
+<h2>（二）会话状态模型</h2>
+<p>一次会话在界面上只有四种状态，状态之间不允许跳跃。</p>
+<table>
+<thead>
+<tr><th>状态</th><th>含义</th><th>允许的操作</th></tr>
+</thead>
+<tbody>
+<tr><td>待发起</td><td>已选 Agent 与协作模式，尚未执行</td><td>发起、切换模式</td></tr>
+<tr><td>执行中</td><td>事件流持续推进</td><td>暂停、打断</td></tr>
+<tr><td>待确认</td><td>停在写操作闸门前</td><td>确认、改参、拒绝、转人工</td></tr>
+<tr><td>已结束</td><td>完成或终止</td><td>重置、查看回放</td></tr>
+</tbody>
+</table>
+<p>状态模型的用途是防止界面出现「既在跑又在等确认」这类矛盾态。演示中每条事件的推进都会同步刷新右侧状态卡，工具调用数与确认数以完成态为准，不以事件条数估算。</p>
+
+<h2>（三）入口设计</h2>
+<p>入口有三处，对应三种使用路径。顶栏「Agent 协作」适合随时切过去看一眼当前任务；九宫格磁贴适合从应用切换的角度进入，磁贴带「AI Agent」层级标识，与平台内核、业务应用区分开；控制台总览的快捷入口适合管理员从治理视角进入。</p>
+<p>三处入口指向同一个路由，不做多套页面。这样深链、刷新恢复、权限校验都只需要维护一份逻辑。</p>
+
+<h1 id="section-4">四、Demo 与 Agent 的交互设计</h1>
+<p>这一节是全文核心，说明外壳与 Agent 之间具体怎么说话。顺序是协议分层、事件模型、写操作闸门、协作模式、权限与回放，最后列出明确不做的反模式。</p>
+
+<h2>（一）协议分层</h2>
+<p>四个协议层的关系必须先讲清楚，否则容易做成一个什么都能干但什么都不精的混合体。</p>
+<table>
+<thead>
+<tr><th>协议</th><th>管什么</th><th>本项目取舍</th></tr>
+</thead>
+<tbody>
+<tr><td>MCP</td><td>Agent 与工具之间：工具发现、参数 schema、调用</td><td>一期先给网关加工具调用能力，再对外暴露 MCP 服务端</td></tr>
+<tr><td>A2A</td><td>Agent 与 Agent 之间：跨组织任务委派</td><td>暂无真实跨组织场景，明确暂缓，不提前建设</td></tr>
+<tr><td>AG-UI</td><td>Agent 与前端之间：结构化事件流</td><td>本次落地的核心，定义 C4 契约</td></tr>
+<tr><td>A2UI</td><td>Agent 声明界面组件</td><td>只允许声明卡片等受限组件，外壳用已注册组件渲染</td></tr>
+</tbody>
+</table>
+<p>这里有一条硬规则：Agent 不能生成可执行的前端代码。它只能声明「我要展示一张卡片，字段是这些」，由外壳用自己注册的组件渲染。否则 Agent 一旦被提示词注入，就能在用户浏览器里执行任意脚本。</p>
+
+<h2>（二）事件模型</h2>
+<p>协作会话页把一次任务渲染成一条结构化事件流，而不是聊天记录。事件类型共九类，覆盖生命周期、文本消息、工具调用、审批和工件五个方面。</p>
+<p>标准剧本是这样推进的：会话启动，分配运行标识；给出目标的可展示摘要；调用只读检索工具；检索完成返回摘要；准备写操作但只生成预演草稿；请求人工确认；确认后提交；生成回执工件；任务完成。整条链路共三次工具调用、一次人工确认。</p>
+<p>九类事件的职责划分如下。</p>
+<table>
+<thead>
+<tr><th>事件类型</th><th>触发时机</th><th>前端呈现</th></tr>
+</thead>
+<tbody>
+<tr><td>会话启动</td><td>任务开始</td><td>时间线起点，显示运行标识</td></tr>
+<tr><td>文本消息</td><td>给出目标理解或阶段说明</td><td>普通消息块，不做强调</td></tr>
+<tr><td>工具开始</td><td>调用工具前</td><td>工具卡片，显示名称与级别</td></tr>
+<tr><td>工具进度</td><td>长耗时调用中</td><td>进度提示，可折叠</td></tr>
+<tr><td>工具完成</td><td>调用返回</td><td>卡片补结果摘要与耗时</td></tr>
+<tr><td>审批请求</td><td>遇到写操作</td><td>暂停并弹出确认卡片</td></tr>
+<tr><td>审批解决</td><td>人做出决定</td><td>记录决定与确认人</td></tr>
+<tr><td>工件生成</td><td>产出报表或回执</td><td>可跳转的工件卡片</td></tr>
+<tr><td>任务完成</td><td>正常结束或终止</td><td>汇总调用数与确认数</td></tr>
+</tbody>
+</table>
+<p>每个事件必须携带四个字段：稳定的运行标识、时间戳、来源、可展示摘要。运行标识在一次任务内不变，用于把分散的事件串成一条链；来源标明是哪个服务产生的；摘要必须是脱敏后的可读文本。</p>
+<p>有两类内容刻意不下发到前端：模型的思维链和完整提示词，以及任何凭据。前端只消费服务端选择推送的事件，这是 agentic UI 的基本安全边界。演示中点击任一事件可以看到字段结构，里面明确列出了被排除的字段，就是为了把这条规则可视化。</p>
+<p>工具调用必须作为一等事件渲染，而不是塞进一段文本里。用户需要看到的是：调用了哪个工具、输入是什么、当前进行到哪一步、成功还是失败、耗时多久。如果只显示「正在思考」，用户既无法建立信任，也无法判断该不该打断。</p>
+
+<h2>（三）写操作闸门</h2>
+<p>风险操作分两步走，这是整个设计里最关键的一条。</p>
+<p>第一步是准备：只生成变更预览，不产生任何副作用。演示中审批采购单走到这一步，会展示状态从「待审批」变为「已通过」的差异，同时列出确认人和幂等键。此时数据库没有任何改动。</p>
+<p>第二步是提交：必须经过人工确认才执行。确认卡片提供四种处置方式，分别对应四种真实场景。</p>
+<table>
+<thead>
+<tr><th>处置</th><th>行为</th><th>适用场景</th></tr>
+</thead>
+<tbody>
+<tr><td>确认执行</td><td>提交变更，写证据链</td><td>信息核对无误</td></tr>
+<tr><td>修改参数</td><td>调整后重新走闸门，不重跑已完成步骤</td><td>金额、对象需要更正</td></tr>
+<tr><td>拒绝</td><td>终止任务，零副作用，记录拒绝原因</td><td>判断不该做</td></tr>
+<tr><td>转人工接手</td><td>移交会话、计划、已执行调用与部分产物</td><td>情况超出 Agent 能力边界</td></tr>
+</tbody>
+</table>
+<p>转人工这一项容易被忽略，但它是企业场景的刚需。正确的做法是连同上下文一起移交：用户看到了什么、Agent 计划做什么、已经做完了哪几步、为什么升级。只丢一句「已转人工」然后让人重新翻记录，等于把成本转移给了人。</p>
+
+<h2>（四）三种协作模式</h2>
+<p>模式不是权限等级，而是打断时机的选择。</p>
+<table>
+<thead>
+<tr><th>模式</th><th>Agent 行为</th><th>人的角色</th><th>适用场景</th></tr>
+</thead>
+<tbody>
+<tr><td>人在环内</td><td>每个写操作暂停等待确认</td><td>逐步批准、改参、拒绝</td><td>资金、审批、生产变更</td></tr>
+<tr><td>人在环上</td><td>自动推进，事件实时可见</td><td>看仪表盘监督，随时打断</td><td>批量处理、日常运维</td></tr>
+<tr><td>目标委托</td><td>后台执行，关键节点通知</td><td>给目标，完成后复核</td><td>长任务、报表生成</td></tr>
+</tbody>
+</table>
+<p>三种模式共享同一条底线：写操作始终保留人工闸门。委托模式不是取消闸门，而是把它变成异步审批——任务先在后台跑，跑到写操作时挂起并通知，人处理完再继续。演示中切换模式后重新发起任务，可以看到委托模式下审批事件的摘要变成「已进入异步审批闸门」，但事件本身仍然出现，说明闸门没有被绕过。</p>
+
+<h2>（五）权限、幂等与回放</h2>
+<p>权限方面，Agent 使用发起用户的令牌，携带租户、应用、权限范围，不共享 API 密钥，也不提权。工具按敏感度分三级：L1 公开、L2 受控、L3 敏感。L3 的写操作除了需要工具授权，还需要目标应用的操作权限。这条规则的意义在于，即使 Agent 被诱导去执行越权操作，后端鉴权仍然会拦住。</p>
+<p>幂等方面，每次写调用必须带幂等键，由业务主键加决策组成，例如采购单号加审批结论。这样即使网络重试或事件重复投递，也不会产生两笔审批。</p>
+<p>回放方面，Agent 事件复用网关的链路标识作为唯一关联标识，AI 内部的追踪标识降级为子跨度。深链跳转、通知点击、工具调用共享同一条链，可以在追踪面板里按一个标识回放完整过程。此前存在两套标识并存的问题，导致跨系统排查时拼不回全链，这次在契约层面做了统一。</p>
+
+<h2>（六）明确不做的反模式</h2>
+<p>设计边界与设计能力同样重要。以下六种做法在本项目中明确禁止。</p>
+<table>
+<thead>
+<tr><th>反模式</th><th>为什么禁止</th></tr>
+</thead>
+<tbody>
+<tr><td>把工具调用渲染成一段 JSON 文本</td><td>用户无法判断风险，也无法在中途干预</td></tr>
+<tr><td>Agent 直接写业务库</td><td>绕过应用权限与领域校验，无法追责</td></tr>
+<tr><td>只给「取消整次任务」一个按钮</td><td>前序已完成的工作全部浪费，实际等于逼用户硬扛</td></tr>
+<tr><td>用同一个超级账号代所有用户执行</td><td>权限被抹平，单点越权放大成平台事故</td></tr>
+<tr><td>把思维链直接展示给用户</td><td>既不可读，也可能泄露内部提示与策略</td></tr>
+<tr><td>在委托模式下自动放行写操作</td><td>等同于无人值守的批量变更，合规上不可接受</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-5">五、工具注册表与七要素契约</h1>
+<p>工具注册表页展示五个工具，每个都必须齐备七个要素，缺一项就不允许注册。</p>
+<table>
+<thead>
+<tr><th>要素</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td>名称</td><td>全局唯一，按域前缀命名</td></tr>
+<tr><td>描述</td><td>说明用途与边界，供模型判断何时调用</td></tr>
+<tr><td>输入 schema</td><td>参数结构与类型约束</td></tr>
+<tr><td>权限级别</td><td>L1 公开、L2 受控、L3 敏感</td></tr>
+<tr><td>人工确认要求</td><td>不需要、建议确认、必须确认</td></tr>
+<tr><td>审计绑定</td><td>记录到哪张证据表、关联哪些标识</td></tr>
+<tr><td>幂等键</td><td>重复调用的去重依据</td></tr>
+</tbody>
+</table>
+<p>五个示例工具覆盖了主要形态，具体分级如下。</p>
+<table>
+<thead>
+<tr><th>工具</th><th>权限级别</th><th>确认要求</th><th>风险</th></tr>
+</thead>
+<tbody>
+<tr><td>案件查询</td><td>公开</td><td>不需要</td><td>低</td></tr>
+<tr><td>理算建议</td><td>受控</td><td>建议免确认，采纳需确认</td><td>中</td></tr>
+<tr><td>采购审批</td><td>敏感</td><td>必须，且准备提交分离</td><td>高</td></tr>
+<tr><td>报表生成</td><td>受控</td><td>生成前确认</td><td>中</td></tr>
+<tr><td>意图导航</td><td>公开</td><td>不需要</td><td>低</td></tr>
+</tbody>
+</table>
+<p>案件查询只读、公开级、无需确认；理算建议是受控级，生成建议不需确认但采纳需要；采购审批是敏感级，必须确认且走准备提交分离；报表生成是受控级，产出工件；意图导航是公开级，用于跨应用跳转。</p>
+<p>把七要素做成注册时的强校验，而不是文档里的建议，是因为工具描述和权限声明一旦缺失，模型就可能在错误场景调用它，而事后追责时又找不到依据。这条规则应该进持续集成，缺项即失败。</p>
+
+<h1 id="section-6">六、操作指南</h1>
+<p>在浏览器打开演示文件后，可以按以下路径验证。</p>
+<p>第一，从顶栏点击「Agent 协作」，进入协作会话页，确认三栏布局：左侧是 Agent 与协作模式，中间是事件流，右侧是会话状态与实时护栏。</p>
+<p>第二，点击「发起任务」。事件流会逐条出现，依次是会话启动、目标理解、检索调用、检索完成、准备写操作，走到审批请求时自动暂停，下方弹出确认卡片，卡片里能看到状态差异和幂等键。</p>
+<p>第三，点击「确认执行」。事件流继续推进，出现审批已解决、工件已生成、任务完成三个事件，确认卡片消失，右侧工具调用数变为三，人工确认数变为一。</p>
+<p>第四，重新发起任务，在审批卡片上点「拒绝」或「转人工接手」，观察任务终止且不产生副作用，追踪面板记录拒绝或移交。</p>
+<p>第五，切换协作模式为「目标委托」后重新发起，观察审批事件的摘要变为异步闸门，但事件仍然出现，说明写操作没有被自动放行。</p>
+<p>第六，进入工具注册表页，点击任一工具，查看七要素契约；进入权限与护栏页，查看四段信任边界与三种模式对照。</p>
+<p>第七，刷新页面，确认深链恢复到当前页面，事件流按设计重置，追踪记录保留。</p>
+
+<h1 id="section-7">七、与仓库现状的差距与落地顺序</h1>
+<p>必须再次强调差距，避免把原型当成已交付能力。中台已有十一个 AI 模块、约六百四十个测试方法，网关治理、证据链、检索增强、评测门禁都是真代码；但业务应用只接入其中三个模块，重复实现机制的现象普遍。Agent 相关能力则完全空白。</p>
+<table>
+<thead>
+<tr><th>能力</th><th>仓库现状</th><th>差距</th></tr>
+</thead>
+<tbody>
+<tr><td>工具调用</td><td>模型请求对象无工具字段</td><td>需要扩展网关请求模型与响应解析</td></tr>
+<tr><td>MCP 服务端</td><td>全仓零实现</td><td>需要工具注册、鉴权、调用代理</td></tr>
+<tr><td>Agent 协作</td><td>无 Agent 卡片与委派机制</td><td>暂缓，等真实场景</td></tr>
+<tr><td>事件流</td><td>无统一 Agent 事件层</td><td>需要定义事件 schema 与推送通道</td></tr>
+<tr><td>人工确认</td><td>应用侧各自实现，中台无统一闸门</td><td>需要抽出统一确认服务与证据表</td></tr>
+</tbody>
+</table>
+<p>落地顺序建议分三步。第一步给网关加工具调用与结构化事件输出，这是所有上层能力的地基。第二步把 AG-UI 事件流接到外壳，让协作台消费真实事件而不是演示数据。第三步再对外暴露 MCP 服务端，让外部 Agent 能调用平台工具。</p>
+<p>这个顺序不能颠倒。没有工具调用就做 MCP，等于只有一个空壳协议；没有事件流就做协作台，用户看到的仍然是黑盒。</p>
+<p>每一阶段都需要可验证的判据，否则容易停在「演示能跑、生产不能用」。</p>
+<table>
+<thead>
+<tr><th>阶段</th><th>判据</th><th>验证方式</th></tr>
+</thead>
+<tbody>
+<tr><td>网关工具调用</td><td>真实模型返回结构化工具调用并被正确解析</td><td>录制回放测试，断言参数与调用次数</td></tr>
+<tr><td>事件流接入</td><td>协作台消费真实事件，暂停后能恢复</td><td>端到端脚本，检查事件顺序与状态机</td></tr>
+<tr><td>人工确认</td><td>确认前数据库无变更，确认后有证据记录</td><td>前后快照比对加审计表断言</td></tr>
+<tr><td>MCP 服务端</td><td>外部 Agent 能完成一次只读查询</td><td>协议一致性测试与鉴权负向用例</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-8">八、待拍板事项</h1>
+<p>以下五项需要在本轮评审中给出结论，其中前两项直接决定后续排期。</p>
+<table>
+<thead>
+<tr><th>序号</th><th>待定项</th><th>建议默认值</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>事件层选型：采用 AG-UI 官方 SDK 还是自建协议</td><td>采用维护中的 SDK，不手写传输格式</td></tr>
+<tr><td>2</td><td>写操作默认模式</td><td>资金、审批、生产变更默认人在环内</td></tr>
+<tr><td>3</td><td>工具注册的校验强度</td><td>七要素缺一即持续集成失败</td></tr>
+<tr><td>4</td><td>MCP 服务端的首批工具</td><td>只读查询类先上，写操作后置</td></tr>
+<tr><td>5</td><td>委托模式的通知渠道</td><td>复用现有通知中心，不新建通道</td></tr>
+</tbody>
+</table>
+<p>前两项建议优先确定。事件层选型决定后续所有前端改动的方式，默认模式决定第一批场景能不能过合规评审。</p>
+
+<h1 id="section-9">九、附录：交付物与验证记录</h1>
+<p>本轮交付两份文件。交互原型为单一 HTML 文件，路径在输出目录下，包含七个应用、六个页面可交互，未接入真实后端。设计报告为配套文档，包含现状证据、业界对标与完整设计说明。</p>
+<p>验证记录如下：JavaScript 语法检查通过；无头浏览器渲染协作会话、工具注册表、权限与护栏、菜单分类、功能地图、意图深链六个页面均正常命中；通过自动注入点击验证了事件流推进到审批暂停，以及确认后完整闭环，确认后审批卡片消失、任务完成事件出现，全程无运行时错误。</p>
+<p>原型中的业务数据均为演示数据，不代表真实系统状态。文档与原型均未提交到代码仓库，也未修改任何生产代码。</p>
+
+</section>
+</body>
+</html>
