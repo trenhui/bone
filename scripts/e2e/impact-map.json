@@ -1433,6 +1433,16 @@
   },
   {
    "http": "GET",
+   "path": "/api/v1/apps/ui-manifest",
+   "controller": "AppUiManifestController",
+   "file": "bone-platform/bone-iam/src/main/java/com/bone/iam/adapter/web/controller/AppUiManifestController.java",
+   "cases": [
+    "app-manifest-probe.mjs",
+    "ui/micro-app-matrix-probe.mjs"
+   ]
+  },
+  {
+   "http": "GET",
    "path": "/api/v1/apps/mine",
    "controller": "AppController",
    "file": "bone-platform/bone-iam/src/main/java/com/bone/iam/adapter/web/controller/AppController.java",
@@ -1510,6 +1520,7 @@
    "controller": "AuthController",
    "file": "bone-platform/bone-iam/src/main/java/com/bone/iam/adapter/web/controller/AuthController.java",
    "cases": [
+    "app-manifest-probe.mjs",
     "claim-secure-signing-chain.py",
     "e2e_synap_claim.py",
     "synap-claim-task-workbench-e2e.py",
@@ -2774,27 +2785,21 @@
    "path": "/{id}",
    "controller": "CodeTemplateController",
    "file": "bone-engine/studio-generator/src/main/java/com/bone/studio/generator/adapter/web/controller/CodeTemplateController.java",
-   "cases": [
-    "ui/micro-app-matrix-probe.mjs"
-   ]
+   "cases": []
   },
   {
    "http": "DELETE",
    "path": "/{id}",
    "controller": "CodeTemplateController",
    "file": "bone-engine/studio-generator/src/main/java/com/bone/studio/generator/adapter/web/controller/CodeTemplateController.java",
-   "cases": [
-    "ui/micro-app-matrix-probe.mjs"
-   ]
+   "cases": []
   },
   {
    "http": "GET",
    "path": "/{id}",
    "controller": "CodeTemplateController",
    "file": "bone-engine/studio-generator/src/main/java/com/bone/studio/generator/adapter/web/controller/CodeTemplateController.java",
-   "cases": [
-    "ui/micro-app-matrix-probe.mjs"
-   ]
+   "cases": []
   },
   {
    "http": "POST",
@@ -2808,18 +2813,14 @@
    "path": "/{id}",
    "controller": "DataSourceController",
    "file": "bone-engine/studio-generator/src/main/java/com/bone/studio/generator/adapter/web/controller/DataSourceController.java",
-   "cases": [
-    "ui/micro-app-matrix-probe.mjs"
-   ]
+   "cases": []
   },
   {
    "http": "DELETE",
    "path": "/{id}",
    "controller": "DataSourceController",
    "file": "bone-engine/studio-generator/src/main/java/com/bone/studio/generator/adapter/web/controller/DataSourceController.java",
-   "cases": [
-    "ui/micro-app-matrix-probe.mjs"
-   ]
+   "cases": []
   },
   {
    "http": "GET",
@@ -2861,18 +2862,14 @@
    "path": "/{id}",
    "controller": "DataSourceController",
    "file": "bone-engine/studio-generator/src/main/java/com/bone/studio/generator/adapter/web/controller/DataSourceController.java",
-   "cases": [
-    "ui/micro-app-matrix-probe.mjs"
-   ]
+   "cases": []
   },
   {
    "http": "GET",
    "path": "/{name}",
    "controller": "CapabilityController",
    "file": "bone-engine/studio-generator/src/main/java/com/bone/studio/generator/adapter/web/controller/CapabilityController.java",
-   "cases": [
-    "ui/micro-app-matrix-probe.mjs"
-   ]
+   "cases": []
   },
   {
    "http": "POST",
@@ -2886,9 +2883,7 @@
    "path": "/{operationId}",
    "controller": "GeneratorOperationController",
    "file": "bone-engine/studio-generator/src/main/java/com/bone/studio/generator/adapter/web/controller/GeneratorOperationController.java",
-   "cases": [
-    "ui/micro-app-matrix-probe.mjs"
-   ]
+   "cases": []
   },
   {
    "http": "GET",
@@ -5973,8 +5968,8 @@
   }
  ],
  "summary": {
-  "endpoints": 729,
-  "covered": 276,
-  "uncovered": 453
+  "endpoints": 730,
+  "covered": 269,
+  "uncovered": 461
  }
 }

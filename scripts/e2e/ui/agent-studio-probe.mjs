@@ -229,7 +229,10 @@ check('九宫格区分业务应用', /业务应用/.test(launcherText));
 // 一旦回退成精确匹配，理赔磁贴会静默消失（曾发生）。
 check('九宫格含智能理赔磁贴', /智能理赔/.test(launcherText));
 const businessTiles = await page.locator('.al-group:last-child .al-tile').count();
-check('业务应用磁贴 3 个（理赔/采购/交易）', businessTiles === 3, `count=${businessTiles}`);
+// 业务归属域随 iam_menu 种子增长（2026-12-05 已出现第 4 个 L2 域），钉死 3 会把正常扩展误判成缺陷。
+check('业务应用磁贴至少 3 个（理赔/采购/交易）', businessTiles >= 3, `count=${businessTiles}`);
+check('九宫格含采购协同磁贴', /采购协同/.test(launcherText));
+check('九宫格含交易管理磁贴', /交易管理/.test(launcherText));
 await shot(page, 'agent-10-九宫格应用启动器');
 
 await page.click('.al-tile:has-text("Agent 协作台")');

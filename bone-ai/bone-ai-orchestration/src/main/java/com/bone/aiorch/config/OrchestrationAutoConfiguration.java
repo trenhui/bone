@@ -4,6 +4,7 @@ import com.bone.ai.gateway.application.LlmGatewayApplicationService;
 import com.bone.ai.gateway.config.LlmGatewayAutoConfiguration;
 import com.bone.aiorch.application.HitlApplicationService;
 import com.bone.aiorch.application.OrchestrationApplicationService;
+import com.bone.aiorch.application.ToolExecutionApplicationService;
 import com.bone.aiorch.domain.decision.DecisionGate;
 import com.bone.aiorch.domain.hitl.HitlDispositionRepository;
 import com.bone.aiorch.domain.hitl.HitlItemRepository;
@@ -70,5 +71,20 @@ public class OrchestrationAutoConfiguration {
   public HitlApplicationService hitlService(
       HitlItemRepository hitlItemRepository, HitlDispositionRepository hitlDispositionRepository) {
     return new HitlApplicationService(hitlItemRepository, hitlDispositionRepository);
+  }
+
+  /**
+   * Agent 工具执行闸门（能力契约的唯一执行入口：授权 → schema 校验 → 超时 → 审计）。
+   *
+   * <p><b>为什么无条件装配</b>：它与规则 / LLM 网关无关——空注册表也是一个合法的闸门（任何调用都以「未注册」被拒）。 若按上游 Bean
+   * 守卫，缺一个上游就会静默退化成「无闸门」，而这正是最不该出现的降级。
+   *
+   * <p>业务侧在各自的配置类里注入本 Bean 并 {@code register(contract, handler)}；注册期即校验 schema，
+   * 装配错误在启动时暴露而不是等模型真的调用。实现 {@link AutoCloseable}，容器关闭时回收自带线程池。
+   */
+  @Bean
+  @ConditionalOnMissingBean
+  public ToolExecutionApplicationService toolExecutionService() {
+    return new ToolExecutionApplicationService();
   }
 }

@@ -1,5 +1,11 @@
 import { designTokens } from '../tokens';
 
+/**
+ * 主题 Token 版本（P2 视觉一致性契约）：Shell 与应用清单（iam_app_ui_manifest.theme_token_version）
+ * 用同一版本协商 Token 兼容性。变更 Token 语义时必须升此版本（semver），否则无法回滚与兼容校验。
+ */
+export const THEME_TOKEN_VERSION = '1.1.0';
+
 export interface ThemeConfig {
   colors: {
     background: string;

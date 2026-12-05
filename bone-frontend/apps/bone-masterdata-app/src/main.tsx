@@ -56,19 +56,3 @@ if (!qiankunWindow.__POWERED_BY_QIANKUN__) {
   subscribeLocaleChange();
   render();
 }
-
-export async function bootstrap(): Promise<void> {}
-export async function mount(props: QiankunProps): Promise<void> {
-  const token = (props as { token?: string })?.token;
-  if (token) {
-    setQiankunToken(token);
-  }
-  render(props);
-}
-export async function unmount(): Promise<void> {
-  setQiankunToken(null);
-  if (root) {
-    root.unmount();
-    root = null;
-  }
-}

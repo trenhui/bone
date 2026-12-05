@@ -127,15 +127,14 @@ export function BoneAppProvider({
   // 原生通道保留为 design-system 独立运行时的退化路径，二者不互相替代）
   useEffect(() => {
     const bus = resolveEventBus();
-    const onLocaleChange = (data: { theme?: string; locale?: SupportedLanguage }) => {
+    const onGlobalChange = (data: { themeMode?: Theme; locale?: SupportedLanguage }) => {
       /**
-       * Shell 广播的 `theme` 是**已解析的** light/dark。此前这里只处理 locale，
-       * 导致微应用换成 BoneAppProvider 后切主题不跟随（claim 应用自己订阅过，
-       * 所以只有 claim 是好的）。这里补齐，并对脏值 fail-closed：只接受 light/dark，
-       * 未知值忽略（不写 system，避免把 Shell 的解析结果降级成"跟随 OS"）。
+       * 主题字段全链路统一为 `themeMode`，取值仍是 `Theme`（light/dark/system）。
+       * system 也必须透传，由本组件自己解析 prefers-color-scheme；未知值 fail-closed。
        */
-      if (data?.theme === 'light' || data?.theme === 'dark') {
-        setMode(data.theme);
+      const nextThemeMode = data?.themeMode;
+      if (nextThemeMode === 'light' || nextThemeMode === 'dark' || nextThemeMode === 'system') {
+        setMode(nextThemeMode);
       }
       if (data?.locale) {
         setLocale(data.locale);
@@ -144,10 +143,10 @@ export function BoneAppProvider({
         }
       }
     };
-    bus.on('bone:theme:change', onLocaleChange);
+    bus.on('bone:theme:change', onGlobalChange);
     // SimpleEventBus.on() 无返回值，必须显式 off；且**必须传 handler**——
     // `off(event)` 不带 handler 会清空该事件的全部监听者（同应用里别人的订阅会被一起摘掉）。
-    return () => bus.off('bone:theme:change', onLocaleChange);
+    return () => bus.off('bone:theme:change', onGlobalChange);
   }, []);
 
   useEffect(() => {

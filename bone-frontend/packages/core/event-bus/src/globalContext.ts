@@ -25,13 +25,13 @@ export interface GlobalContext {
   token: string | null;
   user: GlobalUser | null;
   permissions: GlobalPermissions | null;
-  theme: 'light' | 'dark';
+  themeMode: 'light' | 'dark';
   locale: 'zh-CN' | 'en-US';
 }
 
 /** 全局上下文变更事件 */
 export interface GlobalContextChangeEvent {
-  type: 'user' | 'token' | 'theme' | 'locale' | 'permissions';
+  type: 'user' | 'token' | 'themeMode' | 'locale' | 'permissions';
   context: GlobalContext;
 }
 

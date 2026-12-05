@@ -69,6 +69,7 @@ class IamWriteEndpointAuthorizationTest {
       List.of(
           AccountController.class,
           AppController.class,
+          AppUiManifestController.class,
           AuditController.class,
           AuthController.class,
           DeptController.class,

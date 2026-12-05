@@ -4,6 +4,19 @@ import { Layout, Menu, Button, Avatar, Dropdown, App as AntdApp, Form, Input, Ca
 const { Password } = Input;
 import axios from 'axios';
 import { createApiClient, notificationService, type NotificationDTO } from '@bone/shared-services';
+import { fetchAppManifest, FALLBACK_MANIFEST, type AppManifestEntry } from './services/appManifestApi';
+import { createShellServices } from './services/shellServices';
+const FALLBACK_MANIFEST_APPS = FALLBACK_MANIFEST.apps;
+/**
+ * 当前生效的微应用路由前缀（P1）。模块级而非 React state：由登录后的一次异步清单拉取更新，
+ * 容器显隐在后续路由变化触发的渲染中读到最新值；首屏 fallback 已覆盖全部存量应用，故无闪断。
+ */
+let ACTIVE_APP_BASES: string[] = FALLBACK_MANIFEST_APPS.map((m) => m.routeBase).concat('/sclaim/policy/detail');
+/** P2 服务面取数快照：菜单与清单异步到达后更新，Shell Services 读它做 Intent 解析。 */
+let ACTIVE_MENU: import('./shellContext').ShellMenuItem[] = [];
+let ACTIVE_MANIFEST: AppManifestEntry[] = [];
+/** react-router 的 navigate 实例（在 MainLayout 内注册），供模块级服务面跳转。 */
+let ACTIVE_NAVIGATE: ((target: string) => void) | null = null;
 import type { MenuNode } from '@bone/shared-types';
 import { registerMicroApps, start as startQiankun, addGlobalUncaughtErrorHandler } from 'qiankun';
 import {
@@ -478,6 +491,10 @@ function AppContent({
   const [layoutMode, setLayoutMode] = useState<'side' | 'top' | 'mix'>('side');
 
   const [menuConfig, setMenuConfig] = useState<ShellMenuItem[]>([]);
+  // qiankun 注册的 alive 标记（组件顶层声明，供 effect 与异步回调共用）
+  const qiankunAliveRef = useRef(true);
+  // P2：菜单异步加载完成后刷新服务面快照（Intent 解析只认已授权下发的菜单树）。
+  useEffect(() => { ACTIVE_MENU = menuConfig; }, [menuConfig]);
   /** 微应用加载失败的归因信息（qiankun 全局错误 → UI 呈现，避免白屏无解） */
   const [subappError, setSubappError] = useState<MicroAppLoadErrorInfo | null>(null);
   const [menuLoading, setMenuLoading] = useState(false);
@@ -643,7 +660,7 @@ function AppContent({
     onLocaleChange(next);
     localStorage.setItem(LOCALE_STORAGE_KEY, next);
     void i18n.changeLanguage(next);
-    globalEventBus.emit('bone:theme:change', { theme, locale: next });
+    globalEventBus.emit('bone:theme:change', { themeMode: theme, locale: next });
     // 同步 window 上的全局上下文，供未订阅事件、直接读 window 的代码保持一致
     const ctx = (window as unknown as { __BONE_GLOBAL_CONTEXT__?: Record<string, unknown> })
       .__BONE_GLOBAL_CONTEXT__;
@@ -657,7 +674,7 @@ function AppContent({
     // 将全局事件总线挂到 window，供各微应用共享同一实例后订阅
     (window as unknown as Record<string, unknown>).__BONE_EVENT_BUS__ = globalEventBus;
     // 通过 core/event-bus 跨应用广播主题/语言变更
-    globalEventBus.emit('bone:theme:change', { theme, locale });
+    globalEventBus.emit('bone:theme:change', { themeMode: theme, locale });
   }, [theme, user, locale]);
 
   /**
@@ -692,7 +709,7 @@ function AppContent({
         actions: actionCodes,
         tenantId: scopedTenantId,
       },
-      theme: resolveThemeMode(theme) === 'dark' ? 'dark' : 'light',
+      themeMode: resolveThemeMode(theme) === 'dark' ? 'dark' : 'light',
       locale,
     };
   }, [user, roleCodes, actionCodes, actingTenantId, theme, locale]);
@@ -704,122 +721,87 @@ function AppContent({
     window.dispatchEvent(new CustomEvent(PERMISSIONS_CHANGE_EVENT));
   }, [user, buildGlobalContext]);
 
-  // 初始化 qiankun 微应用（登录后执行，仅注册一次）
+  // P1 应用 UI 清单：登录后拉取一次。后端不可用时 fetchAppManifest 自动回退内置清单，
+  // 保证「已有应用照常装载」。清单不作为下方 effect 的依赖——qiankun registerMicroApps 只能注册一次。
+  // P1 清单来源写入 window 供探针诊断（微应用前缀更新到模块级 ACTIVE_APP_BASES）。
+
+  // 初始化 qiankun 微应用（登录后执行，拉到清单后仅注册一次）
   useEffect(() => {
     if (!user) return;
+    // 登出/重挂载后丢弃迟到的清单回调，避免重复 registerMicroApps。
+    // qiankun 注册只做一次；迟到的清单回调用下方 ref 丢弃
 
     const globalContext = buildGlobalContext();
 
     // 同时写入 window，供未通过 props 接收的微应用读取
     (window as unknown as Record<string, unknown>).__BONE_GLOBAL_CONTEXT__ = globalContext;
 
-    const microApps = [
-      {
-        name: 'bone-iam-app',
-        entry: import.meta.env.VITE_IAM_APP_ENTRY || '//localhost:3003',
-        container: '#subapp-viewport',
-        activeRule: '/iam',
-        props: globalContext,
-      },
-      {
-        name: 'bone-metadata-app',
-        entry: import.meta.env.VITE_METADATA_APP_ENTRY || '//localhost:3004',
-        container: '#subapp-viewport',
-        activeRule: '/metadata',
-        props: globalContext,
-      },
-      {
-        name: 'bone-masterdata-app',
-        entry: import.meta.env.VITE_MASTERDATA_APP_ENTRY || '//localhost:3005',
-        container: '#subapp-viewport',
-        activeRule: '/masterdata',
-        props: globalContext,
-      },
-      {
-        name: 'bone-commerce-app',
-        entry: import.meta.env.VITE_COMMERCE_APP_ENTRY || '//localhost:3012',
-        container: '#subapp-viewport',
-        activeRule: '/commerce',
-        props: globalContext,
-      },
-      {
-        // synapClaim 智能理赔（员工端 /submit、核赔工作台 /review）
-        name: 'bone-claim-app',
-        entry: import.meta.env.VITE_CLAIM_APP_ENTRY || '//localhost:3013',
-        container: '#subapp-viewport',
-        // SynapClaim 规范：内嵌菜单页 /sclaim/claim/<page> 与独立页 /sclaim/{claim,policy}/detail
-        // 都由本微应用处理。MainLayout 用 isStandalonePath 区分：独立页只渲染内容区（无壳），
-        // 内嵌菜单页走完整 shell。claim/detail 落在 CLAIM_MENU_PREFIX 前缀内，policy/detail 另列。
-        activeRule: [CLAIM_MENU_PREFIX, '/sclaim/policy/detail'],
-        props: globalContext,
-      },
-      {
-        name: 'bone-integration-app',
-        entry: import.meta.env.VITE_INTEGRATION_APP_ENTRY || '//localhost:3006',
-        container: '#subapp-viewport',
-        activeRule: '/integration',
-        props: globalContext,
-      },
-      {
-        name: 'bone-system-app',
-        entry: import.meta.env.VITE_SYSTEM_APP_ENTRY || '//localhost:3007',
-        container: '#subapp-viewport',
-        activeRule: '/system',
-        props: globalContext,
-      },
-      {
-        name: 'bone-extension-app',
-        entry: import.meta.env.VITE_EXTENSION_APP_ENTRY || '//localhost:3008',
-        container: '#subapp-viewport',
-        activeRule: '/extension',
-        props: globalContext,
-      },
-      {
-        name: 'bone-generator-app',
-        entry: import.meta.env.VITE_GENERATOR_APP_ENTRY || '//localhost:3009',
-        container: '#subapp-viewport',
-        activeRule: '/generator',
-        props: globalContext,
-      },
-      {
-        // 采购平台（交易 PR/PO + 供应商治理），端口 3014
-        name: 'bone-procurement-app',
-        entry: import.meta.env.VITE_PROCUREMENT_APP_ENTRY || '//localhost:3014',
-        container: '#subapp-viewport',
-        activeRule: '/procurement',
-        props: globalContext,
-      },
-    ];
+    // 单个应用名 → qiankun 包名（清单里 appId 是归属域，不等于构建产物 package name）。
+    const appName = (id: string): string => `bone-${id === 'procure' ? 'procurement' : id}-app`;
+    // env 覆盖：本地联调时允许临时指向不同端口，不必改库（生产留空即用清单值）。
+    const envEntry: Record<string, string | undefined> = {
+      iam: import.meta.env.VITE_IAM_APP_ENTRY,
+      metadata: import.meta.env.VITE_METADATA_APP_ENTRY,
+      masterdata: import.meta.env.VITE_MASTERDATA_APP_ENTRY,
+      commerce: import.meta.env.VITE_COMMERCE_APP_ENTRY,
+      claim: import.meta.env.VITE_CLAIM_APP_ENTRY,
+      integration: import.meta.env.VITE_INTEGRATION_APP_ENTRY,
+      system: import.meta.env.VITE_SYSTEM_APP_ENTRY,
+      extension: import.meta.env.VITE_EXTENSION_APP_ENTRY,
+      generator: import.meta.env.VITE_GENERATOR_APP_ENTRY,
+      procure: import.meta.env.VITE_PROCUREMENT_APP_ENTRY,
+    };
 
-    registerMicroApps(microApps);
-
-    addGlobalUncaughtErrorHandler((event: Event | string) => {
-      console.error('[qiankun] 微应用加载异常:', event);
-      // qiankun 的加载失败是全局 uncaught error（不进入 React 树），容器此时是空的
-      // ⇒ 表现为「点菜单后白屏」。这里把它归因后交给 UI 呈现，避免用户无从下手。
-      const raw =
-        typeof event === 'string' ? event : ((event as ErrorEvent)?.message ?? String(event));
-      if (!/application '|died in status|Loading chunk/i.test(raw)) return;
-      const app = raw.match(/application '([^']+)'/)?.[1] ?? '';
-      const entry = microApps.find((m) => m.name === app)?.entry ?? '';
-      const cause =
-        raw.match(/(Failed to fetch|NetworkError[^,)]*|Loading chunk \d+ failed[^,)]*|Unexpected token[^,)]*)/)?.[1] ??
-        raw.slice(0, 120);
-      setSubappError({ app, entry, reason: cause });
+    const toMicroApp = (m: AppManifestEntry) => ({
+      name: appName(m.appId),
+      entry: envEntry[m.appId] || m.entry,
+      container: '#subapp-viewport',
+      // 理赔是 BrowserRouter：内嵌页 /sclaim/claim/* 与独立页 /sclaim/policy/detail 都由它接管。
+      activeRule: m.appId === 'claim' ? [m.routeBase, '/sclaim/policy/detail'] : m.routeBase,
+      props: globalContext,
     });
 
-    startQiankun({
-      // ⚠️ 必须是 false（按 activeRule 匹配时才加载），不能是 'all'。
-      // prefetch 'all' 会在 start() 里同步加载全部微应用——即使容器已常驻
-      // （见 microAppViewport 竞态修复），此刻拉起九个应用也是无谓的带宽/内存开销，
-      // 且并行加载失败难以归因。保持按需：用户点到对应菜单才加载。
-      prefetch: false,
-      sandbox: {
-        strictStyleIsolation: false,
-        experimentalStyleIsolation: true,
-        // 禁用 localStorage 代理，让微应用直接访问真实 localStorage
-        // 这样微应用可以通过 localStorage.getItem('token') 读取 Shell 写入的 token
-      },
+    void fetchAppManifest().then(({ bundle, source }) => {
+      if (!qiankunAliveRef.current) return;
+      (window as unknown as Record<string, unknown>).__BONE_MANIFEST_SOURCE__ = source;
+      ACTIVE_APP_BASES = bundle.apps.map((m) => m.routeBase);
+      if (bundle.apps.some((m) => m.appId === 'claim')) ACTIVE_APP_BASES.push('/sclaim/policy/detail');
+      ACTIVE_MANIFEST = bundle.apps;
+      // P2 C3：暴露统一服务面（navigation/notify/identity/telemetry/preferences）供微应用调用。
+      createShellServices({
+        menuConfig: ACTIVE_MENU,
+        manifestApps: ACTIVE_MANIFEST,
+        navigateTo: (target) => ACTIVE_NAVIGATE?.(target),
+        notify: (msg, level) => {
+          if (level === 'error') messageApi.error(msg);
+          else if (level === 'success') messageApi.success(msg);
+          else if (level === 'warn') messageApi.warning(msg);
+          else messageApi.info(msg);
+        },
+      });
+      const microApps = bundle.apps.map(toMicroApp);
+      registerMicroApps(microApps);
+      addGlobalUncaughtErrorHandler((event: Event | string) => {
+        console.error('[qiankun] 微应用加载异常:', event);
+        const raw =
+          typeof event === 'string' ? event : ((event as ErrorEvent)?.message ?? String(event));
+        if (!/application '|died in status|Loading chunk/i.test(raw)) return;
+        const app = raw.match(/application '([^']+)'/)?.[1] ?? '';
+        const entry = microApps.find((m) => m.name === app)?.entry ?? '';
+        const cause =
+          raw.match(/(Failed to fetch|NetworkError[^,)]*|Loading chunk \d+ failed[^,)]*|Unexpected token[^,)]*)/)?.[1] ??
+          raw.slice(0, 120);
+        setSubappError({ app, entry, reason: cause });
+      });
+      startQiankun({
+        // prefetch 'all' 会同步加载全部微应用（即使容器已常驻），无谓带宽/内存且失败难归因。
+        // 保持按需：用户点到对应菜单才加载。
+        prefetch: false,
+        sandbox: {
+          strictStyleIsolation: false,
+          experimentalStyleIsolation: true,
+        },
+      });
     });
 
     // 监听微应用发出的认证过期事件，统一由 Shell 处理登出
@@ -834,6 +816,7 @@ function AppContent({
     window.addEventListener('bone:auth:expired', handleAuthExpired);
 
     return () => {
+      qiankunAliveRef.current = false;
       window.removeEventListener('bone:auth:expired', handleAuthExpired);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1041,6 +1024,8 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
   const microAppMountKey = String(tenantRevision);
   const navigate = useNavigate();
   const location = useLocation();
+  // P2：把 react-router navigate 暴露给模块级服务面（Intent/Shell Services 跨应用跳转用）。
+  useEffect(() => { ACTIVE_NAVIGATE = navigate; return () => { ACTIVE_NAVIGATE = null; }; }, [navigate]);
 
   /**
    * 窄屏（<992px）导航 = 覆盖式抽屉。
@@ -1093,11 +1078,9 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
 
   // 当前路径是否为微应用路由（与下方 Routes 中的微应用路由前缀一一对应）。
   // 用于控制常驻容器的显隐——见 microAppViewport 处的竞态修复说明。
-  const MICRO_APP_BASES = [
-    '/iam', '/metadata', '/masterdata', '/commerce', '/integration',
-    '/system', '/extension', '/generator', CLAIM_MENU_PREFIX, '/procurement', '/sclaim/policy/detail',
-  ];
-  const isMicroAppPath = MICRO_APP_BASES.some(
+  // 微应用路由前缀来自清单（P1）：新增应用无需在此登记。清单未到达时用内置兜底，
+  // 与 fetchAppManifest 的 FALLBACK 同源，避免首屏容器显隐闪断。
+  const isMicroAppPath = ACTIVE_APP_BASES.some(
     (base) => location.pathname === base || location.pathname.startsWith(`${base}/`),
   );
 
@@ -1539,7 +1522,7 @@ function MainLayout(props: MainLayoutProps): JSX.Element {
               path="/"
               element={
                 <Authorized required={PermissionCodes.SYS_CONSOLE_READ}>
-                  <DashboardPage />
+                  <DashboardPage menuConfig={menuConfig} />
                 </Authorized>
               }
             />

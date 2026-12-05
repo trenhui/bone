@@ -56,12 +56,20 @@ page.setDefaultTimeout(20000);
 
 let consoleErrors = [];
 let httpErrors = [];
+let claimApiErrors = [];
+const claimApiBodies = [];
 page.on('console', (m) => {
   if (m.type() === 'error' && !isNoise(m.text())) consoleErrors.push(m.text().slice(0, 200));
 });
 page.on('pageerror', (e) => consoleErrors.push('pageerror: ' + e.message.slice(0, 200)));
 page.on('response', (r) => {
   if (r.status() >= 500) httpErrors.push(`${r.status()} ${r.url().slice(0, 120)}`);
+  if (r.url().includes('/claims') && r.status() >= 400) {
+    claimApiErrors.push(`${r.status()} ${r.url().slice(0, 120)}`);
+    const entry = { body: '' };
+    claimApiBodies.push(entry);
+    r.text().then((t) => { entry.body = t.slice(0, 400); }).catch(() => {});
+  }
 });
 
 const viewportText = () =>
@@ -84,36 +92,22 @@ async function waitStable(ms = 12000) {
   return prev;
 }
 
-let grouped = false;
-const expandGroup = async () => {
-  if (grouped) return;
-  const title = page
-    .locator('.shell-sider .ant-menu-submenu-title')
-    .filter({ hasText: '智能理赔' })
-    .first();
-  await title.waitFor({ state: 'visible' });
-  const opened = await title.evaluate((el) =>
-    (el.parentElement?.className || '').includes('ant-menu-submenu-open'),
-  );
-  if (!opened) await title.click();
-  grouped = true;
-};
-
-/** 点侧边栏菜单进入页面（复刻真实用户链路），返回稳定后的容器文本。 */
+/**
+ * 通过侧栏筛选进入页面（复刻「三层一区」后的真实用户链路）。
+ * 2026-12-05：业务应用不再常驻侧栏一级分组，旧写法等「智能理赔」SubMenu 会 20s 超时。
+ * 新链路与 sidebar-nav-probe 一致：筛选 → 命中叶子 → 点击；无可见叶子时 Enter 直达首条命中。
+ */
 async function gotoPage(name) {
   consoleErrors = [];
   httpErrors = [];
-  const item = () =>
-    page.locator('.shell-sider .ant-menu-item').filter({ hasText: name }).first();
-  // 子菜单可能被折叠：不可见就重新展开分组再试（最多 2 次）
-  for (let i = 0; i < 2; i++) {
-    if (await item().isVisible().catch(() => false)) break;
-    grouped = false;
-    await expandGroup();
-    await page.waitForTimeout(600);
+  await page.locator('.sn-filter-input').fill(name);
+  await page.waitForTimeout(450);
+  const hits = page.locator('.sn-root .ant-menu-item:visible');
+  if ((await hits.count()) > 0) {
+    await hits.first().click();
+  } else {
+    await page.keyboard.press('Enter');
   }
-  await item().waitFor({ state: 'visible' });
-  await item().click();
   return waitStable();
 }
 
@@ -162,12 +156,20 @@ try {
   await page.locator('#subapp-viewport .ant-table .ant-input-number-input').first().fill('120');
 
   await page.getByRole('button', { name: '提交理赔' }).click();
+  claimApiErrors = [];
+  claimApiBodies.length = 0;
   const msg = await waitMessage(/报案已受理/);
   // 赔案号形如 CL20261123ASCRETH89A8XY4（新 24 字符格式），也兼容 CL20261028001（旧纯数字）。
   // 旧正则 /CL\d+/ 只截到日期，导致入库复核恒空（探针假红）；
   // 精确固定长度正则又会漏掉 CL20261122NEWCASE 这类测试样例，故用宽松大写字母数字串。
   const claimNo = msg?.match(/CL[0-9A-Z]+/)?.[0] ?? '';
-  check('[理赔申请] 提交成功且回执受理号', Boolean(claimNo), msg ?? '未捕获 message');
+  const formErrors = await page.locator('.ant-form-item-explain-error').allInnerTexts().catch(() => []);
+  const messages = await page.locator('.ant-message-notice-content').allInnerTexts().catch(() => []);
+  check(
+    '[理赔申请] 提交成功且回执受理号',
+    Boolean(claimNo),
+    msg || `message=${messages.join('|') || '(空)'}; form=${formErrors.join('|') || '(空)'}; api=${claimApiErrors.join('|') || '(空)'}; body=${claimApiBodies.map((b) => b.body).join('|') || '(空)'}`,
+  );
 
   // 经 API 把 claimNo 换成 claimId（后续页面用）
   let claimId = '';
@@ -224,7 +226,7 @@ try {
   check('[材料上传] 页面渲染', (await page.locator('#subapp-viewport .ant-card').count()) > 0, `文本 ${body.length} 字`);
   if (claimId) {
     await page.getByPlaceholder('案件ID').fill(claimId);
-    await page.getByRole('button', { name: '查询' }).click();
+    await page.locator('#subapp-viewport [data-testid="case-query"]').click();
     await page.waitForTimeout(1200);
     // 只数真实数据行（ant-table-placeholder 是空态占位行）
     const dataRows = () =>
@@ -263,7 +265,7 @@ try {
   body = await gotoPage('理赔进度');
   if (claimId) {
     await page.getByPlaceholder(/案件ID|编号/).fill(claimId);
-    await page.getByRole('button', { name: /查询/ }).click();
+    await page.locator('#subapp-viewport').getByRole('button', { name: /查询/ }).first().click();
     await page.waitForTimeout(1500);
     const detail = await viewportText();
     check('[理赔进度] 查询出案件详情', detail.includes(claimNo) || detail.includes('受理签收'), `容器 ${detail.length} 字`);

@@ -100,7 +100,7 @@ apps/<app-name>/src/
    - 子应用在 Qiankun `mount(props)` 内用 `ConfigProvider` + [`frontend-ui-spec.md` §1.2](./frontend/frontend-ui-spec.md) 映射表渲染根节点。
 
 3. **样式隔离**  
-   - Shell 已启用 Qiankun `strictStyleIsolation` / `experimentalStyleIsolation`；子应用自定义样式须使用 CSS Modules 或 scoped 方案，避免污染全局。  
+   - Shell 实际启用 `experimentalStyleIsolation`，`strictStyleIsolation: false`（Shadow DOM 会切断 AntD 弹层与全局 CSS 变量）；子应用仍须使用 CSS Modules / scoped 方案，避免污染全局。  
    - 跨应用一致的 `--primary` 等变量由 Shell `applyTheme` 写在 `document.documentElement`，子应用优先消费 CSS 变量而非硬编码色值。
 
 4. **实现状态**  
@@ -211,7 +211,7 @@ const blob = await client.get<unknown, Blob>(`/plugins/${id}/versions/${v}:downl
 - 首屏加载（Shell）：LCP < 3s（4G 网络）。
 - 微应用加载：从触发到可交互 < 2s（已预加载）。
 - Bundle 大小限制：单应用 gzip 后 < 500KB。
-- 启用 Qiankun `prefetch: 'all'` 预加载所有微应用。
+- Qiankun `prefetch: false`，微应用按需加载；新增应用不得依赖预取才能正常渲染。
 
 ## 7. 相关文档
 

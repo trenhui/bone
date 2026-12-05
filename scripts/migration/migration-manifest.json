@@ -3,7 +3,7 @@
   "frozenAt": "2026-10-30",
   "baseline": "bone-init.sql",
   "journalTable": "schema_migration_journal",
-  "executableCount": 186,
+  "executableCount": 187,
   "retired": [],
   "entries": [
     {
@@ -1167,6 +1167,12 @@
       "file": "0186_claim_section_directories.sql",
       "kind": "mixed",
       "summary": "理赔侧栏四段目录化：在「智能理赔」下建 作业/查询/配置/治理 四个分组目录，把 19 条菜单按 path 挂入对应段，替代前端 claimMenuGroups 硬编码；只改 parent_id，可见性与路由不变"
+    },
+    {
+      "order": 187,
+      "file": "0187_app_ui_manifest.sql",
+      "kind": "mixed",
+      "summary": "P1 应用UI装载清单：新建 iam_app_ui_manifest 表（应用注册/意图/可见性元数据），种子登记 11 个真实微应用（从 App.tsx microApps 搬迁，含 dev entry/routeBase/router），理赔补 C2 意图白名单。Shell 拉 GET /api/v1/apps/ui-manifest 动态装载，新增应用无需改 Shell。幂等按(tenant_id,app_id)判存；CREATE TABLE IF NOT EXISTS"
     }
   ],
   "ordinalConflicts": [

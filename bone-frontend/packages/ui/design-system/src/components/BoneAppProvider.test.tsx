@@ -87,7 +87,7 @@ describe('BoneAppProvider', () => {
       </BoneAppProvider>,
     );
 
-    act(() => bus.emit('bone:theme:change', { theme: 'dark' }));
+    act(() => bus.emit('bone:theme:change', { themeMode: 'dark' }));
 
     await waitFor(() => {
       expect(document.documentElement.getAttribute('data-bone-theme')).toBe('dark');
@@ -107,7 +107,7 @@ describe('BoneAppProvider', () => {
       expect(document.documentElement.getAttribute('data-bone-theme')).toBe('light');
     });
 
-    act(() => bus.emit('bone:theme:change', { theme: 'chartreuse' }));
+    act(() => bus.emit('bone:theme:change', { themeMode: 'chartreuse' }));
 
     // 停一拍再断言：脏值若被透传，toAntdTheme 会把 system 解析成 light 之外的路径或抛错。
     await new Promise((r) => setTimeout(r, 20));

@@ -51,4 +51,3 @@ if (!qiankunWindow.__POWERED_BY_QIANKUN__) {
   render();
 }
 
-export const { bootstrap, mount, unmount } = lifecycle;

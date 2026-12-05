@@ -296,9 +296,8 @@ const okOf = (r) => r.status >= 200 && r.status < 300 && (r.data == null || r.da
   assert('两实体运行时数据互不串台', onlyA && onlyB, { aCount: (payload(dataA)?.records || []).length, bCount: (payload(dataB)?.records || []).length });
 
   console.log('\n===== I. UI 级验收（四 Tab / ?tab= 同步 / 界面预览 / 脏态）=====');
-  // ⚠️ UI 验收必须走 shell（:3000）：bone-metadata-app 的 index.html 只加载
-  // public/qiankun-entry.js（注册 window['bone-metadata-app']），没有 /src/main.tsx 入口
-  // ⇒ 直连 :3004 是空白页（设计如此：子应用只由 qiankun 挂载）。
+  // ⚠️ UI 验收必须走 shell（:3000）：微应用只能在 qiankun 容器内拿到 Shell
+  // 注入的 token / 全局上下文；单端口直开不继承这些契约，不能作为验收依据。
   const mp = await ctx.newPage();
   const consoleErrors = [];
   mp.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });

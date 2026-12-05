@@ -29,7 +29,11 @@ import {
 } from '../services/consoleApi';
 import { formatDate, formatNumber } from '@bone/shared-utils';
 import BrandMark from '../components/BrandMark';
-import { ThemeContext } from '../shellContext';
+import { ThemeContext, type ShellMenuItem } from '../shellContext';
+import { buildPersonaSpaces } from '../utils/personaSpaces';
+import { buildWorkbenchGroups } from '../utils/homeWorkbench';
+import { flattenLeaves } from '../utils/menuItems';
+import { reconcile, togglePin, useNavRefs } from '../utils/navPreferences';
 
 const OVERVIEW_REFRESH_MS = 30_000;
 
@@ -168,8 +172,24 @@ function ResourceRing({
   );
 }
 
-export default function DashboardPage(): JSX.Element {
+export default function DashboardPage({ menuConfig = [] }: { menuConfig?: ShellMenuItem[] }): JSX.Element {
   const { resolvedTheme } = useContext(ThemeContext);
+  // P3 角色化工作台：卡片只来自 IAM 已授权菜单（用户看不到无权的业务域）。
+  const personaSpaces = useMemo(() => buildPersonaSpaces(menuConfig), [menuConfig]);
+
+  // Workday/Oracle 式首页：置顶 + 最近 + 应用磁贴网格。与侧栏共用同一份 localStorage 偏好。
+  const workbenchGroups = useMemo(() => buildWorkbenchGroups(menuConfig), [menuConfig]);
+  const leaves = useMemo(() => flattenLeaves(menuConfig), [menuConfig]);
+  const { rawPins, setRawPins, rawRecent } = useNavRefs();
+  const pinnedLeaves = useMemo(() => reconcile(rawPins, leaves), [rawPins, leaves]);
+  const recentLeaves = useMemo(
+    () => reconcile(rawRecent, leaves).filter((leaf) => !pinnedLeaves.some((p) => p.key === leaf.key)),
+    [rawRecent, leaves, pinnedLeaves],
+  );
+  const onTogglePin = useCallback(
+    (leaf: (typeof leaves)[number]) => setRawPins((prev) => togglePin(prev, leaf, leaves)),
+    [leaves, setRawPins],
+  );
 
   const [overview, setOverview] = useState<ConsoleOverview | null>(null);
   const [quickActions, setQuickActions] = useState<QuickAction[]>([]);
@@ -312,6 +332,89 @@ export default function DashboardPage(): JSX.Element {
             <ReloadOutlined spin={refreshing} />
             {refreshing ? '刷新中…' : '刷新数据'}
           </button>
+        </div>
+      </section>
+
+      {/* ── 角色化工作台（置顶 + 最近 + 应用磁贴网格）：Workday / Oracle / SAP Fiori 共识 ── */}
+      <section className="db-workbench" aria-label="我的工作台">
+        <div className="db-wb-head">
+          <div>
+            <h2 className="db-wb-title">我的工作台</h2>
+            <span className="db-wb-sub">常用置顶 · 最近访问 · 应用磁贴 — 按你的角色聚合，一屏可达</span>
+          </div>
+        </div>
+
+        {(pinnedLeaves.length > 0 || recentLeaves.length > 0) && (
+          <div className="db-wb-quick">
+            {pinnedLeaves.length > 0 && (
+              <div className="db-wb-strip">
+                <div className="db-wb-strip-head">
+                  <span className="db-wb-strip-title">📌 常用置顶</span>
+                  <span className="db-wb-strip-count">{pinnedLeaves.length}</span>
+                </div>
+                <div className="db-wb-chips">
+                  {pinnedLeaves.map((leaf) => (
+                    <span className="db-wb-chip" key={leaf.key}>
+                      <Link to={`${leaf.path}${leaf.hash ? `#${leaf.hash}` : ''}`} className="db-wb-chip-link">
+                        <span className="db-wb-chip-ico">{leaf.icon}</span>{leaf.label}
+                      </Link>
+                      <button
+                        type="button"
+                        className="db-wb-chip-x"
+                        aria-label={`取消置顶 ${leaf.label}`}
+                        onClick={() => onTogglePin(leaf)}
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {recentLeaves.length > 0 && (
+              <div className="db-wb-strip">
+                <div className="db-wb-strip-head">
+                  <span className="db-wb-strip-title">🕘 最近访问</span>
+                </div>
+                <div className="db-wb-chips">
+                  {recentLeaves.map((leaf) => (
+                    <Link
+                      key={leaf.key}
+                      to={`${leaf.path}${leaf.hash ? `#${leaf.hash}` : ''}`}
+                      className="db-wb-chip db-wb-chip-link"
+                    >
+                      <span className="db-wb-chip-ico">{leaf.icon}</span>{leaf.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="db-wb-groups">
+          {workbenchGroups.map((group) => (
+            <div className="db-wb-group" key={group.layer}>
+              <div className="db-wb-group-head">
+                <span className={`db-wb-layer db-wb-layer-${group.layer}`}>{group.label}</span>
+                <span className="db-wb-group-count">{group.tiles.length} 个应用</span>
+              </div>
+              <div className="db-wb-tiles">
+                {group.tiles.map((tile) => (
+                  <Link
+                    key={tile.id}
+                    to={tile.path}
+                    className="db-wb-tile"
+                    aria-label={`进入${tile.name}`}
+                  >
+                    <span className="db-wb-tile-ico">{tile.icon}</span>
+                    <span className="db-wb-tile-name">{tile.name}</span>
+                    <span className="db-wb-tile-desc">{tile.desc}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -498,6 +601,36 @@ export default function DashboardPage(): JSX.Element {
           )}
         </section>
       </div>
+
+      {/* ── 我的工作区（P3 / Fiori Space 语义：随角色变化，入口来自 IAM 授权菜单） ── */}
+      {personaSpaces.length > 0 && (
+        <section className="db-section">
+          <div className="db-section-head">
+            <h2 className="db-section-title">
+              <AppstoreOutlined className="db-section-icon" />
+              我的工作区
+            </h2>
+            <span className="db-section-hint">按你的角色聚合 · 仅显示已授权业务域</span>
+          </div>
+          <div className="db-spaces">
+            {personaSpaces.map((space) => (
+              <Link
+                key={space.workspace}
+                to={space.entryPath ?? '/'}
+                className="db-space-card"
+                aria-label={`进入${space.workspace}`}
+              >
+                <div className="db-space-top">
+                  <span className="db-space-name">{space.workspace}</span>
+                  {space.layer && <span className="db-space-layer">{space.layer}</span>}
+                </div>
+                <div className="db-space-meta">{space.leafCount} 个可用功能</div>
+                <div className="db-space-go">进入工作区 →</div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* ── 快捷操作 ── */}
       <section className="db-section">

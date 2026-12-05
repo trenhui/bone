@@ -970,6 +970,10 @@ Spring Boot/Cloud、Bone Metadata SDK、Nacos、RocketMQ、Redis 等 —— **�
 
 ## 第十七部分 演进与 AI 契约
 
+> 本节历史上只覆盖**工程侧 Agent**（AI 写代码）。运行侧 Agent（AI 跑业务）的契约面自 2026-12 起独立成文，见
+> [Bone-AI原生应用架构与定位.md](./Bone-AI原生应用架构与定位.md) 与 [Bone-Tool-Contract规范.md](./Bone-Tool-Contract规范.md)。
+> 两条线共享租户、权限与可观测性，但风险模型与验收口径不同，不得互相套用。
+
 ### 17.1 三层协议（可选：Agentic 工程）
 
 | 层级 | 产物 | 作用 |
@@ -983,6 +987,20 @@ Spring Boot/Cloud、Bone Metadata SDK、Nacos、RocketMQ、Redis 等 —— **�
 ### 17.2 闭环
 
 Intent → Plan → Generate → Validate → Self-Heal → Human Review → Learn。
+
+### 17.3 运行侧 Agent 的契约面（已落地部分）
+
+业务 Agent 不直接改状态：它经**工具契约**调用既有领域能力，由执行器统一做授权、校验、超时与审计。当前落地状态：
+
+| 契约 | 载体 | 状态 |
+|---|---|---|
+| 工具契约 | `bone-ai-orchestration` 的 `ToolContract` / `ToolRegistry` / `ToolExecutionApplicationService` | 已落地（114 个用例，含装配测试；尚无真实业务消费者） |
+| 命令契约 | 工具 schema 校验 + 领域二次校验 | 部分（schema 已校验，领域校验按用例补） |
+| 状态契约 | `agent_run` / `agent_step` / `checkpoint` | 未落地（设计稿已出，待 L3 审批） |
+| 证据契约 | `ai_trace_snapshot`（LLM 调用级三元组）+ `ToolResult.evidenceRef` | 部分（文档级偏移、规则/知识版本、人工裁决未落） |
+| 评测契约 | 标注集 + 回归门禁 | 未落地 |
+
+风险分级 R0–R4 与「签署/付款永不自动」的判定规则在 [Bone-Tool-Contract规范.md](./Bone-Tool-Contract规范.md) 第三节，本文不复制。
 
 ---
 

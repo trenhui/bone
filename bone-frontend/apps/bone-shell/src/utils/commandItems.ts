@@ -18,7 +18,7 @@
  */
 import type { ShellMenuItem } from '../shellContext';
 
-export type CommandGroup = 'case' | 'menu';
+export type CommandGroup = 'case' | 'menu' | 'intent';
 
 export interface CommandItem {
   id: string;
@@ -34,6 +34,8 @@ export interface MenuLeaf {
   label: string;
   path: string;
   hash?: string;
+  intentObject?: string | null;
+  intentAction?: string | null;
 }
 
 export const MAX_COMMAND_RESULTS = 12;
@@ -50,7 +52,14 @@ export function flattenMenuLeaves(items: readonly ShellMenuItem[] | null | undef
         continue;
       }
       if (!node.path) continue;
-      out.push({ key: node.key, label: node.label, path: node.path, hash: node.hash });
+      out.push({
+        key: node.key,
+        label: node.label,
+        path: node.path,
+        hash: node.hash,
+        intentObject: node.intentObject,
+        intentAction: node.intentAction,
+      });
     }
   };
   walk(items);
@@ -84,8 +93,16 @@ export function buildCommandItems(
   }
 
   const lower = keyword.toLowerCase();
+  // Workday「Tell us what you are trying to do」：除了菜单名，也匹配语义对象/动作
+  // （这些由 IAM 菜单下发，仍受可见性过滤，不引入第二份真源）。
   const matched = lower
-    ? leaves.filter((l) => l.label.toLowerCase().includes(lower) || (l.hash ?? '').toLowerCase().includes(lower))
+    ? leaves.filter(
+      (l) =>
+        l.label.toLowerCase().includes(lower) ||
+        (l.hash ?? '').toLowerCase().includes(lower) ||
+        (l.intentObject ?? '').toLowerCase().includes(lower) ||
+        (l.intentAction ?? '').toLowerCase().includes(lower),
+    )
     : leaves;
 
   for (const leaf of matched.slice(0, MAX_COMMAND_RESULTS)) {
@@ -93,7 +110,9 @@ export function buildCommandItems(
       id: `menu:${leaf.key}`,
       group: 'menu',
       label: leaf.label,
-      description: menuTarget(leaf),
+      description: leaf.intentObject
+        ? `意图 ${leaf.intentObject} · ${leaf.intentAction ?? 'display'} · ${menuTarget(leaf)}`
+        : menuTarget(leaf),
       target: menuTarget(leaf),
     });
   }

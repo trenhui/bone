@@ -1,0 +1,295 @@
+# comet-execution: managed-run
+change_id: ba05df0d-41a2-4e25-bce5-bf54af5aa05e
+workflow: tweak
+language: zh-CN
+phase: build
+context_compression: off
+build_mode: direct
+build_pause: null
+subagent_dispatch: null
+tdd_mode: direct
+review_mode: off
+isolation: current
+verify_mode: light
+auto_transition: true
+base_ref: 8e2924a85939a8ef767019cdcd24961fb0160954
+design_doc: null
+plan: null
+verify_result: pending
+verify_failures: 0
+verification_report: null
+branch_status: pending
+created_at: 2026-12-04
+verified_at: null
+archive_confirmation: null
+archived: false
+bound_branch: dev
+direct_override: null
+handoff_context: null
+handoff_hash: null
+classic_profile: null
+classic_migration: null
+run_checkpoint:
+  schema: comet.workflow-run-checkpoint.v1
+  hash: ad9895f166f436ef8431c386d800601dbb8a364d2cdeee00884948deca882d5a
+  run:
+    protocolVersion: 1
+    schemaVersion: 1
+    runId: frontend-shell-a11y-upgrade
+    revision: 1
+    workflow:
+      id: comet-classic-tweak
+      version: "1"
+      hash: fdf07b67da7ac398b4edb7c9909de416a5ef83a8db900f0772e4859731a215cd
+    definitionHashes:
+      '["comet-classic-tweak","1"]': fdf07b67da7ac398b4edb7c9909de416a5ef83a8db900f0772e4859731a215cd
+    initialStateHash: 483fb6c3e0b111e66221d89bfdb498d82b89a6f28fac3b9bfa55c2626ce56c08
+    input:
+      change: frontend-shell-a11y-upgrade
+      changeDir: openspec/changes/frontend-shell-a11y-upgrade
+      workspaceBaseline:
+        ref: 923cfdaf-ef8d-494f-a484-32e946d21882
+    state:
+      archiveConfirmation: null
+      archived: false
+      autoTransition: true
+      baseRef: 8e2924a85939a8ef767019cdcd24961fb0160954
+      boundBranch: dev
+      branchStatus: pending
+      buildMode: direct
+      buildPause: null
+      checkEpoch: 1
+      classicMigration: null
+      classicProfile: null
+      contextCompression: off
+      createdAt: 2026-12-04
+      designDoc: null
+      directOverride: null
+      handoffContext: null
+      handoffHash: null
+      isolation: current
+      language: zh-CN
+      phase: build
+      plan: null
+      reviewMode: off
+      subagentDispatch: null
+      tddMode: direct
+      verificationReport: null
+      verifiedAt: null
+      verifyFailures: 0
+      verifyMode: light
+      verifyResult: pending
+      workflow: tweak
+    status: running
+    sequence: 4
+    actions:
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-24b604bc172b856c651bd7ee783d506695dc573acb9cb90f1b1d06c505106ae6
+        executionOrigin:
+          workflow:
+            hash: fdf07b67da7ac398b4edb7c9909de416a5ef83a8db900f0772e4859731a215cd
+            id: comet-classic-tweak
+            version: "1"
+        id: frontend-shell-a11y-upgrade:1
+        input:
+          input:
+            change: frontend-shell-a11y-upgrade
+            changeDir: openspec/changes/frontend-shell-a11y-upgrade
+            workspaceBaseline:
+              ref: 923cfdaf-ef8d-494f-a484-32e946d21882
+          outputs: {}
+        inputHash: 8992bd5d0e0562372f53009177fedc080290cdab158af47cfbbaa33771d1b74a
+        outcome:
+          actionId: frontend-shell-a11y-upgrade:1
+          attempt: 1
+          claimToken: portable-24b604bc172b856c651bd7ee783d506695dc573acb9cb90f1b1d06c505106ae6
+          inputHash: 8992bd5d0e0562372f53009177fedc080290cdab158af47cfbbaa33771d1b74a
+          outcomeId: f7bc95c5-7851-4d15-ad3b-4fec80a7e989
+          output:
+            event: open-complete
+            requirementsEvidence:
+              contentHash: a3edb6bbfcb5ddc6c9394b547b6098d2285f8d2c060ffb60b2fbcecbc2a76512
+              ref: openspec/changes/frontend-shell-a11y-upgrade
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: a480fe61280f584a76346a5aee3bdcff893f659e04c4d8b2663e3cda6552e631
+            outcomeId: f7bc95c5-7851-4d15-ad3b-4fec80a7e989
+        reconciliations: []
+        ref: comet-tweak
+        requiredCapabilities: []
+        retry: manual
+        runId: frontend-shell-a11y-upgrade
+        status: succeeded
+        stepId: tweak.open
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          sessionId: classic-builder/frontend-shell-a11y-upgrade:3/1
+          token: portable-07327bcff348e2d9e0211ef67f1633b907e0c55a6ddcd3eb997e7507ffbf315f
+        executionOrigin:
+          workflow:
+            hash: fdf07b67da7ac398b4edb7c9909de416a5ef83a8db900f0772e4859731a215cd
+            id: comet-classic-tweak
+            version: "1"
+        id: frontend-shell-a11y-upgrade:3
+        input:
+          input:
+            change: frontend-shell-a11y-upgrade
+            changeDir: openspec/changes/frontend-shell-a11y-upgrade
+            workspaceBaseline:
+              ref: 923cfdaf-ef8d-494f-a484-32e946d21882
+          outputs:
+            tweak.open:
+              event: open-complete
+              requirementsEvidence:
+                contentHash: a3edb6bbfcb5ddc6c9394b547b6098d2285f8d2c060ffb60b2fbcecbc2a76512
+                ref: openspec/changes/frontend-shell-a11y-upgrade
+            tweak.open.evidence:
+              contentHash: 4674baf508af53046bba9b19539a77d4f67427058673695a4db3063b9bafd234
+              ref: openspec/changes/frontend-shell-a11y-upgrade
+        inputHash: ba1dce787ddf4678c129127eb365d401fafe2dd7f0c4cc9b20e85cd724fe8449
+        outcome:
+          actionId: frontend-shell-a11y-upgrade:3
+          attempt: 1
+          claimToken: portable-07327bcff348e2d9e0211ef67f1633b907e0c55a6ddcd3eb997e7507ffbf315f
+          inputHash: ba1dce787ddf4678c129127eb365d401fafe2dd7f0c4cc9b20e85cd724fe8449
+          outcomeId: b6f57dcc-2d15-4b3b-bd0f-b627a4cf0953
+          output:
+            event: build-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 26cd7a3bfb4fab80090781359b8d9f0ce51eb97480571b072e5677c659fed2da
+            outcomeId: b6f57dcc-2d15-4b3b-bd0f-b627a4cf0953
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: frontend-shell-a11y-upgrade
+        status: succeeded
+        stepId: tweak.build.execute
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-check
+          token: portable-c275b384544155da184c67db7c1488926f9714c3e4ebd3d8f091433d7f36cf6d
+        executionOrigin:
+          workflow:
+            hash: fdf07b67da7ac398b4edb7c9909de416a5ef83a8db900f0772e4859731a215cd
+            id: comet-classic-tweak
+            version: "1"
+        id: frontend-shell-a11y-upgrade:4
+        input:
+          input:
+            change: frontend-shell-a11y-upgrade
+            changeDir: openspec/changes/frontend-shell-a11y-upgrade
+            workspaceBaseline:
+              ref: 923cfdaf-ef8d-494f-a484-32e946d21882
+          outputs:
+            tweak.build.execute:
+              event: build-complete
+            tweak.open:
+              event: open-complete
+              requirementsEvidence:
+                contentHash: a3edb6bbfcb5ddc6c9394b547b6098d2285f8d2c060ffb60b2fbcecbc2a76512
+                ref: openspec/changes/frontend-shell-a11y-upgrade
+            tweak.open.evidence:
+              contentHash: 4674baf508af53046bba9b19539a77d4f67427058673695a4db3063b9bafd234
+              ref: openspec/changes/frontend-shell-a11y-upgrade
+        inputHash: 3ed4b7576928ee8a92ef7abe60ffaf802888f02bf1cc162f0173cf53f4c7530d
+        protocolVersion: 1
+        reason: Portable recovery requires reconciliation of external execution
+        receipts: []
+        reconciliations: []
+        ref: classic-check
+        requiredCapabilities: []
+        retry: manual
+        runId: frontend-shell-a11y-upgrade
+        status: unknown
+        stepId: tweak.build.check
+        type: call_tool
+    actionContexts:
+      frontend-shell-a11y-upgrade:1:
+        results: {}
+        sequence: 1
+      frontend-shell-a11y-upgrade:3:
+        results:
+          tweak.open:
+            sequence: 1
+            value:
+              event: open-complete
+              requirementsEvidence:
+                contentHash: a3edb6bbfcb5ddc6c9394b547b6098d2285f8d2c060ffb60b2fbcecbc2a76512
+                ref: openspec/changes/frontend-shell-a11y-upgrade
+          tweak.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 4674baf508af53046bba9b19539a77d4f67427058673695a4db3063b9bafd234
+              ref: openspec/changes/frontend-shell-a11y-upgrade
+        sequence: 3
+      frontend-shell-a11y-upgrade:4:
+        results:
+          tweak.build.execute:
+            sequence: 3
+            value:
+              event: build-complete
+          tweak.open:
+            sequence: 1
+            value:
+              event: open-complete
+              requirementsEvidence:
+                contentHash: a3edb6bbfcb5ddc6c9394b547b6098d2285f8d2c060ffb60b2fbcecbc2a76512
+                ref: openspec/changes/frontend-shell-a11y-upgrade
+          tweak.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 4674baf508af53046bba9b19539a77d4f67427058673695a4db3063b9bafd234
+              ref: openspec/changes/frontend-shell-a11y-upgrade
+        sequence: 4
+    waits: []
+    evidenceWaits:
+      - id: frontend-shell-a11y-upgrade:2
+        stepId: tweak.open.evidence
+        sequence: 2
+        kind: classic-open-artifacts
+        status: resolved
+        results:
+          tweak.open:
+            sequence: 1
+            value:
+              event: open-complete
+              requirementsEvidence:
+                contentHash: a3edb6bbfcb5ddc6c9394b547b6098d2285f8d2c060ffb60b2fbcecbc2a76512
+                ref: openspec/changes/frontend-shell-a11y-upgrade
+        receipt:
+          ref: openspec/changes/frontend-shell-a11y-upgrade
+          contentHash: 4674baf508af53046bba9b19539a77d4f67427058673695a4db3063b9bafd234
+          submissionId: f3c67207-2458-4bf5-bdc2-7aa116c8b837
+    ready: []
+    joins: {}
+    outputs:
+      tweak.build.execute:
+        sequence: 3
+        value:
+          event: build-complete
+      tweak.open:
+        sequence: 1
+        value:
+          event: open-complete
+          requirementsEvidence:
+            contentHash: a3edb6bbfcb5ddc6c9394b547b6098d2285f8d2c060ffb60b2fbcecbc2a76512
+            ref: openspec/changes/frontend-shell-a11y-upgrade
+      tweak.open.evidence:
+        sequence: 2
+        value:
+          contentHash: 4674baf508af53046bba9b19539a77d4f67427058673695a4db3063b9bafd234
+          ref: openspec/changes/frontend-shell-a11y-upgrade
+    children: []
+    lineage: []
+  sourceRevision: 7
+  sourceHash: 26c04e7c0621a23a6133e2718b533892e9634c73845dae459ae3b7b4b43e0c80
+check_epoch: 1

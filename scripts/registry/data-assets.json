@@ -229,6 +229,12 @@
       "owner": "synap-claim-team",
       "reason": "本地图反欺诈适配器/探活证据透传/决策轨迹输出字段均为纯代码逻辑变更，无 DDL/Entity/迁移/OpenAPI 数据契约变更，不改任何造数结构；图筛查判别力由 LocalGraphFraudPortAdapterTest(10 例含变异验证)覆盖，前后端字段契约由 decisionExplain.test.ts(4 例)覆盖。infrastructure/** 命中系 glob 宽泛匹配，非真实数据契约变更。",
       "expires": "2027-02-17"
+    },
+    {
+      "domain": "iam-tenant",
+      "owner": "bone-platform-team",
+      "reason": "新增 iam_app_ui_manifest 为 Shell 微应用 UI 装载清单，种子由迁移 0187 提供（10 行平台模板），属于 UI 配置而非业务造数；本次新增 app-manifest-probe.mjs 与 ui/micro-app-matrix-probe.mjs 覆盖 GET /api/v1/apps/ui-manifest，AppUiManifestApplicationServiceTest 覆盖服务层，无需改动 scenarios.py 或 bootstrap seed。",
+      "expires": "2027-06-30"
     }
   ],
   "coverage": {

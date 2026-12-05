@@ -277,6 +277,38 @@ CREATE TABLE iam_menu (
     KEY idx_iam_menu_cls (tenant_id, layer, app_id, deleted)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='IAM菜单';
 
+-- 应用 UI 装载清单（P1 L1 注册，迁移 0187 同批）：Shell 拉 /api/v1/apps/ui-manifest 动态装载微应用。
+-- 业务应用信息(bone_application) 与 UI 装载信息分离；隐藏入口 ≠ 撤销授权（可见性链不承载权限码）。
+CREATE TABLE IF NOT EXISTS iam_app_ui_manifest (
+  id                    BIGINT          NOT NULL COMMENT '主键（Snowflake）',
+  tenant_id             BIGINT          NOT NULL DEFAULT 0 COMMENT '租户ID（0=平台模板）',
+  app_id                VARCHAR(64)     NOT NULL COMMENT '归属域/应用id，与 iam_menu.app_id 同枚举',
+  code                  VARCHAR(64)     DEFAULT NULL COMMENT '关联 bone_application.code',
+  name                  VARCHAR(128)    NOT NULL COMMENT '应用显示名',
+  icon                  VARCHAR(64)     DEFAULT 'appstore' COMMENT '图标',
+  entry                 VARCHAR(500)    NOT NULL COMMENT '微应用入口',
+  route_base            VARCHAR(200)    NOT NULL COMMENT '微应用路由前缀（activeRule），以 / 开头',
+  router                VARCHAR(16)     NOT NULL DEFAULT 'hash' COMMENT '路由类型 browser / hash',
+  contract_version      VARCHAR(32)     NOT NULL DEFAULT '1.0' COMMENT '装载契约版本 C1',
+  theme_token_version   VARCHAR(32)     NOT NULL DEFAULT '1.0.0' COMMENT '主题 Token 版本',
+  intents_json          TEXT            DEFAULT NULL COMMENT '意图列表 JSON C2',
+  capabilities_json     TEXT            DEFAULT NULL COMMENT '能力列表 JSON',
+  visible_tenants_json  TEXT            DEFAULT NULL COMMENT '可见租户白名单 JSON（null/[] 不限）',
+  visible_roles_json    TEXT            DEFAULT NULL COMMENT '可见角色白名单 JSON（null/[] 不限）',
+  health_check          VARCHAR(200)    DEFAULT NULL COMMENT '健康检查端点',
+  status                TINYINT         NOT NULL DEFAULT 0 COMMENT '0-启用 1-停用',
+  order_no              INT             NOT NULL DEFAULT 0 COMMENT '启动器排序',
+  created_by            BIGINT          DEFAULT NULL,
+  created_at            DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by            BIGINT          DEFAULT NULL,
+  updated_at            DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  deleted               TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '逻辑删除',
+  version               INT             NOT NULL DEFAULT 0 COMMENT '乐观锁',
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_uim_tenant_app (tenant_id, app_id, deleted),
+  KEY idx_uim_active (tenant_id, status, deleted, order_no)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='应用UI装载清单（P1 L1注册）';
+
 -- BONE_IAM_DEMO_PASSWORD_ACK: 演示账号 admin / tenant_admin 默认口令为 123456（仅开发/CI 允许；生产须改密，登录时 requirePasswordChange 会强制提示）
 INSERT INTO iam_account (id, tenant_id, username, password_hash, email, real_name, status, is_admin)
 VALUES (1, 0, 'admin', '$2a$10$nZLjv4A8i.Q64tYZxrXVTuPQJ.g337OkdOx8rAKnKJL3a2dqdKR8q', 'admin@bone.com', '系统管理员', 1, 1);

@@ -597,6 +597,17 @@ jobs:
         working-directory: .
         run: node scripts/e2e/ui/a11y-static-audit.mjs --check
 
+      # Provider / Token 一致性门禁（P2）：禁止自建 AppAntdProvider、硬编码 zhCN，
+      # 并要求 THEME_TOKEN_VERSION 为 semver。必须带 --check 才是真门禁。
+      - name: Provider & Token Gate
+        working-directory: .
+        run: node scripts/e2e/ui/provider-gate.mjs --check
+
+      # P0 收敛门禁：唯一微应用入口、themeMode 字段统一、架构文档口径对齐。
+      - name: Entry & Theme Gate
+        working-directory: .
+        run: node scripts/e2e/ui/entry-theme-gate.mjs --check
+
       # i18n 门禁：后端 errorCode 常量 ↔ 错误码台账 ↔ 前端语言包 的差集校验。
       # 脚本在仓库根（相对路径依赖 bone-frontend/… 与 doc/…），故显式覆盖 working-directory。
       # 存量漂移走显式白名单 config/i18n/errorcode-baseline.json，新增码不豁免。

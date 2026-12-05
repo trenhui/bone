@@ -19,53 +19,26 @@
  *   node scripts/e2e/ui/micro-app-matrix-probe.mjs
  */
 import fs from 'node:fs';
-import path from 'node:path';
 import { UI_BASE as BASE, SHOT_DIR, loadPlaywright, makeChecker, api, CHROME } from '../e2e_lib/client.cjs';
 import { uiLogin, shot } from '../e2e_lib/ui.cjs';
 
 const { chromium } = loadPlaywright();
 const { check, report } = makeChecker();
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
-const SHELL_APP_TSX = path.resolve(HERE, '../../../bone-frontend/apps/bone-shell/src/App.tsx');
-
 /**
- * 前端唯一真源：从 shell 的 App.tsx 解析微应用注册与路由前缀。
- * 不另写一份端口/路由表——写死的表会和源码漂移（本项目已因此出过两次事故）。
+ * 后端唯一真源：GET /api/v1/apps/ui-manifest（P1）。
+ * 不再从 App.tsx 解析静态注册表——新增应用只灌清单，Shell 零改动，探针也必须零改动。
  */
-function parseShellRegistry() {
-  const src = fs.readFileSync(SHELL_APP_TSX, 'utf8');
-
-  // 路由前缀：MICRO_APP_ROUTE_PREFIXES 数组里的 '/xxx'
-  const prefixBlock = src.match(/MICRO_APP_ROUTE_PREFIXES\s*=\s*\[([\s\S]*?)\]\s*as const/);
-  const prefixes = prefixBlock
-    ? [...prefixBlock[1].matchAll(/'(\/[^']+)'/g)].map((m) => m[1])
-    : [];
-
-  // shell 里的路径常量（SynapClaim 用 CLAIM_MENU_PREFIX，不能按 app 名推成 /claim）
-  const constPaths = Object.fromEntries(
-    [...src.matchAll(/^const\s+([A-Z][A-Z_]*)\s*=\s*'(\/[^']+)'/gm)].map((m) => [m[1], m[2]]),
-  );
-
-  // 微应用注册：name / entry / activeRule。activeRule 才是路由真源——
-  // bone-claim-app 的 activeRule 是 [CLAIM_MENU_PREFIX, '/sclaim/policy/detail']，
-  // 按 app 名硬推 /claim 会把正常菜单误判成「漏登记 + 无菜单入口」。
-  const apps = [];
-  const re =
-    /name:\s*'(bone-[a-z-]+)'[\s\S]{0,400}?entry:[^|]*\|\|\s*'\/\/localhost:(\d{4})'[\s\S]{0,400}?activeRule:\s*(\[[^\]]*\]|'([^']+)')/g;
-  let m;
-  while ((m = re.exec(src))) {
-    const rules = m[3].startsWith('[')
-      ? // activeRule 数组里既有字面量也有常量标识符（CLAIM_MENU_PREFIX 未加引号）
-        [...m[3].matchAll(/'([^']+)'|\b([A-Z][A-Z0-9_]+)\b/g)].map(
-          (r) => constPaths[r[2] ?? r[1]] ?? r[2] ?? r[1],
-        )
-      : [m[4]];
-    const route = rules.find((r) => r && prefixes.some((p) => r === p || r.startsWith(`${p}/`)));
-    const key = m[1].replace(/^bone-/, '').replace(/-app$/, '');
-    apps.push({ app: m[1], port: Number(m[2]), route: route ?? `/${key}` });
-  }
-  return { prefixes, apps };
+async function fetchManifest() {
+  const { data } = await api('GET', '/apps/ui-manifest');
+  const bundle = data?.data ?? data;
+  if (!Array.isArray(bundle?.apps) || bundle.apps.length === 0) return [];
+  return bundle.apps.map((a) => ({
+    app: `bone-${a.appId === 'procure' ? 'procurement' : a.appId}-app`,
+    appId: a.appId,
+    port: Number(String(a.entry || '').match(/:(\d{4})/)?.[1] ?? 0),
+    route: a.routeBase,
+  }));
 }
 
 /**
@@ -114,16 +87,18 @@ async function fetchEntryPaths(prefixes) {
 }
 
 (async () => {
-  const { prefixes, apps: registry } = parseShellRegistry();
-  check('shell 解析出微应用注册', registry.length > 0, `解析到 ${registry.length} 个：${registry.map((r) => r.app).join(', ')}`);
+  const registry = await fetchManifest();
+  check('后端清单解析出微应用注册', registry.length > 0, `解析到 ${registry.length} 个：${registry.map((r) => r.appId).join(', ')}`);
 
-  // 前缀表漏登记 = 菜单被 isKnownMenuPath 整组静默滤掉（本项目已踩过：/claim 漏登记）
-  const missing = registry.filter((r) => !prefixes.includes(r.route)).map((r) => r.route);
+  const invalid = registry
+    .filter((r) => !r.route?.startsWith('/') || !r.port)
+    .map((r) => `${r.appId}(${r.route ?? '无 routeBase'}:${r.port || '无端口'})`);
   check(
-    '每个微应用的路由前缀都已在 MICRO_APP_ROUTE_PREFIXES 登记',
-    missing.length === 0,
-    missing.length ? `漏登记：${missing.join(', ')}` : `前缀表 ${prefixes.length} 项，注册 ${registry.length} 项`,
+    '清单中每个微应用都有合法 routeBase 与 entry 端口',
+    invalid.length === 0,
+    invalid.length ? `脏数据：${invalid.join(', ')}` : `${registry.length} 项清单全部合法`,
   );
+  const prefixes = registry.map((r) => r.route);
 
   // playwright 自带 chromium 未必可下载（1.64.1 起不再支持 mac13），此时回退本机 Chrome。
   // 不加 executablePath 时探针在本机直接 "Executable doesn't exist" 崩，全部断言都跑不到。

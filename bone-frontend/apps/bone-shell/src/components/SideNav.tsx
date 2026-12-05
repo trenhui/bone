@@ -31,6 +31,7 @@ import {
   type NavLeaf,
 } from '../utils/menuItems';
 import { LAYER_SHORT, LauncherPanel, resolveCurrentApp, type LauncherApp } from './AppLauncher';
+import { pushRecent, reconcile, togglePin, useNavRefs } from '../utils/navPreferences';
 import './side-nav.css';
 
 /**
@@ -53,72 +54,6 @@ import './side-nav.css';
  * <p><b>不做菜单重排</b>：顺序由后端声明顺序决定，单导航探针要求"菜单顺序 = 路由声明顺序"，
  * 置顶区是用户主动产生的旁路入口，不参与主序列。
  */
-
-const PINS_KEY = 'bone-shell:nav:pins';
-const RECENT_KEY = 'bone-shell:nav:recent';
-const RECENT_LIMIT = 5;
-
-/** 持久化的最小快照：key 是后端主键（跨环境会变），path+hash 是跨环境稳定的兜底。 */
-interface NavRef {
-  key: string;
-  path: string;
-  hash?: string;
-  label: string;
-}
-
-function readRefs(storageKey: string): NavRef[] {
-  try {
-    const raw = window.localStorage.getItem(storageKey);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (x): x is NavRef =>
-        !!x &&
-        typeof x === 'object' &&
-        typeof (x as NavRef).key === 'string' &&
-        typeof (x as NavRef).path === 'string',
-    );
-  } catch {
-    // 隐私模式 / 配额满 / 脏数据：降级为"没有置顶"，不影响导航可用性
-    return [];
-  }
-}
-
-function writeRefs(storageKey: string, refs: NavRef[]): void {
-  try {
-    window.localStorage.setItem(storageKey, JSON.stringify(refs));
-  } catch {
-    /* 同上：写不进去就只在本次会话生效 */
-  }
-}
-
-/**
- * 把持久化快照对齐到当前菜单树。
- *
- * 菜单会随租户切换 / 角色调整变化，旧 key 可能已不存在。这里做两件事：
- * 先按 key 命中，再按 path+hash 兜底，都不中则丢弃——**绝不渲染点进去 404 的幽灵条目**。
- *
- * 同时丢弃 `personalizable === false` 的条目：平台内核页（L0/L1）不允许用户自己钉，
- * 之前钉过的记录在层级调整后必须一起失效，否则「不可个性化」会被历史数据绕开。
- */
-function reconcile(refs: NavRef[], leaves: NavLeaf[]): NavLeaf[] {
-  const byKey = new Map(leaves.map((leaf) => [leaf.key, leaf]));
-  const byPath = new Map(leaves.map((leaf) => [`${leaf.path}#${leaf.hash ?? ''}`, leaf]));
-  const out: NavLeaf[] = [];
-  const seen = new Set<string>();
-  for (const ref of refs) {
-    const hit = byKey.get(ref.key) ?? byPath.get(`${ref.path}#${ref.hash ?? ''}`);
-    if (!hit || seen.has(hit.key) || !hit.personalizable) continue;
-    seen.add(hit.key);
-    out.push(hit);
-  }
-  return out;
-}
-
-function toRef(leaf: NavLeaf): NavRef {
-  return { key: leaf.key, path: leaf.path, hash: leaf.hash, label: leaf.label };
-}
 
 export interface SideNavProps {
   collapsed: boolean;
@@ -159,8 +94,7 @@ export default function SideNav({
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
-  const [rawPins, setRawPins] = useState<NavRef[]>(() => readRefs(PINS_KEY));
-  const [rawRecent, setRawRecent] = useState<NavRef[]>(() => readRefs(RECENT_KEY));
+  const { rawPins, setRawPins, rawRecent, setRawRecent } = useNavRefs();
 
   const leaves = useMemo(() => flattenLeaves(menuConfig), [menuConfig]);
   /**
@@ -207,21 +141,11 @@ export default function SideNav({
   );
   const pinnedKeys = useMemo(() => new Set(pins.map((leaf) => leaf.key)), [pins]);
 
-  const togglePin = useCallback(
+  const handleTogglePin = useCallback(
     (leaf: NavLeaf) => {
-      setRawPins((prev) => {
-        // 先对齐再判断：否则陈旧的持久化 key 会让"本次置顶"变成"删除一条幽灵记录"
-        const current = reconcile(prev, leaves);
-        const exists = current.some((item) => item.key === leaf.key);
-        const next = exists
-          ? current.filter((item) => item.key !== leaf.key)
-          : [...current, leaf];
-        const refs = next.map(toRef);
-        writeRefs(PINS_KEY, refs);
-        return refs;
-      });
+      setRawPins((prev) => togglePin(prev, leaf, leaves));
     },
-    [leaves],
+    [leaves, setRawPins],
   );
 
   // 最近访问：跟随选中项记录。只记有 path 的叶子，目录节点不进历史。
@@ -229,13 +153,8 @@ export default function SideNav({
     if (!selectedKey) return;
     const leaf = leaves.find((item) => item.key === selectedKey);
     if (!leaf) return;
-    setRawRecent((prev) => {
-      const head = prev.filter((item) => item.key !== leaf.key);
-      const refs = [toRef(leaf), ...head].slice(0, RECENT_LIMIT);
-      writeRefs(RECENT_KEY, refs);
-      return refs;
-    });
-  }, [selectedKey, leaves]);
+    setRawRecent((prev) => pushRecent(prev, leaf));
+  }, [selectedKey, leaves, setRawRecent]);
 
   // `/` 聚焦筛选框。排除输入场景与带修饰键的组合（⌘K 归顶栏全局搜索）。
   useEffect(() => {
@@ -314,7 +233,7 @@ export default function SideNav({
                     // antd 的点击处理挂在 <li> 上：不阻断会把"置顶"变成"跳转"
                     event.preventDefault();
                     event.stopPropagation();
-                    togglePin({
+                    handleTogglePin({
                       key: item.key,
                       label: item.label,
                       path: item.path ?? '',
@@ -330,7 +249,7 @@ export default function SideNav({
             );
           },
       }),
-    [filtered, query, collapsed, pinnedKeys, togglePin],
+    [filtered, query, collapsed, pinnedKeys, handleTogglePin],
   );
 
   // 过滤态强制展开所有保留节点：否则命中项藏在折叠的分组里，等于没过滤
@@ -531,7 +450,7 @@ export default function SideNav({
                 type="button"
                 className="sn-row-x"
                 aria-label={`取消置顶 ${leaf.label}`}
-                onClick={() => togglePin(leaf)}
+                onClick={() => handleTogglePin(leaf)}
               >
                 <CloseOutlined />
               </button>
